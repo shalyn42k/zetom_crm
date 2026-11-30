@@ -2396,15 +2396,15 @@ msgstr "Przypisuj role i indywidualne uprawnienia użytkownikom"
 
 #: crm/users/signals.py:43
 msgid "View requests"
-msgstr "Przeglądaj zlecenia"
+msgstr "Przeglądaj zgłoszenia"
 
 #: crm/users/signals.py:44
 msgid "Edit requests"
-msgstr "Edytuj zlecenia"
+msgstr "Edytuj zgłoszenia"
 
 #: crm/users/signals.py:45
 msgid "Delete requests"
-msgstr "Usuń zlecenia"
+msgstr "Usuń zgłoszenia"
 
 #: crm/users/signals.py:46
 msgid "View logs"
@@ -2412,7 +2412,7 @@ msgstr "Przeglądaj logi"
 
 #: crm/users/signals.py:47
 msgid "Change request status"
-msgstr "Zmieniaj status zlecenia"
+msgstr "Zmieniaj status zgłoszenia"
 
 #: crm/users/signals.py:48
 msgid "Send document emails (oferta/zlecenie/wniosek)"
@@ -2420,7 +2420,7 @@ msgstr "Wysyłaj e-maile z dokumentami (oferta/zlecenie/wniosek)"
 
 #: crm/users/signals.py:49
 msgid "Assign/unassign users to requests"
-msgstr "Przypisuj/odpisuj użytkowników do zleceń"
+msgstr "Przypisuj/odpisuj użytkowników do zgłoszeń"
 
 #: crm/users/signals.py:50
 msgid "Grant/revoke department head"
@@ -2436,7 +2436,7 @@ msgstr "Rozwiąż weryfikację (zatwierdź/odrzuć)"
 
 #: crm/users/signals.py:56
 msgid "Set/unset owner on a request"
-msgstr "Ustaw/usuń właściciela zlecenia"
+msgstr "Ustaw/usuń właściciela zgłoszenia"
 
 #: crm/users/signals.py:58
 msgid "Open the in-app notifications inbox"
