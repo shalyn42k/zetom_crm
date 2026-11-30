@@ -5,6 +5,7 @@ endpoint so the form and the POST check can never disagree."""
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext
 
+from crm.users.services.hierarchy import visible_users_for
 from crm.users.models import Role
 from crm.users.utils import user_has_perm
 from crm.zetom.models import StepNote
@@ -53,7 +54,8 @@ def colleague_choices(user, obj):
     """Active staff except the author, people on this request first."""
     on_request = set(_main_request(obj).assigned_to.values_list("pk", flat=True)) if obj is not None else set()
     users = list(
-        User.objects.filter(is_active=True, is_staff=True).exclude(pk=user.pk).select_related("profile__role")
+        visible_users_for(user, User.objects.filter(is_active=True, is_staff=True))
+        .exclude(pk=user.pk).select_related("profile__role")
     )
     users.sort(key=lambda u: (u.pk not in on_request, (u.get_full_name() or u.username).lower()))
     for u in users:

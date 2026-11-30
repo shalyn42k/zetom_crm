@@ -36,6 +36,32 @@ class Role(models.Model):
     name = models.CharField(max_length=100, verbose_name=_("Name"))
     permissions = models.ManyToManyField(Permission, blank=True, verbose_name=_("Permissions"))
 
+    # claude — items 9 + 12. The ladder: a person sees themselves, their own
+    # level and everyone below (crm.users.services.hierarchy). Superusers
+    # (CEO) are above every level and visible only to each other.
+    level = models.PositiveSmallIntegerField(
+        default=10,
+        verbose_name=_("Level"),
+        help_text=_("Higher sees lower. Administrator 100, department head 50, specialist 10."),
+    )
+
+    class RequestScope(models.TextChoices):
+        ALL = "all", _("All requests")
+        DEPARTMENTS = "departments", _("Requests of own departments and assigned to them")
+        ASSIGNED = "assigned", _("Only requests assigned to them")
+
+    # claude — which requests a role created in the admin sees; the built-in
+    # roles keep their rules in crm.zetom.services.visibility.
+    request_scope = models.CharField(
+        max_length=20,
+        choices=RequestScope.choices,
+        default=RequestScope.DEPARTMENTS,
+        verbose_name=_("Visible requests"),
+    )
+    # claude — seeded by crm.users.signals and rewritten on every migrate,
+    # so not editable in the admin; roles created in the admin are False.
+    is_system = models.BooleanField(default=False, editable=False, verbose_name=_("Built-in"))
+
     class Meta:
         verbose_name = _("Role")
         verbose_name_plural = _("Roles")

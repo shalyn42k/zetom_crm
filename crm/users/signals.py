@@ -40,6 +40,8 @@ def create_rbac_defaults(sender, **kwargs):
         ("edit_users", _("Edit users (profile fields)")),
         ("view_roles", _("View roles")),
         ("edit_roles", _("Assign role and individual permissions to users")),
+        # claude — item 9: create / edit / delete roles made in the admin
+        ("manage_roles", _("Create and edit roles")),
         ("view_requests", _("View requests")),
         ("edit_requests", _("Edit requests")),
         ("delete_requests", _("Delete requests")),
@@ -176,10 +178,19 @@ def create_rbac_defaults(sender, **kwargs):
     # Создание ролей
     # claude — update_or_create, same reasoning as permissions above: a role
     # renamed in roles_data must actually reach rows already in the DB.
+    # claude — the ladder (item 12): who sees whom. Superusers are above all.
+    ladder = {
+        "admin": (100, Role.RequestScope.ALL),
+        "all_seeing": (100, Role.RequestScope.ALL),
+        "auditor": (50, Role.RequestScope.ALL),
+        "department_head": (50, Role.RequestScope.DEPARTMENTS),
+        "specialist": (10, Role.RequestScope.DEPARTMENTS),
+    }
     for code, data in roles_data.items():
+        level, scope = ladder[code]
         role, _created = Role.objects.update_or_create(
             code=code,
-            defaults={"name": data["name"]}
+            defaults={"name": data["name"], "level": level, "request_scope": scope, "is_system": True},
         )
         role.permissions.set([perm_objects[p] for p in data["perms"]])
 
@@ -200,6 +211,7 @@ def create_rbac_defaults(sender, **kwargs):
 
         "view_roles": ("users", "role"),
         "edit_roles": ("users", "role"),
+        "manage_roles": ("users", "role"),
     }
 
     # 4. Assign Django permissions to users based on roles

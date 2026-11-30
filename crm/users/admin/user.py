@@ -21,6 +21,7 @@ from crm.notification.models import Notification
 from crm.users.forms import CustomUserChangeForm, CustomUserCreateForm
 from crm.users.models import Permission, UserProfile
 from crm.users.services.deactivation import deactivate_user, reactivate_user
+from crm.users.services.hierarchy import can_grant_role, user_level, visible_users_for
 from crm.users.utils import PRIVILEGED_ROLE_CODES, user_has_perm
 from crm.zetom.models import department_choices
 
@@ -118,6 +119,12 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
     # disabled — даже если у юзера есть `edit_users` (правка профильных
     # полей), смену роли он сделать не может. Тот же permission гейтит
     # individual extras в tab_permissions.html (см. change_view ниже).
+    # claude — item 12, the ladder: a person sees themselves, their own level
+    # and below; superusers (CEO) only by other superusers. Covers the list,
+    # the change pages (get_object goes through this) and the tabs.
+    def get_queryset(self, request):
+        return visible_users_for(request.user, super().get_queryset(request))
+
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
         # claude — the form class is new per call, but its *declared* fields
@@ -157,9 +164,10 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
                 form.base_fields["is_superuser"].disabled = True
             if "role" in form.base_fields:
                 role_field = form.base_fields["role"]
+                # claude — item 12: only roles up to your own step on the ladder
                 role_field.queryset = role_field.queryset.exclude(
                     code__in=PRIVILEGED_ROLE_CODES
-                )
+                ).filter(level__lte=user_level(request.user))
                 # Editing self: role полностью disabled — даже на не-привилегированную
                 # ставить нельзя без отдельной апрувной процедуры.
                 if obj is not None and obj.pk == request.user.pk:
@@ -323,7 +331,7 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
             if (
                 new_role is not None
                 and not request.user.is_superuser
-                and new_role.code in PRIVILEGED_ROLE_CODES
+                and (new_role.code in PRIVILEGED_ROLE_CODES or not can_grant_role(request.user, new_role))
             ):
                 # Игнорируем — оставляем prior role. POST подделан / form мутирован.
                 new_role = profile.role
@@ -494,7 +502,7 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
                 reverse("admin:auth_user_change", args=[object_id])
             )
 
-        obj = get_object_or_404(User, pk=object_id)
+        obj = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
 
         if not self._can_toggle_active(request, obj):
             return HttpResponseForbidden(gettext("Permission denied"))

@@ -3,6 +3,8 @@ from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
 
+from crm.users.services.hierarchy import visible_users_for
+
 
 class AssigneeFilter(admin.SimpleListFilter):
     """Pick an employee and see the requests they work on (item 11).
@@ -17,7 +19,7 @@ class AssigneeFilter(admin.SimpleListFilter):
     def lookups(self, request, model_admin):
         visible = model_admin.get_queryset(request)
         people = (
-            get_user_model().objects
+            visible_users_for(request.user, get_user_model().objects.all())
             .filter(pk__in=visible.filter(assigned_to__isnull=False).values("assigned_to"))
             .exclude(pk=request.user.pk)
             .order_by("first_name", "last_name", "username")
