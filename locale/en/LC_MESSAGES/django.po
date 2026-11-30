@@ -5400,3 +5400,53 @@ msgstr ""
 #: crm/zetom/admin/filters.py
 msgid "Unassigned"
 msgstr ""
+
+#: crm/users
+msgid "Level"
+msgstr ""
+
+#: crm/users
+msgid "Higher sees lower. Administrator 100, department head 50, specialist 10."
+msgstr ""
+
+#: crm/users
+msgid "All requests"
+msgstr ""
+
+#: crm/users
+msgid "Requests of own departments and assigned to them"
+msgstr ""
+
+#: crm/users
+msgid "Requests of headed departments and assigned to them"
+msgstr ""
+
+#: crm/users
+msgid "Only requests assigned to them"
+msgstr ""
+
+#: crm/users
+msgid "Visible requests"
+msgstr ""
+
+#: crm/users
+msgid "Built-in"
+msgstr ""
+
+#: crm/users
+msgid "Create and edit roles"
+msgstr ""
+
+#: crm/users
+#, python-format
+msgid "You can't create a role above your own level (%(level)s)."
+msgstr ""
+
+#: crm/users
+#, python-format
+msgid "You can't give permissions you don't have yourself: %(names)s"
+msgstr ""
+
+#: crm/users
+msgid "Built-in role: it can't be changed here. Create your own role instead."
+msgstr ""

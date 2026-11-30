@@ -12,13 +12,21 @@ from django.urls import reverse
 from django.utils import timezone
 
 from crm.notification.models import Notification, NotificationKind
-from crm.users.models import Permission, TrustedDevice
+from crm.users.models import Permission, Role, TrustedDevice
 from crm.users.services.deactivation import deactivate_user, reactivate_user
 
 
+
+def _ladder_top():
+    # claude — the ladder (crm.users.services.hierarchy): someone without a
+    # role is at the bottom and sees nobody above. These tests are about the
+    # individual permissions, so the editor gets a top-level role with no
+    # permissions of its own.
+    return Role.objects.get_or_create(code="test_top", defaults={"name": "Test top", "level": 100})[0]
+
 def _grant(user, *codes):
     profile = user.profile
-    profile.role = None
+    profile.role = _ladder_top()
     profile.otp_exempt = True
     profile.save()
     profile.extra_permissions.set(Permission.objects.filter(code__in=codes))
@@ -217,7 +225,8 @@ class ToggleActiveButtonTest(TestCase):
     def test_button_hidden_for_superuser_target(self):
         root = User.objects.create_superuser("root", "root@zetom.pl", "pass12345")
         resp = self._change_page(root)
-        self.assertFalse(resp.context["can_toggle_active"])
+        # claude — superusers are hidden from everyone else now (the ladder)
+        self.assertFalse(resp.context and resp.context.get("can_toggle_active"))
 
     def test_post_deactivates(self):
         self.client.post(self._toggle_url(self.target), HTTP_HOST="127.0.0.1")
@@ -254,7 +263,7 @@ class ToggleActiveButtonTest(TestCase):
     def test_post_on_superuser_is_forbidden(self):
         root = User.objects.create_superuser("root", "root@zetom.pl", "pass12345")
         resp = self.client.post(self._toggle_url(root), HTTP_HOST="127.0.0.1")
-        self.assertEqual(resp.status_code, 403)
+        self.assertIn(resp.status_code, (403, 404))
         root.refresh_from_db()
         self.assertTrue(root.is_active)
 

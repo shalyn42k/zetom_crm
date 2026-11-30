@@ -23,6 +23,7 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 from crm.users import otp_trust
 from crm.users.models import UserProfile
 from crm.users.services.deactivation import deactivate_user
+from crm.users.services.hierarchy import user_level, visible_users_for
 from crm.users.utils import PRIVILEGED_ROLE_CODES, user_has_perm
 
 from .forms import (
@@ -73,7 +74,7 @@ def _harden_user_form(form, request, target=None):
         elif not request.user.is_superuser:
             role_field.queryset = role_field.queryset.exclude(
                 code__in=PRIVILEGED_ROLE_CODES
-            )
+            ).filter(level__lte=user_level(request.user))
             # Себе роль не меняем — как и в админке.
             if target is not None and target.pk == request.user.pk:
                 role_field.disabled = True
@@ -99,7 +100,7 @@ class UserListView(RBACRequiredMixin, View):
         # claude — было select_related("userprofile"), но related_name у
         # UserProfile.user — "profile", так что страница падала с FieldError
         # на каждом запросе (тесты обходили это моком менеджера).
-        users = User.objects.all().select_related("profile", "profile__role")
+        users = visible_users_for(request.user, User.objects.all()).select_related("profile", "profile__role")
         return render(request, "users/user_list.html", {"users": users})
 
 
@@ -141,7 +142,7 @@ class UserEditView(RBACRequiredMixin, View):
         return user.is_superuser and not request.user.is_superuser
 
     def get(self, request, pk):
-        user = get_object_or_404(User, pk=pk)
+        user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=pk)
         if self._forbidden_target(request, user):
             raise PermissionDenied
         profile = UserProfile.objects.get(user=user)
@@ -158,7 +159,7 @@ class UserEditView(RBACRequiredMixin, View):
         return render(request, "users/user_form.html", {"form": form, "mode": "edit"})
 
     def post(self, request, pk):
-        user = get_object_or_404(User, pk=pk)
+        user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=pk)
         if self._forbidden_target(request, user):
             raise PermissionDenied
         profile = UserProfile.objects.get(user=user)
@@ -200,14 +201,14 @@ class UserDeactivateView(RBACRequiredMixin, View):
         return None
 
     def get(self, request, pk):
-        user = get_object_or_404(User, pk=pk)
+        user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=pk)
         return render(request, "users/user_confirm_delete.html", {
             "user": user,
             "blocked": self._guard(request, user),
         })
 
     def post(self, request, pk):
-        user = get_object_or_404(User, pk=pk)
+        user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=pk)
 
         blocked = self._guard(request, user)
         if blocked:
@@ -225,7 +226,7 @@ class UserDetailView(RBACRequiredMixin, View):
     required_perm = "view_users"
 
     def get(self, request, pk):
-        user = get_object_or_404(User, pk=pk)
+        user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=pk)
         profile = UserProfile.objects.get(user=user)
         return render(request, "users/user_detail.html", {"user": user, "profile": profile})
 
