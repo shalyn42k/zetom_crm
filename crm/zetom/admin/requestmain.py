@@ -24,6 +24,7 @@ from crm.notification.services.inapp_service import (
 from crm.status_manager.models import StatusHistory
 from crm.status_manager.services.statuses import RequestStatus
 from crm.users.utils import user_has_perm
+from crm.zetom.admin.filters import AssigneeFilter
 from crm.zetom.forms import AddRequestFormMain
 from crm.zetom.models import (
     Department, RequestAttachment, RequestClientLink, RequestMain,
@@ -100,7 +101,7 @@ class RequestMainAdmin(
       "company_nip",
       "email",
     )
-    list_filter = ("source", "status")
+    list_filter = ("source", "status", AssigneeFilter)
     fields = (
         "first_name",
         "last_name",

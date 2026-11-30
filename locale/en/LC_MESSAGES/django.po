@@ -5509,3 +5509,7 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
 msgid "Nobody can verify this offer yet. Ask an administrator to grant the review permission."
 msgstr ""
+
+#: crm/zetom/admin/filters.py
+msgid "Unassigned"
+msgstr ""
