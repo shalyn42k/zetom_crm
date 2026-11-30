@@ -5396,3 +5396,7 @@ msgstr ""
 #: templates/admin/index.html
 msgid "Open this day in the activity calendar"
 msgstr ""
+
+#: crm/zetom/admin/filters.py
+msgid "Unassigned"
+msgstr ""

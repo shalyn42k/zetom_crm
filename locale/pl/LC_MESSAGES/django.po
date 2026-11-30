@@ -5552,3 +5552,7 @@ msgstr "Profil użytkownika"
 #: templates/admin/index.html
 msgid "Open this day in the activity calendar"
 msgstr "Otwórz ten dzień w kalendarzu aktywności"
+
+#: crm/zetom/admin/filters.py
+msgid "Unassigned"
+msgstr "Nieprzypisane"
