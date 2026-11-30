@@ -114,3 +114,14 @@ class TaskTests(TestCase):
         self.client.force_login(self.spec)
         html = self.client.get(reverse("admin:users_task_change", args=[task.pk])).content.decode()
         self.assertIn(f'action="{reverse("admin:users_task_done", args=[task.pk])}"', html)
+
+    def test_bulk_delete_cannot_remove_a_task_given_to_you(self):
+        from_admin = Task.objects.create(title="Od admina dla kierownika", assigned_to=self.head, created_by=self.admin)
+        own = Task.objects.create(title="Moje zlecone", assigned_to=self.spec, created_by=self.head)
+        self.client.force_login(self.head)
+        self.client.post(self.list_url, {
+            "action": "delete_selected", "_selected_action": [from_admin.pk, own.pk], "post": "yes",
+        })
+        self.assertTrue(Task.objects.filter(pk=from_admin.pk).exists())
+        # the whole batch is refused when one task in it isn't yours to delete
+        self.assertTrue(Task.objects.filter(pk=own.pk).exists())

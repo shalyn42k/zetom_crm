@@ -5552,7 +5552,7 @@ msgstr ""
 
 #: crm/users
 #, python-format
-msgid "You can't create a role above your own level (%(level)s)."
+msgid "The role must be below your own level (%(level)s)."
 msgstr ""
 
 #: crm/users

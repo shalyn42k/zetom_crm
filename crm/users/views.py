@@ -74,7 +74,7 @@ def _harden_user_form(form, request, target=None):
         elif not request.user.is_superuser:
             role_field.queryset = role_field.queryset.exclude(
                 code__in=PRIVILEGED_ROLE_CODES
-            ).filter(level__lte=user_level(request.user))
+            ).filter(level__lt=user_level(request.user))
             # Себе роль не меняем — как и в админке.
             if target is not None and target.pk == request.user.pk:
                 role_field.disabled = True

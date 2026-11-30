@@ -37,9 +37,9 @@ class RoleForm(forms.ModelForm):
     def clean_level(self):
         level = self.cleaned_data["level"]
         editor = self.editor
-        if editor is not None and not editor.is_superuser and level > user_level(editor):
+        if editor is not None and not editor.is_superuser and level >= user_level(editor):
             raise forms.ValidationError(
-                _("You can't create a role above your own level (%(level)s).") % {"level": user_level(editor)}
+                _("The role must be below your own level (%(level)s).") % {"level": user_level(editor)}
             )
         return level
 
@@ -98,8 +98,8 @@ class AdminRole(UnfoldModelAdmin):
 
     # claude — item 9: roles made in the admin can be created / edited /
     # deleted with ``manage_roles``; the built-in ones stay read-only (they
-    # are rewritten from crm.users.signals on every migrate). A role only up
-    # to the editor's own level; a role still given to someone can't go.
+    # are rewritten from crm.users.signals on every migrate). A role only
+    # below the editor's own level; a role still given to someone can't go.
     form = RoleForm
 
     def _can_manage(self, request, obj=None):
@@ -109,7 +109,7 @@ class AdminRole(UnfoldModelAdmin):
             return True
         if obj.is_system:
             return False
-        return request.user.is_superuser or obj.level <= user_level(request.user)
+        return request.user.is_superuser or obj.level < user_level(request.user)
 
     def has_change_permission(self, request, obj=None):
         return self._can_manage(request, obj)

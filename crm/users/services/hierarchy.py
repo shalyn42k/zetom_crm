@@ -37,7 +37,11 @@ def can_see_user(viewer, target):
 
 
 def can_grant_role(viewer, role):
-    """Give a role to someone (or create / edit it) only up to your own level."""
+    """Give a role to someone (or create / edit it) only BELOW your own level.
+
+    Strictly below: otherwise an administrator could make a role at their own
+    level with all their permissions and so appoint more administrators, which
+    only a superuser may do (PRIVILEGED_ROLE_CODES)."""
     if viewer.is_superuser:
         return True
-    return role is not None and role.level <= user_level(viewer)
+    return role is not None and role.level < user_level(viewer)
