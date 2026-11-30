@@ -1,0 +1,16 @@
+{% extends "admin/change_form.html" %}
+{% load i18n %}
+{% comment %}claude — item 13: the assignee opens the task (e.g. from the notification) and marks it done here; a sibling of the admin form, never nested.{% endcomment %}
+{% block content %}
+  {{ block.super }}
+  {% if original and can_mark_done %}
+    <form method="post" action="{% url 'admin:users_task_done' original.pk %}" class="mt-4">
+      {% csrf_token %}
+      <input type="hidden" name="done" value="{% if original.status == 'open' %}1{% else %}0{% endif %}">
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <button type="submit" class="bg-primary-600 text-white font-medium px-3 py-2 rounded-default">
+        {% if original.status == 'open' %}{% translate "Mark as done" %}{% else %}{% translate "Reopen" %}{% endif %}
+      </button>
+    </form>
+  {% endif %}
+{% endblock %}
