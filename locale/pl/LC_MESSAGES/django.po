@@ -5595,8 +5595,8 @@ msgstr "Tworzenie i edycja ról"
 
 #: crm/users
 #, python-format
-msgid "You can't create a role above your own level (%(level)s)."
-msgstr "Nie można utworzyć roli powyżej własnego poziomu (%(level)s)."
+msgid "The role must be below your own level (%(level)s)."
+msgstr "Rola musi być poniżej Twojego poziomu (%(level)s)."
 
 #: crm/users
 #, python-format

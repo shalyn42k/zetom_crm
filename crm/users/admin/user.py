@@ -167,7 +167,7 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
                 # claude — item 12: only roles up to your own step on the ladder
                 role_field.queryset = role_field.queryset.exclude(
                     code__in=PRIVILEGED_ROLE_CODES
-                ).filter(level__lte=user_level(request.user))
+                ).filter(level__lt=user_level(request.user))
                 # Editing self: role полностью disabled — даже на не-привилегированную
                 # ставить нельзя без отдельной апрувной процедуры.
                 if obj is not None and obj.pk == request.user.pk:

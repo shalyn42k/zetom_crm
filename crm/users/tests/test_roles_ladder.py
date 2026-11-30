@@ -64,7 +64,8 @@ class LadderTests(TestCase):
         response = self.client.get(reverse("admin:auth_user_change", args=[self.spec.pk]))
         offered = set(response.context["adminform"].form.fields["role"].queryset.values_list("code", flat=True))
         self.assertIn("specialist", offered)
-        self.assertIn("department_head", offered)
+        # strictly below: no role at the head's own level, nothing above
+        self.assertNotIn("department_head", offered)
         self.assertNotIn("admin", offered)
 
 
@@ -105,7 +106,9 @@ class CustomRoleTests(TestCase):
         self.assertFalse(Role.objects.filter(name="Szef").exists())
         self._create(name="Zbyt mocna", permissions=[Permission.objects.get(code="grant_head").pk])
         self.assertFalse(Role.objects.filter(name="Zbyt mocna").exists())
-        self._create(name="OK", level="50", permissions=[Permission.objects.get(code="view_requests").pk])
+        self._create(name="Równy", level="50")
+        self.assertFalse(Role.objects.filter(name="Równy").exists())
+        self._create(name="OK", level="40", permissions=[Permission.objects.get(code="view_requests").pk])
         self.assertTrue(Role.objects.filter(name="OK").exists())
 
     def test_without_manage_roles_nothing_can_be_created(self):
@@ -141,3 +144,40 @@ class CustomRoleRequestScopeTests(TestCase):
         self.assertEqual(self._visible("assigned"), {"Moja"})
         self.assertEqual(self._visible("departments"), {"Moja", "Dział"})
         self.assertEqual(self._visible("all"), {"Moja", "Dział", "Inna"})
+
+
+class BulkDeleteTests(TestCase):
+    """claude — the list's "delete selected" must not get around the per-role rules."""
+
+    def test_bulk_delete_cannot_remove_built_in_or_used_roles(self):
+        admin = _user("adm", "admin")
+        used = Role.objects.create(code="custom_used", name="Used", level=5)
+        _user("intern", role=used)
+        free = Role.objects.create(code="custom_free", name="Free", level=5)
+        specialist = Role.objects.get(code="specialist")
+        self.client.force_login(admin)
+        self.client.post(reverse("admin:users_role_changelist"), {
+            "action": "delete_selected", "_selected_action": [used.pk, free.pk, specialist.pk], "post": "yes",
+        })
+        self.assertTrue(Role.objects.filter(pk=used.pk).exists())
+        self.assertTrue(Role.objects.filter(pk=specialist.pk).exists())
+        # Django refuses the whole batch when any role in it can't be deleted
+        self.assertTrue(Role.objects.filter(pk=free.pk).exists())
+
+
+class NoSecondAdminTests(TestCase):
+    """claude — a non-superuser administrator can't appoint another
+    administrator by making a custom role at their own level."""
+
+    def test_admin_cannot_create_or_give_a_role_at_own_level(self):
+        admin = _user("adm", "admin")
+        spec = _user("spec", "specialist")
+        self.client.force_login(admin)
+        self.client.post(reverse("admin:users_role_add"),
+                         {"name": "Drugi admin", "level": "100", "request_scope": "all",
+                          "permissions": list(Permission.objects.values_list("pk", flat=True))})
+        self.assertFalse(Role.objects.filter(name="Drugi admin").exists())
+        # a level-100 role made by a superuser still can't be given out by the admin
+        top = Role.objects.create(code="custom_top", name="Top", level=100)
+        form = self.client.get(reverse("admin:auth_user_change", args=[spec.pk])).context["adminform"].form
+        self.assertNotIn(top, form.fields["role"].queryset)
