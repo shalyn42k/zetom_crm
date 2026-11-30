@@ -5548,3 +5548,7 @@ msgstr "Ciemny"
 #: templates/unfold/helpers/userlinks.html:30
 msgid "Your profile"
 msgstr "Profil użytkownika"
+
+#: templates/admin/index.html
+msgid "Open this day in the activity calendar"
+msgstr "Otwórz ten dzień w kalendarzu aktywności"

@@ -5392,3 +5392,7 @@ msgstr ""
 #: templates/unfold/helpers/userlinks.html:30
 msgid "Your profile"
 msgstr ""
+
+#: templates/admin/index.html
+msgid "Open this day in the activity calendar"
+msgstr ""
