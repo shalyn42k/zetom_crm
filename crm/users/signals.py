@@ -42,6 +42,8 @@ def create_rbac_defaults(sender, **kwargs):
         ("edit_roles", _("Assign role and individual permissions to users")),
         # claude — item 9: create / edit / delete roles made in the admin
         ("manage_roles", _("Create and edit roles")),
+        # claude — item 13: give tasks to people on your step of the ladder or below
+        ("assign_tasks", _("Give tasks to employees")),
         ("view_requests", _("View requests")),
         ("edit_requests", _("Edit requests")),
         ("delete_requests", _("Delete requests")),
@@ -117,6 +119,7 @@ def create_rbac_defaults(sender, **kwargs):
             "name": _("Department Head"),
             "perms": [
                 "view_users",
+                "assign_tasks",
                 "view_requests",
                 "edit_requests",
                 "delete_requests",

@@ -596,6 +596,68 @@
             font-weight: 700;
         }
 
+        /* claude — tasks on the dashboard (item 13) */
+        .crm-dashboard__tasks {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 16px;
+            padding: 16px;
+            border: 1px solid rgba(148, 163, 184, 0.18);
+            border-radius: 14px;
+        }
+
+        .crm-dashboard__task {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 8px 10px;
+            border-radius: 10px;
+            background: rgba(148, 163, 184, 0.06);
+        }
+
+        .crm-dashboard__task--overdue {
+            box-shadow: inset 3px 0 0 #ef4444;
+        }
+
+        .crm-dashboard__task-body {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .crm-dashboard__task-title {
+            color: inherit;
+            font-weight: 600;
+            text-decoration: none;
+            overflow-wrap: anywhere;
+        }
+
+        .crm-dashboard__task-meta {
+            font-size: 0.75rem;
+            opacity: 0.7;
+        }
+
+        .crm-dashboard__task-meta a {
+            color: inherit;
+        }
+
+        .crm-dashboard__task-done {
+            flex: none;
+            padding: 4px 10px;
+            border: 1px solid rgba(74, 222, 128, 0.5);
+            border-radius: 8px;
+            background: transparent;
+            color: inherit;
+            font-size: 0.75rem;
+            cursor: pointer;
+        }
+
+        .crm-dashboard__task-done:hover {
+            background: rgba(74, 222, 128, 0.12);
+        }
+
         /* claude — month calendar on the dashboard */
         .crm-dashboard__cal {
             display: flex;
@@ -663,6 +725,10 @@
 
         .crm-dashboard__cal-dot--rem {
             background: #f59e0b;
+        }
+
+        .crm-dashboard__cal-dot--task {
+            background: #60a5fa;
         }
 
         .crm-dashboard__cal-legend {
@@ -1368,6 +1434,7 @@
     {% dashboard_personal_requests user as personal_requests %}
     {% dashboard_weekly_stats user as weekly %}
     {% dashboard_month_calendar user as month_cal %}
+    {% dashboard_my_tasks user as my_tasks %}
     {% get_admin_log 3 as admin_log for_user user %}
 
     <div class="crm-dashboard">
@@ -1492,6 +1559,36 @@
                     {% else %}
                         <p class="crm-dashboard__personal-empty">{% translate "No requests are assigned to you yet." %}</p>
                     {% endif %}
+                    {% if my_tasks and my_tasks.count or my_tasks.add_url %}
+                        {% comment %}claude — item 13: the tasks a manager gave this person{% endcomment %}
+                        <section class="crm-dashboard__tasks" aria-labelledby="crm-dashboard-tasks-title">
+                            <div class="crm-dashboard__week-head">
+                                <p class="crm-dashboard__section-eyebrow" id="crm-dashboard-tasks-title">{% translate "My tasks" %} <span class="crm-dashboard__flow-count">{{ my_tasks.count }}</span></p>
+                                <span>
+                                    {% if my_tasks.add_url %}<a href="{{ my_tasks.add_url }}" class="crm-dashboard__text-link">{% translate "Give a task" %}</a> · {% endif %}
+                                    <a href="{{ my_tasks.list_url }}" class="crm-dashboard__text-link">{% translate "All tasks" %}</a>
+                                </span>
+                            </div>
+                            {% for task in my_tasks.items %}
+                                <div class="crm-dashboard__task{% if task.is_overdue %} crm-dashboard__task--overdue{% endif %}">
+                                    <div class="crm-dashboard__task-body">
+                                        <a href="{% url 'admin:users_task_change' task.pk %}" class="crm-dashboard__task-title">{{ task.title }}</a>
+                                        <span class="crm-dashboard__task-meta">
+                                            {% if task.due_date %}{% translate "Due" %} {{ task.due_date|date:"d.m.Y" }} · {% endif %}{% translate "from" %} {{ task.created_by.get_full_name|default:task.created_by.username|default:"—" }}{% if task.request %} · <a href="{% url 'admin:zetom_requestmain_change' task.request_id %}">#{{ task.request_id }}</a>{% endif %}
+                                        </span>
+                                    </div>
+                                    <form method="post" action="{% url 'admin:users_task_done' task.pk %}">
+                                        {% csrf_token %}
+                                        <input type="hidden" name="done" value="1">
+                                        <input type="hidden" name="next" value="{% url 'admin:index' %}">
+                                        <button type="submit" class="crm-dashboard__task-done">{% translate "Done" %}</button>
+                                    </form>
+                                </div>
+                            {% empty %}
+                                <p class="crm-dashboard__personal-empty">{% translate "No open tasks." %}</p>
+                            {% endfor %}
+                        </section>
+                    {% endif %}
                     {% if weekly.has_data %}
                         <section class="crm-dashboard__week" data-weekly>
                             <div class="crm-dashboard__week-head">
@@ -1565,11 +1662,12 @@
                                     {% if day.in_month %}
                                         <a href="{{ month_cal.url }}?date={{ day.date|date:'Y-m-d' }}"
                                            class="crm-dashboard__cal-day{% if day.today %} crm-dashboard__cal-day--today{% endif %}"
-                                           title="{{ day.date|date:'d.m.Y' }} · {% translate 'Requests with recorded activity' %}: {{ day.count }} · {% translate 'Open reminders due on this date' %}: {{ day.reminder_count }}"{% if day.today %} aria-current="date"{% endif %}>
+                                           title="{{ day.date|date:'d.m.Y' }} · {% translate 'Requests with recorded activity' %}: {{ day.count }} · {% translate 'Open reminders due on this date' %}: {{ day.reminder_count }} · {% translate 'Tasks due' %}: {{ day.task_count }}"{% if day.today %} aria-current="date"{% endif %}>
                                             <span>{{ day.date.day }}</span>
                                             <span class="crm-dashboard__cal-dots" aria-hidden="true">
                                                 {% if day.count %}<i class="crm-dashboard__cal-dot"></i>{% endif %}
                                                 {% if day.reminder_count %}<i class="crm-dashboard__cal-dot crm-dashboard__cal-dot--rem"></i>{% endif %}
+                                                {% if day.task_count %}<i class="crm-dashboard__cal-dot crm-dashboard__cal-dot--task"></i>{% endif %}
                                             </span>
                                         </a>
                                     {% else %}<span class="crm-dashboard__cal-day crm-dashboard__cal-day--out" aria-hidden="true"></span>{% endif %}
@@ -1578,6 +1676,7 @@
                             <p class="crm-dashboard__cal-legend">
                                 <span><i class="crm-dashboard__cal-dot"></i> {% translate "Requests with recorded activity" %}</span>
                                 <span><i class="crm-dashboard__cal-dot crm-dashboard__cal-dot--rem"></i> {% translate "Open reminders due on this date" %}</span>
+                                <span><i class="crm-dashboard__cal-dot crm-dashboard__cal-dot--task"></i> {% translate "Tasks due" %}</span>
                             </p>
                         </section>
                     {% endif %}

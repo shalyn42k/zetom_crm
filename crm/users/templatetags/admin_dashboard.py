@@ -249,3 +249,19 @@ def dashboard_month_calendar(user):
         "reminder_total": sum(day["reminder_count"] for week in data["weeks"] for day in week if day["in_month"]),
         "url": reverse("admin:zetom_requestmain_activity_calendar"),
     }
+
+
+@register.simple_tag
+def dashboard_my_tasks(user):
+    """claude — item 13: open tasks given to this person, soonest first."""
+    if not user.is_authenticated:
+        return None
+    from crm.users.services import tasks as task_service
+
+    open_tasks = task_service.open_tasks_of(user)
+    return {
+        "items": list(open_tasks[:8]),
+        "count": open_tasks.count(),
+        "list_url": reverse("admin:users_task_changelist"),
+        "add_url": reverse("admin:users_task_add") if task_service.can_give_tasks(user) else None,
+    }

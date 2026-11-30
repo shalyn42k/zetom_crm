@@ -142,6 +142,12 @@ UNFOLD = {
                         "icon": "inbox",
                         "link": reverse_lazy("notification:inbox"),
                     },
+                    # claude — item 13: everyone sees their own tasks
+                    {
+                        "title": _("Tasks"),
+                        "icon": "checklist",
+                        "link": reverse_lazy("admin:users_task_changelist"),
+                    },
                 ],
             },
 

@@ -5606,3 +5606,93 @@ msgstr "Nie można nadać uprawnień, których samemu się nie ma: %(names)s"
 #: crm/users
 msgid "Built-in role: it can't be changed here. Create your own role instead."
 msgstr "Rola wbudowana: nie można jej tu zmienić. Utwórz własną rolę."
+
+#: crm/users (tasks)
+msgid "What to do"
+msgstr "Co zrobić"
+
+#: crm/users (tasks)
+msgid "For whom"
+msgstr "Dla kogo"
+
+#: crm/users (tasks)
+msgid "Given by"
+msgstr "Zlecił(a)"
+
+#: crm/users (tasks)
+msgid "Due date"
+msgstr "Termin"
+
+#: crm/users (tasks)
+msgid "To do"
+msgstr "Do zrobienia"
+
+#: crm/users (tasks)
+msgid "Task"
+msgstr "Zadanie"
+
+#: crm/users (tasks)
+msgid "Tasks"
+msgstr "Zadania"
+
+#: crm/users (tasks)
+msgid "Give tasks to employees"
+msgstr "Zlecanie zadań pracownikom"
+
+#: crm/users (tasks)
+#, python-format
+msgid "New task: %(task_label)s"
+msgstr "Nowe zadanie: %(task_label)s"
+
+#: crm/users (tasks)
+#, python-format
+msgid "%(actor_name)s gave you a task."
+msgstr "%(actor_name)s zlecił(a) Ci zadanie."
+
+#: crm/users (tasks)
+msgid "Task marked as done."
+msgstr "Zadanie oznaczone jako zrobione."
+
+#: crm/users (tasks)
+msgid "Task reopened."
+msgstr "Zadanie ponownie otwarte."
+
+#: crm/users (tasks)
+msgid "Reopen"
+msgstr "Otwórz ponownie"
+
+#: crm/users (tasks)
+msgid "My tasks"
+msgstr "Moje zadania"
+
+#: crm/users (tasks)
+msgid "Give a task"
+msgstr "Zleć zadanie"
+
+#: crm/users (tasks)
+msgid "All tasks"
+msgstr "Wszystkie zadania"
+
+#: crm/users (tasks)
+msgid "Due"
+msgstr "Termin"
+
+#: crm/users (tasks)
+msgid "No open tasks."
+msgstr "Brak otwartych zadań."
+
+#: crm/users (tasks)
+msgid "Tasks due"
+msgstr "Terminy zadań"
+
+#: crm/users (tasks)
+msgid "You can't give a task to this person."
+msgstr "Nie możesz zlecić zadania tej osobie."
+
+#: templates/admin/activity_calendar.html
+msgid "task"
+msgid_plural "tasks"
+msgstr[0] "zadanie"
+msgstr[1] "zadania"
+msgstr[2] "zadań"
+msgstr[3] "zadania"
