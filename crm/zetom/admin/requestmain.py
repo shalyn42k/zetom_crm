@@ -16,6 +16,7 @@ from django.urls import path, reverse
 from django.utils.translation import gettext, gettext_lazy as _, gettext_noop
 from unfold.decorators import display
 
+from crm.users.services.hierarchy import visible_users_for
 from crm.clients.models import Client
 from crm.clients.services import create_person_with_company
 from crm.notification.services.inapp_service import (
@@ -24,6 +25,7 @@ from crm.notification.services.inapp_service import (
 from crm.status_manager.models import StatusHistory
 from crm.status_manager.services.statuses import RequestStatus
 from crm.users.utils import user_has_perm
+from crm.zetom.admin.filters import AssigneeFilter
 from crm.zetom.forms import AddRequestFormMain
 from crm.zetom.models import (
     Department, RequestAttachment, RequestClientLink, RequestMain,
@@ -100,7 +102,7 @@ class RequestMainAdmin(
       "company_nip",
       "email",
     )
-    list_filter = ("source", "status")
+    list_filter = ("source", "status", AssigneeFilter)
     fields = (
         "first_name",
         "last_name",
@@ -428,7 +430,7 @@ class RequestMainAdmin(
         if has_obj:
             assigned_ids = obj.assigned_to.values_list("id", flat=True)
             context["available_users"] = (
-                User.objects.filter(is_active=True)
+                visible_users_for(request.user, User.objects.filter(is_active=True))
                 .exclude(id__in=assigned_ids)
                 .order_by("username")
             )
@@ -533,7 +535,7 @@ class RequestMainAdmin(
             context["suggested_clients"] = []
             # Add-form popup step 04 needs users + departments.
             from crm.zetom.admin.requestnull_validate import _eligible_users
-            context["eligible_users_popup"] = _eligible_users()
+            context["eligible_users_popup"] = _eligible_users(request.user)
             context["departments_choices"] = department_choices()
 
         return super().render_change_form(request, context, *args, **kwargs)
@@ -1117,7 +1119,7 @@ class RequestMainAdmin(
             messages.error(request, _("No user selected."))
             return redirect("admin:zetom_requestmain_change", object_id)
         try:
-            user = User.objects.get(pk=user_id, is_active=True)
+            user = visible_users_for(request.user, User.objects.filter(is_active=True)).get(pk=user_id)
         except User.DoesNotExist:
             messages.error(request, _("User not found."))
             return redirect("admin:zetom_requestmain_change", object_id)

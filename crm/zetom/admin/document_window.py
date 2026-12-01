@@ -16,6 +16,7 @@ The document text itself is a placeholder until the real templates arrive;
 import base64
 import json
 import logging
+from datetime import timedelta
 from email.mime.image import MIMEImage
 
 from django import forms
@@ -25,6 +26,7 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.core.validators import validate_email
+from django.db import transaction
 from django.http import Http404, HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
@@ -369,11 +371,6 @@ class DocumentWindowMixin:
         mail body + the document as a PDF attachment. Then: status -> waiting
         (sent, waiting for the client), a copy of what was sent in the files,
         an entry in the work log."""
-        from crm.notification.services import mail_service
-        from crm.status_manager.services.status_service import (
-            handle_child_change,
-        )
-        from crm.status_manager.services.statuses import Status
         from crm.users.utils import user_has_perm
 
         if request.method != "POST":
@@ -394,6 +391,37 @@ class DocumentWindowMixin:
         if not subject:
             messages.error(request, _("Subject is required."))
             return redirect(self._change_url(obj))
+
+        # claude — sending takes seconds (PDF + SMTP) and every extra click on
+        # "Send" used to mail the client again. Lock the document row for the
+        # whole send: a parallel click waits here, then sees the fresh send
+        # and stops.
+        with transaction.atomic():
+            type(obj)._base_manager.select_for_update().filter(pk=obj.pk).first()
+            if self._sent_recently(obj):
+                messages.warning(request, _("This document was just sent. Wait a moment before sending it again."))
+                return redirect(self._change_url(obj))
+            return self._send_document(request, obj, to, subject, message)
+
+    SEND_AGAIN_AFTER_SECONDS = 120
+
+    def _sent_recently(self, obj):
+        from crm.notification.models import EmailNotification, EmailStatus
+
+        since = timezone.now() - timedelta(seconds=self.SEND_AGAIN_AFTER_SECONDS)
+        return EmailNotification.objects.filter(
+            payload__document_id=obj.pk,
+            payload__document_kind=type(obj).__name__,
+            status__in=[EmailStatus.SENT, EmailStatus.PENDING],
+            created_at__gte=since,
+        ).exists()
+
+    def _send_document(self, request, obj, to, subject, message):
+        from crm.notification.services import mail_service
+        from crm.status_manager.services.status_service import (
+            handle_child_change,
+        )
+        from crm.status_manager.services.statuses import Status
 
         paper = document_context(obj, request.user)
         try:

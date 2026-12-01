@@ -36,6 +36,32 @@ class Role(models.Model):
     name = models.CharField(max_length=100, verbose_name=_("Name"))
     permissions = models.ManyToManyField(Permission, blank=True, verbose_name=_("Permissions"))
 
+    # claude — items 9 + 12. The ladder: a person sees themselves, their own
+    # level and everyone below (crm.users.services.hierarchy). Superusers
+    # (CEO) are above every level and visible only to each other.
+    level = models.PositiveSmallIntegerField(
+        default=10,
+        verbose_name=_("Level"),
+        help_text=_("Higher sees lower. Administrator 100, department head 50, specialist 10."),
+    )
+
+    class RequestScope(models.TextChoices):
+        ALL = "all", _("All requests")
+        DEPARTMENTS = "departments", _("Requests of own departments and assigned to them")
+        ASSIGNED = "assigned", _("Only requests assigned to them")
+
+    # claude — which requests a role created in the admin sees; the built-in
+    # roles keep their rules in crm.zetom.services.visibility.
+    request_scope = models.CharField(
+        max_length=20,
+        choices=RequestScope.choices,
+        default=RequestScope.DEPARTMENTS,
+        verbose_name=_("Visible requests"),
+    )
+    # claude — seeded by crm.users.signals and rewritten on every migrate,
+    # so not editable in the admin; roles created in the admin are False.
+    is_system = models.BooleanField(default=False, editable=False, verbose_name=_("Built-in"))
+
     class Meta:
         verbose_name = _("Role")
         verbose_name_plural = _("Roles")
@@ -202,3 +228,48 @@ class TrustedDevice(models.Model):
 
     def __str__(self):
         return f"{self.user.username} · {self.user_agent[:40] or '—'}"
+
+
+class Task(models.Model):
+    """claude — item 13: a manager writes an employee a task — what to do,
+    optionally by when and on which request. The employee sees it on the
+    dashboard, in the activity calendar on the due date and in "Zadania",
+    and marks it done. Rules: crm.users.services.tasks."""
+
+    class Status(models.TextChoices):
+        OPEN = "open", _("To do")
+        DONE = "done", _("Done")
+
+    title = models.CharField(max_length=200, verbose_name=_("What to do"))
+    description = models.TextField(blank=True, verbose_name=_("Details"))
+    assigned_to = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="tasks", verbose_name=_("For whom"),
+    )
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, related_name="tasks_given", editable=False,
+        verbose_name=_("Given by"),
+    )
+    due_date = models.DateField(null=True, blank=True, verbose_name=_("Due date"))
+    request = models.ForeignKey(
+        "zetom.RequestMain", on_delete=models.SET_NULL, null=True, blank=True, related_name="tasks",
+        verbose_name=_("Request"),
+    )
+    status = models.CharField(
+        max_length=10, choices=Status.choices, default=Status.OPEN, editable=False, verbose_name=_("Status"),
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created"))
+    done_at = models.DateTimeField(null=True, blank=True, editable=False, verbose_name=_("Done at"))
+
+    class Meta:
+        ordering = ("status", models.F("due_date").asc(nulls_last=True), "-created_at")
+        verbose_name = _("Task")
+        verbose_name_plural = _("Tasks")
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def is_overdue(self):
+        from django.utils import timezone
+
+        return self.status == self.Status.OPEN and self.due_date is not None and self.due_date < timezone.localdate()

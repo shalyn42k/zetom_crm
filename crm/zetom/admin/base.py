@@ -201,6 +201,10 @@ class BaseRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
         notify = form.cleaned_data["notify"] if form.cleaned_data["kind"] == StepNote.Kind.REMINDER else ""
         if notify and notify not in reminder_targets.allowed_notify(request.user):
             return HttpResponseForbidden(_("You don't have permission for this action."))
+        # claude — item 12: colleagues only from the author's step of the ladder or below
+        from crm.users.services.hierarchy import can_see_user
+        if any(not can_see_user(request.user, u) for u in form.cleaned_data["notify_users"]):
+            return HttpResponseForbidden(_("You don't have permission for this action."))
         client_email = form.cleaned_data["client_email"] or ""
         # claude — known addresses are only suggestions; StepNoteCreateForm's
         # EmailField already rejects anything that isn't a valid address.

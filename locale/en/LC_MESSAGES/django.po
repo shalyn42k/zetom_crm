@@ -5392,3 +5392,157 @@ msgstr ""
 #: templates/unfold/helpers/userlinks.html:30
 msgid "Your profile"
 msgstr ""
+
+#: templates/admin/index.html
+msgid "Open this day in the activity calendar"
+msgstr ""
+
+#: crm/zetom/admin/filters.py
+msgid "Unassigned"
+msgstr ""
+
+#: crm/users
+msgid "Level"
+msgstr ""
+
+#: crm/users
+msgid "Higher sees lower. Administrator 100, department head 50, specialist 10."
+msgstr ""
+
+#: crm/users
+msgid "All requests"
+msgstr ""
+
+#: crm/users
+msgid "Requests of own departments and assigned to them"
+msgstr ""
+
+#: crm/users
+msgid "Requests of headed departments and assigned to them"
+msgstr ""
+
+#: crm/users
+msgid "Only requests assigned to them"
+msgstr ""
+
+#: crm/users
+msgid "Visible requests"
+msgstr ""
+
+#: crm/users
+msgid "Built-in"
+msgstr ""
+
+#: crm/users
+msgid "Create and edit roles"
+msgstr ""
+
+#: crm/users
+#, python-format
+msgid "The role must be below your own level (%(level)s)."
+msgstr ""
+
+#: crm/users
+#, python-format
+msgid "You can't give permissions you don't have yourself: %(names)s"
+msgstr ""
+
+#: crm/users
+msgid "Built-in role: it can't be changed here. Create your own role instead."
+msgstr ""
+
+#: crm/users (tasks)
+msgid "What to do"
+msgstr ""
+
+#: crm/users (tasks)
+msgid "For whom"
+msgstr ""
+
+#: crm/users (tasks)
+msgid "Given by"
+msgstr ""
+
+#: crm/users (tasks)
+msgid "Due date"
+msgstr ""
+
+#: crm/users (tasks)
+msgid "To do"
+msgstr ""
+
+#: crm/users (tasks)
+msgid "Task"
+msgstr ""
+
+#: crm/users (tasks)
+msgid "Tasks"
+msgstr ""
+
+#: crm/users (tasks)
+msgid "Give tasks to employees"
+msgstr ""
+
+#: crm/users (tasks)
+#, python-format
+msgid "New task: %(task_label)s"
+msgstr ""
+
+#: crm/users (tasks)
+#, python-format
+msgid "%(actor_name)s gave you a task."
+msgstr ""
+
+#: crm/users (tasks)
+msgid "Task marked as done."
+msgstr ""
+
+#: crm/users (tasks)
+msgid "Task reopened."
+msgstr ""
+
+#: crm/users (tasks)
+msgid "Reopen"
+msgstr ""
+
+#: crm/users (tasks)
+msgid "My tasks"
+msgstr ""
+
+#: crm/users (tasks)
+msgid "Give a task"
+msgstr ""
+
+#: crm/users (tasks)
+msgid "All tasks"
+msgstr ""
+
+#: crm/users (tasks)
+msgid "Due"
+msgstr ""
+
+#: crm/users (tasks)
+msgid "No open tasks."
+msgstr ""
+
+#: crm/users (tasks)
+msgid "Tasks due"
+msgstr ""
+
+#: crm/users (tasks)
+msgid "You can't give a task to this person."
+msgstr ""
+
+#: templates/admin/activity_calendar.html
+msgid "task"
+msgid_plural "tasks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crm/zetom/admin/department.py
+msgid "People"
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+msgid "This document was just sent. Wait a moment before sending it again."
+msgstr ""

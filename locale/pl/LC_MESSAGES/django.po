@@ -2400,15 +2400,15 @@ msgstr "Przypisuj role i indywidualne uprawnienia użytkownikom"
 
 #: crm/users/signals.py:43
 msgid "View requests"
-msgstr "Przeglądaj zlecenia"
+msgstr "Przeglądaj zgłoszenia"
 
 #: crm/users/signals.py:44
 msgid "Edit requests"
-msgstr "Edytuj zlecenia"
+msgstr "Edytuj zgłoszenia"
 
 #: crm/users/signals.py:45
 msgid "Delete requests"
-msgstr "Usuń zlecenia"
+msgstr "Usuń zgłoszenia"
 
 #: crm/users/signals.py:46
 msgid "View logs"
@@ -2416,7 +2416,7 @@ msgstr "Przeglądaj logi"
 
 #: crm/users/signals.py:47
 msgid "Change request status"
-msgstr "Zmieniaj status zlecenia"
+msgstr "Zmieniaj status zgłoszenia"
 
 #: crm/users/signals.py:48
 msgid "Send document emails (oferta/zlecenie/wniosek)"
@@ -2424,7 +2424,7 @@ msgstr "Wysyłaj e-maile z dokumentami (oferta/zlecenie/wniosek)"
 
 #: crm/users/signals.py:49
 msgid "Assign/unassign users to requests"
-msgstr "Przypisuj/odpisuj użytkowników do zleceń"
+msgstr "Przypisuj/odpisuj użytkowników do zgłoszeń"
 
 #: crm/users/signals.py:50
 msgid "Grant/revoke department head"
@@ -2440,7 +2440,7 @@ msgstr "Rozwiąż weryfikację (zatwierdź/odrzuć)"
 
 #: crm/users/signals.py:56
 msgid "Set/unset owner on a request"
-msgstr "Ustaw/usuń właściciela zlecenia"
+msgstr "Ustaw/usuń właściciela zgłoszenia"
 
 #: crm/users/signals.py:58
 msgid "Open the in-app notifications inbox"
@@ -5548,3 +5548,159 @@ msgstr "Ciemny"
 #: templates/unfold/helpers/userlinks.html:30
 msgid "Your profile"
 msgstr "Profil użytkownika"
+
+#: templates/admin/index.html
+msgid "Open this day in the activity calendar"
+msgstr "Otwórz ten dzień w kalendarzu aktywności"
+
+#: crm/zetom/admin/filters.py
+msgid "Unassigned"
+msgstr "Nieprzypisane"
+
+#: crm/users
+msgid "Level"
+msgstr "Poziom"
+
+#: crm/users
+msgid "Higher sees lower. Administrator 100, department head 50, specialist 10."
+msgstr "Wyższy widzi niższych. Administrator 100, kierownik działu 50, specjalista 10."
+
+#: crm/users
+msgid "All requests"
+msgstr "Wszystkie zgłoszenia"
+
+#: crm/users
+msgid "Requests of own departments and assigned to them"
+msgstr "Zgłoszenia swoich działów i przypisane do nich"
+
+#: crm/users
+msgid "Requests of headed departments and assigned to them"
+msgstr "Zgłoszenia kierowanych działów i przypisane do nich"
+
+#: crm/users
+msgid "Only requests assigned to them"
+msgstr "Tylko zgłoszenia przypisane do nich"
+
+#: crm/users
+msgid "Visible requests"
+msgstr "Widoczne zgłoszenia"
+
+#: crm/users
+msgid "Built-in"
+msgstr "Wbudowana"
+
+#: crm/users
+msgid "Create and edit roles"
+msgstr "Tworzenie i edycja ról"
+
+#: crm/users
+#, python-format
+msgid "The role must be below your own level (%(level)s)."
+msgstr "Rola musi być poniżej Twojego poziomu (%(level)s)."
+
+#: crm/users
+#, python-format
+msgid "You can't give permissions you don't have yourself: %(names)s"
+msgstr "Nie można nadać uprawnień, których samemu się nie ma: %(names)s"
+
+#: crm/users
+msgid "Built-in role: it can't be changed here. Create your own role instead."
+msgstr "Rola wbudowana: nie można jej tu zmienić. Utwórz własną rolę."
+
+#: crm/users (tasks)
+msgid "What to do"
+msgstr "Co zrobić"
+
+#: crm/users (tasks)
+msgid "For whom"
+msgstr "Dla kogo"
+
+#: crm/users (tasks)
+msgid "Given by"
+msgstr "Zlecił(a)"
+
+#: crm/users (tasks)
+msgid "Due date"
+msgstr "Termin"
+
+#: crm/users (tasks)
+msgid "To do"
+msgstr "Do zrobienia"
+
+#: crm/users (tasks)
+msgid "Task"
+msgstr "Zadanie"
+
+#: crm/users (tasks)
+msgid "Tasks"
+msgstr "Zadania"
+
+#: crm/users (tasks)
+msgid "Give tasks to employees"
+msgstr "Zlecanie zadań pracownikom"
+
+#: crm/users (tasks)
+#, python-format
+msgid "New task: %(task_label)s"
+msgstr "Nowe zadanie: %(task_label)s"
+
+#: crm/users (tasks)
+#, python-format
+msgid "%(actor_name)s gave you a task."
+msgstr "%(actor_name)s zlecił(a) Ci zadanie."
+
+#: crm/users (tasks)
+msgid "Task marked as done."
+msgstr "Zadanie oznaczone jako zrobione."
+
+#: crm/users (tasks)
+msgid "Task reopened."
+msgstr "Zadanie ponownie otwarte."
+
+#: crm/users (tasks)
+msgid "Reopen"
+msgstr "Otwórz ponownie"
+
+#: crm/users (tasks)
+msgid "My tasks"
+msgstr "Moje zadania"
+
+#: crm/users (tasks)
+msgid "Give a task"
+msgstr "Zleć zadanie"
+
+#: crm/users (tasks)
+msgid "All tasks"
+msgstr "Wszystkie zadania"
+
+#: crm/users (tasks)
+msgid "Due"
+msgstr "Termin"
+
+#: crm/users (tasks)
+msgid "No open tasks."
+msgstr "Brak otwartych zadań."
+
+#: crm/users (tasks)
+msgid "Tasks due"
+msgstr "Terminy zadań"
+
+#: crm/users (tasks)
+msgid "You can't give a task to this person."
+msgstr "Nie możesz zlecić zadania tej osobie."
+
+#: templates/admin/activity_calendar.html
+msgid "task"
+msgid_plural "tasks"
+msgstr[0] "zadanie"
+msgstr[1] "zadania"
+msgstr[2] "zadań"
+msgstr[3] "zadania"
+
+#: crm/zetom/admin/department.py
+msgid "People"
+msgstr "Osoby"
+
+#: crm/zetom/admin/document_window.py
+msgid "This document was just sent. Wait a moment before sending it again."
+msgstr "Ten dokument został przed chwilą wysłany. Odczekaj chwilę przed ponownym wysłaniem."

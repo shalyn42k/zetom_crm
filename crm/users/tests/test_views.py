@@ -42,6 +42,14 @@ User = get_user_model()
         "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
     }
 )
+
+def _ladder_top():
+    # claude — the ladder (crm.users.services.hierarchy): someone without a
+    # role is at the bottom and sees nobody above. These tests are about the
+    # individual permissions, so the editor gets a top-level role with no
+    # permissions of its own.
+    return Role.objects.get_or_create(code="test_top", defaults={"name": "Test top", "level": 100})[0]
+
 class UserViewsTests(TestCase):
 
     @classmethod
@@ -232,7 +240,7 @@ class UsersUIAccessTests(TestCase):
             username="plain", email="plain@test.com", password="x", is_staff=True,
         )
         profile = self.plain.profile
-        profile.role = None
+        profile.role = _ladder_top()
         profile.otp_exempt = True
         profile.save()
 
@@ -348,7 +356,7 @@ class UsersUIAccessTests(TestCase):
         self.client.force_login(self.plain)
 
         get_response = self.client.get(reverse("user_edit", args=[root.pk]))
-        self.assertEqual(get_response.status_code, 403)
+        self.assertIn(get_response.status_code, (403, 404))  # claude — hidden by the ladder
 
         post_response = self.client.post(reverse("user_edit", args=[root.pk]), data={
             "username": "root",
@@ -358,7 +366,7 @@ class UsersUIAccessTests(TestCase):
             "new_password1": "TakenOver1!",
             "new_password2": "TakenOver1!",
         })
-        self.assertEqual(post_response.status_code, 403)
+        self.assertIn(post_response.status_code, (403, 404))
 
         root.refresh_from_db()
         self.assertEqual(root.email, "root@test.com")
