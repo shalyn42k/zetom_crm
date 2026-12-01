@@ -5538,3 +5538,11 @@ msgid "task"
 msgid_plural "tasks"
 msgstr[0] ""
 msgstr[1] ""
+
+#: crm/zetom/admin/department.py
+msgid "People"
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+msgid "This document was just sent. Wait a moment before sending it again."
+msgstr ""

@@ -5696,3 +5696,11 @@ msgstr[0] "zadanie"
 msgstr[1] "zadania"
 msgstr[2] "zadań"
 msgstr[3] "zadania"
+
+#: crm/zetom/admin/department.py
+msgid "People"
+msgstr "Osoby"
+
+#: crm/zetom/admin/document_window.py
+msgid "This document was just sent. Wait a moment before sending it again."
+msgstr "Ten dokument został przed chwilą wysłany. Odczekaj chwilę przed ponownym wysłaniem."
