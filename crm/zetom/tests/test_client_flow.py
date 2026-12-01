@@ -215,3 +215,17 @@ class DocumentSourceAndSendTests(TestCase):
         html = self.client.get(self.url).content.decode()
         self.assertIn('list="de-send-emails"', html)
         self.assertIn('<option value="jan@acme.pl">', html)
+
+    # claude — a second click on "Send" (or a double submit) mails the client once
+    def test_double_send_mails_once(self):
+        url = reverse("admin:zetom_oferta_send_to_client", args=[self.oferta.pk])
+        data = {"to": "jan@acme.pl", "subject": "Oferta", "message": "x"}
+        self.client.post(url, data)
+        self.client.post(url, data)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(RequestAttachment.objects.filter(file__contains="wyslane").count(), 1)
+
+    def test_send_button_locks_after_click(self):
+        html = self.client.get(self.url).content.decode()
+        self.assertIn("data-de-send-submit", html)
+        self.assertIn("b.disabled = true", html)
