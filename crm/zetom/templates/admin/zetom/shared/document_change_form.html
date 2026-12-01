@@ -185,7 +185,9 @@ old per-model templates did.
   <div class="cc-stage de-source" style="padding:0">
     <div class="overlay" data-de-send-overlay hidden role="dialog" aria-modal="true" aria-labelledby="de-send-title"
          onclick="if (event.target === this) this.hidden = true">
-      <form class="modal" method="post" action="{{ doc_window.send_url }}">
+      {% comment %}claude — one click sends once: the button locks until the page reloads{% endcomment %}
+      <form class="modal" method="post" action="{{ doc_window.send_url }}"
+            onsubmit="const b = this.querySelector('[data-de-send-submit]'); if (b.disabled) return false; b.disabled = true; b.textContent = '{% trans "Sending…" %}';">
         {% csrf_token %}
         <div class="modal-h">
           <h3 id="de-send-title">{% trans "Send to client" %}</h3>
@@ -213,7 +215,7 @@ old per-model templates did.
         </div>
         <div class="modal-f">
           <button type="button" class="btn" onclick="this.closest('[data-de-send-overlay]').hidden = true">{% trans "Cancel" %}</button>
-          <button type="submit" class="btn primary">{% trans "Send" %}</button>
+          <button type="submit" class="btn primary" data-de-send-submit>{% trans "Send" %}</button>
         </div>
       </form>
     </div>
