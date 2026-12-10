@@ -224,7 +224,7 @@ class DocumentWindowMixin:
                 self.client_changes = [f for f in CLIENT_FIELDS if f in self.changed_data]
                 if self.client_changes and not (self.data.get("source_channel") or "").strip():
                     raise forms.ValidationError(
-                        _("Client data changed — say where the new data came from (contact log)."),
+                        _("Client data changed. Say where the new data came from (contact log)."),
                         code="source_required",
                     )
                 return cleaned
@@ -421,7 +421,7 @@ class DocumentWindowMixin:
             actor=request.user,
         )
         if not any(r.status == "SENT" for r in records):
-            messages.error(request, _("The email could not be sent — see the email log."))
+            messages.error(request, _("The email could not be sent. See the email log."))
             return redirect(self._change_url(obj))
 
         # status: sent to the client, waiting for an answer (the FSM only

@@ -179,7 +179,7 @@ def _banner_state(rn: RequestNull, candidates) -> dict:
     if not required_ok:
         return {
             "kind": "warn",
-            "title": _("Required fields missing — review before approving"),
+            "title": _("Required fields missing. Review before approving"),
             "sub": _("Approve is disabled until the snapshot has all required fields."),
         }
     if not candidates:
@@ -197,7 +197,7 @@ def _banner_state(rn: RequestNull, candidates) -> dict:
     return {
         "kind": "warn",
         "title": _("%(n)d possible duplicates · pick the closest match") % {"n": len(candidates)},
-        "sub": _("Several candidates match — review the badges before linking."),
+        "sub": _("Several candidates match. Review the badges before linking."),
     }
 
 
@@ -516,7 +516,7 @@ class ValidationWindowMixin:
 
         context = {
             **self.admin_site.each_context(request),
-            "title": _("Validation Window — RequestNull #%(id)d") % {"id": rn.pk},
+            "title": _("Validation Window: RequestNull #%(id)d") % {"id": rn.pk},
             "request_null": rn,
             "snapshot": snapshot,
             "banner": banner,

@@ -335,7 +335,7 @@
           open();
         })
         .catch(function () {
-          alert(t("tNetworkError", "Network error — could not check for duplicates. Check connection and try again."));
+          alert(t("tNetworkError", "Network error: could not check for duplicates. Check connection and try again."));
         });
     });
   });

@@ -24,7 +24,7 @@
     {% else %}
         <p class="mb-2">{% blocktrans with username=user.username %}Deactivate user <strong>{{ username }}</strong>?{% endblocktrans %}</p>
         <p class="mb-6 text-sm text-gray-400">
-            {% trans "They will be signed out immediately and will no longer be able to log in. Their role, departments and history are kept — you can reactivate them at any time." %}
+            {% trans "They will be signed out immediately and will no longer be able to log in. Their role, departments and history are kept. You can reactivate them at any time." %}
         </p>
 
         <form method="post" class="flex gap-4">

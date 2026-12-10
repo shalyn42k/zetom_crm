@@ -114,7 +114,7 @@ selection is deferred and written only on Approve.
               <div class="vsum-txt">
                 <div class="t"><svg class="i i-md" style="color:var(--amber)"><use href="#i-target"/></svg> {% trans "Duplicates" %}</div>
                 <div class="s">
-                  {% if request_dupes %}<span class="cnt">{{ request_dupes|length }}</span> {% trans "possible duplicates — review before approving." %}
+                  {% if request_dupes %}<span class="cnt">{{ request_dupes|length }}</span> {% trans "possible duplicates. Review before approving." %}
                   {% else %}{% trans "No duplicate requests found." %}{% endif %}
                 </div>
               </div>
@@ -201,7 +201,7 @@ selection is deferred and written only on Approve.
       <div class="modal-h dup">
         <span class="mh-ico"><svg class="i i-lg"><use href="#i-target"/></svg></span>
         <div>
-          <h2 id="vwDupTitle">{% blocktrans count n=request_dupes|length %}Duplicate review — {{ n }} found{% plural %}Duplicate review — {{ n }} found{% endblocktrans %}</h2>
+          <h2 id="vwDupTitle">{% blocktrans count n=request_dupes|length %}Duplicate review: {{ n }} found{% plural %}Duplicate review: {{ n }} found{% endblocktrans %}</h2>
           <div class="mh-sub">{% trans "Pull / push / delete actions submit immediately." %}</div>
         </div>
         <button type="button" class="mh-close" onclick="vwClose('vwModalDup')" aria-label="{% trans 'Close' %}"><svg class="i i-md"><use href="#i-x"/></svg></button>
@@ -243,7 +243,7 @@ selection is deferred and written only on Approve.
             </div>
           </div>
         {% empty %}
-          <div class="vw-no-dupes"><span class="vhint ok"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg> {% trans "No duplicate requests found — safe to approve." %}</span></div>
+          <div class="vw-no-dupes"><span class="vhint ok"><svg viewBox="0 0 24 24"><use href="#i-check"/></svg> {% trans "No duplicate requests found. Safe to approve." %}</span></div>
         {% endfor %}
       </div>
       <div class="modal-foot">
@@ -262,7 +262,7 @@ selection is deferred and written only on Approve.
       <div class="modal-h client">
         <span class="mh-ico"><svg class="i i-lg"><use href="#i-users"/></svg></span>
         <div>
-          <h2 id="vwCliTitle">{% blocktrans count n=candidates|length %}Link to client — {{ n }} candidate{% plural %}Link to client — {{ n }} candidates{% endblocktrans %}</h2>
+          <h2 id="vwCliTitle">{% blocktrans count n=candidates|length %}Link to client: {{ n }} candidate{% plural %}Link to client: {{ n }} candidates{% endblocktrans %}</h2>
           <div class="mh-sub">{% trans "Multi-select. Selection is saved only when you Approve." %}</div>
         </div>
         <button type="button" class="mh-close" onclick="vwClose('vwModalClient')" aria-label="{% trans 'Close' %}"><svg class="i i-md"><use href="#i-x"/></svg></button>
@@ -314,7 +314,7 @@ selection is deferred and written only on Approve.
         </label>
 
         <div style="font-size:0.75rem;color:var(--vw-text-3);padding:2px 2px 0;line-height:1.5">
-          <strong style="color:var(--vw-text-2)">{% trans "Leave unlinked:" %}</strong> {% trans "select nothing and don't create — the RequestMain is created without a client." %}
+          <strong style="color:var(--vw-text-2)">{% trans "Leave unlinked:" %}</strong> {% trans "select nothing and don't create. The RequestMain is created without a client." %}
         </div>
       </div>
       <div class="modal-foot">

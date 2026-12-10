@@ -53,7 +53,7 @@ when the field is blank.
     {% else %}
       <p>{% trans "We submit the application with the following content:" %}</p>
     {% endif %}
-    <div class="de-paper__text" data-de-field="notes" data-de-empty="{% trans 'Content of the document — fill in the field on the left.' %}">{{ doc.notes|default:"" }}</div>
+    <div class="de-paper__text" data-de-field="notes" data-de-empty="{% trans 'Content of the document. Fill in the field on the left.' %}">{{ doc.notes|default:"" }}</div>
   </section>
 
   {% if kind == "Oferta" or kind == "Zlecenie" %}

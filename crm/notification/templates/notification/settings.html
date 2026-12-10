@@ -22,7 +22,7 @@ NotificationPreference fields listed in services/preferences.py.
 
   <form method="post" class="ns-card">
     {% csrf_token %}
-    <p class="ns-hint">{% trans "Choose what reaches you. Review requests always arrive — they need your decision." %}</p>
+    <p class="ns-hint">{% trans "Choose what reaches you. Review requests always arrive because they need your decision." %}</p>
     {% include "notification/_preference_switches.html" with prefix="" %}
     <div class="ns-actions">
       <button type="submit" class="ns-btn ns-btn--primary">{% trans "Save" %}</button>

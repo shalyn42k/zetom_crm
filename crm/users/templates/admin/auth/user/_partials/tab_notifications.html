@@ -10,7 +10,7 @@
 <div class="up-card" aria-labelledby="up-notif-heading">
   <h2 id="up-notif-heading" class="up-card__title">{% trans "Notification preferences" %}</h2>
   <p class="up-callout">
-    {% trans "Choose what reaches this user. Review requests always arrive — they need a decision." %}
+    {% trans "Choose what reaches this user. Review requests always arrive because they need a decision." %}
   </p>
   {% if can_edit_notif %}
     {% include "notification/_preference_switches.html" with groups=notif_groups prefix="notif_" %}

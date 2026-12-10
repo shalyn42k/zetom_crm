@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-27 00:18+0100\n"
+"POT-Creation-Date: 2026-12-10 15:57+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -49,7 +49,7 @@ msgid "Notification settings"
 msgstr "Ustawienia powiadomień"
 
 #: config/unfold_config.py:137 config/unfold_config.py:141
-#: templates/admin/index.html:1293
+#: templates/admin/index.html:1288
 msgid "Inbox"
 msgstr "Skrzynka"
 
@@ -60,27 +60,27 @@ msgstr "Zgłoszenia"
 
 #: config/unfold_config.py:154
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html:106
-#: templates/admin/index.html:1299
+#: templates/admin/index.html:1294
 msgid "Validation"
 msgstr "Walidacja"
 
 #: config/unfold_config.py:162 crm/zetom/models.py:212 crm/zetom/models.py:213
-#: templates/admin/index.html:1306
+#: templates/admin/index.html:1301
 msgid "Information"
 msgstr "Informacje"
 
 #: config/unfold_config.py:170 crm/clients/admin.py:254 crm/zetom/models.py:280
-#: templates/admin/index.html:1307
+#: templates/admin/index.html:1302
 msgid "Offers"
 msgstr "Oferty"
 
 #: config/unfold_config.py:178 crm/clients/admin.py:259 crm/zetom/models.py:357
-#: templates/admin/index.html:1308
+#: templates/admin/index.html:1303
 msgid "Orders"
 msgstr "Zlecenia"
 
 #: config/unfold_config.py:186 crm/clients/admin.py:264 crm/zetom/models.py:386
-#: templates/admin/index.html:1309
+#: templates/admin/index.html:1304
 msgid "Applications"
 msgstr "Wnioski"
 
@@ -101,7 +101,7 @@ msgstr "Kosz"
 #: crm/users/admin/user.py:47
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html:40
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html:127
-#: templates/admin/index.html:1317
+#: templates/admin/index.html:1312
 msgid "Clients"
 msgstr "Klienci"
 
@@ -297,8 +297,8 @@ msgid "Company Detail"
 msgstr "Szczegóły firmy"
 
 #: crm/clients/fields.py:37
-msgid "Szukaj klienta — nazwisko, firma lub NIP…"
-msgstr "Szukaj klienta — nazwisko, firma lub NIP…"
+msgid "Szukaj klienta: nazwisko, firma lub NIP…"
+msgstr "Szukaj klienta: nazwisko, firma lub NIP…"
 
 #: crm/clients/fields.py:39
 msgid "No matching clients"
@@ -454,7 +454,7 @@ msgstr "Uwagi"
 msgid "Company"
 msgstr "Firma"
 
-#: crm/clients/models.py:94 templates/admin/index.html:1319
+#: crm/clients/models.py:94 templates/admin/index.html:1314
 msgid "Companies"
 msgstr "Firmy"
 
@@ -819,8 +819,8 @@ msgstr "Formularz nie został zapisany. Zamknąć mimo to?"
 #: crm/clients/templates/admin/clients/client/person_card.html:511
 #: crm/clients/templates/admin/clients/company/company_card.html:492
 #: crm/clients/templates/admin/clients/company/company_card.html:606
-msgid "Błąd sieci — spróbuj ponownie."
-msgstr "Błąd sieci — spróbuj ponownie."
+msgid "Błąd sieci. Spróbuj ponownie."
+msgstr "Błąd sieci. Spróbuj ponownie."
 
 #: crm/clients/templates/admin/clients/client/klienci_list.html:343
 #: crm/clients/templates/admin/clients/client/person_card.html:385
@@ -1065,8 +1065,8 @@ msgid "Imię, nazwisko, e-mail lub telefon…"
 msgstr "Imię, nazwisko, e-mail lub telefon…"
 
 #: crm/clients/templates/admin/clients/company/company_card.html:271
-msgid "Nie znaleziono — dodaj jako nową osobę."
-msgstr "Nie znaleziono — dodaj jako nową osobę."
+msgid "Nie znaleziono. Dodaj jako nową osobę."
+msgstr "Nie znaleziono. Dodaj jako nową osobę."
 
 #: crm/clients/templates/admin/clients/company/company_card.html:279
 msgid "np. Marek"
@@ -1317,7 +1317,7 @@ msgstr "Przypisanie"
 
 #: crm/notification/models.py:19 crm/zetom/models.py:559
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html:80
-#: templates/admin/index.html:1391
+#: templates/admin/index.html:1386
 msgid "Reminder"
 msgstr "Przypomnienie"
 
@@ -1558,14 +1558,12 @@ msgstr "Nieobsłużone zgłoszenie: %(request_label)s"
 #: crm/notification/templates/notification/inapp/staff/stale_request.txt:9
 #, python-format
 msgid ""
-"Open since %(created_at)s (%(days_open)s days) — no one has picked it up yet."
-msgstr ""
-"Otwarte od %(created_at)s (%(days_open)s dni) — nikt jeszcze się tym nie "
-"zajął."
+"Open since %(created_at)s (%(days_open)s days). No one has picked it up yet."
+msgstr "Otwarte od %(created_at)s (%(days_open)s dni). Nikt jeszcze się tym nie zajął."
 
 #: crm/notification/templates/notification/inbox.html:4
 #: crm/notification/templates/notification/settings.html:9
-#: templates/admin/index.html:1260
+#: templates/admin/index.html:1255
 msgid "Django site admin"
 msgstr "Panel administracyjny"
 
@@ -1587,7 +1585,7 @@ msgid "Filter"
 msgstr "Filtr"
 
 #: crm/notification/templates/notification/inbox.html:223
-#: templates/admin/index.html:1355
+#: templates/admin/index.html:1350
 msgid "All"
 msgstr "Wszystkie"
 
@@ -1803,8 +1801,8 @@ msgstr "system"
 
 #: crm/notification/templates/notification/mail/staff/followup_due.txt:3
 #, python-format
-msgid "Reminder: contact the client — %(target_label)s"
-msgstr "Przypomnienie: kontakt z klientem — %(target_label)s"
+msgid "Reminder to contact the client: %(target_label)s"
+msgstr "Przypomnienie o kontakcie z klientem: %(target_label)s"
 
 #: crm/notification/templates/notification/mail/staff/request_new.txt:8
 msgid "New request from the site"
@@ -1899,11 +1897,9 @@ msgstr "Wróć do powiadomień"
 
 #: crm/notification/templates/notification/settings.html:25
 msgid ""
-"Choose what reaches you. Review requests always arrive — they need your "
-"decision."
-msgstr ""
-"Wybierz, co ma do Ciebie docierać. Prośby o weryfikację przychodzą zawsze — "
-"wymagają Twojej decyzji."
+"Choose what reaches you. Review requests always arrive because they need "
+"your decision."
+msgstr "Wybierz, co ma do Ciebie docierać. Prośby o weryfikację przychodzą zawsze, bo wymagają Twojej decyzji."
 
 #: crm/notification/templates/notification/settings.html:28
 #: crm/users/templates/users/user_form.html:27
@@ -1940,7 +1936,7 @@ msgstr "Starsze"
 msgid "Not your notification."
 msgstr "To nie jest Twoje powiadomienie."
 
-#: crm/notification/views_messages.py:27 templates/admin/index.html:1357
+#: crm/notification/views_messages.py:27 templates/admin/index.html:1352
 msgid "Reminders"
 msgstr "Przypomnienia"
 
@@ -2003,7 +1999,7 @@ msgstr "Nieaktywne"
 
 #: crm/status_manager/services/statuses.py:18
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html:56
-#: templates/admin/index.html:1478
+#: templates/admin/index.html:1473
 msgid "Deleted"
 msgstr "Usunięte"
 
@@ -2649,11 +2645,9 @@ msgstr "Dodaj dział po lewej stronie, aby zobaczyć współpracowników."
 
 #: crm/users/templates/admin/auth/user/_partials/tab_notifications.html:13
 msgid ""
-"Choose what reaches this user. Review requests always arrive — they need a "
-"decision."
-msgstr ""
-"Wybierz, co ma docierać do tego użytkownika. Prośby o weryfikację przychodzą "
-"zawsze — wymagają decyzji."
+"Choose what reaches this user. Review requests always arrive because they "
+"need a decision."
+msgstr "Wybierz, co ma docierać do tego użytkownika. Prośby o weryfikację przychodzą zawsze, bo wymagają decyzji."
 
 #: crm/users/templates/admin/auth/user/_partials/tab_notifications.html:20
 msgid "Save notification settings"
@@ -2753,12 +2747,9 @@ msgstr "Bezpieczeństwo"
 #: crm/users/templates/admin/auth/user/_partials/tab_security.html:19
 msgid ""
 "This account is deactivated: the user cannot log in. Use “Reactivate user” "
-"at the bottom of the page to restore access — role and departments are still "
+"at the bottom of the page to restore access. Role and departments are still "
 "in place, only 2FA has to be set up again."
-msgstr ""
-"To konto jest dezaktywowane: użytkownik nie może się zalogować. Użyj "
-"„Przywróć użytkownika” na dole strony, aby oddać dostęp — rola i działy "
-"pozostają bez zmian, trzeba tylko ponownie skonfigurować 2FA."
+msgstr "To konto jest dezaktywowane: użytkownik nie może się zalogować. Użyj „Przywróć użytkownika” na dole strony, aby oddać dostęp. Rola i działy pozostają bez zmian, trzeba tylko ponownie skonfigurować 2FA."
 
 #: crm/users/templates/admin/auth/user/_partials/tab_security.html:40
 msgid "Two-factor authentication:"
@@ -2800,23 +2791,16 @@ msgstr "Ta operacja trwale niszczy ślad audytowy tego użytkownika."
 msgid ""
 "Their Activity Log entries and in-app notifications are deleted along with "
 "the account and cannot be restored. If you only need to revoke access, "
-"cancel and use “Deactivate” instead — that keeps the history and can be "
+"cancel and use “Deactivate” instead. That keeps the history and can be "
 "undone."
-msgstr ""
-"Wpisy w Dzienniku aktywności oraz powiadomienia w aplikacji zostaną usunięte "
-"razem z kontem i nie da się ich przywrócić. Jeśli chcesz tylko odebrać "
-"dostęp, anuluj i użyj „Dezaktywuj” — historia zostanie zachowana, a operację "
-"można cofnąć."
+msgstr "Wpisy w Dzienniku aktywności oraz powiadomienia w aplikacji zostaną usunięte razem z kontem i nie da się ich przywrócić. Jeśli chcesz tylko odebrać dostęp, anuluj i użyj „Dezaktywuj”. Historia zostanie zachowana, a operację można cofnąć."
 
 #: crm/users/templates/admin/auth/user/submit_line.html:34
 msgid ""
 "Deactivate this user? They will be signed out everywhere immediately and "
-"will not be able to log in. Role, departments and history are kept — you can "
+"will not be able to log in. Role, departments and history are kept. You can "
 "reactivate them at any time."
-msgstr ""
-"Dezaktywować tego użytkownika? Zostanie natychmiast wylogowany wszędzie i "
-"nie będzie mógł się zalogować. Rola, działy i historia zostają zachowane — w "
-"każdej chwili możesz przywrócić mu dostęp."
+msgstr "Dezaktywować tego użytkownika? Zostanie natychmiast wylogowany wszędzie i nie będzie mógł się zalogować. Rola, działy i historia zostają zachowane. W każdej chwili możesz przywrócić mu dostęp."
 
 #: crm/users/templates/admin/auth/user/submit_line.html:36
 #: crm/users/templates/users/user_confirm_delete.html:17
@@ -2841,19 +2825,17 @@ msgstr "Zapisz kody zapasowe"
 
 #: crm/users/templates/users/otp_backup_codes.html:16
 msgid ""
-"This is the only time these codes will be shown. Save them somewhere safe — "
-"each one works once, if you ever lose your phone."
-msgstr ""
-"Te kody zostaną pokazane tylko ten jeden raz. Zapisz je w bezpiecznym "
-"miejscu — każdy działa jednorazowo, na wypadek zgubienia telefonu."
+"This is the only time these codes will be shown. Save them somewhere safe. "
+"Each one works once, if you ever lose your phone."
+msgstr "Te kody zostaną pokazane tylko ten jeden raz. Zapisz je w bezpiecznym miejscu. Każdy działa jednorazowo, na wypadek zgubienia telefonu."
 
 #: crm/users/templates/users/otp_backup_codes.html:30
 msgid "Download as a file"
 msgstr "Pobierz jako plik"
 
 #: crm/users/templates/users/otp_backup_codes.html:36
-msgid "I've saved them — continue"
-msgstr "Zapisałem/am je — dalej"
+msgid "I've saved them, continue"
+msgstr "Zapisałem/am je, dalej"
 
 #: crm/users/templates/users/otp_setup.html:10
 msgid "Set up"
@@ -2917,12 +2899,9 @@ msgstr "Czy dezaktywować użytkownika <strong>%(username)s</strong>?"
 #: crm/users/templates/users/user_confirm_delete.html:27
 msgid ""
 "They will be signed out immediately and will no longer be able to log in. "
-"Their role, departments and history are kept — you can reactivate them at "
-"any time."
-msgstr ""
-"Użytkownik zostanie natychmiast wylogowany i nie będzie mógł się zalogować. "
-"Jego rola, działy i historia zostają zachowane — w każdej chwili możesz "
-"przywrócić mu dostęp."
+"Their role, departments and history are kept. You can reactivate them at any "
+"time."
+msgstr "Użytkownik zostanie natychmiast wylogowany i nie będzie mógł się zalogować. Jego rola, działy i historia zostają zachowane. W każdej chwili możesz przywrócić mu dostęp."
 
 #: crm/users/templates/users/user_confirm_delete.html:33
 #: crm/users/templates/users/user_list.html:51
@@ -3197,9 +3176,8 @@ msgid "Request restored to the Validation Window."
 msgstr "Zgłoszenie przywrócono do okna walidacji."
 
 #: crm/zetom/admin/document_window.py:227
-msgid "Client data changed — say where the new data came from (contact log)."
-msgstr ""
-"Zmieniono dane klienta — podaj, skąd pochodzą nowe dane (dziennik kontaktów)."
+msgid "Client data changed. Say where the new data came from (contact log)."
+msgstr "Zmieniono dane klienta. Podaj, skąd pochodzą nowe dane (dziennik kontaktów)."
 
 #: crm/zetom/admin/document_window.py:247
 #, python-format
@@ -3222,7 +3200,9 @@ msgstr "Załącznik usunięty."
 #: crm/zetom/admin/document_window.py:355
 #: crm/zetom/admin/document_window.py:403
 msgid "The PDF could not be created. Try again or contact the administrator."
-msgstr "Nie udało się utworzyć pliku PDF. Spróbuj ponownie lub skontaktuj się z administratorem."
+msgstr ""
+"Nie udało się utworzyć pliku PDF. Spróbuj ponownie lub skontaktuj się z "
+"administratorem."
 
 #: crm/zetom/admin/document_window.py:364
 #, python-format
@@ -3238,8 +3218,8 @@ msgid "Subject is required."
 msgstr "Temat jest wymagany."
 
 #: crm/zetom/admin/document_window.py:424
-msgid "The email could not be sent — see the email log."
-msgstr "Nie udało się wysłać e-maila — sprawdź dziennik e-maili."
+msgid "The email could not be sent. See the email log."
+msgstr "Nie udało się wysłać e-maila. Sprawdź dziennik e-maili."
 
 #: crm/zetom/admin/document_window.py:445
 #, python-format
@@ -3522,8 +3502,8 @@ msgid "no message provided"
 msgstr "brak wiadomości"
 
 #: crm/zetom/admin/requestnull_validate.py:182
-msgid "Required fields missing — review before approving"
-msgstr "Brakuje wymaganych pól — sprawdź przed zatwierdzeniem"
+msgid "Required fields missing. Review before approving"
+msgstr "Brakuje wymaganych pól. Sprawdź przed zatwierdzeniem"
 
 #: crm/zetom/admin/requestnull_validate.py:183
 msgid "Approve is disabled until the snapshot has all required fields."
@@ -3553,8 +3533,8 @@ msgid "%(n)d possible duplicates · pick the closest match"
 msgstr "%(n)d możliwych duplikatów · wybierz najbliższe dopasowanie"
 
 #: crm/zetom/admin/requestnull_validate.py:200
-msgid "Several candidates match — review the badges before linking."
-msgstr "Kilku kandydatów pasuje — sprawdź odznaki przed powiązaniem."
+msgid "Several candidates match. Review the badges before linking."
+msgstr "Kilku kandydatów pasuje. Sprawdź odznaki przed powiązaniem."
 
 #: crm/zetom/admin/requestnull_validate.py:303
 msgid "Cancelled as duplicate from the Validation Window."
@@ -3607,8 +3587,8 @@ msgstr "Zlecenie zatwierdzone i awansowane."
 
 #: crm/zetom/admin/requestnull_validate.py:519
 #, python-format
-msgid "Validation Window — RequestNull #%(id)d"
-msgstr "Okno walidacji — RequestNull #%(id)d"
+msgid "Validation Window: RequestNull #%(id)d"
+msgstr "Okno walidacji: RequestNull #%(id)d"
 
 #: crm/zetom/apps.py:16
 msgid "Zetom CRM"
@@ -4544,11 +4524,9 @@ msgstr "Przenieść wszystkie duplikaty do kosza / anulować je? Można to cofn�
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html:43
 msgid ""
-"Network error — could not check for duplicates. Check connection and try "
+"Network error: could not check for duplicates. Check connection and try "
 "again."
-msgstr ""
-"Błąd sieci — nie udało się sprawdzić duplikatów. Sprawdź połączenie i "
-"spróbuj ponownie."
+msgstr "Błąd sieci: nie udało się sprawdzić duplikatów. Sprawdź połączenie i spróbuj ponownie."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html:50
 msgid "Possible duplicates found"
@@ -4584,8 +4562,8 @@ msgstr ""
 "wiersz."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html:72
-msgid "No duplicates — safe to save."
-msgstr "Brak duplikatów — można bezpiecznie zapisać."
+msgid "No duplicates. Safe to save."
+msgstr "Brak duplikatów. Można bezpiecznie zapisać."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html:78
 msgid "Link to client"
@@ -4608,10 +4586,8 @@ msgid "Link nothing"
 msgstr "Nie wiąż nic"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html:90
-msgid "and the request is saved unlinked — you can attach a client later."
-msgstr ""
-"a zgłoszenie zostaje zapisane bez powiązania — klienta możesz dopisać "
-"później."
+msgid "and the request is saved unlinked. You can attach a client later."
+msgstr "a zgłoszenie zostaje zapisane bez powiązania. Klienta możesz dopisać później."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html:98
 msgid "You can change these later."
@@ -4693,7 +4669,7 @@ msgid "Field changes"
 msgstr "Zmiany pól"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html:54
-#: templates/admin/index.html:1474
+#: templates/admin/index.html:1469
 msgid "Created"
 msgstr "Utworzono"
 
@@ -4782,8 +4758,8 @@ msgid "resolve before approve"
 msgstr "rozwiąż przed zatwierdzeniem"
 
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html:117
-msgid "possible duplicates — review before approving."
-msgstr "możliwych duplikatów — sprawdź przed zatwierdzeniem."
+msgid "possible duplicates. Review before approving."
+msgstr "możliwych duplikatów. Sprawdź przed zatwierdzeniem."
 
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html:118
 msgid "No duplicate requests found."
@@ -4834,12 +4810,12 @@ msgstr "specjalista"
 
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html:206
 #, python-format
-msgid "Duplicate review — %(n)s found"
-msgid_plural "Duplicate review — %(n)s found"
-msgstr[0] "Przegląd duplikatów — znaleziono %(n)s"
-msgstr[1] "Przegląd duplikatów — znaleziono %(n)s"
-msgstr[2] "Przegląd duplikatów — znaleziono %(n)s"
-msgstr[3] "Przegląd duplikatów — znaleziono %(n)s"
+msgid "Duplicate review: %(n)s found"
+msgid_plural "Duplicate review: %(n)s found"
+msgstr[0] "Przegląd duplikatów: znaleziono %(n)s"
+msgstr[1] "Przegląd duplikatów: znaleziono %(n)s"
+msgstr[2] "Przegląd duplikatów: znaleziono %(n)s"
+msgstr[3] "Przegląd duplikatów: znaleziono %(n)s"
 
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html:207
 msgid "Pull / push / delete actions submit immediately."
@@ -4891,8 +4867,8 @@ msgid "Move this duplicate to trash / cancel it?"
 msgstr "Przenieść ten duplikat do kosza / anulować go?"
 
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html:248
-msgid "No duplicate requests found — safe to approve."
-msgstr "Nie znaleziono duplikatów zgłoszeń — można bezpiecznie zatwierdzić."
+msgid "No duplicate requests found. Safe to approve."
+msgstr "Nie znaleziono duplikatów zgłoszeń. Można bezpiecznie zatwierdzić."
 
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html:253
 msgid "Move THIS lead to trash as a duplicate? It can be restored later."
@@ -4906,12 +4882,12 @@ msgstr "Usuń TO zgłoszenie jako duplikat"
 
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html:267
 #, python-format
-msgid "Link to client — %(n)s candidate"
-msgid_plural "Link to client — %(n)s candidates"
-msgstr[0] "Powiąż z klientem — %(n)s kandydat"
-msgstr[1] "Powiąż z klientem — %(n)s kandydaci"
-msgstr[2] "Powiąż z klientem — %(n)s kandydatów"
-msgstr[3] "Powiąż z klientem — %(n)s kandydata"
+msgid "Link to client: %(n)s candidate"
+msgid_plural "Link to client: %(n)s candidates"
+msgstr[0] "Powiąż z klientem: %(n)s kandydat"
+msgstr[1] "Powiąż z klientem: %(n)s kandydaci"
+msgstr[2] "Powiąż z klientem: %(n)s kandydatów"
+msgstr[3] "Powiąż z klientem: %(n)s kandydata"
 
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html:268
 msgid "Multi-select. Selection is saved only when you Approve."
@@ -4941,11 +4917,8 @@ msgstr "Bez powiązania:"
 
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html:319
 msgid ""
-"select nothing and don't create — the RequestMain is created without a "
-"client."
-msgstr ""
-"nie wybieraj nic i nie twórz — zgłoszenie główne zostanie utworzone bez "
-"klienta."
+"select nothing and don't create. The RequestMain is created without a client."
+msgstr "nie wybieraj nic i nie twórz. Zgłoszenie główne zostanie utworzone bez klienta."
 
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html:334
 msgid "no dupes"
@@ -4995,11 +4968,9 @@ msgstr "Skąd pochodzą nowe dane klienta?"
 
 #: crm/zetom/templates/admin/zetom/shared/document_change_form.html:148
 msgid ""
-"You changed the client data on this document. Note the source — it goes to "
+"You changed the client data on this document. Note the source: it goes to "
 "the work log."
-msgstr ""
-"Zmieniono dane klienta na tym dokumencie. Podaj źródło — trafi do dziennika "
-"kontaktów."
+msgstr "Zmieniono dane klienta na tym dokumencie. Podaj źródło: trafi do dziennika kontaktów."
 
 #: crm/zetom/templates/admin/zetom/shared/document_change_form.html:161
 msgid "Who gave the data"
@@ -5013,10 +4984,8 @@ msgstr "np. Anna z księgowości"
 #: crm/zetom/templates/admin/zetom/shared/document_change_form.html:194
 msgid ""
 "The message goes with your signature, the document as an attached file. "
-"Afterwards the status is “waiting” — sent, waiting for the client."
-msgstr ""
-"Wiadomość idzie z Twoim podpisem, dokument jako załączony plik. Potem status "
-"to „oczekuje” — wysłane, czekamy na klienta."
+"Afterwards the status is “waiting”: sent, waiting for the client."
+msgstr "Wiadomość idzie z Twoim podpisem, dokument jako załączony plik. Potem status to „oczekuje”: wysłane, czekamy na klienta."
 
 #: crm/zetom/templates/admin/zetom/shared/document_change_form.html:199
 msgid "To"
@@ -5056,8 +5025,8 @@ msgid "We submit the application with the following content:"
 msgstr "składamy wniosek o następującej treści:"
 
 #: crm/zetom/templates/admin/zetom/shared/document_paper.html:56
-msgid "Content of the document — fill in the field on the left."
-msgstr "Treść dokumentu — uzupełnij pole po lewej."
+msgid "Content of the document. Fill in the field on the left."
+msgstr "Treść dokumentu. Uzupełnij pole po lewej."
 
 #: crm/zetom/templates/admin/zetom/shared/document_paper.html:63
 msgid "Offer price (net)"
@@ -5181,10 +5150,8 @@ msgstr "Treść e-maila"
 
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html:237
 msgid ""
-"Ready-made text — edit as needed. The email goes out at the reminder time."
-msgstr ""
-"Gotowy tekst — popraw w razie potrzeby. E-mail zostanie wysłany w terminie "
-"przypomnienia."
+"Ready-made text, edit as needed. The email goes out at the reminder time."
+msgstr "Gotowy tekst, popraw w razie potrzeby. E-mail zostanie wysłany w terminie przypomnienia."
 
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html:256
 msgid "Scheduled"
@@ -5282,7 +5249,7 @@ msgstr ""
 msgid "Back to dashboard"
 msgstr "Powrót do pulpitu"
 
-#: templates/admin/activity_calendar.html:15 templates/admin/index.html:1342
+#: templates/admin/activity_calendar.html:15 templates/admin/index.html:1337
 msgid "My work"
 msgstr "Moja praca"
 
@@ -5417,115 +5384,115 @@ msgstr "Filtry"
 msgid "Expand row"
 msgstr "Rozwiń wiersz"
 
-#: templates/admin/index.html:1282
+#: templates/admin/index.html:1277
 msgid "Signed in as"
 msgstr "Zalogowano jako"
 
-#: templates/admin/index.html:1285
+#: templates/admin/index.html:1280
 msgid "No department"
 msgstr "Brak działu"
 
-#: templates/admin/index.html:1295
+#: templates/admin/index.html:1290
 msgid "Needs your attention"
 msgstr "Wymaga Twojej uwagi"
 
-#: templates/admin/index.html:1301
+#: templates/admin/index.html:1296
 msgid "New requests to check"
 msgstr "Nowe zgłoszenia do sprawdzenia"
 
-#: templates/admin/index.html:1304
+#: templates/admin/index.html:1299
 msgid "Request flow"
 msgstr "Przepływ zgłoszeń"
 
-#: templates/admin/index.html:1315
+#: templates/admin/index.html:1310
 msgid "Client workspace"
 msgstr "Obszar klientów"
 
-#: templates/admin/index.html:1323
+#: templates/admin/index.html:1318
 msgid "Create request"
 msgstr "Utwórz zgłoszenie"
 
-#: templates/admin/index.html:1331
+#: templates/admin/index.html:1326
 msgid "You don’t have permission to view or edit anything."
 msgstr "Nie masz uprawnień do przeglądania ani edytowania czegokolwiek."
 
-#: templates/admin/index.html:1343
+#: templates/admin/index.html:1338
 msgid "My tasks / My requests"
 msgstr "Moje zadania / Moje zgłoszenia"
 
-#: templates/admin/index.html:1350
+#: templates/admin/index.html:1345
 msgid "Show my requests"
 msgstr "Pokaż moje zgłoszenia"
 
-#: templates/admin/index.html:1353
+#: templates/admin/index.html:1348
 msgid "Search by name, company, phone…"
 msgstr "Szukaj po nazwie, firmie, telefonie…"
 
-#: templates/admin/index.html:1356
+#: templates/admin/index.html:1351
 msgid "Assigned to me"
 msgstr "Przypisane do mnie"
 
-#: templates/admin/index.html:1359
+#: templates/admin/index.html:1354
 msgid "All statuses"
 msgstr "Wszystkie statusy"
 
-#: templates/admin/index.html:1397
+#: templates/admin/index.html:1392
 msgid "Nothing matches the current search or filters."
 msgstr "Nic nie pasuje do bieżącego wyszukiwania lub filtrów."
 
-#: templates/admin/index.html:1400
+#: templates/admin/index.html:1395
 msgid "No requests are assigned to you yet."
 msgstr "Nie masz jeszcze przypisanych żadnych zgłoszeń."
 
-#: templates/admin/index.html:1405
+#: templates/admin/index.html:1400
 msgid "This week"
 msgstr "W tym tygodniu"
 
-#: templates/admin/index.html:1408
+#: templates/admin/index.html:1403
 msgid "Open activity calendar"
 msgstr "Otwórz kalendarz aktywności"
 
-#: templates/admin/index.html:1412
+#: templates/admin/index.html:1407
 msgid "Requests updated"
 msgstr "Zaktualizowane zgłoszenia"
 
-#: templates/admin/index.html:1413
+#: templates/admin/index.html:1408
 msgid "last week"
 msgstr "poprzedni tydzień"
 
-#: templates/admin/index.html:1437
+#: templates/admin/index.html:1432
 msgid "notes"
 msgstr "notatek"
 
-#: templates/admin/index.html:1441
+#: templates/admin/index.html:1436
 msgid "reminders"
 msgstr "przypomnień"
 
-#: templates/admin/index.html:1446
+#: templates/admin/index.html:1441
 msgid "Peak"
 msgstr "Szczyt"
 
-#: templates/admin/index.html:1457
+#: templates/admin/index.html:1452
 msgid "Recent activity"
 msgstr "Ostatnia aktywność"
 
-#: templates/admin/index.html:1458
+#: templates/admin/index.html:1453
 msgid "Latest changes"
 msgstr "Najnowsze zmiany"
 
-#: templates/admin/index.html:1469
+#: templates/admin/index.html:1464
 msgid "Unknown content"
 msgstr "Nieznana treść"
 
-#: templates/admin/index.html:1476
+#: templates/admin/index.html:1471
 msgid "Updated"
 msgstr "Zaktualizowano"
 
-#: templates/admin/index.html:1494
+#: templates/admin/index.html:1489
 msgid "No recent actions yet."
 msgstr "Brak ostatnich działań."
 
-#: templates/admin/index.html:1498
+#: templates/admin/index.html:1493
 msgid "Open full activity log"
 msgstr "Otwórz pełny dziennik aktywności"
 
