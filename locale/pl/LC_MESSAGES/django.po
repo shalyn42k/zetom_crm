@@ -5603,8 +5603,8 @@ msgid "Offer rejected at verification. The author has been notified."
 msgstr "Oferta odrzucona w weryfikacji. Autor otrzymał powiadomienie."
 
 #: crm/zetom/admin/oferta_verification.py
-msgid "The offer changed after verification — it needs to be verified again."
-msgstr "Oferta zmieniła się po weryfikacji — wymaga ponownej weryfikacji."
+msgid "The offer changed after verification. It needs to be verified again."
+msgstr "Oferta zmieniła się po weryfikacji. Wymaga ponownej weryfikacji."
 
 #: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
 msgid "Every offer must be checked by another person before it is sent to the client."
@@ -5631,5 +5631,5 @@ msgid "Request verification"
 msgstr "Poproś o weryfikację"
 
 #: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid "Nobody can verify this offer yet — ask an administrator to grant the review permission."
-msgstr "Nikt nie może jeszcze zweryfikować tej oferty — poproś administratora o nadanie uprawnienia do weryfikacji."
+msgid "Nobody can verify this offer yet. Ask an administrator to grant the review permission."
+msgstr "Nikt nie może jeszcze zweryfikować tej oferty. Poproś administratora o nadanie uprawnienia do weryfikacji."

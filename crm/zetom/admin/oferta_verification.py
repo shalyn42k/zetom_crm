@@ -84,7 +84,7 @@ class OfertaVerificationMixin:
             return
         edited = bool(form.changed_data) or any(fs.has_changed() for fs in formsets)
         if edited and verification.invalidate(form.instance):
-            messages.warning(request, _("The offer changed after verification — it needs to be verified again."))
+            messages.warning(request, _("The offer changed after verification. It needs to be verified again."))
 
     def send_blocked_reason(self, obj):
         return verification.send_blocked_reason(obj)
