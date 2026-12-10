@@ -201,7 +201,7 @@
     </div>
     <div class="nb-segrow">
       {# claude #}
-      <a class="nb-btn nb-btn--sm" href="{% url "notification:settings" %}">{% trans "Notification settings" %}</a>
+      <a class="nb-btn nb-btn--sm" href="{% url "user_profile_edit" %}#notifications">{% trans "Notification settings" %}</a>
       {% if unread_count_total %}
         <form class="nb-form-inline" method="post" action="{% url "notification:mark_all_read" %}">
           {% csrf_token %}
