@@ -18,7 +18,9 @@ def create_user_profile(sender, instance, created, **kwargs):
         return
 
     default_role, _ = Role.objects.get_or_create(
-        code="specialist", defaults={"name": "Specialist"}
+        # claude — built-in (crm.users.signals seeds the same values), so it
+        # never falls into the "role made in the admin" rules if created here
+        code="specialist", defaults={"name": "Specialist", "level": 10, "is_system": True}
     )
 
     UserProfile.objects.create(user=instance, role=default_role)

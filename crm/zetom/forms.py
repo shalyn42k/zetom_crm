@@ -36,14 +36,35 @@ def _departments_field():
     )
 
 
+class _MemberChoice(forms.ModelMultipleChoiceField):
+    # claude — usernames alone ("1", "3", …) said nothing; show the name,
+    # the login and the role so the right person can be ticked.
+    def label_from_instance(self, user):
+        name = user.get_full_name() or user.username
+        profile = getattr(user, "profile", None)
+        role = getattr(profile, "role", None)
+        extra = user.username if name != user.username else ""
+        if role is not None:
+            extra = f"{extra} · {role}" if extra else str(role)
+        return f"{name} ({extra})" if extra else name
+
+
 class DepartmentForm(forms.ModelForm):
     # Membership lives on UserProfile.departments, not on Department, so this
     # field is not a model field: DepartmentAdmin.save_model writes it back.
-    users = forms.ModelMultipleChoiceField(
-        queryset=User.objects.filter(profile__isnull=False).order_by("username"),
+    # claude — checkboxes instead of a ctrl-click list; DepartmentAdmin.get_form
+    # narrows the people to the editor's step of the ladder and below.
+    users = _MemberChoice(
+        queryset=User.objects.filter(profile__isnull=False)
+        .select_related("profile__role")
+        .order_by("first_name", "last_name", "username"),
         required=False,
         label=_("Users"),
+        widget=forms.CheckboxSelectMultiple(attrs={"class": "dept-members"}),
     )
+
+    # set by DepartmentAdmin.get_form
+    editor = None
 
     class Meta:
         model = Department
@@ -51,6 +72,11 @@ class DepartmentForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if self.editor is not None and "users" in self.fields:
+            from crm.users.services.hierarchy import visible_users_for
+
+            field = self.fields["users"]
+            field.queryset = visible_users_for(self.editor, field.queryset)
         # Pre-tick the people already in this department.
         if self.instance.pk:
             self.fields["users"].initial = User.objects.filter(
