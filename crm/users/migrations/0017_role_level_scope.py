@@ -3,6 +3,34 @@
 from django.db import migrations, models
 
 
+# Built-in roles, seeded by crm.users.signals.create_rbac_defaults.
+BUILTIN = {
+    "admin": (100, "all"),
+    "all_seeing": (100, "all"),
+    "auditor": (50, "all"),
+    "department_head": (50, "departments"),
+    "specialist": (10, "departments"),
+}
+
+
+def mark_existing_roles(apps, schema_editor):
+    """Keep what every existing role could see before this migration.
+
+    Built-in codes become is_system (their visibility stays hard-coded in
+    crm.zetom.services.visibility). Any other role already in the DB used to
+    fall through to "see every request", so it gets request_scope="all"
+    instead of the new "departments" default; roles made after this keep the
+    default and choose their scope in the admin."""
+    Role = apps.get_model("users", "Role")
+    for role in Role.objects.all():
+        if role.code in BUILTIN:
+            role.level, role.request_scope = BUILTIN[role.code]
+            role.is_system = True
+        else:
+            role.request_scope = "all"
+        role.save(update_fields=["level", "request_scope", "is_system"])
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -25,4 +53,5 @@ class Migration(migrations.Migration):
             name='request_scope',
             field=models.CharField(choices=[('all', 'All requests'), ('departments', 'Requests of own departments and assigned to them'), ('assigned', 'Only requests assigned to them')], default='departments', max_length=20, verbose_name='Visible requests'),
         ),
+        migrations.RunPython(mark_existing_roles, migrations.RunPython.noop),
     ]
