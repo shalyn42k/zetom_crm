@@ -53,7 +53,7 @@ afterwards resets the approval.
         <textarea id="de-verify-request-note" name="note" rows="2" maxlength="1000" class="de-verify__text"></textarea>
         <button type="submit" class="de-btn de-btn--accent">{% trans "Request verification" %}</button>
       {% else %}
-        <p class="de-card__hint">{% trans "Nobody can verify this offer yet — ask an administrator to grant the review permission." %}</p>
+        <p class="de-card__hint">{% trans "Nobody can verify this offer yet. Ask an administrator to grant the review permission." %}</p>
       {% endif %}
     </form>
   {% endif %}

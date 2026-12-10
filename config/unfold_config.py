@@ -39,7 +39,7 @@ UNFOLD = {
             # claude — own NotificationPreference switches + scheduled messages.
             {
                 "title": _("Notification settings"),
-                "link": lambda request: reverse("notification:settings"),
+                "link": lambda request: reverse("user_profile_edit") + "#notifications",
             },
         ],
     },

@@ -65,7 +65,7 @@ html:not(.dark) .activity-calendar {
 .activity-calendar__summary > div, .activity-calendar__panel {
     background: var(--cal-surface);
     border: 1px solid var(--cal-border);
-    border-radius: 18px;
+    border-radius: var(--r-lg);
     padding: 20px;
 }
 .activity-calendar__summary strong { display: block; font-size: 1.7rem; color: var(--cal-title); }
@@ -96,7 +96,7 @@ html:not(.dark) .activity-calendar {
 .activity-calendar__month-picker {
     position: absolute; z-index: 20; top: calc(100% + 8px); left: 50%;
     transform: translateX(-50%); width: min(320px, calc(100vw - 64px)); padding: 16px;
-    border: 1px solid var(--cal-control-border); border-radius: 16px; background: var(--cal-surface);
+    border: 1px solid var(--cal-control-border); border-radius: var(--r-lg); background: var(--cal-surface);
     box-shadow: var(--cal-shadow);
 }
 .activity-calendar__picker-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; color: var(--cal-muted); font-size: .75rem; }

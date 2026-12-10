@@ -151,7 +151,9 @@ html {
   --red: #dc2626;
   --amber: #b45309;
   --blue: #2563eb;
-  --purple: #7c3aed;
+  /* claude — muted indigo-slate instead of saturated violet: the name stays
+     (it's referenced in 5 modules), the hue is calmer and reads as "company". */
+  --purple: #4f5b93;
   --slate: #64748b;
 
   /* Shadows — light (theme-dependent, so also redeclared under html.dark) */
@@ -194,7 +196,7 @@ html.dark {
   --red: #ef4444;
   --amber: #f59e0b;
   --blue: #3b82f6;
-  --purple: #8b5cf6;
+  --purple: #7a86b8;
   --slate: #94a3b8;
 
   /* Shadows — dark */

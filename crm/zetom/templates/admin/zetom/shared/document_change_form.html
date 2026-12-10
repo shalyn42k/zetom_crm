@@ -153,7 +153,7 @@ old per-model templates did.
       <div class="modal">
         <div class="modal-h">
           <h3 id="de-source-title">{% trans "Where is the new client data from?" %}</h3>
-          <p>{% trans "You changed the client data on this document. Note the source — it goes to the work log." %}</p>
+          <p>{% trans "You changed the client data on this document. Note the source: it goes to the work log." %}</p>
           <button type="button" class="modal-x" data-de-source-close aria-label="{% trans 'Close' %}">×</button>
         </div>
         <div class="modal-b">
@@ -198,7 +198,7 @@ old per-model templates did.
         {% csrf_token %}
         <div class="modal-h">
           <h3 id="de-send-title">{% trans "Send to client" %}</h3>
-          <p>{% trans "The message goes with your signature, the document as an attached file. Afterwards the status is “waiting” — sent, waiting for the client." %}</p>
+          <p>{% trans "The message goes with your signature, the document as an attached file. Afterwards the status is “waiting”: sent, waiting for the client." %}</p>
           <button type="button" class="modal-x" onclick="this.closest('[data-de-send-overlay]').hidden = true" aria-label="{% trans 'Close' %}">×</button>
         </div>
         <div class="modal-b">

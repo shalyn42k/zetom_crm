@@ -262,7 +262,7 @@ design_handoff_clients_unified/Zetom Klienci.html §2.
                         <span class="cbx__opt-sub" x-text="[p.company, p.email, p.phone].filter(Boolean).join(' · ')"></span>
                       </li>
                     </template>
-                    <li class="cbx__empty" x-show="results && !results.length">{% trans "Nie znaleziono — dodaj jako nową osobę." %}</li>
+                    <li class="cbx__empty" x-show="results && !results.length">{% trans "Nie znaleziono. Dodaj jako nową osobę." %}</li>
                   </ul>
                 </div>
                 <p class="nip-msg" x-show="picked" x-cloak x-text="picked && [picked.name, picked.email, picked.phone].filter(Boolean).join(' · ')"></p>
@@ -479,7 +479,7 @@ function daneModal(section, initial) {
         }
         window.location.reload();
       } catch (e) {
-        this.errors = ["{% trans 'Błąd sieci — spróbuj ponownie.' %}"];
+        this.errors = ["{% trans 'Błąd sieci. Spróbuj ponownie.' %}"];
       } finally {
         this.saving = false;
       }
@@ -593,7 +593,7 @@ function personPanel(initialRows, canEdit) {
         this.sortRows();
         this.modalOpen = false;
       } catch (e) {
-        this.errors = ["{% trans 'Błąd sieci — spróbuj ponownie.' %}"];
+        this.errors = ["{% trans 'Błąd sieci. Spróbuj ponownie.' %}"];
       } finally {
         this.saving = false;
       }

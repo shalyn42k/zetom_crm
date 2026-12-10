@@ -1,11 +1,11 @@
 # claude
-"""Notification settings: the own settings page (any staff user) and the
-save endpoint behind the Notifications tab of the admin user page."""
-from django.contrib import admin, messages
+"""Notification settings: save endpoints for the own block on the profile
+page (any staff user) and for the Notifications tab of the admin user page."""
+from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import get_user_model
 from django.http import HttpResponseForbidden
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.translation import gettext, gettext_lazy as _
 from django.views.decorators.http import require_POST
@@ -33,20 +33,21 @@ def preference_rows(pref):
     return rows
 
 
+# claude — the own switches are a block on the profile page (/users/me/)
+# now; this URL stays for old links and as the save endpoint of that block.
+def own_settings_url():
+    return reverse("user_profile_edit") + "#notifications"
+
+
 @staff_member_required
 def settings_page(request):
-    """Own notification settings — any staff user, no extra permission."""
+    """Own notification settings — any staff user, no extra permission.
+    GET redirects to the Notifications block of the profile page; POST
+    saves it and goes back there."""
     if request.method == "POST":
         preferences.update_preferences(request.user, _read_preference_values(request.POST))
         messages.success(request, _("Notification settings saved."))
-        return redirect("notification:settings")
-
-    context = {
-        **admin.site.each_context(request),
-        "title": _("Notification settings"),
-        "groups": preference_rows(preferences.get_preferences(request.user)),
-    }
-    return render(request, "notification/settings.html", context)
+    return redirect(own_settings_url())
 
 
 @require_POST

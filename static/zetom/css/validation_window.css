@@ -56,10 +56,10 @@ html.dark{
 
 /* status banner */
 .vbanner{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:12px 16px;border-radius:10px;
-  background:linear-gradient(180deg,color-mix(in srgb,var(--amber) 8%,var(--vw-surface)),var(--vw-surface));
+  background:color-mix(in srgb,var(--amber) 8%,var(--vw-surface));
   border:1px solid color-mix(in srgb,var(--amber) 30%,var(--vw-border))}
-.vbanner.ok{background:linear-gradient(180deg,color-mix(in srgb,var(--green) 8%,var(--vw-surface)),var(--vw-surface));border-color:color-mix(in srgb,var(--green) 25%,var(--vw-border))}
-.vbanner.err{background:linear-gradient(180deg,color-mix(in srgb,var(--red) 8%,var(--vw-surface)),var(--vw-surface));border-color:color-mix(in srgb,var(--red) 30%,var(--vw-border))}
+.vbanner.ok{background:color-mix(in srgb,var(--green) 8%,var(--vw-surface));border-color:color-mix(in srgb,var(--green) 25%,var(--vw-border))}
+.vbanner.err{background:color-mix(in srgb,var(--red) 8%,var(--vw-surface));border-color:color-mix(in srgb,var(--red) 30%,var(--vw-border))}
 .vbanner .vico{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:color-mix(in srgb,var(--amber) 15%,transparent);color:var(--amber)}
 .vbanner.ok .vico{background:color-mix(in srgb,var(--green) 15%,transparent);color:var(--green-bright)}
 .vbanner.err .vico{background:color-mix(in srgb,var(--red) 15%,transparent);color:var(--red)}
@@ -189,7 +189,7 @@ html.dark .vw-footbar{box-shadow:0 -4px 14px rgba(0,0,0,.3)}
 
 /* dup row */
 .dup{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:flex-start;border:1px solid var(--vw-border);border-radius:10px;padding:12px 14px;background:var(--vw-bg-2)}
-.dup.strong{border-color:color-mix(in srgb,var(--green) 30%,var(--vw-border));background:linear-gradient(180deg,color-mix(in srgb,var(--green) 5%,var(--vw-surface)),var(--vw-surface))}
+.dup.strong{border-color:color-mix(in srgb,var(--green) 30%,var(--vw-border));background:color-mix(in srgb,var(--green) 5%,var(--vw-surface))}
 .kind-badge{font-family:'JetBrains Mono',monospace;font-size:0.6875rem;font-weight:600;padding:4px 8px;border-radius:6px;flex-shrink:0;margin-top:1px}
 .kind-badge.main{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green-bright);border:1px solid color-mix(in srgb,var(--green) 24%,transparent)}
 .kind-badge.null{background:var(--slate-bg);color:var(--slate);border:1px solid color-mix(in srgb,var(--slate) 24%,transparent)}
@@ -204,8 +204,8 @@ html.dark .vw-footbar{box-shadow:0 -4px 14px rgba(0,0,0,.3)}
 .dup-score .n{font-family:'JetBrains Mono',monospace;font-size:0.6875rem;color:var(--vw-text-2)}
 .dup-score .n strong{color:var(--vw-text);font-size:0.875rem}
 .dup-score .bar{width:70px;height:5px;border-radius:100px;background:var(--vw-bg-3);overflow:hidden;border:1px solid var(--vw-border)}
-.dup-score .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green-dim),var(--green-bright))}
-.dup-score.weak .bar i{background:linear-gradient(90deg,var(--amber),color-mix(in srgb,var(--amber) 65%,white))}
+.dup-score .bar i{display:block;height:100%;background:var(--green)}
+.dup-score.weak .bar i{background:var(--amber)}
 .dup-btns{display:flex;gap:5px}
 .mbtn{padding:5px 9px;border-radius:6px;border:1px solid var(--vw-border-2);background:var(--vw-surface);color:var(--vw-text-2);font-size:0.6875rem;font-weight:500;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 .mbtn:hover{background:var(--vw-bg-3);color:var(--vw-text)}
@@ -217,7 +217,7 @@ html.dark .vw-footbar{box-shadow:0 -4px 14px rgba(0,0,0,.3)}
 /* client candidate row */
 .cli{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:flex-start;border:1px solid var(--vw-border);border-radius:10px;padding:12px 14px;background:var(--vw-bg-2);cursor:pointer;transition:border-color .12s,background .12s}
 .cli:hover{border-color:var(--vw-border-2)}
-.cli.on{border-color:var(--green);background:linear-gradient(180deg,color-mix(in srgb,var(--green) 6%,var(--vw-surface)),var(--vw-surface));box-shadow:0 0 0 1px var(--green) inset}
+.cli.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 6%,var(--vw-surface));box-shadow:0 0 0 1px var(--green) inset}
 .cli input{position:absolute;opacity:0;pointer-events:none}
 .cbx{width:18px;height:18px;border-radius:5px;border:2px solid var(--vw-border-2);background:var(--vw-input-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:all .12s}
 .cli.on .cbx{border-color:var(--green);background:var(--green);color:white}
@@ -237,7 +237,7 @@ html.dark .vw-footbar{box-shadow:0 -4px 14px rgba(0,0,0,.3)}
 .cli-score .n{font-family:'JetBrains Mono',monospace;font-size:0.6875rem;color:var(--vw-text-2)}
 .cli-score .n strong{color:var(--vw-text);font-size:0.8125rem}
 .cli-score .bar{width:64px;height:5px;border-radius:100px;background:var(--vw-bg-3);overflow:hidden;border:1px solid var(--vw-border)}
-.cli-score .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green-dim),var(--green-bright))}
+.cli-score .bar i{display:block;height:100%;background:var(--green)}
 
 /* extra options */
 .opt-toggle{border:1px dashed var(--vw-border-2);border-radius:10px;padding:12px 14px;background:var(--vw-bg-2)}

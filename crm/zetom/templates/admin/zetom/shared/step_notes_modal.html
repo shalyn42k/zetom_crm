@@ -227,7 +227,7 @@ user actually filled in on submit.
             <div class="field" x-show="notify === 'client'" x-cloak>
               <label for="sn-text-client">{% trans "Email text" %}</label>
               <textarea id="sn-text-client" name="text" rows="6" :disabled="kind !== 'reminder' || notify !== 'client'">{{ step_notes_notify.client_body }}</textarea>
-              <p class="sn-hint">{% trans "Ready-made text — edit as needed. The email goes out at the reminder time." %}</p>
+              <p class="sn-hint">{% trans "Ready-made text, edit as needed. The email goes out at the reminder time." %}</p>
             </div>
             {% endif %}
           </div>

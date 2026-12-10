@@ -382,7 +382,7 @@ function osoboweModal(initial, canEdit) {
         this.data = { imie: j.first_name, nazwisko: j.last_name, telefon: j.phone, email: j.email };
         this.modalOpen = false;
       } catch (e) {
-        this.errors = ["{% trans 'Błąd sieci — spróbuj ponownie.' %}"];
+        this.errors = ["{% trans 'Błąd sieci. Spróbuj ponownie.' %}"];
       } finally {
         this.saving = false;
       }
@@ -453,7 +453,7 @@ function firmyPanel(canEdit) {
         }
         window.location.reload();
       } catch (e) {
-        this.errors = ["{% trans 'Błąd sieci — spróbuj ponownie.' %}"];
+        this.errors = ["{% trans 'Błąd sieci. Spróbuj ponownie.' %}"];
       } finally {
         this.saving = false;
       }
@@ -469,7 +469,7 @@ function firmyPanel(canEdit) {
         const j = await r.json();
         if (j.ok) window.location.reload();
       } catch (e) {
-        this.error = "{% trans 'Błąd sieci — spróbuj ponownie.' %}";
+        this.error = "{% trans 'Błąd sieci. Spróbuj ponownie.' %}";
       }
     },
 
@@ -481,7 +481,7 @@ function firmyPanel(canEdit) {
         const j = await r.json();
         this.results = j.results || [];
       } catch (e) {
-        this.error = "{% trans 'Błąd sieci — spróbuj ponownie.' %}";
+        this.error = "{% trans 'Błąd sieci. Spróbuj ponownie.' %}";
       }
     },
 
@@ -502,7 +502,7 @@ function firmyPanel(canEdit) {
         }
         window.location.reload();
       } catch (e) {
-        this.error = "{% trans 'Błąd sieci — spróbuj ponownie.' %}";
+        this.error = "{% trans 'Błąd sieci. Spróbuj ponownie.' %}";
       }
     },
   };

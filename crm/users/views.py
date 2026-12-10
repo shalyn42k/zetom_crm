@@ -242,7 +242,17 @@ class UserProfileEditView(LoginRequiredMixin, View):
     # сайта. each_context(request) — то же самое, что и обычные страницы
     # админки получают через AdminSite.
     def _context(self, request, form):
-        return {**admin_site.each_context(request), "form": form}
+        # claude — own notification switches live on this page now (the
+        # separate /notifications/settings/ page redirects here). The block
+        # posts to notification:settings, which saves and comes back.
+        from crm.notification.services import preferences
+        from crm.notification.views_messages import preference_rows
+
+        return {
+            **admin_site.each_context(request),
+            "form": form,
+            "notif_groups": preference_rows(preferences.get_preferences(request.user)),
+        }
 
     def get(self, request):
         form = UserProfileEditForm(instance=request.user)
