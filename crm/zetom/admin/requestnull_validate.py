@@ -37,7 +37,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils.translation import gettext_lazy as _, gettext_noop
 
-from crm.users.services.hierarchy import visible_users_for
+from crm.users.services.hierarchy import pickable_users_for
 from crm.clients.models import Client
 from crm.clients.services import create_person_with_company
 from crm.notification.services.notification_service import (
@@ -100,7 +100,7 @@ class ValidationWindowForm(forms.Form):
         # which departments the validator picks until cleaning.
         # claude — item 12: only people on the viewer's step of the ladder or below
         owners = User.objects.filter(is_active=True)
-        self.fields["owners"].queryset = visible_users_for(viewer, owners) if viewer is not None else owners
+        self.fields["owners"].queryset = pickable_users_for(viewer, owners) if viewer is not None else owners
 
     def clean(self):
         cleaned = super().clean()
@@ -206,7 +206,7 @@ def _banner_state(rn: RequestNull, candidates) -> dict:
 
 def _eligible_users(viewer):
     return (
-        visible_users_for(viewer, User.objects.all())
+        pickable_users_for(viewer, User.objects.all())
         .filter(is_active=True)
         .select_related("profile")
         .order_by("first_name", "last_name", "username")

@@ -45,3 +45,17 @@ def can_grant_role(viewer, role):
     if viewer.is_superuser:
         return True
     return role is not None and role.level < user_level(viewer)
+
+
+# claude — review of #169: superusers stay hidden in user management (Users,
+# Departments, Tasks), but a CEO who works on requests himself must be
+# pickable as assignee, owner or reminder addressee by everyone below.
+def pickable_users_for(viewer, qs):
+    """People ``viewer`` may pick to work on a request: the ladder + superusers."""
+    if not viewer.is_authenticated:
+        return qs.none()
+    return qs.filter(Q(pk__in=visible_users_for(viewer, qs).values("pk")) | Q(is_superuser=True))
+
+
+def can_pick_user(viewer, target):
+    return target.is_superuser or can_see_user(viewer, target)

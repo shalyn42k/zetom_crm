@@ -5,7 +5,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from crm.users.models import Permission, Role
-from crm.users.services.hierarchy import can_see_user, visible_users_for
+from crm.users.services.hierarchy import can_pick_user, can_see_user, pickable_users_for, visible_users_for
 from crm.zetom.models import RequestMain
 from crm.zetom.services.visibility import visible_requests_for
 
@@ -44,6 +44,16 @@ class LadderTests(TestCase):
         self.assertFalse(can_see_user(self.spec, self.head))
         self.assertTrue(can_see_user(self.head, self.spec))
         self.assertFalse(can_see_user(self.admin, self.ceo))
+
+    def test_ceo_hidden_in_user_management_but_can_be_picked_for_requests(self):
+        from crm.zetom.services.reminder_targets import colleague_choices
+
+        picked = set(pickable_users_for(self.spec, User.objects.all()).values_list("username", flat=True))
+        self.assertEqual(picked, {"ceo", "spec", "spec2"})
+        self.assertTrue(can_pick_user(self.spec, self.ceo))
+        self.assertFalse(can_pick_user(self.spec, self.head))
+        self.assertNotIn("ceo", self._seen(self.admin))
+        self.assertIn(self.ceo, colleague_choices(self.admin, None))
 
     def test_users_list_and_pages_follow_the_ladder(self):
         self.admin.profile.extra_permissions.set(Permission.objects.filter(code__in=["view_users", "edit_users"]))
