@@ -334,7 +334,6 @@ select:focus {
    white via color-mix, same as `white` used freely elsewhere. This page
    isn't in the Task 7 screenshot set, so any hue drift here doesn't show
    up in the acceptance sweep — flagged in the report for visibility. */
-.crm-dashboard__hero,
 .crm-dashboard__panel,
 .crm-dashboard__primary-card,
 .crm-dashboard__workspace-card,
@@ -342,17 +341,7 @@ select:focus {
 .crm-dashboard__hint-item,
 .crm-dashboard__stat {
     border: 1px solid color-mix(in srgb, var(--color-base-400) 14%, transparent);
-    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.14);
-}
-
-.crm-dashboard__hero {
-    display: grid;
-    gap: 20px;
-    padding: 32px;
-    border-radius: 28px;
-    background:
-        radial-gradient(circle at top right, color-mix(in srgb, var(--color-primary-400) 18%, transparent), transparent 34%),
-        linear-gradient(135deg, color-mix(in srgb, var(--color-base-900) 98%, transparent), color-mix(in srgb, var(--color-base-950) 96%, transparent));
+    box-shadow: var(--shadow-sm);
 }
 
 .crm-dashboard__eyebrow,
@@ -401,7 +390,7 @@ select:focus {
 .crm-dashboard__stat {
     min-height: 132px;
     padding: 20px;
-    border-radius: 22px;
+    border-radius: var(--r-lg);
     background: color-mix(in srgb, var(--color-base-950) 54%, transparent);
     display: flex;
     flex-direction: column;
@@ -429,8 +418,8 @@ select:focus {
 
 .crm-dashboard__panel {
     padding: 28px;
-    border-radius: 28px;
-    background: linear-gradient(180deg, color-mix(in srgb, var(--color-base-900) 92%, transparent), color-mix(in srgb, var(--color-base-950) 88%, transparent));
+    border-radius: var(--r-lg);
+    background: color-mix(in srgb, var(--color-base-900) 92%, transparent);
 }
 
 .crm-dashboard__panel--aside {
@@ -476,7 +465,7 @@ select:focus {
 .crm-dashboard__workspace-card,
 .crm-dashboard__activity-item,
 .crm-dashboard__hint-item {
-    border-radius: 24px;
+    border-radius: var(--r-lg);
     background: color-mix(in srgb, var(--color-base-950) 56%, transparent);
 }
 
@@ -494,7 +483,7 @@ select:focus {
     justify-content: center;
     width: 48px;
     height: 48px;
-    border-radius: 16px;
+    border-radius: var(--r-lg);
     background: color-mix(in srgb, var(--color-primary-400) 12%, transparent);
     color: var(--color-primary-100);
 }
@@ -685,11 +674,6 @@ select:focus {
 }
 
 @media (min-width: 1080px) {
-    .crm-dashboard__hero {
-        grid-template-columns: minmax(0, 1.35fr) minmax(320px, 0.85fr);
-        align-items: end;
-    }
-
     .crm-dashboard__layout {
         grid-template-columns: minmax(0, 1.65fr) 360px;
     }
@@ -715,7 +699,7 @@ select:focus {
     .crm-dashboard__primary-card,
     .crm-dashboard__workspace-card {
         padding: 20px;
-        border-radius: 22px;
+        border-radius: var(--r-lg);
     }
 
     .crm-dashboard__hero-title,

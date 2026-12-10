@@ -185,7 +185,7 @@ table.cl td.num { text-align:center; }
 @media (max-width:1180px) { .dt-grid { grid-template-columns:1fr; } }
 
 /* ---- Identity card ---- */
-.id-head { padding:18px 18px 16px; border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:13px; background:linear-gradient(180deg, var(--bg-2) 0%, var(--surface) 100%); }
+.id-head { padding:18px 18px 16px; border-bottom:1px solid var(--border); display:flex; flex-direction:column; gap:13px; background:var(--bg-2); }
 .id-top { display:flex; align-items:flex-start; gap:14px; }
 .id-ava { width:54px; height:54px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:1.1875rem; color:white; flex-shrink:0; }
 .id-ava.person { background:var(--blue); }
@@ -400,7 +400,7 @@ html.dark .cl-modal-backdrop {
 .cl-modal-backdrop .i-md { width:16px; height:16px; }
 
 /* header */
-.modal-head { position:relative; padding:18px 20px 16px; border-bottom:1px solid var(--border); background:linear-gradient(180deg, var(--bg-2) 0%, var(--surface) 100%); }
+.modal-head { position:relative; padding:18px 20px 16px; border-bottom:1px solid var(--border); background:var(--bg-2); }
 .modal-head h2 { margin:0; font-size:1.125rem; font-weight:700; letter-spacing:-.01em; }
 .modal-head p { margin:4px 0 0; font-size:0.78125rem; color:var(--text-3); }
 .modal-x { position:absolute; top:14px; right:14px; width:30px; height:30px; border-radius:7px; border:1px solid transparent; background:transparent; color:var(--text-3); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; }

@@ -621,7 +621,7 @@
 /* -------- Manual-add duplicate warning + linked clients (claude) -------- */
 .rm-dupe-warn {
   margin:0 0 16px; padding:14px 16px; border-radius:10px;
-  background:linear-gradient(180deg, color-mix(in srgb, var(--amber) 9%, var(--surface)) 0%, var(--surface) 100%);
+  background:color-mix(in srgb, var(--amber) 9%, var(--surface));
   border:1px solid color-mix(in srgb, var(--amber) 32%, var(--border));
 }
 .rm-dupe-warn__h { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
@@ -1068,7 +1068,7 @@ html.dark .rm-scrim{
 .rm-empty svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 
 .rm-scrim .dup{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--bg-2)}
-.rm-scrim .dup.strong{border-color:color-mix(in srgb,var(--green) 30%,var(--border));background:linear-gradient(180deg,color-mix(in srgb,var(--green) 5%,var(--surface)),var(--surface))}
+.rm-scrim .dup.strong{border-color:color-mix(in srgb,var(--green) 30%,var(--border));background:color-mix(in srgb,var(--green) 5%,var(--surface))}
 .rm-scrim .kind-badge{font-family:'JetBrains Mono',monospace;font-size:0.6875rem;font-weight:600;padding:4px 8px;border-radius:6px;flex-shrink:0;margin-top:1px}
 .rm-scrim .kind-badge.main{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green-bright);border:1px solid color-mix(in srgb,var(--green) 24%,transparent)}
 .rm-scrim .kind-badge.null{background:var(--slate-bg);color:var(--slate);border:1px solid color-mix(in srgb,var(--slate) 24%,transparent)}
@@ -1090,8 +1090,8 @@ html.dark .rm-scrim{
 .rm-scrim .dup-score .n{font-family:'JetBrains Mono',monospace;font-size:0.6875rem;color:var(--text-2)}
 .rm-scrim .dup-score .n strong{color:var(--text);font-size:0.8125rem}
 .rm-scrim .dup-score .bar{width:64px;height:5px;border-radius:100px;background:var(--bg-3);overflow:hidden;border:1px solid var(--border)}
-.rm-scrim .dup-score .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green-dim),var(--green-bright))}
-.rm-scrim .dup-score.weak .bar i{background:linear-gradient(90deg,var(--amber),color-mix(in srgb, var(--amber) 70%, white))}
+.rm-scrim .dup-score .bar i{display:block;height:100%;background:var(--green)}
+.rm-scrim .dup-score.weak .bar i{background:var(--amber)}
 .rm-scrim .dup-btns{display:flex;gap:5px}
 .rm-scrim .mbtn{padding:5px 9px;border-radius:6px;border:1px solid var(--border-2);background:var(--surface);color:var(--text-2);font-size:0.6875rem;font-weight:500;display:inline-flex;align-items:center;gap:4px;cursor:pointer}
 .rm-scrim .mbtn:hover{background:var(--bg-3);color:var(--text)}
@@ -1103,7 +1103,7 @@ html.dark .rm-scrim{
 .rm-clients{display:flex;flex-direction:column;gap:9px}
 .rm-scrim .cli{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:flex-start;border:1px solid var(--border);border-radius:10px;padding:11px 13px;background:var(--bg-2);cursor:pointer;transition:border-color .12s,background .12s}
 .rm-scrim .cli:hover{border-color:var(--border-2)}
-.rm-scrim .cli.on{border-color:var(--green);background:linear-gradient(180deg,color-mix(in srgb,var(--green) 6%,var(--surface)),var(--surface));box-shadow:0 0 0 1px var(--green) inset}
+.rm-scrim .cli.on{border-color:var(--green);background:color-mix(in srgb,var(--green) 6%,var(--surface));box-shadow:0 0 0 1px var(--green) inset}
 .rm-scrim .cli input{position:absolute;opacity:0;pointer-events:none}
 .rm-scrim .cbx{width:18px;height:18px;border-radius:5px;border:2px solid var(--border-2);background:var(--input-bg);display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:2px;transition:all .12s}
 .rm-scrim .cli.on .cbx{border-color:var(--green);background:var(--green)}
@@ -1123,7 +1123,7 @@ html.dark .rm-scrim{
 .rm-scrim .cli-score .n{font-family:'JetBrains Mono',monospace;font-size:0.6875rem;color:var(--text-2)}
 .rm-scrim .cli-score .n strong{color:var(--text);font-size:0.8125rem}
 .rm-scrim .cli-score .bar{width:56px;height:5px;border-radius:100px;background:var(--bg-3);overflow:hidden;border:1px solid var(--border)}
-.rm-scrim .cli-score .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green-dim),var(--green-bright))}
+.rm-scrim .cli-score .bar i{display:block;height:100%;background:var(--green)}
 
 .rm-extra{margin-top:11px;display:flex;flex-direction:column;gap:8px}
 .rm-check{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px dashed var(--border-2);border-radius:9px;background:var(--bg-2);cursor:pointer}

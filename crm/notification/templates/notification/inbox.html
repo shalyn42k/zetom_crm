@@ -18,7 +18,7 @@
          shades; html.dark below restores the original bright ones. */
       --nb-green-500:#16a34a; --nb-green-600:#15803d; --nb-green-400:#15803d;
       --nb-red-500:#dc2626; --nb-amber-500:#b45309; --nb-blue-500:#3b82f6;
-      --nb-purple-500:#7c3aed; --nb-slate-500:#64748b;
+      --nb-purple-500:var(--purple); --nb-slate-500:#64748b;
 
       --nb-bg-2:#fafaf9; --nb-bg-3:#f5f5f4;
       --nb-surface:#ffffff; --nb-border:#e7e5e4; --nb-border-2:#d6d3d1;
@@ -90,7 +90,7 @@
     .nb-badge--green   { background:rgba(34,197,94,.14);  color:var(--nb-green-400); }
     .nb-badge--blue    { background:rgba(59,130,246,.14); color:var(--nb-blue-500); }
     .nb-badge--amber   { background:rgba(245,158,11,.14); color:var(--nb-amber-500); }
-    .nb-badge--purple  { background:rgba(124,58,237,.14); color:var(--nb-purple-500); }
+    .nb-badge--purple  { background:color-mix(in srgb, var(--purple) 14%, transparent); color:var(--nb-purple-500); }
     .nb-badge--slate   { background:rgba(100,116,139,.14); color:var(--nb-slate-500); }
     .nb-badge--outline { background:transparent; border:1px solid var(--nb-border-2); color:var(--nb-text-3); }
 
@@ -126,10 +126,10 @@
     .nb-icon.k-status     { background:rgba(59,130,246,.14); color:var(--nb-blue-500); }
     .nb-icon.k-review-req { background:rgba(245,158,11,.14); color:var(--nb-amber-500); }
     .nb-icon.k-review-ok  { background:rgba(34,197,94,.14);  color:var(--nb-green-400); }
-    .nb-icon.k-assign     { background:rgba(124,58,237,.14); color:var(--nb-purple-500); }
+    .nb-icon.k-assign     { background:color-mix(in srgb, var(--purple) 14%, transparent); color:var(--nb-purple-500); }
     .nb-icon.k-system     { background:rgba(100,116,139,.14); color:var(--nb-slate-500); }
     .nb-icon.k-reminder   { background:rgba(245,158,11,.14); color:var(--nb-amber-500); }
-    .nb-icon__av { position:absolute; bottom:-4px; right:-4px; width:18px; height:18px; border-radius:50%; color:#fff; font-weight:700; font-size:0.5625rem; display:flex; align-items:center; justify-content:center; border:2px solid var(--nb-surface); font-family:'Inter',sans-serif; }
+    .nb-icon__av { position:absolute; bottom:-4px; right:-4px; width:18px; height:18px; border-radius:50%; color:#fff; font-weight:700; font-size:0.5625rem; display:flex; align-items:center; justify-content:center; border:2px solid var(--nb-surface); }
 
     .nb-main { min-width:0; display:flex; flex-direction:column; gap:4px; }
     .nb-main__top { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }

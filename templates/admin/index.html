@@ -26,7 +26,7 @@
         .crm-dashboard__stat {
             border: 1px solid rgba(148, 163, 184, 0.2);
             background: rgba(15, 23, 42, 0.52);
-            border-radius: 18px;
+            border-radius: var(--r-lg);
         }
 
         .crm-dashboard__topbar {
@@ -34,9 +34,7 @@
             align-items: center;
             gap: 8px;
             padding: 8px 16px;
-            background:
-                radial-gradient(circle at top right, rgba(34, 197, 94, 0.16), transparent 42%),
-                linear-gradient(150deg, rgba(15, 23, 42, 0.95), rgba(2, 6, 23, 0.94));
+            background: rgba(15, 23, 42, 0.95);
         }
 
         .crm-dashboard__topbar-label {
@@ -554,7 +552,7 @@
             width: 72%;
             min-height: 4px;
             border-radius: 6px 6px 2px 2px;
-            background: linear-gradient(180deg, rgba(74, 222, 128, 0.85), rgba(20, 83, 45, 0.6));
+            background: rgba(74, 222, 128, 0.55);
             transition: filter .16s ease;
         }
 
@@ -567,8 +565,7 @@
         }
 
         .crm-dashboard__week-col--today .crm-dashboard__week-bar {
-            background: linear-gradient(180deg, #4ade80, rgba(34, 197, 94, 0.65));
-            box-shadow: 0 0 10px rgba(34, 197, 94, 0.35);
+            background: #4ade80;
         }
 
         .crm-dashboard__week-daylabel {
@@ -713,7 +710,7 @@
             gap: 8px;
             min-height: 82px;
             padding: 12px;
-            border-radius: 14px;
+            border-radius: var(--r-md);
             border: 1px solid rgba(148, 163, 184, 0.28);
             background: rgba(2, 6, 23, 0.44);
             color: #f8fafc;
@@ -1023,7 +1020,7 @@
             .crm-dashboard__workspace-card,
             .crm-dashboard__activity-item,
             .crm-dashboard__hint-item {
-                border-radius: 14px;
+                border-radius: var(--r-lg);
             }
 
             .crm-dashboard__topbar,
@@ -1067,9 +1064,7 @@
 
         html:not(.dark) .crm-dashboard__topbar {
             border-color: var(--border);
-            background:
-                radial-gradient(circle at top right, color-mix(in srgb, var(--green) 12%, transparent), transparent 42%),
-                var(--surface);
+            background: var(--surface);
             box-shadow: var(--shadow-sm);
         }
 
@@ -1239,7 +1234,7 @@
         }
 
         html:not(.dark) .crm-dashboard__week-bar {
-            background: linear-gradient(180deg, color-mix(in srgb, var(--green) 85%, transparent), color-mix(in srgb, var(--green) 45%, transparent));
+            background: color-mix(in srgb, var(--green) 55%, transparent);
         }
 
         html:not(.dark) .crm-dashboard__week-col--today .crm-dashboard__week-bar {
