@@ -75,6 +75,16 @@ class TaskTests(TestCase):
         self.assertEqual(mine.status, Task.Status.DONE)
         self.assertIsNotNone(mine.done_at)
 
+    def test_done_never_redirects_to_another_site(self):
+        task = Task.objects.create(title="Moje", assigned_to=self.spec, created_by=self.head)
+        self.client.force_login(self.spec)
+        url = reverse("admin:users_task_done", args=[task.pk])
+        for bad in ("//evil.com", "https://evil.com/", "/\\evil.com", "javascript:alert(1)"):
+            response = self.client.post(url, {"done": "1", "next": bad})
+            self.assertEqual(response["Location"], self.list_url, bad)
+        response = self.client.post(url, {"done": "0", "next": "/admin/"})
+        self.assertEqual(response["Location"], "/admin/")
+
     def test_someone_else_cannot_mark_a_task_done(self):
         task = Task.objects.create(title="Cudze", assigned_to=self.spec2, created_by=self.head)
         self.client.force_login(self.spec)

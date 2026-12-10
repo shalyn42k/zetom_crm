@@ -9,6 +9,7 @@ from django.http import HttpResponseForbidden
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import path, reverse
 from django.utils.html import format_html
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
 
@@ -110,8 +111,10 @@ class TaskAdmin(UnfoldModelAdmin):
         except PermissionDenied:
             return HttpResponseForbidden(_("You don't have permission for this action."))
         messages.success(request, _("Task marked as done.") if done else _("Task reopened."))
-        next_url = request.POST.get("next") or reverse("admin:users_task_changelist")
-        if not next_url.startswith("/"):
+        next_url = request.POST.get("next", "")
+        if not url_has_allowed_host_and_scheme(
+            next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        ):
             next_url = reverse("admin:users_task_changelist")
         return redirect(next_url)
 
