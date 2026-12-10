@@ -215,6 +215,35 @@
             margin-top: 14px;
         }
 
+        /* claude — the desktop dashboard is viewport-high and the columns
+           stretch, so a list capped at 300px left a big empty gap under it.
+           When the dropdown is open, let it (and the list in it) take the
+           rest of the column and scroll inside. ::details-content is needed
+           to lay out <details> children as flex items; browsers without it
+           keep the old 300px cap. Under 1200px the page scrolls normally,
+           so the cap stays there. */
+        @media (min-width: 1201px) {
+            @supports selector(::details-content) {
+                .crm-dashboard__personal-dropdown[open] {
+                    display: flex;
+                    flex-direction: column;
+                    flex: 1 1 auto;
+                    min-height: 0;
+                }
+
+                .crm-dashboard__personal-dropdown[open]::details-content {
+                    display: contents;
+                }
+
+                .crm-dashboard__personal-dropdown[open] .crm-dashboard__personal-list {
+                    flex: 1 1 auto;
+                    min-height: 0;
+                    max-height: none;
+                    align-content: start;
+                }
+            }
+        }
+
         .crm-dashboard__personal-dropdown summary {
             display: flex;
             align-items: center;
