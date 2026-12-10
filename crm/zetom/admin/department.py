@@ -1,5 +1,3 @@
-import contextvars
-
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.utils.html import format_html_join
@@ -16,11 +14,6 @@ from crm.zetom.models import Department
 # must stay subsets of departments (UserProfile.clean), so un-assigning a
 # person has to strip the code from all three.
 _PROFILE_DEPT_FIELDS = ("departments", "main_departments", "head_of_departments")
-
-# claude — who is looking at the read-only page (members_display has no
-# request); a ContextVar so parallel requests never share it.
-_viewer = contextvars.ContextVar("department_viewer", default=None)
-
 
 @admin.register(Department)
 class DepartmentAdmin(UnfoldModelAdmin):
@@ -47,28 +40,24 @@ class DepartmentAdmin(UnfoldModelAdmin):
             return ("name", "members_display")
         return super().get_readonly_fields(request, obj)
 
-    def change_view(self, request, object_id, form_url="", extra_context=None):
-        token = _viewer.set(request.user)
-        try:
-            response = super().change_view(request, object_id, form_url, extra_context)
-            if hasattr(response, "render"):
-                response.render()
-            return response
-        finally:
-            _viewer.reset(token)
+    # claude — members_display gets only the object, not the request, so the
+    # people this viewer may see (the ladder) are picked here, where the
+    # request is known, and kept on the object for this one page.
+    def get_object(self, request, object_id, from_field=None):
+        obj = super().get_object(request, object_id, from_field)
+        if obj is not None:
+            users = get_user_model().objects.filter(profile__departments__contains=[obj.code])
+            obj.visible_members = list(
+                visible_users_for(request.user, users).order_by("first_name", "last_name", "username")
+            )
+        return obj
 
     @admin.display(description=_("Users"))
     def members_display(self, obj):
-        users = get_user_model().objects.filter(profile__departments__contains=[obj.code])
-        viewer = _viewer.get()
-        if viewer is not None:
-            users = visible_users_for(viewer, users)
-        users = users.order_by("first_name", "last_name", "username")
-        if not users:
+        members = getattr(obj, "visible_members", [])
+        if not members:
             return "—"
-        return format_html_join(
-            "", '<div>{}</div>', ((u.get_full_name() or u.username,) for u in users)
-        )
+        return format_html_join("", "<div>{}</div>", ((u.get_full_name() or u.username,) for u in members))
 
     # claude — the ladder: only people on your step or below are offered.
     def get_form(self, request, obj=None, change=False, **kwargs):
