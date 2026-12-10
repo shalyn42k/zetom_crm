@@ -111,6 +111,15 @@ class CustomRoleTests(TestCase):
         self._create(name="OK", level="40", permissions=[Permission.objects.get(code="view_requests").pk])
         self.assertTrue(Role.objects.filter(name="OK").exists())
 
+    def test_role_cannot_see_more_requests_than_its_creator(self):
+        head = _user("head", "department_head")
+        head.profile.extra_permissions.set(Permission.objects.filter(code="manage_roles"))
+        self.client.force_login(head)
+        self._create(name="Wszystko", request_scope="all")
+        self.assertFalse(Role.objects.filter(name="Wszystko").exists())
+        self._create(name="Dział", request_scope="departments")
+        self.assertTrue(Role.objects.filter(name="Dział").exists())
+
     def test_without_manage_roles_nothing_can_be_created(self):
         head = _user("head", "department_head")
         head.profile.extra_permissions.set(Permission.objects.filter(code="view_roles"))

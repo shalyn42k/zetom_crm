@@ -43,6 +43,23 @@ class RoleForm(forms.ModelForm):
             )
         return level
 
+    # Broader scope = sees more requests.
+    _SCOPE_WIDTH = {Role.RequestScope.ASSIGNED: 0, Role.RequestScope.DEPARTMENTS: 1, Role.RequestScope.ALL: 2}
+
+    def clean_request_scope(self):
+        scope = self.cleaned_data["request_scope"]
+        editor = self.editor
+        if editor is not None and not editor.is_superuser:
+            profile = getattr(editor, "profile", None)
+            own_role = getattr(profile, "role", None) if profile else None
+            own = own_role.request_scope if own_role else Role.RequestScope.ASSIGNED
+            if self._SCOPE_WIDTH[scope] > self._SCOPE_WIDTH[own]:
+                raise forms.ValidationError(
+                    _("The role can't see more requests than you do (%(scope)s).")
+                    % {"scope": Role.RequestScope(own).label}
+                )
+        return scope
+
     def clean_permissions(self):
         perms = self.cleaned_data["permissions"]
         editor = self.editor
