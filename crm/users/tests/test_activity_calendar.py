@@ -413,3 +413,25 @@ class ActivityCalendarTests(TestCase):
         response = self.client.get(reverse("admin:zetom_requestmain_activity_calendar"), {"date": "2026-10-08"})
         self.assertEqual(response.context["reminders"], [])
         self.assertContains(response, "Done later")
+
+    # claude — item 15: a weekday on the dashboard opens that day in the calendar
+    def test_dashboard_weekdays_link_to_that_day_in_the_calendar(self):
+        today = timezone.localdate()
+        monday = today - timedelta(days=today.weekday())
+        html = self.client.get(reverse("admin:index")).content.decode()
+        calendar_url = reverse("admin:zetom_requestmain_activity_calendar")
+        for offset in range(7):
+            day = monday + timedelta(days=offset)
+            self.assertIn(f'{calendar_url}?date={day.isoformat()}', html)
+
+    # claude — item 14: this month on the dashboard, same counts as the calendar page
+    def test_dashboard_shows_this_month_with_activity_and_reminders(self):
+        today = timezone.localdate()
+        when = timezone.make_aware(datetime(today.year, today.month, today.day, 12, 0))
+        self.note(self.visible, self.user, "Called", when=when)
+        html = self.client.get(reverse("admin:index")).content.decode()
+        url = reverse("admin:zetom_requestmain_activity_calendar")
+        start = html.rindex(f'href="{url}?date={today.isoformat()}"\n')
+        cell = html[start:html.index("</a>", start)]
+        self.assertIn("crm-dashboard__cal-day--today", cell)
+        self.assertIn('class="crm-dashboard__cal-dot"', cell)

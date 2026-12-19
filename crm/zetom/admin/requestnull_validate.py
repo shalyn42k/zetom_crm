@@ -37,6 +37,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils.translation import gettext_lazy as _, gettext_noop
 
+from crm.users.services.hierarchy import pickable_users_for
 from crm.clients.models import Client
 from crm.clients.services import create_person_with_company
 from crm.notification.services.notification_service import (
@@ -86,7 +87,7 @@ class ValidationWindowForm(forms.Form):
         required=True,
     )
 
-    def __init__(self, *args, candidate_ids=None, **kwargs):
+    def __init__(self, *args, candidate_ids=None, viewer=None, **kwargs):
         super().__init__(*args, **kwargs)
         # Only the matcher-proposed candidates are linkable (the ad-hoc search
         # box is decorative). Restricting the queryset here also validates that
@@ -97,7 +98,9 @@ class ValidationWindowForm(forms.Form):
         # All active users — the eligibility-by-department check happens in
         # clean(). We can't restrict the queryset here because we don't know
         # which departments the validator picks until cleaning.
-        self.fields["owners"].queryset = User.objects.filter(is_active=True)
+        # claude — item 12: only people on the viewer's step of the ladder or below
+        owners = User.objects.filter(is_active=True)
+        self.fields["owners"].queryset = pickable_users_for(viewer, owners) if viewer is not None else owners
 
     def clean(self):
         cleaned = super().clean()
@@ -201,9 +204,9 @@ def _banner_state(rn: RequestNull, candidates) -> dict:
     }
 
 
-def _eligible_users():
+def _eligible_users(viewer):
     return (
-        User.objects
+        pickable_users_for(viewer, User.objects.all())
         .filter(is_active=True)
         .select_related("profile")
         .order_by("first_name", "last_name", "username")
@@ -464,10 +467,10 @@ class ValidationWindowMixin:
         candidate_ids = [c.client.pk for c in candidates]
         snapshot = _snapshot_fields(rn)
         banner = _banner_state(rn, candidates)
-        eligible_users = _eligible_users()
+        eligible_users = _eligible_users(request.user)
 
         if request.method == "POST":
-            form = ValidationWindowForm(request.POST, candidate_ids=candidate_ids)
+            form = ValidationWindowForm(request.POST, candidate_ids=candidate_ids, viewer=request.user)
             if form.is_valid():
                 # claude — two people approving the same lead at once: the
                 # row lock makes the second wait for the first to commit,

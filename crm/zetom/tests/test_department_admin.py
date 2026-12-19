@@ -82,3 +82,46 @@ class DepartmentAdminMembershipTests(TestCase):
             (profile.departments, profile.main_departments, profile.head_of_departments),
             ([], [], []),
         )
+
+
+# claude — checkboxes with real names, the ladder, and the read-only page
+# (a department head saw "Users: -").
+class DepartmentMembersPageTests(TestCase):
+    def setUp(self):
+        from crm.users.models import Role
+
+        self.dept = Department.objects.get(code="DEPARTMENT_1")
+        self.admin = User.objects.create_user("adm", "adm@zetom.pl", "x", is_staff=True, first_name="Ada")
+        self.head = User.objects.create_user("head", "head@zetom.pl", "x", is_staff=True)
+        self.spec = User.objects.create_user("3", "s@zetom.pl", "x", is_staff=True,
+                                             first_name="Jan", last_name="Nowak")
+        for user, code in ((self.admin, "admin"), (self.head, "department_head"), (self.spec, "specialist")):
+            profile = user.profile
+            profile.role = Role.objects.get(code=code)
+            profile.otp_exempt = True
+            profile.departments = [self.dept.code]
+            profile.save()
+        self.head.profile.extra_permissions.set(Permission.objects.filter(code="view_users"))
+        self.admin.profile.extra_permissions.set(Permission.objects.filter(code__in=["view_users", "edit_users"]))
+        self.url = reverse("admin:zetom_department_change", args=[self.dept.pk])
+
+    def test_read_only_page_lists_the_people(self):
+        self.client.force_login(self.head)
+        html = self.client.get(self.url).content.decode()
+        self.assertIn("Jan Nowak", html)
+        self.assertNotIn("Ada", html)          # above the head on the ladder
+
+    def test_form_uses_checkboxes_with_names(self):
+        self.client.force_login(self.admin)
+        html = self.client.get(self.url).content.decode()
+        self.assertIn('type="checkbox" name="users"', html)
+        self.assertIn("Jan Nowak (3", html)
+
+    def test_saving_keeps_people_the_editor_cannot_see(self):
+        self.head.profile.extra_permissions.set(Permission.objects.filter(code__in=["view_users", "edit_users"]))
+        self.client.force_login(self.head)
+        self.client.post(self.url, {"name": self.dept.name, "users": [self.head.pk]})
+        self.admin.profile.refresh_from_db()
+        self.spec.profile.refresh_from_db()
+        self.assertIn(self.dept.code, self.admin.profile.departments)       # not shown, not removed
+        self.assertNotIn(self.dept.code, self.spec.profile.departments)     # shown and unticked

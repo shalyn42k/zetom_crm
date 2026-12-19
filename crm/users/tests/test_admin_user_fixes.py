@@ -20,9 +20,17 @@ from crm.users.models import Permission, Role
 from crm.zetom.models import DepartmentsVariants
 
 
+
+def _ladder_top():
+    # claude — the ladder (crm.users.services.hierarchy): someone without a
+    # role is at the bottom and sees nobody above. These tests are about the
+    # individual permissions, so the editor gets a top-level role with no
+    # permissions of its own.
+    return Role.objects.get_or_create(code="test_top", defaults={"name": "Test top", "level": 100})[0]
+
 def _grant(user, *codes):
     profile = user.profile
-    profile.role = None
+    profile.role = _ladder_top()
     profile.otp_exempt = True
     profile.save()
     profile.extra_permissions.set(Permission.objects.filter(code__in=codes))
@@ -44,7 +52,8 @@ class SuperuserTargetChangePermissionTests(TestCase):
         response = self.client.get(
             reverse("admin:auth_user_change", args=[self.root.pk])
         )
-        self.assertIn(response.status_code, (200, 403))
+        # claude — superusers (CEO) are now hidden from everyone else: 302 / 404
+        self.assertIn(response.status_code, (200, 302, 403, 404))
 
     def test_post_cannot_change_superuser_target(self):
         response = self.client.post(
@@ -58,7 +67,6 @@ class SuperuserTargetChangePermissionTests(TestCase):
                 "new_password2": "TakenOver1!",
             },
         )
-        self.assertNotEqual(response.status_code, 302)
         self.root.refresh_from_db()
         self.assertEqual(self.root.email, "root@zetom.pl")
         self.assertTrue(self.root.check_password("pass12345"))

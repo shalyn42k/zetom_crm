@@ -21,6 +21,7 @@ from django.urls import path
 from django.utils.translation import gettext, gettext_lazy as _
 
 from crm.users.models import UserProfile
+from crm.users.services.hierarchy import visible_users_for
 from crm.users.utils import user_has_perm
 from crm.zetom.models import Department, department_choices
 
@@ -163,7 +164,7 @@ class DepartmentActionsMixin:
             return redirect("admin:auth_user_change", object_id)
         if not self._can_edit_departments(request):
             return HttpResponseForbidden(gettext("Permission denied"))
-        user = get_object_or_404(User, pk=object_id)
+        user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
         code = request.POST.get("code")
         if not Department.objects.filter(code=code).exists():
             return HttpResponseBadRequest(gettext("Invalid department code"))
@@ -178,7 +179,7 @@ class DepartmentActionsMixin:
             return redirect("admin:auth_user_change", object_id)
         if not self._can_edit_departments(request):
             return HttpResponseForbidden(gettext("Permission denied"))
-        user = get_object_or_404(User, pk=object_id)
+        user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
         if not Department.objects.filter(code=dept_code).exists():
             return HttpResponseBadRequest(gettext("Invalid department code"))
         profile, _created = UserProfile.objects.get_or_create(user=user)
@@ -207,7 +208,7 @@ class DepartmentActionsMixin:
             return redirect("admin:auth_user_change", object_id)
         if not self._can_edit_departments(request):
             return HttpResponseForbidden(gettext("Permission denied"))
-        user = get_object_or_404(User, pk=object_id)
+        user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
         if not Department.objects.filter(code=dept_code).exists():
             return HttpResponseBadRequest(gettext("Invalid department code"))
         profile, _created = UserProfile.objects.get_or_create(user=user)
@@ -223,7 +224,7 @@ class DepartmentActionsMixin:
             return redirect("admin:auth_user_change", object_id)
         if not self._can_edit_departments(request):
             return HttpResponseForbidden(gettext("Permission denied"))
-        user = get_object_or_404(User, pk=object_id)
+        user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
         if not Department.objects.filter(code=dept_code).exists():
             return HttpResponseBadRequest(gettext("Invalid department code"))
         profile, _created = UserProfile.objects.get_or_create(user=user)
@@ -241,7 +242,7 @@ class DepartmentActionsMixin:
             # denial, same as every other _can_*(request) check in this
             # file, which all return 403.
             return HttpResponseForbidden(gettext("Only admins can grant head status"))
-        user = get_object_or_404(User, pk=object_id)
+        user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
         if not Department.objects.filter(code=dept_code).exists():
             return HttpResponseBadRequest(gettext("Invalid department code"))
         profile, _created = UserProfile.objects.get_or_create(user=user)
@@ -258,7 +259,7 @@ class DepartmentActionsMixin:
             return redirect("admin:auth_user_change", object_id)
         if not self._can_grant_head(request):
             return HttpResponseForbidden(gettext("Only admins can revoke head status"))
-        user = get_object_or_404(User, pk=object_id)
+        user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
         if not Department.objects.filter(code=dept_code).exists():
             return HttpResponseBadRequest(gettext("Invalid department code"))
         profile, _created = UserProfile.objects.get_or_create(user=user)
@@ -276,7 +277,7 @@ class DepartmentActionsMixin:
     def search_departments_action(self, request, object_id):
         if not user_has_perm(request.user, "view_users"):
             return HttpResponseForbidden(gettext("Missing view_users permission"))
-        user = get_object_or_404(User, pk=object_id)
+        user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
         query = (request.GET.get("q") or "").strip().lower()
         ctx = self._build_dept_context(request, user)
         if query:

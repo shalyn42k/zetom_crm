@@ -1,0 +1,20 @@
+/* claude — Działy: the people as checkboxes in columns, all visible at once
+   (was a 4-row ctrl-click list). */
+div.dept-members {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: .35rem 1.5rem;
+  max-height: none;
+  padding: .25rem 0;
+}
+div.dept-members > div { margin: 0; }
+div.dept-members label {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  cursor: pointer;
+  padding: .3rem .4rem;
+  border-radius: 6px;
+}
+div.dept-members label:hover { background: rgba(127, 127, 127, .12); }
+div.dept-members input[type="checkbox"] { width: 1rem; height: 1rem; flex: none; }

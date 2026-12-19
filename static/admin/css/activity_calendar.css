@@ -132,6 +132,7 @@ html:not(.dark) .activity-calendar {
 .activity-calendar__day strong { color: var(--cal-link); font-size: .8rem; }
 .activity-calendar__day-counts { display: flex; flex-direction: column; gap: 2px; }
 .activity-calendar__day .activity-calendar__day-reminders { color: var(--cal-reminder); }
+.activity-calendar__day .activity-calendar__day-tasks { color: #3b82f6; } /* claude — item 13 */
 .activity-calendar__day.is-selected { border-color: var(--cal-selected-border); background: var(--cal-selected); }
 .activity-calendar__day.is-today > span:first-child { color: var(--cal-link); font-weight: 700; }
 .activity-calendar__day.is-outside { opacity: .35; }
