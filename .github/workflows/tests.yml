@@ -1,0 +1,80 @@
+# Checks on every push to the long-lived branches and on every pull request.
+# No repository secrets are needed: the values below are throwaway settings
+# for a database that lives only for the duration of the run.
+name: tests
+
+on:
+  push:
+    branches: [develop, test, main, django/test]
+  pull_request:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16.4
+        env:
+          POSTGRES_DB: zetom_ci
+          POSTGRES_USER: zetom_ci
+          POSTGRES_PASSWORD: zetom_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U zetom_ci -d zetom_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      SECRET_KEY: ci-only-not-a-real-key
+      DEBUG: "True" # tests are written for the dev settings; with False static files need collectstatic first
+      ALLOWED_HOSTS: localhost,127.0.0.1,testserver
+      DB_NAME: zetom_ci
+      DB_USER: zetom_ci
+      DB_PASSWORD: zetom_ci
+      DB_HOST: localhost
+      DB_PORT: "5432"
+      EMAIL_BACKEND: django.core.mail.backends.locmem.EmailBackend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13" # same as the production image (Dockerfile)
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - name: System packages (gettext for translations, pango and fonts for PDF)
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends gettext \
+            libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-liberation fonts-dejavu-core
+      - name: Dependencies
+        run: pip install -q -r requirements-dev.txt
+      - name: Django system check
+        run: python manage.py check
+      - name: No missing migrations
+        run: python manage.py makemigrations --check --dry-run
+      - name: Compile translations (tests read .mo files, which are not in git)
+        run: python manage.py compilemessages -l pl -l en
+      - name: Translation files carry no line numbers (makemessages --add-location=file)
+        run: |
+          if grep -nE '^#: .*:[0-9]+' locale/*/LC_MESSAGES/django.po | head -5 | grep .; then
+            echo "Run makemessages with --add-location=file (see README, Translations)"; exit 1
+          fi
+      - name: Tests
+        run: python manage.py test --noinput
+
+  secrets:
+    # gitleaks over the whole history: a key that slipped into any commit fails the run
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        run: docker run --rm --user "$(id -u):$(id -g)" -v "$PWD":/repo ghcr.io/gitleaks/gitleaks:latest git /repo --no-banner --redact

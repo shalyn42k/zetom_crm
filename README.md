@@ -119,7 +119,7 @@ python manage.py test --noinput
 Весь новый текст оборачивайте в `gettext_lazy` / `{% trans %}`. Перед пушем:
 
 ```bash
-python manage.py makemessages -l pl -l en --no-obsolete --ignore=.venv
+python manage.py makemessages -l pl -l en --no-obsolete --ignore=.venv --add-location=file
 # перевести новые строки в locale/pl/LC_MESSAGES/django.po
 python manage.py compilemessages -l pl -l en
 ```
