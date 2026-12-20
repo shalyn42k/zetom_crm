@@ -203,3 +203,75 @@ class OfertaWindowOptimisedTests(TestCase):
         self.assertIn('<span class="de-bar__code">LTO/987/2025-10</span>', html)
         self.assertIn("zapytanie telefoniczne", html)  # Polish phrase on the sheet
         self.assertIn("28.10.2025", html)
+
+
+# claude
+class OfertaSheetAndDownloadTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username="spec2", password="x", is_staff=True, first_name="Jan", last_name="Kowalski")
+        self.oferta = Oferta.objects.create(offer_number="LTO/987/2025-10", **DOC)
+        self.oferta.assigned_to.add(self.user)
+        self.client.force_login(self.user)
+
+    def tearDown(self):
+        from crm.zetom.models import RequestAttachment
+        for att in RequestAttachment.objects.all():
+            att.file.delete(save=False)
+
+    def test_download_pdf(self):
+        from crm.zetom.models import RequestAttachment
+
+        response = self.client.get(reverse("admin:zetom_oferta_download_pdf", args=[self.oferta.pk]))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "application/pdf")
+        self.assertTrue(response["Content-Disposition"].startswith("attachment"))
+        self.assertNotIn("-v1", response["Content-Disposition"])
+        self.assertTrue(response.content.startswith(b"%PDF"))
+        self.assertFalse(RequestAttachment.objects.exists())
+
+    def test_window_preview_has_signer_and_footer(self):
+        # the preview is included with explicit variables: signer and company must be passed
+        page = self.client.get(reverse("admin:zetom_oferta_change", args=[self.oferta.pk]))
+        self.assertContains(page, "Sprawę prowadzi")
+        from django.conf import settings
+        self.assertContains(page, f"REGON {settings.COMPANY_SIGNATURE['regon']}")
+        self.assertContains(page, "Jan Kowalski")
+
+    def test_download_pdf_button_in_window(self):
+        page = self.client.get(reverse("admin:zetom_oferta_change", args=[self.oferta.pk]))
+        self.assertContains(page, reverse("admin:zetom_oferta_download_pdf", args=[self.oferta.pk]))
+
+    def test_download_pdf_needs_change_permission(self):
+        from crm.users.models import Role
+        Role.objects.get(code="specialist").permissions.filter(code="edit_requests").delete()
+        response = self.client.get(reverse("admin:zetom_oferta_download_pdf", args=[self.oferta.pk]))
+        self.assertEqual(response.status_code, 403)
+
+    def test_sheet_follows_of01(self):
+        from django.conf import settings
+
+        response = self.client.get(reverse("admin:zetom_oferta_print", args=[self.oferta.pk]))
+        co = settings.COMPANY_SIGNATURE
+        for text in ("Sprawę prowadzi", "Ważność oferty :", "3 miesiące", "W zamówieniu prosimy o podanie numeru naszej oferty",
+                     "ZAKRES AKREDYTACJI", co["nip"], co["regon"], "wraz ze Świadectwem", "/szt.", "Jan Kowalski"):
+            self.assertContains(response, text)
+        self.assertNotContains(response, "Cena jedn. netto")
+
+    def test_mail_signature_keeps_sender_email(self):
+        from crm.zetom.admin.document_window import signature, signature_text
+
+        self.user.email = "jan@zetom.pl"
+        sig = signature(self.user)
+        self.assertEqual(sig["email"], "jan@zetom.pl")
+        self.assertIn("e-mail: jan@zetom.pl", signature_text(sig))
+        self.assertNotIn("biuro@zetom.eu", signature_text(sig))
+
+    def test_download_pdf_error_redirects_back(self):
+        from unittest.mock import patch
+
+        from crm.zetom.admin.document_window import DocumentPdfError
+
+        with patch("crm.zetom.admin.document_window.document_pdf", side_effect=DocumentPdfError("x")):
+            response = self.client.get(reverse("admin:zetom_oferta_download_pdf", args=[self.oferta.pk]))
+        self.assertRedirects(response, reverse("admin:zetom_oferta_change", args=[self.oferta.pk]),
+                             fetch_redirect_response=False)

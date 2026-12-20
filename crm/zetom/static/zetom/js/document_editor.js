@@ -95,7 +95,6 @@
           (r.details ? '<div class="of-item-details">' + esc(r.details) + "</div>" : "") +
           (r.norm ? '<div class="of-item-norm">' + esc(r.norm) + "</div>" : "") + "</td>" +
           '<td class="c-num">' + r.qty + "</td>" +
-          '<td class="c-num">' + (r.price === null ? "—" : money(r.price)) + "</td>" +
           '<td class="c-num">' + money(line) + "</td>";
         body.insertBefore(tr, extraRow);
       });

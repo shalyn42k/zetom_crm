@@ -99,6 +99,19 @@ COMPANY_SIGNATURE = {
     "www": os.getenv("COMPANY_WWW", "www.zetom.eu"),
     "phone": os.getenv("COMPANY_PHONE", ""),
     "tagline": "BADANIA | CERTYFIKACJA | SZKOLENIA | WZORCOWANIE",
+    # claude — lines of the offer sheet footer (form OF-01); public company data.
+    # "company_email" (not "email"): signature() overrides "email" with the sender's.
+    "address_doc": os.getenv("COMPANY_ADDRESS_DOC", "40-384 Katowice, ul. Ks. Bpa H. Bednorza 17"),
+    "office_phone": os.getenv("COMPANY_OFFICE_PHONE", "+48 32/2569 257"),
+    "fax": os.getenv("COMPANY_FAX", "+48 32/2569 305"),
+    "company_email": os.getenv("COMPANY_EMAIL", "biuro@zetom.eu"),
+    "regon": os.getenv("COMPANY_REGON", "012064730"),
+    "nip": os.getenv("COMPANY_NIP", "634-012-53-30"),
+    "court": os.getenv(
+        "COMPANY_COURT", "Sąd Rejonowy Katowice-Wschód w Katowicach Wydz. VIII Gospodarczy"
+    ),
+    "krs": os.getenv("COMPANY_KRS", "0000304257"),
+    "capital": os.getenv("COMPANY_CAPITAL", "500 000 zł"),
 }
 
 # claude — shared secret for POST /zetom/api/site-request/ (the client's
