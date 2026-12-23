@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Dependencies
+- Django 5.2.19 → 5.2.20, certifi 2026.2.25 → 2026.10.18, sqlparse 0.6.0 → 0.6.1 (security releases).
+
 ### Offer sheet
 - The offer sheet follows the customer's form OF-01 (services column, items table, terms, signature), with a "Download PDF" button in the document window.
 - The sheet fills a full A4 page and its footer sits at the bottom of every PDF page; a long offer continues on the next page without cutting or tearing a position row.
