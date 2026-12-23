@@ -1,6 +1,8 @@
-# Dependency updates: once a week, one PR per ecosystem, into develop.
-# Minor and patch updates are grouped; security updates are grouped too.
-# Major updates come as separate PRs and need a manual check before merge.
+# Dependency updates: once a week, one PR per ecosystem (at most 4 a week),
+# into develop. Security updates are grouped too.
+# By hand, not through the bot: pip major versions (until 1.0), django-unfold
+# (0.x, a "minor" bump can change the admin UI), the Python minor version of
+# the image and Postgres.
 version: 2
 updates:
   - package-ecosystem: pip
@@ -15,18 +17,15 @@ updates:
     commit-message:
       prefix: build
       include: scope
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: django-unfold
     groups:
-      # django-unfold is 0.x: a "minor" bump can change the admin UI, so it
-      # comes as its own PR.
       python:
         applies-to: version-updates
         patterns: ["*"]
         update-types: [minor, patch]
-        exclude-patterns: ["django-unfold"]
-      python-major:
-        applies-to: version-updates
-        patterns: ["*"]
-        update-types: [major]
       python-security:
         applies-to: security-updates
         patterns: ["*"]
@@ -44,9 +43,11 @@ updates:
       prefix: ci
       include: scope
     groups:
+      # All action updates, majors included, in one PR: they only touch CI.
       actions:
         applies-to: version-updates
         patterns: ["*"]
+        update-types: [major, minor, patch]
       actions-security:
         applies-to: security-updates
         patterns: ["*"]
