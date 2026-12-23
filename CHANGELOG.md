@@ -4,6 +4,8 @@
 
 ### Dependencies
 - Django 5.2.19 → 5.2.20, certifi 2026.2.25 → 2026.10.18, sqlparse 0.6.0 → 0.6.1 (security releases).
+### Documentation
+- One source of truth: `docs/architecture.md` (design, permissions, release rules, how to write code), `docs/to-do.md` (to-do by version), `docs/README.md` and `docs/README.ru.md`; short `CLAUDE.md`. Old module READMEs, `CONTRIBUTING.md`, `rbac.md`, the WordPress guide, business requirements and diagrams are absorbed and removed.
 
 ### Offer sheet
 - The offer sheet follows the customer's form OF-01 (services column, items table, terms, signature), with a "Download PDF" button in the document window.

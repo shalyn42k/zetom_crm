@@ -28,7 +28,7 @@ def create_rbac_defaults(sender, **kwargs):
         return
 
     # claude — permission-каталог. Каждый код должен иметь гейт в коде;
-    # «мёртвые» коды помечены * рядом со статусом в docs/rbac.md.
+    # код без гейта — кандидат на удаление; смысл прав — docs/architecture.md, раздел 7.
     # Расширения (manage_owners / view_inbox / view_*_log) — для notification
     # и per-Req owner-флоу; их гейты см. в crm/notification/views.py,
     # crm/notification/admin.py, crm/zetom/services/per_req_perms.py.
@@ -105,7 +105,7 @@ def create_rbac_defaults(sender, **kwargs):
     valid_codes = {code for code, _name in permissions_data}
     Permission.objects.exclude(code__in=valid_codes).delete()
 
-    # claude — наборы по матрице docs/rbac.md §5.
+    # claude — наборы ролей; смысл — docs/architecture.md, раздел 7.
     # all_seeing по дизайну пустая роль-шаблон, права раздаются индивидуально
     # через extra_permissions.
     # claude — имена ролей обёрнуты в _() для makemessages;
