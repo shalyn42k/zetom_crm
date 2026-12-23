@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Cleanup
+- Removed dead code: the unused `client_pages.css`; four request admin URLs nothing called (`link-client`, `create-client`, `unlink-client`, `apply-status`; the client card uses the `*-json` URLs, cancelling uses `cancel/`); `config/unfold_sidebar.py` with the `SIDEBAR["filter"]` and `EXTENSIONS["modeltranslation"]` keys; the unused `python-stdnum` dependency.
+
 ### Documentation
 - One source of truth: `docs/architecture.md` (design, permissions, release rules, how to write code), `docs/to-do.md` (to-do by version), `docs/README.md` and `docs/README.ru.md`; short `CLAUDE.md`. Old module READMEs, `CONTRIBUTING.md`, `rbac.md`, the WordPress guide, business requirements and diagrams are absorbed and removed.
 

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:42+0100\n"
+"POT-Creation-Date: 2026-12-23 18:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -209,7 +209,7 @@ msgstr "Contact date"
 msgid "Next client contact at"
 msgstr "Next contact"
 
-#: crm/clients/admin.py crm/zetom/admin/requestmain.py
+#: crm/clients/admin.py
 msgid "Client not found."
 msgstr ""
 
@@ -3290,24 +3290,6 @@ msgid "Removed %(label)s."
 msgstr ""
 
 #: crm/zetom/admin/requestmain.py
-#, python-format
-msgid "Linked client %(c)s."
-msgstr ""
-
-#: crm/zetom/admin/requestmain.py
-msgid "Client already linked."
-msgstr ""
-
-#: crm/zetom/admin/requestmain.py
-#, python-format
-msgid "Created and linked client %(c)s."
-msgstr ""
-
-#: crm/zetom/admin/requestmain.py
-msgid "Client unlinked."
-msgstr ""
-
-#: crm/zetom/admin/requestmain.py
 msgid "No user selected."
 msgstr ""
 
@@ -3345,15 +3327,6 @@ msgstr ""
 #: crm/zetom/admin/requestmain.py
 #, python-format
 msgid "%(name)s is no longer an owner."
-msgstr ""
-
-#: crm/zetom/admin/requestmain.py
-msgid "Reason required"
-msgstr ""
-
-#: crm/zetom/admin/requestmain.py
-#, python-format
-msgid "Status changed to %(status)s."
 msgstr ""
 
 #: crm/zetom/admin/requestmain.py
