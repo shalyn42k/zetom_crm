@@ -8,6 +8,8 @@ page). This is the type-aware half of the trash: a record that was a RequestMain
 restores to RequestMain; a record that was a Validation Window lead restores to
 the Validation Window.
 """
+import logging
+
 from django.contrib import admin, messages
 from django.db import transaction
 from django.shortcuts import redirect
@@ -22,6 +24,8 @@ from crm.zetom.models import (
 from crm.zetom.services.visibility import visible_requests_for
 
 from .base import DepartmentsDisplayMixin
+
+logger = logging.getLogger(__name__)  # claude
 
 
 @admin.register(DeletedValidationRequest)
@@ -127,7 +131,7 @@ class DeletedValidationRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
             )
             notify_validation_request_restored(obj, actor=request.user)
         except Exception:  # noqa: BLE001 — notification must not block restore
-            pass
+            logger.exception("restore notification failed for RequestNull %s", obj.pk)
         messages.success(request, _("Request restored to the Validation Window."))
         return redirect("admin:zetom_requestnull_validate", object_id)
 

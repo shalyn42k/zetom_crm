@@ -1114,8 +1114,8 @@ class RequestMainAdmin(
         if denied is not None:
             return denied
 
-        user_id = request.POST.get("user_id")
-        if not user_id:
+        user_id = (request.POST.get("user_id") or "").strip()
+        if not (user_id.isascii() and user_id.isdigit()):  # empty or not a number: no 500
             messages.error(request, _("No user selected."))
             return redirect("admin:zetom_requestmain_change", object_id)
         try:

@@ -1,6 +1,10 @@
 """Тонкие хелперы для шапки Unfold, context-processor'ов и inbox-страницы."""
+import logging
+
 # Django imports
 from django.template.loader import render_to_string
+
+logger = logging.getLogger(__name__)  # claude
 
 
 # claude
@@ -57,8 +61,8 @@ def target_url(notification):
     if hasattr(target, "get_absolute_url"):
         try:
             return target.get_absolute_url()
-        except Exception:
-            pass
+        except Exception:  # noqa: BLE001 — a broken target URL must not break the inbox
+            logger.warning("get_absolute_url failed for %r", target, exc_info=True)
     from django.urls import NoReverseMatch, reverse
     ct = notification.target_content_type
     try:

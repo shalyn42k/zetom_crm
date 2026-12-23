@@ -31,7 +31,13 @@ def process_due_followups(now=None):
     return processed_notes, created_notifications
 
 
+# claude — to-do line 51: e-mails go out after the transaction that locks
+# and stamps the note. A failed save no longer leaves a sent e-mail behind
+# (that would resend next tick), and SMTP does not hold the row lock. The
+# e-mail is rendered inside the transaction, so a template error still rolls
+# the stamp back and the reminder is retried next tick, as before.
 def _create_for_note(note: StepNote, now):
+    send_mail = None
     with transaction.atomic():
         locked = StepNote.objects.select_for_update().get(pk=note.pk)
         if locked.reminder_sent_at is not None:
@@ -42,39 +48,48 @@ def _create_for_note(note: StepNote, now):
         # time and the reminder closes itself (nothing left to do), landing
         # in the work log's history with its "sent" tag.
         if locked.notify == StepNote.Notify.CLIENT:
-            sent = _email_client(locked, target)
             locked.reminder_sent_at = now
             locked.done_at = locked.done_at or now
+            mail = _client_mail(locked, target)
             locked.save(update_fields=["reminder_sent_at", "done_at"])
-            return sent
+            created = 0
 
-        recipients = resolve_followup_recipients(locked, target)
-        if not recipients:
-            return 0
+            def send_mail():
+                records = mail_service.send_to_client(**mail)
+                return sum(1 for r in records if r.status == "SENT")
 
-        payload = {
-            "target_label": str(target) if target is not None else "",
-            "next_contact_at": timezone.localtime(locked.next_contact_at).strftime("%Y-%m-%d %H:%M"),
-            "note_action": locked.action or "",
-            "note_text": (locked.text or "")[:240],
-            "author": locked.author.get_username() if locked.author_id else "system",
-        }
-        notifications = inapp_service.create_inapp(
-            kind=NotificationKind.REMINDER,
-            template_name=TEMPLATE_NAME,
-            payload=payload,
-            recipients=recipients,
-            actor=locked.author,
-            target=target,
-        )
-        # claude — email copy for whoever switched "Reminders by email" on.
-        emailed = _email_reminder(recipients, payload, locked.author)
+        else:
+            recipients = resolve_followup_recipients(locked, target)
+            if not recipients:
+                return 0
 
-        # claude — stamped even when every recipient muted the inbox: a muted
-        # reminder is a delivered one, otherwise it would retry every tick.
-        locked.reminder_sent_at = now
-        locked.save(update_fields=["reminder_sent_at"])
-        return len(notifications) + emailed
+            payload = {
+                "target_label": str(target) if target is not None else "",
+                "next_contact_at": timezone.localtime(locked.next_contact_at).strftime("%Y-%m-%d %H:%M"),
+                "note_action": locked.action or "",
+                "note_text": (locked.text or "")[:240],
+                "author": locked.author.get_username() if locked.author_id else "system",
+            }
+            notifications = inapp_service.create_inapp(
+                kind=NotificationKind.REMINDER,
+                template_name=TEMPLATE_NAME,
+                payload=payload,
+                recipients=recipients,
+                actor=locked.author,
+                target=target,
+            )
+            # claude — email copy for whoever switched "Reminders by email" on.
+            mail = _reminder_mail(recipients, payload, locked.author)
+            # claude — stamped even when every recipient muted the inbox: a muted
+            # reminder is a delivered one, otherwise it would retry every tick.
+            locked.reminder_sent_at = now
+            locked.save(update_fields=["reminder_sent_at"])
+            created = len(notifications)
+
+            def send_mail():
+                return len(mail_service.send_to_staff(**mail)) if mail else 0
+
+    return created + send_mail()
 
 
 def resolve_followup_recipients(note: StepNote, target):
@@ -128,22 +143,21 @@ def _resolve_main_request(target):
     return None
 
 
-# claude
-def _email_reminder(recipients, payload, actor):
+# claude — arguments for mail_service.send_to_staff, or None: nobody opted in.
+def _reminder_mail(recipients, payload, actor):
     mail_users = filter_email(recipients, NotificationKind.REMINDER)
     if not mail_users:
-        return 0
+        return None
     rendered = render_to_string(MAIL_TEMPLATE_NAME, payload).lstrip()
     subject, _sep, body = rendered.partition("\n")
-    records = mail_service.send_to_staff(
-        subject=subject.strip(),
-        body=body.lstrip("\n"),
-        recipients=[u.email for u in mail_users],
-        template_name=MAIL_TEMPLATE_NAME,
-        payload=payload,
-        actor=actor,
-    )
-    return len(records)
+    return {
+        "subject": subject.strip(),
+        "body": body.lstrip("\n"),
+        "recipients": [u.email for u in mail_users],
+        "template_name": MAIL_TEMPLATE_NAME,
+        "payload": payload,
+        "actor": actor,
+    }
 
 
 # claude
@@ -171,7 +185,8 @@ def _addressed_recipients(note):
 CLIENT_MAIL_TEMPLATE = "notification/mail/client/message.txt"
 
 
-def _email_client(note, target):
+# claude — arguments for mail_service.send_to_client.
+def _client_mail(note, target):
     from django.conf import settings
     from django.utils import translation
 
@@ -182,12 +197,11 @@ def _email_client(note, target):
             "code": str(target) if target is not None else "",
         }
         body = render_to_string(CLIENT_MAIL_TEMPLATE, {"body": note.text, "author": author_name})
-    records = mail_service.send_to_client(
-        to=note.client_email,
-        subject=subject,
-        body=body,
-        template_name=CLIENT_MAIL_TEMPLATE,
-        payload={"step_note_id": note.pk},
-        actor=author,
-    )
-    return sum(1 for r in records if r.status == "SENT")
+    return {
+        "to": note.client_email,
+        "subject": subject,
+        "body": body,
+        "template_name": CLIENT_MAIL_TEMPLATE,
+        "payload": {"step_note_id": note.pk},
+        "actor": author,
+    }

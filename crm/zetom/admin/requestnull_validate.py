@@ -28,6 +28,8 @@ lets the validator hard-delete an obvious copy before it pollutes the DB.
 """
 from __future__ import annotations
 
+import logging
+
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.models import User
@@ -53,6 +55,8 @@ from crm.zetom.services.duplicate_matcher import find_candidates
 from crm.zetom.services.request_duplicate_finder import find_request_duplicates
 from crm.zetom.services.request_service import approve_null_action
 from crm.zetom.services.visibility import visible_requests_for
+
+logger = logging.getLogger(__name__)  # claude
 
 # ---------------------------------------------------------------------------
 # Form
@@ -493,7 +497,7 @@ class ValidationWindowMixin:
                 try:
                     send_notification_approve_null(new_main)
                 except Exception:  # noqa: BLE001 — notification must not block approve
-                    pass
+                    logger.exception("approve notification failed for RequestMain %s", new_main.pk)
                 messages.success(request, _("Request approved and promoted."))
                 return redirect("admin:zetom_requestmain_change", new_main.pk)
         else:

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Fixes
+- Assigning a user with a non-numeric id shows a message instead of a server error.
+- The "nobody picked this request up" reminder is not sent twice when two scheduler runs overlap.
+- Reminder e-mails go out after the reminder is saved, not inside its transaction.
+- Failed notifications on restore and approve, and a broken link target in the inbox, are written to the log instead of being swallowed.
+- The reminder scheduler waits for migrations before its first run and logs a failed run instead of hiding it.
+
+### Tests
+- Permission tests for 93 of 112 service URLs and 13 admin screens: with the permission code the action runs, without it it is refused (90 URLs both ways, 3 only the refusal); request actions decided by owner and department rules; the 2FA backup codes page.
+
 ### Documentation
 - One source of truth: `docs/architecture.md` (design, permissions, release rules, how to write code), `docs/to-do.md` (to-do by version), `docs/README.md` and `docs/README.ru.md`; short `CLAUDE.md`. Old module READMEs, `CONTRIBUTING.md`, `rbac.md`, the WordPress guide, business requirements and diagrams are absorbed and removed.
 
