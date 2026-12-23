@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Tests
+- `crm/zetom/tests/test_docs.py` checks the docs against the code: environment names vs `.env.example`, system roles, levels and permission count vs the architecture, the modules table, the `manage.py` commands and the "checked on code" mark in every doc.
+
+### Configuration
+- `.env.example` lists every setting the code reads: added the reminder settings (`FOLLOWUP_REMINDERS_AUTOSTART`, `FOLLOWUP_REMINDERS_INTERVAL_SECONDS`, `STALE_REQUEST_REMINDER_DAYS`, `STALE_REQUEST_REMINDER_EPOCH`, `CLIENT_EMAIL_LANGUAGE`) and the e-mail signature (`COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_WWW`), commented out with their defaults.
+
 ### Documentation
 - One source of truth: `docs/architecture.md` (design, permissions, release rules, how to write code), `docs/to-do.md` (to-do by version), `docs/README.md` and `docs/README.ru.md`; short `CLAUDE.md`. Old module READMEs, `CONTRIBUTING.md`, `rbac.md`, the WordPress guide, business requirements and diagrams are absorbed and removed.
 
