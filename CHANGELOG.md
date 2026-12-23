@@ -4,6 +4,8 @@
 
 ### Build
 - `.dockerignore` excluded `DOCS`, but the folder is `docs`: the documentation no longer goes into the image.
+- Dependabot: weekly PRs into `develop`, at most one per ecosystem (pip minor and patch, GitHub Actions, Dockerfile, compose images), security updates grouped per ecosystem. By hand: pip major versions until 1.0, `django-unfold`, the Python minor version and Postgres.
+- `cloudflared` is pinned to `2026.12.2` instead of `latest`; new versions come through Dependabot PRs.
 
 ### Dependencies
 - Pillow 13.0.0 (was 12.3.0). New end-to-end test of avatar upload on the profile page: PNG and JPEG are stored, a non-image or cut-off file is refused.
