@@ -46,16 +46,18 @@ CHECKED_MARK = re.compile(
 
 
 # claude
-def _section(text, number):
-    """Body of '## <number>. …' up to the next '## ' heading."""
-    match = re.search(rf"^## {number}\. .*?$(.*?)(?=^## |\Z)", text, re.M | re.S)
-    assert match, f"docs/architecture.md: no section '## {number}.'"
+def _section(text, title):
+    """Body of '## <n>. <title>' up to the next '## ' heading (found by title)."""
+    pattern = rf"^## \d+\. {re.escape(title)}\s*$(.*?)(?=^## |\Z)"
+    match = re.search(pattern, text, re.M | re.S)
+    assert match, f"docs/architecture.md: no section titled '{title}'"
     return match.group(1)
 
 
 # claude
 def _env_names_in_code():
-    names = set()
+    """Names read from the environment, and places the test cannot read."""
+    names, unreadable = set(), []
     paths = [
         ROOT / "manage.py",
         *ROOT.glob("config/**/*.py"),
@@ -63,11 +65,14 @@ def _env_names_in_code():
     ]
     for path in paths:
         tree = ast.parse(path.read_text(encoding="utf-8-sig"))
+        rel = path.relative_to(ROOT)
         for node in ast.walk(tree):
             name = _env_name(node)
             if name:
                 names.add(name)
-    return names
+            elif _reads_env_dynamically(node):
+                unreadable.append(f"{rel}:{node.lineno}")
+    return names, unreadable
 
 
 # claude
@@ -87,6 +92,25 @@ def _env_name(node):
         if isinstance(key, ast.Constant) and isinstance(key.value, str):
             return key.value
     return None
+
+
+# claude
+def _reads_env_dynamically(node):
+    """os.getenv(var) / os.environ.get(var) with a non-literal name, or
+    'from os import getenv/environ': the name check would miss these."""
+    if isinstance(node, ast.ImportFrom) and node.module == "os":
+        return any(a.name in {"getenv", "environ"} for a in node.names)
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        func = node.func
+        env_call = (func.attr == "getenv" and _is_name(func.value, "os")) or (
+            func.attr in {"get", "setdefault"} and _is_os_environ(func.value)
+        )
+        return env_call and not (
+            node.args
+            and isinstance(node.args[0], ast.Constant)
+            and isinstance(node.args[0].value, str)
+        )
+    return False
 
 
 # claude
@@ -113,7 +137,14 @@ class DocsMatchCodeTests(TestCase):
     def test_env_example_lists_every_setting(self):
         example = (ROOT / ".env.example").read_text(encoding="utf-8")
         in_example = set(re.findall(r"^#?\s*([A-Z][A-Z0-9_]+)\s*=", example, re.M))
-        in_code = _env_names_in_code() - set(NOT_ENV_SETTINGS)
+        names, unreadable = _env_names_in_code()
+        self.assertEqual(
+            unreadable,
+            [],
+            "the environment is read with a non-literal name or via 'from os import'; "
+            "use os.getenv('NAME') so this test can see it",
+        )
+        in_code = names - set(NOT_ENV_SETTINGS)
 
         missing = sorted(in_code - in_example)
         self.assertEqual(
@@ -123,7 +154,12 @@ class DocsMatchCodeTests(TestCase):
         compose = "".join(
             p.read_text(encoding="utf-8") for p in ROOT.glob("docker-compose*.yml")
         )
-        unused = sorted(n for n in in_example - in_code if n not in compose)
+        # claude — a compose file reads a name only as ${NAME…} or in environment:
+        unused = sorted(
+            n
+            for n in in_example - in_code
+            if not re.search(rf"\$\{{{n}[}}:\-?]|^\s+{n}:|^\s+- {n}=", compose, re.M)
+        )
         self.assertEqual(
             unused,
             [],
@@ -131,7 +167,7 @@ class DocsMatchCodeTests(TestCase):
         )
 
     def test_roles_levels_and_permission_count_match_section_7(self):
-        text = _section(self.arch, 7)
+        text = _section(self.arch, "Права, роли, лестница")
 
         count = re.search(r"Прав в каталоге (\d+)", text)
         self.assertIsNotNone(count, "docs/architecture.md §7: no 'Прав в каталоге N'")
@@ -165,7 +201,11 @@ class DocsMatchCodeTests(TestCase):
     def test_modules_table_lists_every_app(self):
         apps = {p.parent.name for p in (ROOT / "crm").glob("*/apps.py")}
         in_doc = set(
-            re.findall(r"^\| `crm/([a-z_]+)` \|", _section(self.arch, 2), re.M)
+            re.findall(
+                r"^\| `crm/([a-z_]+)` \|",
+                _section(self.arch, "Модули и кто ведёт"),
+                re.M,
+            )
         )
         self.assertEqual(
             in_doc,
@@ -179,7 +219,9 @@ class DocsMatchCodeTests(TestCase):
             for p in (ROOT / "crm").glob("*/management/commands/*.py")
             if not p.stem.startswith("_")
         }
-        line = re.search(r"^Команды: (.+)$", _section(self.arch, 3), re.M)
+        line = re.search(
+            r"^Команды: (.+)$", _section(self.arch, "Куда класть новое"), re.M
+        )
         self.assertIsNotNone(line, "docs/architecture.md §3: no 'Команды: …' line")
         in_doc = set(re.findall(r"`([a-z_]+)`", line.group(1).split("(")[0]))
         self.assertEqual(
@@ -190,6 +232,11 @@ class DocsMatchCodeTests(TestCase):
 
     def test_every_doc_has_checked_on_mark(self):
         docs = sorted((ROOT / "docs").glob("*.md")) + [ROOT / "CLAUDE.md"]
+        names = {p.name for p in docs}
+        self.assertTrue(
+            {"architecture.md", "to-do.md", "CLAUDE.md"} <= names,
+            f"docs/: architecture.md, to-do.md or CLAUDE.md not found ({sorted(names)})",
+        )
         without = [
             str(p.relative_to(ROOT))
             for p in docs
