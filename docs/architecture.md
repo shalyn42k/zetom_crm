@@ -269,7 +269,13 @@ python manage.py test --noinput
   docker exec zetom-db pg_dump -U "$DB_USER" "$DB_NAME" | gzip > backup_$(date +%F).sql.gz
   docker run --rm -v crm_media_data:/m -v "$PWD":/b alpine tar czf /b/media_$(date +%F).tgz -C /m .
   ```
-  Имя тома — по имени compose-проекта, то есть папки (на сервере `~/docker/crm` → `crm_media_data`; в прежнем README стояло неверное `zetom_crm_media_data`); проверить `docker volume ls`. Копия вне диска сервера и пробное восстановление — строка 10.
+  Имя тома — по имени compose-проекта, то есть папки (на сервере `~/docker/crm` → `crm_media_data`; в прежнем README стояло неверное `zetom_crm_media_data`); проверить `docker volume ls`.
+  Восстановление (не сверено на сервере; пробное восстановление на стенде — строка 10). База — в пустую базу, при остановленных `web` и `scheduler`:
+  ```bash
+  gunzip -c backup_ГГГГ-ММ-ДД.sql.gz | docker exec -i zetom-db psql -U "$DB_USER" "$DB_NAME"
+  docker run --rm -v crm_media_data:/m -v "$PWD":/b alpine sh -c "cd /m && tar xzf /b/media_ГГГГ-ММ-ДД.tgz"
+  ```
+  Копия читается: `gunzip -t backup_….sql.gz && tar tzf media_….tgz > /dev/null` — оба без ошибок (проверяет целостность архива, не полноту данных). Копия вне диска сервера и пробное восстановление — строка 10.
 - Переход со старой версии (до 0.8.0 файлы лежали в контейнере): перед первым деплоем с томом вытащи их `docker cp zetom-web:/app/media …`.
 - Публичная форма при сбое почты заново показывает форму, а не «спасибо»: так задумано.
 
