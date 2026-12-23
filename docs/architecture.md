@@ -1,7 +1,6 @@
 # Архитектура Zetom CRM
 Проверено на коде `develop` 5e642b7 (23.12.2026).
 
-Ссылки на `docs/to-do.md` и `docs/README.md` действуют после слияния PR #175 и #176.
 Проект: Django 5.2 LTS, django-unfold, PostgreSQL 16, WeasyPrint, Docker Compose, Cloudflare Tunnel.
 
 ## 0. Как читать

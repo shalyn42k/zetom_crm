@@ -2,7 +2,7 @@
 name = "zetom-crm"
 version = "0.8.0"
 description = "CRM for ZETOM Katowice: client requests, offers, orders, applications, clients and notifications."
-readme = "README.md"
+readme = "docs/README.md"
 requires-python = ">=3.13,<3.15"
 # Dependencies are pinned in requirements.txt (runtime) and
 # requirements-dev.txt (tools). This file only carries project metadata.
