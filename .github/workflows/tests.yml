@@ -63,7 +63,7 @@ jobs:
       - name: Translation files carry no line numbers (makemessages --add-location=file)
         run: |
           if grep -nE '^#: .*:[0-9]+' locale/*/LC_MESSAGES/django.po | head -5 | grep .; then
-            echo "Run makemessages with --add-location=file (see README, Translations)"; exit 1
+            echo "Run makemessages with --add-location=file (see docs/architecture.md, section 9)"; exit 1
           fi
       - name: Tests
         run: python manage.py test --noinput
