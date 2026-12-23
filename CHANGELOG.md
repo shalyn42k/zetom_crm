@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Offer sheet
+- The offer sheet follows the customer's form OF-01 (services column, items table, terms, signature), with a "Download PDF" button in the document window.
+- The sheet fills a full A4 page and its footer sits at the bottom of every PDF page; a long offer continues on the next page without cutting or tearing a position row.
+- Amounts are written as `1.250,00` (dot between thousands, comma before grosze), the same in the live preview and in the PDF.
+- The company details in the footer include the Facebook address (`COMPANY_FACEBOOK`, default `www.facebook.com/zetomkatowice`; empty hides it).
+- The "www.pca.gov.pl" link on the sheet is underlined.
+- Places for the round mark, the three PCA marks and the form number line are left empty until the customer sends them.
+
 ## 0.8.0 (beta), 2026-11-27
 
 First version prepared for `main`.
