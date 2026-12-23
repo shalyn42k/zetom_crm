@@ -3,7 +3,7 @@
 
 `find_candidates(request_null)` ranks `Client` records by how strongly they
 match the incoming `RequestNull`. The result drives the candidate list shown
-on the validation screen (see handoff/README.md).
+on the validation screen (see docs/architecture.md, section 5).
 
 Signals & weights (max score capped at 100):
     exact phone        +50  badge "exact phone"        (green / strong)
