@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Documentation
+- One source of truth: `docs/architecture.md` (design, permissions, release rules, how to write code), `docs/to-do.md` (to-do by version), `docs/README.md` and `docs/README.ru.md`; short `CLAUDE.md`. Old module READMEs, `CONTRIBUTING.md`, `rbac.md`, the WordPress guide, business requirements and diagrams are absorbed and removed.
+
 ### Offer sheet
 - The offer sheet follows the customer's form OF-01 (services column, items table, terms, signature), with a "Download PDF" button in the document window.
 - The sheet fills a full A4 page and its footer sits at the bottom of every PDF page; a long offer continues on the next page without cutting or tearing a position row.
