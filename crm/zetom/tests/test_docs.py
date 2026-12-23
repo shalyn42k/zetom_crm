@@ -1,0 +1,204 @@
+# claude
+# Docs match the code (to-do line 75).
+#
+# What can be counted in the code is not written by hand in the docs, it is
+# checked here (docs/architecture.md, section 15 "Правила документов"):
+#   1. every name the Python code reads from the environment is in .env.example,
+#      and every name in .env.example is read by the code or a compose file;
+#   2. system roles, their levels and the size of the permission catalogue
+#      match section 7 of docs/architecture.md;
+#   3. every app in crm/ is in the modules table (section 2) and back;
+#   4. every manage.py command is listed in section 3 and back;
+#   5. every file in docs/ and CLAUDE.md starts with a "checked on code" mark.
+# A failure names the document and what to fix there.
+
+import ast
+import re
+from pathlib import Path
+
+from django.conf import settings
+from django.test import TestCase
+
+from crm.users.models import Permission, Role
+
+ROOT = Path(settings.BASE_DIR)
+ARCH = ROOT / "docs" / "architecture.md"
+
+# claude — names read from the environment that are not settings for .env.
+NOT_ENV_SETTINGS = {
+    "DJANGO_SETTINGS_MODULE": "set by manage.py, wsgi.py and asgi.py",
+    "RUN_MAIN": "set by Django's autoreloader",
+    "SMOKE_DUMP": "switch inside one test",
+}
+
+# claude — how section 7 names the system roles in the ladder sentence.
+ROLE_WORDS = {
+    "админ": "admin",
+    "`all_seeing`": "all_seeing",
+    "руководитель отдела": "department_head",
+    "аудитор": "auditor",
+    "специалист": "specialist",
+}
+
+CHECKED_MARK = re.compile(
+    r"(Проверено на коде|Checked against) `[^`]+` [0-9a-f]{7,40} \([0-9.\-]+\)"
+)
+
+
+# claude
+def _section(text, number):
+    """Body of '## <number>. …' up to the next '## ' heading."""
+    match = re.search(rf"^## {number}\. .*?$(.*?)(?=^## |\Z)", text, re.M | re.S)
+    assert match, f"docs/architecture.md: no section '## {number}.'"
+    return match.group(1)
+
+
+# claude
+def _env_names_in_code():
+    names = set()
+    paths = [
+        ROOT / "manage.py",
+        *ROOT.glob("config/**/*.py"),
+        *ROOT.glob("crm/**/*.py"),
+    ]
+    for path in paths:
+        tree = ast.parse(path.read_text(encoding="utf-8-sig"))
+        for node in ast.walk(tree):
+            name = _env_name(node)
+            if name:
+                names.add(name)
+    return names
+
+
+# claude
+def _env_name(node):
+    """'X' from os.getenv('X'), os.environ.get('X'), .setdefault('X') or os.environ['X']."""
+    if isinstance(node, ast.Call) and node.args:
+        func, first = node.func, node.args[0]
+        if not (isinstance(first, ast.Constant) and isinstance(first.value, str)):
+            return None
+        if isinstance(func, ast.Attribute):
+            if func.attr == "getenv" and _is_name(func.value, "os"):
+                return first.value
+            if func.attr in {"get", "setdefault"} and _is_os_environ(func.value):
+                return first.value
+    if isinstance(node, ast.Subscript) and _is_os_environ(node.value):
+        key = node.slice
+        if isinstance(key, ast.Constant) and isinstance(key.value, str):
+            return key.value
+    return None
+
+
+# claude
+def _is_name(node, name):
+    return isinstance(node, ast.Name) and node.id == name
+
+
+# claude
+def _is_os_environ(node):
+    return (
+        isinstance(node, ast.Attribute)
+        and node.attr == "environ"
+        and _is_name(node.value, "os")
+    )
+
+
+# claude
+class DocsMatchCodeTests(TestCase):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.arch = ARCH.read_text(encoding="utf-8")
+
+    def test_env_example_lists_every_setting(self):
+        example = (ROOT / ".env.example").read_text(encoding="utf-8")
+        in_example = set(re.findall(r"^#?\s*([A-Z][A-Z0-9_]+)\s*=", example, re.M))
+        in_code = _env_names_in_code() - set(NOT_ENV_SETTINGS)
+
+        missing = sorted(in_code - in_example)
+        self.assertEqual(
+            missing, [], f".env.example: add these names (read by the code): {missing}"
+        )
+
+        compose = "".join(
+            p.read_text(encoding="utf-8") for p in ROOT.glob("docker-compose*.yml")
+        )
+        unused = sorted(n for n in in_example - in_code if n not in compose)
+        self.assertEqual(
+            unused,
+            [],
+            f".env.example: nothing reads these names, remove them: {unused}",
+        )
+
+    def test_roles_levels_and_permission_count_match_section_7(self):
+        text = _section(self.arch, 7)
+
+        count = re.search(r"Прав в каталоге (\d+)", text)
+        self.assertIsNotNone(count, "docs/architecture.md §7: no 'Прав в каталоге N'")
+        self.assertEqual(
+            int(count.group(1)),
+            Permission.objects.count(),
+            "docs/architecture.md §7: 'Прав в каталоге N' differs from permissions_data",
+        )
+
+        ladder = re.search(r"`Role\.level` — (.+?)\.\n", text)
+        self.assertIsNotNone(ladder, "docs/architecture.md §7: no ladder sentence")
+        in_doc = {}
+        for part in ladder.group(1).split(", "):
+            words, level = part.rsplit(" ", 1)
+            for word in words.split(" и "):
+                self.assertIn(
+                    word,
+                    ROLE_WORDS,
+                    f"docs/architecture.md §7: unknown role '{word}' in the ladder "
+                    "(add it to ROLE_WORDS in this test)",
+                )
+                in_doc[ROLE_WORDS[word]] = int(level)
+
+        in_code = dict(Role.objects.filter(is_system=True).values_list("code", "level"))
+        self.assertEqual(
+            in_doc,
+            in_code,
+            "docs/architecture.md §7: the ladder sentence differs from the system roles",
+        )
+
+    def test_modules_table_lists_every_app(self):
+        apps = {p.parent.name for p in (ROOT / "crm").glob("*/apps.py")}
+        in_doc = set(
+            re.findall(r"^\| `crm/([a-z_]+)` \|", _section(self.arch, 2), re.M)
+        )
+        self.assertEqual(
+            in_doc,
+            apps,
+            "docs/architecture.md §2: the modules table differs from crm/*",
+        )
+
+    def test_manage_py_commands_listed(self):
+        commands = {
+            p.stem
+            for p in (ROOT / "crm").glob("*/management/commands/*.py")
+            if not p.stem.startswith("_")
+        }
+        line = re.search(r"^Команды: (.+)$", _section(self.arch, 3), re.M)
+        self.assertIsNotNone(line, "docs/architecture.md §3: no 'Команды: …' line")
+        in_doc = set(re.findall(r"`([a-z_]+)`", line.group(1).split("(")[0]))
+        self.assertEqual(
+            in_doc,
+            commands,
+            "docs/architecture.md §3: the 'Команды:' line differs from management/commands",
+        )
+
+    def test_every_doc_has_checked_on_mark(self):
+        docs = sorted((ROOT / "docs").glob("*.md")) + [ROOT / "CLAUDE.md"]
+        without = [
+            str(p.relative_to(ROOT))
+            for p in docs
+            if not CHECKED_MARK.search(
+                "".join(p.read_text(encoding="utf-8").splitlines(True)[:5])
+            )
+        ]
+        self.assertEqual(
+            without,
+            [],
+            f"add 'Проверено на коде `<branch>` <hash> (<date>)' near the top of: {without}",
+        )
