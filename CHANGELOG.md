@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Build
+- Dependabot: weekly PRs into `develop`, one per ecosystem (pip, GitHub Actions, Dockerfile, compose images); minor and patch updates grouped, majors grouped separately, `django-unfold` on its own. Postgres and the Python minor version are upgraded by hand.
+- `cloudflared` is pinned to `2026.12.2` instead of `latest`; new versions come through Dependabot PRs.
+
 ### Documentation
 - One source of truth: `docs/architecture.md` (design, permissions, release rules, how to write code), `docs/to-do.md` (to-do by version), `docs/README.md` and `docs/README.ru.md`; short `CLAUDE.md`. Old module READMEs, `CONTRIBUTING.md`, `rbac.md`, the WordPress guide, business requirements and diagrams are absorbed and removed.
 
