@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Build
+- `.dockerignore` excluded `DOCS`, but the folder is `docs`: the documentation no longer goes into the image.
+
 ### Documentation
 - One source of truth: `docs/architecture.md` (design, permissions, release rules, how to write code), `docs/to-do.md` (to-do by version), `docs/README.md` and `docs/README.ru.md`; short `CLAUDE.md`. Old module READMEs, `CONTRIBUTING.md`, `rbac.md`, the WordPress guide, business requirements and diagrams are absorbed and removed.
 
