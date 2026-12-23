@@ -96,7 +96,7 @@
 **Лента заметок и напоминания.**
 - Контакты и заметки — одна модель `StepNote` (`services/step_notes.py`); напоминание с адресатом — её поле. Отдельных моделей запланированных сообщений и взаимодействий нет.
 - Напоминания рассылает команда `create_followup_reminders`: в разработке фоновый поток `runserver`, в проде контейнер `scheduler`. Второй механизм рассылки не заводить.
-- Уведомления: в приложении и по почте; настройки — `NotificationPreference` (свои в профиле; чужие правятся с правом `manage_notification_settings`). Подробности — `crm/notification/README.md` (справка).
+- Уведомления: в приложении и по почте; настройки — `NotificationPreference` (свои в профиле; чужие правятся с правом `manage_notification_settings`). 
 - **Отклонено сознательно:** см. раздел 16.
 
 **Документы.** Окно документа — `crm/zetom/admin/document_window.py` и `shared/document_change_form.html`: печать, PDF, отправка клиенту. PDF строит WeasyPrint из того же HTML, что и печать; разрешены только ресурсы `data:`, ни ссылок, ни локальных файлов. Не собрался PDF — ничего не отправляется, статус не меняется. Шаблон оферты по образцу заказчика (форма OF-01); `Zlecenie` и `Wniosek` — заглушки (строка 37). Текст бланка сейчас только польский, без `{% trans %}`; нужна ли английская версия — вопрос заказчику (строка 99).
@@ -135,7 +135,6 @@
 - Прав в каталоге 27; админ получает все. Аудитор «только чтение» лишь по набору прав: режима «кнопка видна, но ничего не делает» нет (строка 45). Роль `all_seeing` — пустой шаблон, права выдаются отдельно через `extra_permissions`.
 
 **Видимость заявок** (`visible_requests_for`, `crm/zetom/services/visibility.py`; относится ко всем пяти типам документов): суперпользователь — всё; нет профиля или роли — ничего. Роль, созданная в админке, смотрит на `Role.request_scope` (`all`, `departments`, `assigned`). `specialist`: назначенные лично или пересечение отделов. `department_head`: назначенные лично или пересечение с `head_of_departments`. `admin`, `auditor`, `all_seeing`: всё.
-Заменяет `docs/rbac.md` (устарел: 9 прав вместо 27).
 
 ## 8. Интерфейс и правила вида
 
@@ -191,7 +190,56 @@ msgattrib --only-fuzzy   --no-obsolete locale/pl/LC_MESSAGES/django.po | grep -c
 
 Форма «Kontakt» на сайте (Divi) после отправки шлёт поля в CRM: `POST /zetom/api/site-request/` с заголовком `Authorization: Bearer <SITE_INTAKE_TOKEN>`. Письмо на biuro@zetom.eu уходит как раньше, поэтому при недоступной CRM заявка не теряется. Заявка появляется в окне валидации с источником «Site».
 - Пустой `SITE_INTAKE_TOKEN` — адрес отвечает 404 (выключен). Ответы: 201 `{"id"}` создана; 200 `{"id","duplicate":true}` тот же email и текст за 10 минут; 400 `{"errors"}` проверка полей (имя, фамилия, телефон, email обязательны); 401 нет или неверный токен; 404 токен не задан; 405 не POST.
-- На стороне WordPress — плагин Code Snippets и PHP-фрагмент с `define` адреса и токена и `add_action('et_pb_contact_form_submit', …)`; полная инструкция и код фрагмента — в `docs/site_integration_wordpress.md` (остаётся справкой и копией для коллеги). Ключи полей (`imie`, `nazwisko`, `telefon`, `email`, `firma`, `wiadomosc`) сверены с формой 27.11.2026 (не сверено с сайтом сейчас).
+**Настройка.**
+1. CRM: токен `python3 -c "import secrets; print(secrets.token_urlsafe(32))"` → `SITE_INTAKE_TOKEN` в `.env` сервера → перезапуск `web`. Проверка `curl -i -X POST https://<домен-crm>/zetom/api/site-request/ -H "Authorization: Bearer <токен>" -H "Content-Type: application/json" -d '{"first_name":"Test","last_name":"Integracja","phone":"+48…","email":"test@…","message":"test"}'` → `201`; тестовую заявку потом удалить в окне валидации.
+2. WordPress: плагин Code Snippets (Плагины → Добавить новый → Code Snippets → Активировать); Фрагменты → Добавить новый, «ZETOM → CRM», тип PHP; строку `<?php` не дублировать; подставить адрес CRM и токен; «Запускать фрагмент везде» → Сохранить и активировать. Нужны обе части фрагмента: только `define` — ничего не уходит; только `add_action` — PHP падает на неизвестной константе, кнопка формы крутится бесконечно.
+```php
+// ZETOM → CRM: пересылает форму «Kontakt» (Divi) в CRM. Письмо Divi уходит как раньше.
+// Адрес и токен можно вместо этого задать в wp-config.php теми же define().
+if ( ! defined( 'ZETOM_CRM_URL' ) ) {
+    define( 'ZETOM_CRM_URL', 'https://<домен-crm>/zetom/api/site-request/' );
+}
+if ( ! defined( 'ZETOM_CRM_TOKEN' ) ) {
+    define( 'ZETOM_CRM_TOKEN', '<токен>' );
+}
+
+add_action( 'et_pb_contact_form_submit', function ( $fields, $has_error, $form_info ) {
+    if ( $has_error ) {
+        return;
+    }
+    // Любая ошибка здесь не должна ломать форму на сайте.
+    try {
+        $value = function ( $id ) use ( $fields ) {
+            return isset( $fields[ $id ]['value'] ) ? sanitize_text_field( $fields[ $id ]['value'] ) : '';
+        };
+        $payload = array(
+            'first_name'   => $value( 'imie' ),
+            'last_name'    => $value( 'nazwisko' ),
+            'phone'        => $value( 'telefon' ),
+            'email'        => $value( 'email' ),
+            'company_name' => $value( 'firma' ),
+            'message'      => isset( $fields['wiadomosc']['value'] )
+                ? sanitize_textarea_field( $fields['wiadomosc']['value'] ) : '',
+        );
+        $response = wp_remote_post( ZETOM_CRM_URL, array(
+            'timeout' => 5,
+            'headers' => array(
+                'Authorization' => 'Bearer ' . ZETOM_CRM_TOKEN,
+                'Content-Type'  => 'application/json',
+            ),
+            'body'    => wp_json_encode( $payload ),
+        ) );
+        $code = is_wp_error( $response ) ? $response->get_error_message() : wp_remote_retrieve_response_code( $response );
+        if ( ! in_array( $code, array( 200, 201 ), true ) ) {
+            error_log( 'ZETOM CRM intake failed: ' . print_r( $code, true ) . ' ' . wp_remote_retrieve_body( $response ) );
+        }
+    } catch ( \Throwable $e ) {
+        error_log( 'ZETOM CRM intake error: ' . $e->getMessage() );
+    }
+}, 10, 3 );
+```
+3. Проверка: отправить форму на zetomkatowice.eu/kontakt/ → заявка в окне валидации с источником «Site» → обычное письмо Divi на biuro@ пришло.
+- Ключи полей (`imie`, `nazwisko`, `telefon`, `email`, `firma`, `wiadomosc`) сверены с формой 27.11.2026 (не сверено с сайтом сейчас); переименуют поле в Divi — поправить ключ во фрагменте.
 - Если CRM за Cloudflare, в WAF разрешить путь `/zetom/api/site-request/`, иначе WordPress получит 403 с HTML Cloudflare.
 - Диагностика по `debug.log` WordPress (строка `ZETOM CRM intake failed`): 401 — токены не совпали; 404 — токен не задан или адрес неверный; 400 — поля не прошли проверку; 403 с HTML Cloudflare — WAF.
 - Токен общий для CRM и WordPress; в документы и чат его не писать. Проверка перед выпуском — строка 8 списка дел.
@@ -256,10 +304,10 @@ hotfix/<что> от main ──PR, CHANGELOG, тег патча──▶ main, 
 
 **Настройка GitHub** (по `gh api` 23.12, не сверено мной). Уже включено у `main`, `test`, `develop`: PR с 1 одобрением, правило и для админа, запрет force-push и удаления, автослияние выключено. Включить (строка 80): Branches → Require status checks → `check` и «up to date»; Dismiss stale approvals; General → Automatically delete head branches; убрать `django/test` из `tests.yml`.
 
-**Расхождения правил (CONTRIBUTING против README и CLAUDE.md).**
-1. «В `main` пушу только я» против «только PR с одобрением» — **решено кодом:** на GitHub включён PR с одобрением; в документе одна формулировка. Формально закрепить: строка 83.
+**Расхождения правил** (были между прежними `CONTRIBUTING.md`, `README.md` и `CLAUDE.md`; первые два файла 23.12 поглощены этим документом и удалены).
+1. «В `main` пушу только я» против «только PR с одобрением» — **решено:** на GitHub включён PR с одобрением, `CONTRIBUTING.md` удалён, формулировка одна (строка 83).
 2. Маркер `# AI-generated (модель, дата)` против `# claude` — остаётся **`# claude`**. Предложение, решает владелец (строка 84).
-3. Документ модуля `docs/<модуль>_<имя>.md` против `crm/<модуль>/README.md` — **раздел этого файла**, README модулей — короткая справка. Предложение, решает владелец (строка 85).
+3. Документ модуля `docs/<модуль>_<имя>.md` против `crm/<модуль>/README.md` — **решено 23.12:** устройство модуля — раздел этого файла; README в модулях удалены (строка 85).
 4. `isort .` и `black .` по всему дереву против «только свои файлы» — **только свои файлы**, пока дерево не приведено отдельным PR. Предложение, решает владелец (строка 86).
 5. «Первый выпуск в `main`» против боя на `develop` — **решено** (решение 1 выше; строка 87).
 Кто ревьюер PR в `test` и `main` и дата первого выпуска — строка 88 (открыто).
