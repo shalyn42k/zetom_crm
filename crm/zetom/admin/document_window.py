@@ -27,7 +27,7 @@ from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.core.validators import validate_email
 from django.db import transaction
-from django.http import Http404, HttpResponseForbidden
+from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import path, reverse
@@ -49,6 +49,23 @@ DOCUMENT_TITLES = {
     "Wniosek": _("Application"),
 }
 
+# claude — signer's name / department / phone, one place for the sheet's
+# "Sprawę prowadzi" line, its signature and the mail signature.
+def signer_lines(user):
+    from crm.zetom.models import department_choices
+
+    if not user:
+        return {"name": "", "department": "", "phone": settings.COMPANY_SIGNATURE.get("phone", "")}
+    profile = getattr(user, "profile", None)
+    codes = (profile.main_departments or profile.departments) if profile else []
+    labels = dict(department_choices())
+    return {
+        "name": user.get_full_name() or user.get_username(),
+        "department": ", ".join(str(labels.get(c, c)) for c in codes),
+        "phone": settings.COMPANY_SIGNATURE.get("phone", ""),
+    }
+
+
 def document_context(obj, user):
     """What the paper (preview, print page, saved version) renders. Kept
     free of request state so all three can never disagree."""
@@ -64,6 +81,9 @@ def document_context(obj, user):
         "doc_date": timezone.localtime(obj.created_at) if obj.created_at else timezone.localtime(),
         "parent": parent,
         "signer_name": (signer.get_full_name() or signer.get_username()) if signer else "",
+        # claude — signer lines and company details for the offer sheet (OF-01)
+        "signer": signer_lines(signer),
+        "company": settings.COMPANY_SIGNATURE,
         # claude — channel code -> Polish phrase, for the live preview of the offer
         "inquiry_phrases_json": json.dumps(getattr(type(obj), "INQUIRY_PHRASES_PL", {}), ensure_ascii=False),
     }
@@ -102,16 +122,13 @@ def _send_message(obj, paper):
 def signature(user):
     """The sender's mail signature: their own lines from the user profile,
     the company's from settings.COMPANY_SIGNATURE."""
-    from crm.zetom.models import department_choices
-
     profile = getattr(user, "profile", None)
-    codes = (profile.main_departments or profile.departments) if profile else []
-    labels = dict(department_choices())
+    lines = signer_lines(user)
     return {
         **settings.COMPANY_SIGNATURE,
-        "name": user.get_full_name() or user.get_username(),
+        "name": lines["name"],
         "job_title": (profile.job_title or "") if profile else "",
-        "department": ", ".join(str(labels.get(c, c)) for c in codes),
+        "department": lines["department"],
         "email": user.email,
     }
 
@@ -269,6 +286,7 @@ class DocumentWindowMixin:
         wrap = self.admin_site.admin_view
         return [
             path("<path:object_id>/print/", wrap(self.print_view), name=f"{prefix}_print"),
+            path("<path:object_id>/download-pdf/", wrap(self.download_pdf_action), name=f"{prefix}_download_pdf"),
             path("<path:object_id>/files/upload/", wrap(self.upload_files_action), name=f"{prefix}_upload_files"),
             path(
                 "<path:object_id>/files/<int:attachment_id>/delete/",
@@ -316,6 +334,23 @@ class DocumentWindowMixin:
         if not allowed:
             raise Http404
         return render(request, "admin/zetom/shared/document_print.html", document_context(obj, request.user))
+
+    # claude — "Pobierz PDF": the saved state of the document as a download;
+    # nothing is stored in the request's files.
+    def download_pdf_action(self, request, object_id):
+        obj, allowed = self._get_doc(request, object_id, change=True)
+        if not allowed:
+            return HttpResponseForbidden(_("You don't have permission for this action."))
+        paper = document_context(obj, request.user)
+        try:
+            pdf = document_pdf(paper)
+        except DocumentPdfError:
+            logger.exception("document PDF failed for %s %s", type(obj).__name__, obj.pk)
+            messages.error(request, _("The PDF could not be created. Try again or contact the administrator."))
+            return redirect(self._change_url(obj))
+        response = HttpResponse(pdf, content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="{pdf_name(paper)}"'
+        return response
 
     def upload_files_action(self, request, object_id):
         if request.method != "POST":
@@ -529,6 +564,7 @@ class DocumentWindowMixin:
             "can_change": can_change,
             "files": self._files_with_urls(obj, prefix),
             "upload_url": reverse(f"{prefix}_upload_files", args=[obj.pk]),
+            "download_pdf_url": reverse(f"{prefix}_download_pdf", args=[obj.pk]),
             "create_document_url": reverse(f"{prefix}_create_document", args=[obj.pk]),
             "notes_count": obj.step_notes.count(),
             "client_fields": CLIENT_FIELDS,

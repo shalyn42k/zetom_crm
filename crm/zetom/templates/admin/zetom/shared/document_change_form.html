@@ -45,6 +45,9 @@ old per-model templates did.
         {% trans "Step notes" %}{% if doc_window.notes_count %} <span class="de-count">{{ doc_window.notes_count }}</span>{% endif %}
       </button>
       <a class="de-btn" href="{{ doc_window.print_url }}" target="_blank" rel="noopener">{% trans "Print / PDF" %}</a>
+      {% if doc_window.can_change %}
+        <a class="de-btn" href="{{ doc_window.download_pdf_url }}">{% trans "Download PDF" %}</a>
+      {% endif %}
       {% if doc_window.can_send %}
         {% if doc_window.send_blocked %}
           {% comment %}claude — e.g. an offer nobody else has verified yet: the button is there but off, the reason on hover and next to it{% endcomment %}
@@ -94,7 +97,7 @@ old per-model templates did.
           {% endif %}
         </div>
         <div class="de-preview" data-de-preview data-de-form="{{ opts.model_name }}_form">
-          {% include "admin/zetom/shared/document_paper.html" with doc=original kind=doc_window.kind doc_title=doc_window.doc_title doc_code=doc_window.doc_code doc_date=doc_window.doc_date signer_name=doc_window.signer_name inquiry_phrases_json=doc_window.inquiry_phrases_json %}
+          {% include "admin/zetom/shared/document_paper.html" with doc=original kind=doc_window.kind doc_title=doc_window.doc_title doc_code=doc_window.doc_code doc_date=doc_window.doc_date signer_name=doc_window.signer_name signer=doc_window.signer company=doc_window.company inquiry_phrases_json=doc_window.inquiry_phrases_json %}
         </div>
       </section>
     </aside>

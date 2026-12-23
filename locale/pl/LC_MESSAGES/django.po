@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-19 22:28+0100\n"
+"POT-Creation-Date: 2026-12-20 20:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3232,6 +3232,12 @@ msgstr ""
 msgid "Client data changed: %(fields)s"
 msgstr "Zmiana danych klienta: %(fields)s"
 
+#: crm/zetom/admin/document_window.py
+msgid "The PDF could not be created. Try again or contact the administrator."
+msgstr ""
+"Nie udało się utworzyć pliku PDF. Spróbuj ponownie lub skontaktuj się z "
+"administratorem."
+
 #: crm/zetom/admin/document_window.py crm/zetom/admin/requestmain.py
 msgid "No files selected."
 msgstr "Nie wybrano plików."
@@ -3244,12 +3250,6 @@ msgstr "Przesłano %(n)d plik(ów)."
 #: crm/zetom/admin/document_window.py crm/zetom/admin/requestmain.py
 msgid "Attachment deleted."
 msgstr "Załącznik usunięty."
-
-#: crm/zetom/admin/document_window.py
-msgid "The PDF could not be created. Try again or contact the administrator."
-msgstr ""
-"Nie udało się utworzyć pliku PDF. Spróbuj ponownie lub skontaktuj się z "
-"administratorem."
 
 #: crm/zetom/admin/document_window.py
 #, python-format
@@ -5054,6 +5054,10 @@ msgstr "Zatwierdź i utwórz zgłoszenie główne"
 #: crm/zetom/templates/admin/zetom/shared/document_change_form.html
 msgid "Print / PDF"
 msgstr "Drukuj / PDF"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Download PDF"
+msgstr "Pobierz PDF"
 
 #: crm/zetom/templates/admin/zetom/shared/document_change_form.html
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
