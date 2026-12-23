@@ -162,22 +162,28 @@
 }
 
 /* ---- offer sheet (document_paper_oferta.html), after the sample offer -- */
-.de-paper--oferta { position: relative; padding: 8mm 10mm 8mm 56mm; font-family: Arial, "Liberation Sans", Helvetica, sans-serif; font-size: 11px; line-height: 1.35; }
-.de-paper--oferta { overflow: hidden; }
-/* claude — rotated, not writing-mode: WeasyPrint (PDF) has no vertical writing */
+/* claude — sheet measures after the customer's sample (mm from the sheet's top-left): services column x 6–42,
+   text x 49–205, header squares 49–127, logo 133–191, edge squares 193–205, page-1 content down to 258 */
+.de-paper--oferta {
+  position: relative; box-sizing: border-box; min-height: 297mm; padding: 5mm 5mm 44mm 49mm; overflow: hidden;
+  font-family: Arial, "Liberation Sans", Helvetica, sans-serif; font-size: 11px; line-height: 1.35;
+}
+/* claude — rotated, not writing-mode: WeasyPrint (PDF) has no vertical writing. Anchored by its top edge at
+   258mm (rotation about the top-left corner), so it runs up the first page whatever the sheet's height */
 .de-paper--oferta .of-side {
-  position: absolute; left: 6mm; bottom: 8mm; white-space: nowrap; line-height: 1;
-  transform-origin: 0 100%; transform: rotate(-90deg);
+  position: absolute; left: 43.5mm; top: 258mm; white-space: nowrap; line-height: 1;
+  transform-origin: 0 0; transform: rotate(-90deg);
   font-size: 7px; letter-spacing: .25em; color: var(--paper-grey);
 }
-.of-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
-.of-squares { display: grid; grid-template-columns: repeat(5, 6mm); grid-auto-rows: 6mm; }
+.of-head { display: flex; align-items: flex-start; }
+.of-squares { display: grid; flex: 0 0 78mm; width: 78mm; grid-template-columns: repeat(6, 13mm); grid-auto-rows: 12mm; }
+.of-squares--edge { flex: 0 0 12mm; width: 12mm; grid-template-columns: 12mm; margin-left: 2mm; }
 .of-squares i { display: block; }
 .of-squares .g { background: var(--paper-green); }
 .of-squares .l { background: var(--paper-green-light); }
 .of-squares .s { background: var(--paper-grey); }
-.of-logo { width: 40mm; max-width: 45%; height: auto; }
-.of-meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 4mm 0 2mm; }
+.of-logo { flex: 0 0 58mm; width: 58mm; max-width: none; height: auto; margin-left: 6mm; }
+.of-meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 10mm 0 2mm; }
 .of-subject { margin: 0 0 3mm 2mm; font-size: 1.15em; }
 .of-intro { margin: 0 0 3mm; font-size: 1.12em; line-height: 1.45; text-indent: 2em; }
 .of-table { width: 100%; border-collapse: collapse; margin: 2mm 0; }
@@ -191,6 +197,10 @@
 .of-empty td { color: var(--paper-grey); font-style: italic; }
 .of-extra td:nth-child(2) { font-size: 1.12em; }
 .of-table tfoot td { border: 0; }
+/* claude — the "Razem" row once, after the last position: a table footer would be repeated at the bottom of every page */
+.of-table tfoot { display: table-row-group; }
+/* claude — a position row is never torn between two pages */
+.of-table tr { break-inside: avoid; }
 .of-table tfoot .of-total-label { text-align: right; font-size: 1.15em; padding-right: 10px; }
 .of-table tfoot .of-total { border: 1.5px solid black; font-weight: 700; }
 .of-note { margin: 1.5mm 0; font-size: .95em; font-style: italic; }
@@ -208,8 +218,8 @@
 .de-source .overlay[hidden] { display: none !important; }
 .de-source__changed { margin: 0; font-size: 13px; font-weight: 600; color: var(--amber); }
 .of-table .c-sum { width: 28mm; text-align: center; font-size: .8em; line-height: 1.3; }
-.of-services { position: absolute; left: 9mm; top: 8mm; bottom: 8mm; width: 40mm; font-size: 7.5px; line-height: 1.3; overflow: hidden; }
-.of-services h4 { margin: 3mm 0 1mm; color: var(--paper-green); font-size: 8.5px; font-weight: 700; }
+.of-services { position: absolute; left: 6mm; top: 8mm; width: 36mm; height: 250mm; font-size: 10.5px; line-height: 1.25; }
+.of-services h4 { margin: 3mm 0 1mm; color: var(--paper-green); font-size: 14px; line-height: 1.2; font-weight: 700; }
 .of-services h4:first-child { margin-top: 0; }
 .of-services ul { margin: 0; padding-left: 3mm; }
 .of-services li { margin: 0 0 .8mm; }
@@ -220,10 +230,37 @@
 .of-sign__invite { font-weight: 700; letter-spacing: .12em; margin-bottom: 1mm !important; }
 .of-sign__who { margin-top: 3mm !important; }
 .of-accred { margin: 3mm 0 2mm; text-align: center; font-size: .78em; font-weight: 700; }
-.of-accred a { color: inherit; text-decoration: none; }
-.of-foot { border-top: 1px solid var(--paper-grey); padding-top: 1.5mm; font-size: 6.5px; line-height: 1.35; text-align: center; }
-.of-foot b { display: block; font-size: 7px; }
+.of-accred a { color: inherit; text-decoration: underline; }
+/* claude — sheet footer: strip, three columns (mark | details | PCA marks), form row. 36mm tall, glued to the
+   bottom of the sheet: absolute on screen, a running element in the page's bottom margin in the PDF (below) */
+.of-foot { position: absolute; left: 0; right: 0; bottom: 0; box-sizing: border-box; height: 36mm; background: white; font-size: 9px; line-height: 1.3; }
+.of-foot__strip { height: 4mm; line-height: 4mm; overflow: hidden; white-space: nowrap; font-size: 7px; letter-spacing: .25em; color: var(--paper-grey); }
+.of-foot__cols { display: flex; height: 24mm; padding-top: 2mm; box-sizing: border-box; }
+.of-foot__mark { flex: 0 0 49mm; }
+.of-foot__info { flex: 1 1 auto; text-align: left; }
+.of-foot__info b { display: block; font-size: 10px; }
+.of-foot__pca { flex: 0 0 57mm; }
+.of-foot__form { display: flex; justify-content: space-between; height: 8mm; padding: 1mm 5mm 0 49mm; box-sizing: border-box; }
 .of-terms > .of-red { display: block; }
 /* claude — the offer sheet is a full A4 (services column + table): in the narrow preview pane it is shown scaled down, not squeezed */
 .de-preview .de-paper--oferta { width: 210mm; max-width: none; font-size: 11px; zoom: .55; }
 @media (max-width: 1180px) { .de-preview .de-paper--oferta { zoom: 1; } }
+/* claude — PDF / print: the sheet is the "oferta" page type with a 36mm bottom margin; the footer is drawn into it
+   on every page (WeasyPrint running element), so it sits at the bottom of the A4 whatever the content length and
+   the content can't run under it. Browsers without running elements ignore position: running and keep the
+   absolute footer; nothing is clipped, overflow is visible. */
+.de-paper--oferta { page: oferta; }
+@page oferta { size: A4; margin: 12mm 0 36mm; @bottom-center { content: element(of-foot); width: 210mm; vertical-align: top; } }
+@page oferta:first { margin-top: 0; }
+@media print {
+  .de-paper--oferta { min-height: 0; padding-bottom: 6mm; overflow: visible; }
+  .of-foot { position: running(of-foot); }
+}
+/* claude — browser print (Chrome has no running elements): no bottom page margin, the sheet keeps its A4 height and
+   the absolute footer stays at its bottom. WeasyPrint skips @supports blocks, so the PDF is not affected. */
+@supports not (position: running(of-foot)) {
+  @media print {
+    @page oferta { margin-bottom: 0; }
+    .de-paper--oferta { min-height: 296mm; padding-bottom: 37mm; }
+  }
+}

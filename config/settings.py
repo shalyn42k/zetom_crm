@@ -105,6 +105,7 @@ COMPANY_SIGNATURE = {
     "office_phone": os.getenv("COMPANY_OFFICE_PHONE", "+48 32/2569 257"),
     "fax": os.getenv("COMPANY_FAX", "+48 32/2569 305"),
     "company_email": os.getenv("COMPANY_EMAIL", "biuro@zetom.eu"),
+    "facebook": os.getenv("COMPANY_FACEBOOK", "www.facebook.com/zetomkatowice"),
     "regon": os.getenv("COMPANY_REGON", "012064730"),
     "nip": os.getenv("COMPANY_NIP", "634-012-53-30"),
     "court": os.getenv(

@@ -1,4 +1,6 @@
 # claude
+from decimal import Decimal
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -275,3 +277,171 @@ class OfertaSheetAndDownloadTests(TestCase):
             response = self.client.get(reverse("admin:zetom_oferta_download_pdf", args=[self.oferta.pk]))
         self.assertRedirects(response, reverse("admin:zetom_oferta_change", args=[self.oferta.pk]),
                              fetch_redirect_response=False)
+
+
+# claude
+class OfertaSheetLayoutTests(TestCase):
+    """The offer sheet is a full A4 page: footer glued to the bottom, nothing
+    runs under it, nothing is cut off. Checked on WeasyPrint's own layout."""
+
+    MM = 25.4 / 96  # WeasyPrint boxes are in CSS px
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username="layout", password="x", is_staff=True, first_name="Jan", last_name="Kowalski",
+        )
+
+    def _paper(self, items, **fields):
+        from crm.zetom.admin.document_window import document_context
+        from crm.zetom.models import OfertaItem
+
+        oferta = Oferta.objects.create(offer_number="LTO/1/2026", **DOC, **fields)
+        for i in range(items):
+            OfertaItem.objects.create(
+                oferta=oferta, position=i, name=f"Przyrząd nr {i + 1}", details="Zakres: 0–100 kN.",
+                norm="wg PN-EN ISO 376; 2011", quantity=1, unit_price=Decimal("150.00"),
+            )
+        return document_context(oferta, self.user)
+
+    def _pages(self, paper):
+        from weasyprint import HTML
+
+        from crm.zetom.admin.document_window import pdf_url_fetcher, standalone_sheet
+
+        return HTML(string=standalone_sheet(paper), url_fetcher=pdf_url_fetcher()).render().pages
+
+    def _walk(self, box):
+        yield box
+        for child in getattr(box, "children", None) or []:
+            yield from self._walk(child)
+
+    def _find(self, page, css_class):
+        for box in self._walk(page._page_box):
+            element = getattr(box, "element", None)
+            if element is not None and css_class in (element.get("class") or "").split():
+                return box
+        self.fail(f"no .{css_class} on the page")
+
+    def _assert_footer_at_bottom(self, page):
+        foot = self._find(page, "of-foot")
+        foot_top = foot.position_y * self.MM
+        foot_bottom = (foot.position_y + foot.height) * self.MM
+        self.assertGreater(foot_bottom, 297 - 15)
+        self.assertLessEqual(foot_bottom, 297.5)
+        # the text (html root box) ends at or above the footer's top edge (a full page ends exactly on it)
+        root = next(b for b in page._page_box.children if getattr(b, "element_tag", "") == "html")
+        self.assertLessEqual((root.position_y + root.height) * self.MM, foot_top + 0.01)
+
+    def test_one_item_is_one_page_with_footer_at_bottom(self):
+        pages = self._pages(self._paper(1))
+        self.assertEqual(len(pages), 1)
+        self._assert_footer_at_bottom(pages[0])
+
+    # claude — the table footer is laid out as a plain row group (not repeated per page): on a short offer
+    # "Razem" still comes right after "Koszty dodatkowe", on the same page as the table
+    def test_one_item_razem_after_extra_costs_on_same_page(self):
+        pages = self._pages(self._paper(1))
+        self.assertEqual(len(pages), 1)
+        rows = self._item_rows_by_page(pages)[0]
+        self.assertEqual(len(rows), 3)  # item, extra costs, Razem
+        self.assertIn("of-extra", (rows[1].get("class") or "").split())
+        self.assertTrue(any("of-total" in (td.get("class") or "").split() for td in rows[2]))
+
+    def test_eight_items_footer_at_bottom_and_nothing_lost(self):
+        paper = self._paper(8)
+        pages = self._pages(paper)
+        # 8 items with details do not fit one A4 page: two pages, footer on each
+        self.assertEqual(len(pages), 2)
+        for page in pages:
+            self._assert_footer_at_bottom(page)
+        from crm.zetom.admin.document_window import standalone_sheet
+
+        html = standalone_sheet(paper)
+        for n in range(1, 9):
+            self.assertIn(f"Przyrząd nr {n}", html)
+
+    def _item_rows_by_page(self, pages):
+        """Per page: the .of-table tbody rows (tr) laid out there, by source element (the header row, th cells, repeats
+        on every page by design, so it is left out)."""
+        result = []
+        for page in pages:
+            rows = [
+                box.element
+                for box in self._walk(page._page_box)
+                if getattr(box, "element_tag", "") == "tr"
+                and getattr(box, "element", None) is not None
+                and len(box.element) and box.element[0].tag == "td"
+            ]
+            result.append(rows)
+        return result
+
+    def test_fifteen_items_footer_on_every_page_rows_not_split(self):
+        paper = self._paper(15)
+        pages = self._pages(paper)
+        self.assertEqual(len(pages), 2)
+        for page in pages:
+            self._assert_footer_at_bottom(page)
+        by_page = self._item_rows_by_page(pages)
+        seen = set()
+        for rows in by_page:
+            for row in rows:
+                # a row laid out on two pages would be a split row
+                self.assertNotIn(row, seen)
+                seen.add(row)
+        # 15 items + the extra costs row + the "Razem" row, each laid out once (a table footer
+        # repeated on every page would show up twice and fail above)
+        self.assertEqual(len(seen), 17)
+
+    def test_only_first_page_has_services_column_and_side_strip(self):
+        pages = self._pages(self._paper(15))
+        self.assertGreaterEqual(len(pages), 2)
+        self._find(pages[0], "of-services")
+        self._find(pages[0], "of-side")
+        for css_class in ("of-services", "of-side"):
+            with self.assertRaises(AssertionError):
+                self._find(pages[1], css_class)
+        self._find(pages[1], "of-foot")
+
+    def test_pl_amount_negative(self):
+        from crm.zetom.templatetags.oferta_format import pl_amount
+
+        self.assertEqual(pl_amount(Decimal("-1234.5")), "-1.234,50")
+        self.assertEqual(pl_amount(-1234.5), "-1.234,50")
+
+    def test_pl_amount_filter(self):
+        from crm.zetom.templatetags.oferta_format import pl_amount
+
+        self.assertEqual(pl_amount(1250), "1.250,00")
+        self.assertEqual(pl_amount(Decimal("1234567.5")), "1.234.567,50")
+        self.assertEqual(pl_amount(1234567.5), "1.234.567,50")
+        self.assertEqual(pl_amount("100"), "100,00")
+        self.assertEqual(pl_amount(0), "0,00")
+        self.assertEqual(pl_amount(None), "")
+        self.assertEqual(pl_amount(""), "")
+
+    def test_sheet_amounts_use_pl_format(self):
+        from crm.zetom.admin.document_window import standalone_sheet
+
+        paper = self._paper(1, extra_costs=Decimal("1000.00"))
+        html = standalone_sheet(paper)
+        self.assertIn(">150,00<", html)
+        self.assertIn(">1.000,00<", html)
+        self.assertIn(">1.150,00<", html)
+
+    def test_facebook_in_footer_and_empty_value_drops_it(self):
+        from django.test import override_settings
+
+        from crm.zetom.admin.document_window import standalone_sheet
+
+        paper = self._paper(1)
+        self.assertIn("facebook: www.facebook.com/zetomkatowice", standalone_sheet(paper))
+        from django.conf import settings
+
+        with override_settings(COMPANY_SIGNATURE={**settings.COMPANY_SIGNATURE, "facebook": ""}):
+            paper = self._paper(1)
+            self.assertNotIn("facebook:", standalone_sheet(paper))
+
+    def test_accreditation_link_is_underlined(self):
+        from crm.zetom.admin.document_window import email_css
+
+        self.assertRegex(email_css(), r"\.of-accred a\s*\{[^}]*text-decoration:\s*underline")

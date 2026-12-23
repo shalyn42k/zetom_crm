@@ -41,10 +41,11 @@
   }
 
   // ---- offer items (OfertaItem inline, prefix "items") -------------------
-  // "1 350,00" — same grouping as the server-rendered |floatformat:"2g"
+  // "1.350,00" — same format as the server-side |pl_amount filter
+  // (templatetags/oferta_format.py): dot between thousands, comma for grosze
   function money(n) {
     var parts = (Math.round(n * 100) / 100).toFixed(2).split(".");
-    return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0") + "," + parts[1];
+    return parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + parts[1];
   }
   function num(v) {
     var x = parseFloat(String(v || "").replace(/\s/g, "").replace(",", "."));
