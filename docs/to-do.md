@@ -51,7 +51,7 @@
 
 | № | | Что сделать → готово, когда | Источник | Взял |
 |---|---|---|---|---|
-| 55 | [ ] | Мёртвый код (около 950 строк): `client_pages.css`; 4 невызываемых адреса у заявки; модуль `config/unfold_sidebar.py` и ключи `SIDEBAR["filter"]`, `EXTENSIONS["modeltranslation"]`; зависимость `python-stdnum` (в `requirements.txt`, в коде не импортируется) → удалено отдельным PR, тесты зелёные | А |  |
+| 55 | [ ] | Мёртвый код (около 950 строк): `client_pages.css`; 4 невызываемых адреса у заявки; модуль `config/unfold_sidebar.py` и ключи `SIDEBAR["filter"]`, `EXTENSIONS["modeltranslation"]`; зависимость `python-stdnum` (в `requirements.txt`, в коде не импортируется) → удалено отдельным PR, тесты зелёные | А | shalyn42k |
 | 56 | [ ] | Мёртвое в модулях команды: кластер `/users/…` (5 экранов), `/users/activity-calendar/`, `delete_request`, переменная в тесте → удалено; удаление — PR команды модуля | А |  |
 
 ### Документация и правила
