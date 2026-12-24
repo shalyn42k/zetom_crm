@@ -28,6 +28,7 @@ ARCH = ROOT / "docs" / "architecture.md"
 NOT_ENV_SETTINGS = {
     "DJANGO_SETTINGS_MODULE": "set by manage.py, wsgi.py and asgi.py",
     "RUN_MAIN": "set by Django's autoreloader",
+    "PATH": "system variable, read by the scheduler script test",
     "SMOKE_DUMP": "switch inside one test",
 }
 
