@@ -48,6 +48,7 @@ First version prepared for `main`.
 - Fixed horizontal overflow on phone screens (client list filters, company card header, text areas).
 
 ### Housekeeping
+- Removed unused code in the users and status modules: the old `/users/` screens (list, create, edit, deactivate, detail) with their templates, the `/users/activity-calendar/` redirect and the unused `delete_request` service; users are managed in the admin, and requests are deleted through the admin delete view (to-do 56).
 - `requirements.txt` holds runtime dependencies only; tools moved to `requirements-dev.txt`. Removed the unused `localflavor` package, which conflicted with `django-localflavor`, and the stale `poetry.lock`.
 - Documentation consolidated into `docs/`. Internal notes, TODO lists and agent plans removed from the main branch; they remain in git history.
 - Fixed Polish plural forms that made `msgfmt --check` fail.
