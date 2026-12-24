@@ -8,6 +8,9 @@ page). This is the type-aware half of the trash: a record that was a RequestMain
 restores to RequestMain; a record that was a Validation Window lead restores to
 the Validation Window.
 """
+
+import logging
+
 from django.contrib import admin, messages
 from django.db import transaction
 from django.shortcuts import redirect
@@ -17,11 +20,15 @@ from unfold.admin import ModelAdmin
 
 from crm.users.utils import user_has_perm
 from crm.zetom.models import (
-    DeletedValidationRequest, RequestNull, department_choices,
+    DeletedValidationRequest,
+    RequestNull,
+    department_choices,
 )
 from crm.zetom.services.visibility import visible_requests_for
 
 from .base import DepartmentsDisplayMixin
+
+logger = logging.getLogger(__name__)  # claude
 
 
 @admin.register(DeletedValidationRequest)
@@ -32,8 +39,16 @@ class DeletedValidationRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
     # claude — see cancelledrequest.py's identical fix: raw "departments"
     # rendered as literal codes, display_departments shows translated labels.
     readonly_fields = (
-        "first_name", "last_name", "phone", "display_departments", "assigned_to",
-        "company_name", "company_nip", "email", "message", "source",
+        "first_name",
+        "last_name",
+        "phone",
+        "display_departments",
+        "assigned_to",
+        "company_name",
+        "company_nip",
+        "email",
+        "message",
+        "source",
     )
     fields = readonly_fields
 
@@ -86,22 +101,19 @@ class DeletedValidationRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
                 view(self.restore_action),
                 name="zetom_deletedvalidationrequest_restore",
             ),
-            path(
-                "<path:object_id>/hard-delete/",
-                view(self.hard_delete_action),
-                name="zetom_deletedvalidationrequest_hard_delete",
-            ),
         ]
         return custom + urls
 
-    # ---------- Restore / hard-delete actions ----------
+    # ---------- Restore action ----------
 
     def _get_trashed_for_action(self, request, object_id, perm):
         """Perm + visibility gate against the deleted_objects manager.
         Returns (obj, None) or (None, redirect)."""
         if not user_has_perm(request.user, perm):
             messages.error(request, _("You don't have permission for this action."))
-            return None, redirect("admin:zetom_deletedvalidationrequest_change", object_id)
+            return None, redirect(
+                "admin:zetom_deletedvalidationrequest_change", object_id
+            )
         qs = visible_requests_for(request.user, RequestNull.deleted_objects.all())
         obj = qs.filter(pk=object_id).first()
         if obj is None:
@@ -125,22 +137,9 @@ class DeletedValidationRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
             from crm.notification.services.request_restore import (
                 notify_validation_request_restored,
             )
+
             notify_validation_request_restored(obj, actor=request.user)
         except Exception:  # noqa: BLE001 — notification must not block restore
-            pass
+            logger.exception("restore notification failed for RequestNull %s", obj.pk)
         messages.success(request, _("Request restored to the Validation Window."))
         return redirect("admin:zetom_requestnull_validate", object_id)
-
-    @transaction.atomic
-    def hard_delete_action(self, request, object_id):
-        if request.method != "POST":
-            return redirect("admin:zetom_deletedvalidationrequest_change", object_id)
-        obj, denied = self._get_trashed_for_action(
-            request, object_id, "delete_requests"
-        )
-        if denied is not None:
-            return denied
-        from safedelete.config import HARD_DELETE
-        obj.delete(force_policy=HARD_DELETE)
-        messages.success(request, _("Request permanently deleted."))
-        return redirect("admin:zetom_deletedvalidationrequest_changelist")

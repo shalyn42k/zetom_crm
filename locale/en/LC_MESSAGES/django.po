@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:42+0100\n"
+"POT-Creation-Date: 2026-12-24 17:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -105,8 +105,7 @@ msgid "Users & Access"
 msgstr "Users & Access"
 
 #: config/unfold_config.py crm/users/admin/user.py crm/users/apps.py
-#: crm/users/templates/users/user_list.html crm/zetom/admin/department.py
-#: crm/zetom/forms.py
+#: crm/zetom/admin/department.py crm/zetom/forms.py
 msgid "Users"
 msgstr ""
 
@@ -114,9 +113,8 @@ msgstr ""
 #: crm/users/models.py
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
 #: crm/users/templates/admin/auth/user/_partials/tabs_nav.html
-#: crm/users/templates/users/user_detail.html crm/zetom/admin/base.py
-#: crm/zetom/admin/requestnull_validate.py crm/zetom/forms.py
-#: crm/zetom/models.py
+#: crm/zetom/admin/base.py crm/zetom/admin/requestnull_validate.py
+#: crm/zetom/forms.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
@@ -209,13 +207,13 @@ msgstr "Contact date"
 msgid "Next client contact at"
 msgstr "Next contact"
 
-#: crm/clients/admin.py crm/zetom/admin/requestmain.py
+#: crm/clients/admin.py
 msgid "Client not found."
 msgstr ""
 
 #: crm/clients/admin.py crm/clients/views.py crm/notification/views_messages.py
-#: crm/users/admin/task.py crm/users/views.py crm/zetom/admin/base.py
-#: crm/zetom/admin/children.py crm/zetom/admin/deletedrequest.py
+#: crm/users/admin/task.py crm/zetom/admin/base.py crm/zetom/admin/children.py
+#: crm/zetom/admin/deletedrequest.py
 #: crm/zetom/admin/deletedvalidationrequest.py
 #: crm/zetom/admin/document_window.py crm/zetom/admin/oferta_verification.py
 #: crm/zetom/admin/requestmain.py crm/zetom/admin/requestmain_mail.py
@@ -294,8 +292,8 @@ msgstr ""
 msgid "Client"
 msgstr ""
 
-#: crm/clients/models.py crm/users/templates/users/user_detail.html
-#: crm/zetom/admin/requestnull_validate.py crm/zetom/models.py
+#: crm/clients/models.py crm/zetom/admin/requestnull_validate.py
+#: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
@@ -304,8 +302,8 @@ msgstr ""
 msgid "First name"
 msgstr ""
 
-#: crm/clients/models.py crm/users/templates/users/user_detail.html
-#: crm/zetom/admin/requestnull_validate.py crm/zetom/models.py
+#: crm/clients/models.py crm/zetom/admin/requestnull_validate.py
+#: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
@@ -314,10 +312,8 @@ msgstr ""
 msgid "Last name"
 msgstr ""
 
-#: crm/clients/models.py crm/users/templates/users/user_detail.html
-#: crm/users/templates/users/user_list.html
-#: crm/zetom/admin/requestnull_validate.py crm/zetom/forms.py
-#: crm/zetom/models.py
+#: crm/clients/models.py crm/zetom/admin/requestnull_validate.py
+#: crm/zetom/forms.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
@@ -1261,8 +1257,7 @@ msgid "Subject"
 msgstr ""
 
 #: crm/notification/models.py crm/users/admin/task.py crm/users/models.py
-#: crm/users/templates/users/user_list.html crm/zetom/admin/base.py
-#: crm/zetom/admin/requestmain.py
+#: crm/zetom/admin/base.py crm/zetom/admin/requestmain.py
 msgid "Status"
 msgstr ""
 
@@ -1873,7 +1868,6 @@ msgstr ""
 
 #: crm/status_manager/services/statuses.py crm/users/admin/user.py
 #: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
-#: crm/users/templates/users/user_list.html
 msgid "Active"
 msgstr ""
 
@@ -1883,7 +1877,6 @@ msgstr ""
 
 #: crm/status_manager/services/statuses.py
 #: crm/users/templates/admin/auth/user/_partials/header_strip.html
-#: crm/users/templates/users/user_list.html
 msgid "Inactive"
 msgstr ""
 
@@ -2116,8 +2109,7 @@ msgid "Other"
 msgstr "Other"
 
 #: crm/users/admin/user.py crm/users/forms.py crm/users/models.py
-#: crm/users/templates/users/user_detail.html
-#: crm/users/templates/users/user_list.html crm/zetom/models.py
+#: crm/zetom/models.py
 msgid "Role"
 msgstr ""
 
@@ -2261,7 +2253,7 @@ msgstr ""
 msgid "Extra permissions"
 msgstr ""
 
-#: crm/users/models.py crm/users/templates/users/user_detail.html
+#: crm/users/models.py
 msgid "User profile"
 msgstr ""
 
@@ -2640,7 +2632,6 @@ msgid "Account status"
 msgstr ""
 
 #: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
-#: crm/users/views.py
 msgid "You cannot deactivate your own account."
 msgstr ""
 
@@ -2771,7 +2762,6 @@ msgid ""
 msgstr ""
 
 #: crm/users/templates/admin/auth/user/submit_line.html
-#: crm/users/templates/users/user_confirm_delete.html
 msgid "Deactivate user"
 msgstr ""
 
@@ -2847,80 +2837,9 @@ msgid ""
 "phone? Use one of your backup codes instead."
 msgstr ""
 
-#: crm/users/templates/users/user_confirm_delete.html
-#: crm/users/templates/users/user_detail.html
 #: crm/users/templates/users/user_profile_edit.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
 msgid "Back"
-msgstr ""
-
-#: crm/users/templates/users/user_confirm_delete.html
-#, python-format
-msgid "Deactivate user <strong>%(username)s</strong>?"
-msgstr ""
-
-#: crm/users/templates/users/user_confirm_delete.html
-msgid ""
-"They will be signed out immediately and will no longer be able to log in. "
-"Their role, departments and history are kept. You can reactivate them at any "
-"time."
-msgstr ""
-
-#: crm/users/templates/users/user_confirm_delete.html
-#: crm/users/templates/users/user_list.html
-msgid "Deactivate"
-msgstr ""
-
-#: crm/users/templates/users/user_confirm_delete.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-#: crm/zetom/templates/admin/zetom/requestmain/reason_form.html
-#: crm/zetom/templates/admin/zetom/requestnull/validate.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-#: crm/zetom/templates/admin/zetom/shared/reason_form.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Cancel"
-msgstr ""
-
-#: crm/users/templates/users/user_detail.html
-#: crm/users/templates/users/user_list.html
-msgid "Username"
-msgstr ""
-
-#: crm/users/templates/users/user_detail.html
-#: crm/users/templates/users/user_list.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Edit"
-msgstr ""
-
-#: crm/users/templates/users/user_form.html
-#: crm/users/templates/users/user_list.html
-msgid "Create user"
-msgstr ""
-
-#: crm/users/templates/users/user_form.html
-msgid "Edit user"
-msgstr ""
-
-#: crm/users/templates/users/user_form.html
-#: crm/users/templates/users/user_profile_edit.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Save"
-msgstr ""
-
-#: crm/users/templates/users/user_list.html crm/zetom/models.py
-msgid "Department"
-msgstr ""
-
-#: crm/users/templates/users/user_list.html
-msgid "View"
-msgstr ""
-
-#: crm/users/templates/users/user_list.html
-msgid "No users"
 msgstr ""
 
 #: crm/users/templates/users/user_profile_edit.html
@@ -2933,6 +2852,14 @@ msgstr ""
 
 #: crm/users/templates/users/user_profile_edit.html
 msgid "No file chosen"
+msgstr ""
+
+#: crm/users/templates/users/user_profile_edit.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Save"
 msgstr ""
 
 #: crm/users/templates/users/user_profile_edit.html
@@ -2974,18 +2901,6 @@ msgstr ""
 #: crm/users/templatetags/admin_dashboard.py
 #: templates/admin/activity_calendar.html templates/admin/index.html
 msgid "Sun"
-msgstr ""
-
-#: crm/users/views.py
-msgid "User created."
-msgstr ""
-
-#: crm/users/views.py
-msgid "User updated."
-msgstr ""
-
-#: crm/users/views.py
-msgid "User deactivated."
 msgstr ""
 
 #: crm/users/views.py
@@ -3130,11 +3045,6 @@ msgstr ""
 
 #: crm/zetom/admin/deletedrequest.py
 msgid "Request restored."
-msgstr ""
-
-#: crm/zetom/admin/deletedrequest.py
-#: crm/zetom/admin/deletedvalidationrequest.py
-msgid "Request permanently deleted."
 msgstr ""
 
 #: crm/zetom/admin/deletedvalidationrequest.py
@@ -3290,24 +3200,6 @@ msgid "Removed %(label)s."
 msgstr ""
 
 #: crm/zetom/admin/requestmain.py
-#, python-format
-msgid "Linked client %(c)s."
-msgstr ""
-
-#: crm/zetom/admin/requestmain.py
-msgid "Client already linked."
-msgstr ""
-
-#: crm/zetom/admin/requestmain.py
-#, python-format
-msgid "Created and linked client %(c)s."
-msgstr ""
-
-#: crm/zetom/admin/requestmain.py
-msgid "Client unlinked."
-msgstr ""
-
-#: crm/zetom/admin/requestmain.py
 msgid "No user selected."
 msgstr ""
 
@@ -3345,15 +3237,6 @@ msgstr ""
 #: crm/zetom/admin/requestmain.py
 #, python-format
 msgid "%(name)s is no longer an owner."
-msgstr ""
-
-#: crm/zetom/admin/requestmain.py
-msgid "Reason required"
-msgstr ""
-
-#: crm/zetom/admin/requestmain.py
-#, python-format
-msgid "Status changed to %(status)s."
 msgstr ""
 
 #: crm/zetom/admin/requestmain.py
@@ -3648,6 +3531,10 @@ msgstr ""
 
 #: crm/zetom/models.py
 msgid "Department name"
+msgstr ""
+
+#: crm/zetom/models.py
+msgid "Department"
 msgstr ""
 
 #: crm/zetom/models.py
@@ -4108,19 +3995,7 @@ msgid "Restore to Validation Window"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
-#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
-msgid "Permanently delete this request? This cannot be undone."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
-#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
-msgid "Hard delete"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
-msgid ""
-"This request is in the trash. Use Restore to bring it back, or Hard delete "
-"to remove it permanently."
+msgid "This request is in the trash. Use Restore to bring it back."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
@@ -4153,8 +4028,7 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 msgid ""
-"This lead is in the trash. Restore brings it back into the Validation "
-"Window, or Hard delete removes it permanently."
+"This lead is in the trash. Restore brings it back into the Validation Window."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
@@ -4249,6 +4123,16 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
 msgid "Pick application"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/reason_form.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/reason_form.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Cancel"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
@@ -4399,6 +4283,10 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 msgid "Unknown error"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Edit"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html

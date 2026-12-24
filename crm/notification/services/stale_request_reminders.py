@@ -11,6 +11,7 @@ RequestMain has no such column and doesn't need a migration for this).
 """
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
 from django.utils import timezone
 
 from crm.notification.models import Notification, NotificationKind
@@ -60,6 +61,24 @@ def process_stale_requests(now=None):
 
     created_reminders = 0
     for request in candidates:
+        if _remind_once(request, recipients, now, request_ct):
+            created_reminders += 1
+
+    return created_reminders
+
+
+# claude — to-do line 48: two scheduler runs can pick the same candidate.
+# Lock the request row and re-check under the lock, as
+# followup_reminders._create_for_note does with the StepNote row.
+def _remind_once(request, recipients, now, request_ct):
+    with transaction.atomic():
+        list(RequestMain.objects.select_for_update().filter(pk=request.pk).values_list("pk", flat=True))
+        if Notification.objects.filter(
+            target_content_type=request_ct,
+            target_object_id=request.pk,
+            template_name=TEMPLATE_NAME,
+        ).exists():
+            return False
         notifications = inapp_service.create_inapp(
             kind=NotificationKind.REMINDER,
             template_name=TEMPLATE_NAME,
@@ -71,10 +90,7 @@ def process_stale_requests(now=None):
             recipients=recipients,
             target=request,
         )
-        if notifications:
-            created_reminders += 1
-
-    return created_reminders
+    return bool(notifications)
 
 
 # claude — no owner is assigned yet (that's the whole point), so there's no

@@ -4,11 +4,37 @@
 
 ### Tests
 - `crm/zetom/tests/test_docs.py` checks the docs against the code: environment names vs `.env.example`, system roles, levels and permission count vs the architecture, the modules table, the `manage.py` commands and the "checked on code" mark in every doc.
+- Permission tests for 91 of 110 service URLs and 13 admin screens: with the permission code the action runs, without it it is refused (88 URLs both ways, 3 only the refusal); request actions decided by owner and department rules; the 2FA backup codes page.
+- Tests that a reminder can be addressed to a colleague or a client only with the matching permission.
 
 ### Configuration
 - `.env.example` lists every setting the code reads: added the reminder settings (`FOLLOWUP_REMINDERS_AUTOSTART`, `FOLLOWUP_REMINDERS_INTERVAL_SECONDS`, `STALE_REQUEST_REMINDER_DAYS`, `STALE_REQUEST_REMINDER_EPOCH`, `CLIENT_EMAIL_LANGUAGE`) and the e-mail signature (`COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_WWW`), commented out with their defaults.
 
+### Cleanup
+- Removed unused code in the users and status modules: the old `/users/` screens (list, create, edit, deactivate, detail) with their templates, the `/users/activity-calendar/` redirect and the unused `delete_request` service; users are managed in the admin, and requests are deleted through the admin delete view (to-do 56).
+- Removed dead code: the unused `client_pages.css`; four request admin URLs nothing called (`link-client`, `create-client`, `unlink-client`, `apply-status`; the client card uses the `*-json` URLs, cancelling uses `cancel/`); `config/unfold_sidebar.py` with the `SIDEBAR["filter"]` and `EXTENSIONS["modeltranslation"]` keys; the unused `python-stdnum` dependency.
+
+### Trash
+- Requests and leads in the trash can no longer be deleted permanently by hand; the trash screens offer only "Restore". Automatic clean-up comes later (to-do 112).
+
+### Fixes
+- Assigning a user with a non-numeric id shows a message instead of a server error.
+- The "nobody picked this request up" reminder is not sent twice when two scheduler runs overlap.
+- Reminder e-mails go out after the reminder is saved, not inside its transaction.
+- Failed notifications on restore and approve, and a broken link target in the inbox, are written to the log instead of being swallowed.
+- The reminder scheduler waits for migrations before its first run and logs a failed run instead of hiding it.
+
+### Build
+- `.dockerignore` excluded `DOCS`, but the folder is `docs`: the documentation no longer goes into the image.
+- Dependabot: weekly PRs into `develop`, at most one per ecosystem (pip minor and patch, GitHub Actions, Dockerfile, compose images), security updates grouped per ecosystem. By hand: pip major versions until 1.0, `django-unfold`, the Python minor version and Postgres.
+- `cloudflared` is pinned to `2026.12.2` instead of `latest`; new versions come through Dependabot PRs.
+
+### Dependencies
+- Pillow 13.0.0 (was 12.3.0). New end-to-end test of avatar upload on the profile page: PNG and JPEG are stored, a non-image or cut-off file is refused.
+- Django 5.2.19 → 5.2.20, certifi 2026.2.25 → 2026.10.18, sqlparse 0.6.0 → 0.6.1 (security releases).
+
 ### Documentation
+- `docs/to-do.md`: done items leave their version section for a "Done" table at the top (number, what, who, when, PR); a version with nothing open is removed. CI no longer runs on the old `django/test` branch.
 - One source of truth: `docs/architecture.md` (design, permissions, release rules, how to write code), `docs/to-do.md` (to-do by version), `docs/README.md` and `docs/README.ru.md`; short `CLAUDE.md`. Old module READMEs, `CONTRIBUTING.md`, `rbac.md`, the WordPress guide, business requirements and diagrams are absorbed and removed.
 
 ### Offer sheet

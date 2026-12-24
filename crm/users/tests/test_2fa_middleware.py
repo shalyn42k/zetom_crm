@@ -34,7 +34,6 @@ class Enforce2FAEverywhereTests(TestCase):
 
     def test_pages_outside_admin_need_2fa_too(self):
         for url in (
-            reverse("user_list"),
             reverse("user_profile_edit"),
             reverse("clients:search") + "?q=a",
             reverse("notification:inbox"),
@@ -56,5 +55,5 @@ class Enforce2FAEverywhereTests(TestCase):
     def test_exempt_user_is_not_asked(self):
         self.user.profile.otp_exempt = True
         self.user.profile.save()
-        r = self.client.get(reverse("user_list"))
+        r = self.client.get(reverse("user_profile_edit"))
         self.assertEqual(r.status_code, 200)

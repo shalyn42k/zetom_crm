@@ -46,7 +46,6 @@ SKELETON_HTML = (
 MIGRATED_FILES = [
     "static/admin/css/custom_admin.css",
     "static/clients/css/company_card.css",
-    "static/clients/css/client_pages.css",
     "static/zetom/css/validation_window.css",
     "crm/zetom/static/zetom/css/email_form.css",
     "static/admin/css/notification_badge.css",
@@ -114,7 +113,6 @@ def _non_exempt_rgb_matches(content):
 RGB_STRICT_FILES = [
     "static/admin/css/custom_admin.css",
     "static/clients/css/company_card.css",
-    "static/clients/css/client_pages.css",
     "static/zetom/css/validation_window.css",
     "crm/zetom/static/zetom/css/email_form.css",
     "static/admin/css/notification_badge.css",

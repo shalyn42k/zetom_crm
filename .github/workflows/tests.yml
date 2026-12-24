@@ -5,7 +5,7 @@ name: tests
 
 on:
   push:
-    branches: [develop, test, main, django/test]
+    branches: [develop, test, main]
   pull_request:
 
 concurrency:
