@@ -403,8 +403,7 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
         # editor, but nothing stopped them from reaching this obj's other
         # fields (username/email/first_name/last_name) at all — the
         # changeform itself was reachable for ANY user, superuser target
-        # included. Same boundary UserDeactivateView._guard and
-        # UserEditView._forbidden_target (users/views.py) already enforce.
+        # included. A superuser target is reachable only by a superuser.
         if obj is not None and obj.is_superuser and not request.user.is_superuser:
             return False
         return True

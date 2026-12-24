@@ -1,10 +1,7 @@
 # claude
 # ──────────────────────────────────────────────────────────────────────────────
-# ТЕСТЫ client-link actions на RequestMainAdmin
+# ТЕСТЫ check-duplicates на RequestMainAdmin
 #
-#   • link_client_action    — привязка существующего Client (M2M, идемпотентно)
-#   • create_client_action  — создать Client из данных заявки + привязать
-#   • unlink_client_action  — снять связь
 #   • check_dupes context   — предупреждение после ручного создания
 # ──────────────────────────────────────────────────────────────────────────────
 
@@ -15,7 +12,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from crm.clients.models import Client
-from crm.zetom.models import RequestClientLink, RequestMain
+from crm.zetom.models import RequestMain
 
 BASE_DATA = {
     "first_name": "Jan",
@@ -54,48 +51,6 @@ class ClientLinkActionTests(TestCase):
             first_name="Jan", last_name="Kowalski",
             phone="+48501600300", email="jan@zetom.pl",
         )
-
-    def test_link_existing_client(self, _perm):
-        url = reverse("admin:zetom_requestmain_link_client", args=[self.req.pk])
-        self.client.post(url, {"client_id": self.cl.pk})
-        self.assertTrue(
-            RequestClientLink.objects.filter(request=self.req, client=self.cl).exists()
-        )
-
-    def test_link_is_idempotent(self, _perm):
-        url = reverse("admin:zetom_requestmain_link_client", args=[self.req.pk])
-        self.client.post(url, {"client_id": self.cl.pk})
-        self.client.post(url, {"client_id": self.cl.pk})
-        self.assertEqual(
-            RequestClientLink.objects.filter(request=self.req, client=self.cl).count(), 1
-        )
-
-    def test_create_client_from_request(self, _perm):
-        before = Client.objects.count()
-        url = reverse("admin:zetom_requestmain_create_client", args=[self.req.pk])
-        self.client.post(url)
-        self.assertEqual(Client.objects.count(), before + 1)
-        new_client = Client.objects.latest("created_at")
-        self.assertEqual(new_client.email, "jan@zetom.pl")
-        self.assertTrue(
-            RequestClientLink.objects.filter(request=self.req, client=new_client).exists()
-        )
-
-    def test_unlink_client(self, _perm):
-        RequestClientLink.objects.create(request=self.req, client=self.cl)
-        url = reverse(
-            "admin:zetom_requestmain_unlink_client", args=[self.req.pk, self.cl.pk]
-        )
-        self.client.post(url)
-        self.assertFalse(
-            RequestClientLink.objects.filter(request=self.req, client=self.cl).exists()
-        )
-
-    def test_get_request_is_noop_redirect(self, _perm):
-        url = reverse("admin:zetom_requestmain_link_client", args=[self.req.pk])
-        resp = self.client.get(url)
-        self.assertEqual(resp.status_code, 302)
-        self.assertFalse(RequestClientLink.objects.filter(request=self.req).exists())
 
     def test_check_duplicates_endpoint_returns_matches(self, _perm):
         # client self.cl matches phone+email exactly

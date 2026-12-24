@@ -44,7 +44,7 @@ from crm.zetom.services.request_service import (
     approve_oferta_action, approve_wniosek_action, approve_zlecenie_action,
 )
 from crm.zetom.services.status_orchestration import (
-    ReasonRequired, apply_status_change,
+    apply_status_change,
 )
 from crm.zetom.services.uploads import upload_errors
 from crm.zetom.services.visibility import visible_requests_for
@@ -554,11 +554,6 @@ class RequestMainAdmin(
                 name="zetom_requestmain_activity_calendar",
             ),
             path(
-                "<path:object_id>/apply-status/",
-                view(self.apply_status_action),
-                name="zetom_requestmain_apply_status",
-            ),
-            path(
                 "<path:object_id>/cancel/",
                 view(self.cancel_view),
                 name="zetom_requestmain_cancel",
@@ -607,21 +602,6 @@ class RequestMainAdmin(
                 "<path:object_id>/remove-department/<str:dept_code>/",
                 view(self.remove_department_action),
                 name="zetom_requestmain_remove_department",
-            ),
-            path(
-                "<path:object_id>/link-client/",
-                view(self.link_client_action),
-                name="zetom_requestmain_link_client",
-            ),
-            path(
-                "<path:object_id>/create-client/",
-                view(self.create_client_action),
-                name="zetom_requestmain_create_client",
-            ),
-            path(
-                "<path:object_id>/unlink-client/<int:client_id>/",
-                view(self.unlink_client_action),
-                name="zetom_requestmain_unlink_client",
             ),
             path(
                 "check-duplicates/",
@@ -1035,73 +1015,6 @@ class RequestMainAdmin(
             messages.success(request, _("Removed %(label)s.") % {"label": label})
         return redirect("admin:zetom_requestmain_change", object_id)
 
-    # ---------- Client link actions ----------
-
-    # claude — привязка существующего Client к заявке (M2M через
-    # RequestClientLink). Идемпотентно: повторный линк не дублируется.
-    def link_client_action(self, request, object_id):
-        if request.method != "POST":
-            return redirect("admin:zetom_requestmain_change", object_id)
-        obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied is not None:
-            return denied
-
-        client_id = request.POST.get("client_id")
-        client = Client.objects.filter(pk=client_id).first()
-        if client is None:
-            messages.error(request, _("Client not found."))
-            return redirect("admin:zetom_requestmain_change", object_id)
-
-        _link, created = RequestClientLink.objects.get_or_create(
-            request=obj, client=client, defaults={"linked_by": request.user},
-        )
-        if created:
-            messages.success(request, _("Linked client %(c)s.") % {"c": client})
-        else:
-            messages.info(request, _("Client already linked."))
-        return redirect("admin:zetom_requestmain_change", object_id)
-
-    # claude — создать нового Client из данных заявки и сразу привязать.
-    def create_client_action(self, request, object_id):
-        if request.method != "POST":
-            return redirect("admin:zetom_requestmain_change", object_id)
-        obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied is not None:
-            return denied
-
-        # claude — phase 2c: person + Company + link (Client.company_* dropped).
-        # create_person_with_company dedups the firm by NIP/name and wires the
-        # CompanyPersonLink; the request's company data comes from its snapshot.
-        client, _company = create_person_with_company(
-            first_name=obj.first_name,
-            last_name=obj.last_name,
-            phone=obj.phone,
-            email=obj.email,
-            company_name=obj.company_name or "",
-            company_nip=obj.company_nip or None,
-            address=obj.address or "",
-            linked_by=request.user,
-        )
-        RequestClientLink.objects.create(
-            request=obj, client=client, linked_by=request.user,
-        )
-        messages.success(request, _("Created and linked client %(c)s.") % {"c": client})
-        return redirect("admin:zetom_requestmain_change", object_id)
-
-    def unlink_client_action(self, request, object_id, client_id):
-        if request.method != "POST":
-            return redirect("admin:zetom_requestmain_change", object_id)
-        obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied is not None:
-            return denied
-
-        deleted, _n = RequestClientLink.objects.filter(
-            request=obj, client_id=client_id
-        ).delete()
-        if deleted:
-            messages.success(request, _("Client unlinked."))
-        return redirect("admin:zetom_requestmain_change", object_id)
-
     # ---------- User actions ----------
 
     # claude — per-Req пермишена: admin/dep_head-of-Req могут любого,
@@ -1210,43 +1123,6 @@ class RequestMainAdmin(
         return redirect("admin:zetom_requestmain_change", object_id)
 
     # ---------- Status flow ----------
-
-    def apply_status_action(self, request, object_id):
-        if request.method != "POST":
-            return redirect("admin:zetom_requestmain_change", object_id)
-        obj, denied = self._get_req_for_action(
-            request, object_id, "change_request_status"
-        )
-        if denied is not None:
-            return denied
-
-        new_status = request.POST.get("new_status")
-        reason = request.POST.get("reason") or None
-
-        try:
-            apply_status_change(obj, request.user, new_status, reason=reason)
-        except ReasonRequired:
-            form = ReasonForm()
-            return render(request, "admin/zetom/requestmain/reason_form.html", {
-                "form": form,
-                "obj": obj,
-                "new_status": new_status,
-                "opts": self.model._meta,
-                "original": obj,
-                "title": _("Reason required"),
-                **self.admin_site.each_context(request),
-            })
-        except ValueError as e:
-            messages.error(request, str(e))
-            return redirect("admin:zetom_requestmain_change", object_id)
-
-        messages.success(
-            request,
-            _("Status changed to %(status)s.") % {"status": new_status},
-        )
-        if new_status == RequestStatus.deleted:
-            return redirect("admin:zetom_requestmain_changelist")
-        return redirect("admin:zetom_requestmain_change", object_id)
 
     # claude — "Cancel request" button lives next to Delete in the submit
     # row (submit_line.html override). Same shape as delete_view: GET shows
