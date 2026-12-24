@@ -17,6 +17,7 @@
 - Tests that a reminder can be addressed to a colleague or a client only with the matching permission.
 
 ### Documentation
+- `docs/to-do.md`: done items leave their version section for a "Done" table at the top (number, what, who, when, PR); a version with nothing open is removed. CI no longer runs on the old `django/test` branch.
 - One source of truth: `docs/architecture.md` (design, permissions, release rules, how to write code), `docs/to-do.md` (to-do by version), `docs/README.md` and `docs/README.ru.md`; short `CLAUDE.md`. Old module READMEs, `CONTRIBUTING.md`, `rbac.md`, the WordPress guide, business requirements and diagrams are absorbed and removed.
 
 ### Offer sheet
