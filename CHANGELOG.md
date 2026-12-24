@@ -11,6 +11,7 @@
 
 ### Tests
 - Permission tests for 93 of 112 service URLs and 13 admin screens: with the permission code the action runs, without it it is refused (90 URLs both ways, 3 only the refusal); request actions decided by owner and department rules; the 2FA backup codes page.
+- Tests that a reminder can be addressed to a colleague or a client only with the matching permission.
 
 ### Documentation
 - One source of truth: `docs/architecture.md` (design, permissions, release rules, how to write code), `docs/to-do.md` (to-do by version), `docs/README.md` and `docs/README.ru.md`; short `CLAUDE.md`. Old module READMEs, `CONTRIBUTING.md`, `rbac.md`, the WordPress guide, business requirements and diagrams are absorbed and removed.
