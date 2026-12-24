@@ -9,6 +9,7 @@
 
 ### Dependencies
 - Pillow 13.0.0 (was 12.3.0). New end-to-end test of avatar upload on the profile page: PNG and JPEG are stored, a non-image or cut-off file is refused.
+- Django 5.2.19 → 5.2.20, certifi 2026.2.25 → 2026.10.18, sqlparse 0.6.0 → 0.6.1 (security releases).
 
 ### Documentation
 - One source of truth: `docs/architecture.md` (design, permissions, release rules, how to write code), `docs/to-do.md` (to-do by version), `docs/README.md` and `docs/README.ru.md`; short `CLAUDE.md`. Old module READMEs, `CONTRIBUTING.md`, `rbac.md`, the WordPress guide, business requirements and diagrams are absorbed and removed.
@@ -56,6 +57,7 @@ First version prepared for `main`.
 - Fixed horizontal overflow on phone screens (client list filters, company card header, text areas).
 
 ### Housekeeping
+- Removed unused code in the users and status modules: the old `/users/` screens (list, create, edit, deactivate, detail) with their templates, the `/users/activity-calendar/` redirect and the unused `delete_request` service; users are managed in the admin, and requests are deleted through the admin delete view (to-do 56).
 - `requirements.txt` holds runtime dependencies only; tools moved to `requirements-dev.txt`. Removed the unused `localflavor` package, which conflicted with `django-localflavor`, and the stale `poetry.lock`.
 - Documentation consolidated into `docs/`. Internal notes, TODO lists and agent plans removed from the main branch; they remain in git history.
 - Fixed Polish plural forms that made `msgfmt --check` fail.

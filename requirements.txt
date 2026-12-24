@@ -2,7 +2,7 @@
 # Pinned exactly; update deliberately and run the test suite.
 asgiref==3.11.1
 brotli==1.2.1
-certifi==2026.2.25
+certifi==2026.10.18
 cffi==2.1.1
 charset-normalizer==3.4.7
 cssselect2==0.10.1
@@ -14,7 +14,7 @@ django-phonenumber-field==8.4.0
 django-safedelete==1.4.1
 django-simple-history==3.11.0
 django-unfold==0.89.0
-Django==5.2.19
+Django==5.2.20
 fonttools==4.69.1
 gunicorn==23.0.0
 idna==3.20
@@ -29,7 +29,7 @@ python-dotenv==1.2.2
 python-stdnum==2.2
 qrcode==8.2
 requests==2.34.2
-sqlparse==0.6.0
+sqlparse==0.6.1
 tinycss2==1.5.1
 tinyhtml5==2.1.0
 urllib3==2.8.0

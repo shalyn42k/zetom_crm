@@ -136,19 +136,3 @@ def delete_child_document(obj, user, reason):
         obj.delete()
         if parent:
             update_parent(parent)
-
-
-def delete_request(request_obj, user, reason):
-    if request_obj.status == RequestStatus.deleted:
-        raise ValueError("already deleted")
-    old_status = request_obj.status
-    request_obj.status = RequestStatus.deleted
-    request_obj.save()
-    request_obj.delete() 
-    StatusHistory.objects.create(
-        request=request_obj,
-        old_status=old_status,
-        new_status=RequestStatus.deleted,
-        reason=reason,
-        changed_by=user,
-    )

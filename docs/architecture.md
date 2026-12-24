@@ -81,9 +81,9 @@
 
 **Статусы.** Два набора в `crm/status_manager/services/statuses.py`: у документов `Status` (`new`, `in_progress`, `waiting`, `done`), у лида и заявки `RequestStatus` (`active`, `open`, `closed`, `inactive`, `cancelled`, `deleted`).
 - Статус заявки считается сам: `update_parent` (`status_service.py`) после правки или удаления дочернего документа. Нет документов → `active`; есть все три типа и все `done` → `closed`; иначе `open`, если есть документ в `in_progress` или `waiting`, и `active`, если нет. Для `cancelled` и `deleted` пересчёта нет.
-- Вручную у заявки ставится только `cancelled` (`apply_status_change`, `services/status_orchestration.py`; причина обязательна, иначе `ReasonRequired`). `deleted` идёт через удаление админки (`delete_request`). `inactive` есть в списке, но код его не ставит (строка 42).
+- Вручную у заявки ставится только `cancelled` (`apply_status_change`, `services/status_orchestration.py`; причина обязательна, иначе `ReasonRequired`). `deleted` идёт через удаление в админке (`RequestMainAdmin._flip_to_deleted`, причина обязательна). `inactive` есть в списке, но код его не ставит (строка 42).
 - У документа ход по таблице `change_status`: `new → in_progress → waiting → done`, из `done` назад в `waiting` или `in_progress`. Системные переходы (`close_oferta_on_zlecenie`, `close_zlecenie_on_wniosek`, `mark_child_done`) ставят `done` напрямую и пересчитывают заявку.
-- `StatusHistory` пишут три места: `update_parent` (автопереход, автора нет), `cancel_request`, `delete_request` (с причиной и автором). Ходы дочерних документов в неё не попадают (таблица привязана к `RequestMain`); удаление документа пишет `ChildDocumentDeletion` (причина обязательна).
+- `StatusHistory` пишут пять мест: `update_parent` (автопереход, автора нет), `cancel_request`, удаление в админке (`_flip_to_deleted`), восстановление из корзины и из отменённых (`restore_action` в `deletedrequest.py` и `cancelledrequest.py`); у всех, кроме первого, записан автор. Ходы дочерних документов в неё не попадают (таблица привязана к `RequestMain`); удаление документа пишет `ChildDocumentDeletion` (причина обязательна).
 
 ## 5. Окно валидации, заметки, напоминания, документы
 
