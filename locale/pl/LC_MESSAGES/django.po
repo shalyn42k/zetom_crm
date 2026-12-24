@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-20 20:42+0100\n"
+"POT-Creation-Date: 2026-12-24 17:34+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3209,11 +3209,6 @@ msgstr "Przywrócono z kosza"
 msgid "Request restored."
 msgstr "Zlecenie przywrócone."
 
-#: crm/zetom/admin/deletedrequest.py
-#: crm/zetom/admin/deletedvalidationrequest.py
-msgid "Request permanently deleted."
-msgstr "Zlecenie trwale usunięte."
-
 #: crm/zetom/admin/deletedvalidationrequest.py
 msgid "Request restored to the Validation Window."
 msgstr "Zgłoszenie przywrócono do okna walidacji."
@@ -4212,20 +4207,8 @@ msgid "Restore to Validation Window"
 msgstr "Przywróć do okna walidacji"
 
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
-#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
-msgid "Permanently delete this request? This cannot be undone."
-msgstr "Trwale usunąć to zlecenie? Tej akcji nie można cofnąć."
-
-#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
-#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
-msgid "Hard delete"
-msgstr "Usuń trwale"
-
-#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
-msgid ""
-"This request is in the trash. Use Restore to bring it back, or Hard delete "
-"to remove it permanently."
-msgstr ""
+msgid "This request is in the trash. Use Restore to bring it back."
+msgstr "To zgłoszenie jest w koszu. Użyj Przywróć, aby je odzyskać."
 "To zlecenie jest w koszu. Użyj Przywróć, aby je odzyskać, lub Usuń trwale, "
 "aby usunąć je na stałe."
 
@@ -4259,11 +4242,8 @@ msgstr "—"
 
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 msgid ""
-"This lead is in the trash. Restore brings it back into the Validation "
-"Window, or Hard delete removes it permanently."
-msgstr ""
-"Ten lead jest w koszu. Przywróć sprawia, że wraca do Okna Walidacji, a Usuń "
-"trwale usuwa go na stałe."
+"This lead is in the trash. Restore brings it back into the Validation Window."
+msgstr "Ten lead jest w koszu. Przywróć sprawia, że wraca do Okna Walidacji."
 
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 msgid "Validation Window lead"

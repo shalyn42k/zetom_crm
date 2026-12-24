@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Trash
+- Requests and leads in the trash can no longer be deleted permanently by hand; the trash screens offer only "Restore". Automatic clean-up comes later (to-do 112).
+
 ### Fixes
 - Assigning a user with a non-numeric id shows a message instead of a server error.
 - The "nobody picked this request up" reminder is not sent twice when two scheduler runs overlap.
@@ -10,7 +13,7 @@
 - The reminder scheduler waits for migrations before its first run and logs a failed run instead of hiding it.
 
 ### Tests
-- Permission tests for 93 of 112 service URLs and 13 admin screens: with the permission code the action runs, without it it is refused (90 URLs both ways, 3 only the refusal); request actions decided by owner and department rules; the 2FA backup codes page.
+- Permission tests for 91 of 110 service URLs and 13 admin screens: with the permission code the action runs, without it it is refused (88 URLs both ways, 3 only the refusal); request actions decided by owner and department rules; the 2FA backup codes page.
 - Tests that a reminder can be addressed to a colleague or a client only with the matching permission.
 
 ### Documentation

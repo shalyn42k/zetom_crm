@@ -22,13 +22,6 @@ none. Restore brings it back into the Validation Window.
             {% trans "Restore to Validation Window" %}
           </button>
         </form>
-        <form method="post" action='{% url "admin:zetom_deletedvalidationrequest_hard_delete" original.pk %}' class="w-full lg:w-auto" onsubmit="return confirm('{% trans "Permanently delete this request? This cannot be undone." %}');">
-          {% csrf_token %}
-          <button type="submit" class="w-full lg:w-auto font-medium inline-flex items-center gap-1 rounded-default justify-center cursor-pointer px-3 py-2 bg-red-600 border border-red-600 text-white hover:bg-red-600/80">
-            <span class="material-symbols-outlined -ml-0.5">delete_forever</span>
-            {% trans "Hard delete" %}
-          </button>
-        </form>
       </div>
     </div>
   </div>
@@ -39,7 +32,7 @@ none. Restore brings it back into the Validation Window.
 <div class="rm-page">
 
   <p class="rm-callout rm-callout--danger">
-    {% trans "This lead is in the trash. Restore brings it back into the Validation Window, or Hard delete removes it permanently." %}
+    {% trans "This lead is in the trash. Restore brings it back into the Validation Window." %}
   </p>
 
   <header class="rm-header">

@@ -192,22 +192,10 @@ def _routes(f):
         "change_request_status",
     )
     add(
-        "admin:zetom_deletedvalidationrequest_hard_delete",
-        [f["trash_null_2"].pk],
-        "post",
-        "delete_requests",
-    )
-    add(
         "admin:zetom_deletedrequest_restore",
         [f["trash_main"].pk],
         "post",
         "change_request_status",
-    )
-    add(
-        "admin:zetom_deletedrequest_hard_delete",
-        [f["trash_main_2"].pk],
-        "post",
-        "delete_requests",
     )
     # these two deny with a silent redirect: denial is seen by the request
     # staying cancelled
@@ -446,13 +434,6 @@ class PermissionMatrixTests(TestCase):
                 file=_pdf(),
                 **{"request_main" if key == "requestmain" else key: cls.f[key]},
             )
-        for key, model in (
-            ("trash_null_2", zm.RequestNull),
-            ("trash_main_2", zm.RequestMain),
-        ):
-            obj = model.objects.create(**DOC)
-            obj.delete()
-            cls.f[key] = obj
         soon = timezone.now() + timezone.timedelta(days=1)
         for key in ("requestnull", "requestmain", "oferta", "zlecenie", "wniosek"):
             cls.f[f"note_{key}"] = zm.StepNote.objects.create(
