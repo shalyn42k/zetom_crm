@@ -45,16 +45,16 @@ SKELETON_HTML = (
 # (--rm-st-closed — на --text-subtle, у него нет статусного аналога).
 MIGRATED_FILES = [
     "static/admin/css/custom_admin.css",
-    "static/clients/css/company_card.css",
-    "static/zetom/css/validation_window.css",
+    "crm/clients/static/clients/css/company_card.css",
+    "crm/zetom/static/zetom/css/validation_window.css",
     "static/admin/css/notification_badge.css",
     # claude — document window + messages panel, born on tokens.
     "crm/zetom/static/zetom/css/document_editor.css",
     "crm/notification/static/notification/css/messages.css",
     "crm/zetom/static/zetom/css/step_notes_notify.css",
-    "static/zetom/css/requestmain_toolbar.css",
+    "crm/zetom/static/zetom/css/requestmain_toolbar.css",
     "static/admin/css/combobox.css",
-    "static/zetom/css/requestmain_detail.css",
+    "crm/zetom/static/zetom/css/requestmain_detail.css",
 ]
 
 # Hex-литерал цвета: #fff, #ffffff, #ffffffcc и т.п. rgba(...) сюда не
@@ -111,10 +111,10 @@ def _non_exempt_rgb_matches(content):
 # regex or shrinking the file list.
 RGB_STRICT_FILES = [
     "static/admin/css/custom_admin.css",
-    "static/clients/css/company_card.css",
-    "static/zetom/css/validation_window.css",
+    "crm/clients/static/clients/css/company_card.css",
+    "crm/zetom/static/zetom/css/validation_window.css",
     "static/admin/css/notification_badge.css",
-    "static/zetom/css/requestmain_detail.css",
+    "crm/zetom/static/zetom/css/requestmain_detail.css",
 ]
 
 # claude — Task 7: RGB_STRICT_FILES above now equals MIGRATED_FILES (every
