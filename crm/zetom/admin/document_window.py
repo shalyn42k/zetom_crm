@@ -71,7 +71,7 @@ def document_context(obj, user):
     free of request state so all three can never disagree."""
     kind = type(obj).__name__
     parent = getattr(obj, "from_main", None)
-    signer = obj.assigned_to.first() if obj.pk else None
+    signer = obj.current_assignees.first() if obj.pk else None
     signer = signer or user
     return {
         "doc": obj,

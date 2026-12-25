@@ -18,6 +18,7 @@ from crm.notification.services.followup_reminders import process_due_followups
 from crm.status_manager.models import ChildDocumentDeletion
 from crm.status_manager.services.statuses import Status
 from crm.users.models import Permission, Role
+from crm.zetom.admin.document_window import document_context
 from crm.zetom.models import (
     Oferta, RequestAttachment, RequestMain, StepNote, Wniosek, Zlecenie,
 )
@@ -411,3 +412,12 @@ class PeopleShownAndRemindedTests(DocumentAccessBase):
             main.assigned_to.add(self.piotr)
             approve_zlecenie_action(main.pk)
         self.assertLessEqual(queries(), few)
+
+
+# claude
+class SignerOnTheSheetTests(DocumentAccessBase):
+    def test_sheet_is_signed_by_the_person_on_the_request_now(self):
+        piotr, viewer = make_user("piotr"), make_user("viewer", role="admin")
+        self.assertEqual(document_context(self.order, viewer)["signer_name"], "anna")
+        self.main.assigned_to.set([piotr])
+        self.assertEqual(document_context(self.order, viewer)["signer_name"], "piotr")
