@@ -115,20 +115,8 @@ UNFOLD = {
         },
     },
 
-    "EXTENSIONS": {
-        "modeltranslation": {
-            "flags": {
-                "en": "",
-                "ru": "",
-                "pl": "",
-                "ua": "",
-            },
-        },
-    },
-
     "SIDEBAR": {
         "show_search": True,
-        "filter": "dcrm.unfold_sidebar.filter_sidebar_items",
         "navigation": [
 
             # claude — Inbox without a group, on top. No permission gate —

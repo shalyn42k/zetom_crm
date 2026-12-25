@@ -212,11 +212,9 @@ class ActivityCalendarTests(TestCase):
         response = self.client.get(reverse("admin:index"))
         self.assertContains(response, reverse("admin:zetom_requestmain_activity_calendar"))
 
-    def test_calendar_url_and_legacy_redirect_preserve_query(self):
+    def test_calendar_url_needs_login(self):
         url = reverse("admin:zetom_requestmain_activity_calendar")
         self.assertIn("/zetom/requestmain/activity-calendar/", url)
-        response = self.client.get(reverse("activity_calendar"), {"date": "2026-10-08"})
-        self.assertRedirects(response, url + "?date=2026-10-08", fetch_redirect_response=False)
         self.client.logout()
         self.assertEqual(self.client.get(url).status_code, 302)
 

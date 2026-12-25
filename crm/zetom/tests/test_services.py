@@ -6,7 +6,8 @@
 #   • update_parent — обновление статуса RequestMain по состоянию детей
 #   • handle_child_change — атомарная операция: смена статуса ребёнка + обновление родителя
 #   • save_child_with_status — обёртка для admin.save_model
-#   • cancel_request / delete_request — смена статуса родительской заявки
+#   • cancel_request — отмена родительской заявки
+#   • удаление заявки в админке (RequestMainAdmin.delete_view) — статус deleted и StatusHistory
 #
 # Почему тут MagicMock:
 #   save_child_with_status принимает request и messages_module — нам не нужна
@@ -17,12 +18,12 @@ from unittest.mock import MagicMock
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
+from django.urls import reverse
 
 from crm.status_manager.models import StatusHistory
 from crm.status_manager.services.status_service import (
     cancel_request,
     change_status,
-    delete_request,
     handle_child_change,
     save_child_with_status,
     update_parent,
@@ -306,41 +307,31 @@ class CancelRequestTests(TestCase):
             cancel_request(self.main, self.user, reason="again")
 
 
-# ────────────────────────── delete_request ────────────────────────────────────
+# ────────────────────────── удаление заявки в админке ───────────────────────
 
-class DeleteRequestTests(TestCase):
-    """Удаление заявки: статус → deleted + мягкое удаление (safedelete).
-
-    Запись остаётся в БД (доступна через all_with_deleted()), но скрыта
-    из стандартного менеджера .objects.
-    """
-
+# claude — the request is deleted through the admin (RequestMainAdmin.delete_view
+# → _flip_to_deleted): status "deleted", soft delete, one StatusHistory entry
+# with the reason and the author. Replaces the tests of the unused
+# status_service.delete_request (to-do 56).
+class AdminDeleteRequestTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user(username="tester", password="x")
+        self.user = User.objects.create_superuser("tester", "t@t.pl", "x")
+        self.client.force_login(self.user)
         self.main = RequestMain.objects.create(**BASE_DATA)
+        self.url = reverse("admin:zetom_requestmain_delete", args=[self.main.pk])
 
-    def test_delete_sets_deleted_status(self):
-        delete_request(self.main, self.user, reason="cleanup")
-        self.main.refresh_from_db()
-        self.assertEqual(self.main.status, RequestStatus.deleted)
-
-    def test_delete_soft_deletes_hides_from_default_manager(self):
-        delete_request(self.main, self.user, reason="cleanup")
-        # Стандартный менеджер не видит мягко-удалённые записи
+    def test_delete_flips_status_soft_deletes_and_writes_history(self):
+        response = self.client.post(self.url, {"reason": "cleanup"})
+        self.assertEqual(response.status_code, 302)
         self.assertFalse(RequestMain.objects.filter(pk=self.main.pk).exists())
-        # Но в БД запись жива — all_with_deleted() из safedelete её находит
-        self.assertTrue(
-            RequestMain.objects.all_with_deleted().filter(pk=self.main.pk).exists()
-        )
-
-    def test_delete_creates_status_history_entry(self):
-        delete_request(self.main, self.user, reason="cleanup")
-        entry = StatusHistory.objects.get(request=self.main)
+        main = RequestMain.objects.all_with_deleted().get(pk=self.main.pk)
+        self.assertEqual(main.status, RequestStatus.deleted)
+        entry = StatusHistory.objects.get(request=main)
         self.assertEqual(entry.new_status, RequestStatus.deleted)
         self.assertEqual(entry.reason, "cleanup")
+        self.assertEqual(entry.changed_by, self.user)
 
-    def test_delete_already_deleted_raises(self):
-        self.main.status = RequestStatus.deleted
-        self.main.save()
-        with self.assertRaises(ValueError):
-            delete_request(self.main, self.user, reason="again")
+    def test_delete_without_reason_changes_nothing(self):
+        self.client.post(self.url, {"reason": " "})
+        self.assertTrue(RequestMain.objects.filter(pk=self.main.pk).exists())
+        self.assertFalse(StatusHistory.objects.filter(request=self.main).exists())

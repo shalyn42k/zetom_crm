@@ -27,6 +27,6 @@ media
 .ruff_cache
 .mypy_cache
 
-DOCS
+docs
 
 docker-compose.yml

@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 from difflib import SequenceMatcher
 from typing import Optional
 
-from django.db.models import Q
+from django.db.models import Q, QuerySet
 from django.utils.translation import gettext_lazy as _
 
 from crm.clients.models import Client
@@ -117,7 +117,7 @@ def _name_similarity(a: str, b: str) -> float:
 # then rescore in Python.
 # claude — prefilter теперь тянет по NIP/названию ПРИВЯЗАННОЙ фирмы
 # (Client.company_links → Company), а не по Client.company_*.
-def _candidate_queryset(rn) -> "models.QuerySet[Client]":
+def _candidate_queryset(rn) -> QuerySet[Client]:
     phone = _phone_str(rn.phone)
     email = _norm(rn.email)
     domain = _email_domain(rn.email)

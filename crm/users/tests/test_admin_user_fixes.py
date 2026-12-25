@@ -4,8 +4,7 @@
 #
 #   • has_change_permission не проверял, что редактируемый obj — суперюзер:
 #     любой юзер с одним лишь edit_users мог открыть /admin/auth/user/<id>/
-#     для настоящего суперюзера (see also crm/users/views.py — тот же класс
-#     дыр в UserEditView, закрыт отдельно в test_views.py).
+#     для настоящего суперюзера.
 #   • save_model никогда не применял поле "departments" из add_fieldsets —
 #     выбор отделов при создании юзера через Django admin молча терялся,
 #     потому что тот же код-путь (специально для смены существующего
@@ -56,7 +55,7 @@ class SuperuserTargetChangePermissionTests(TestCase):
         self.assertIn(response.status_code, (200, 302, 403, 404))
 
     def test_post_cannot_change_superuser_target(self):
-        response = self.client.post(
+        self.client.post(
             reverse("admin:auth_user_change", args=[self.root.pk]),
             data={
                 "username": "root",
