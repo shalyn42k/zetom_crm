@@ -166,7 +166,13 @@ class ChildDeleteReasonMixin:
 
     @transaction.atomic
     def delete_queryset(self, request, queryset):
-        for obj in queryset:
+        ids = sorted(queryset.values_list("pk", flat=True))
+        for pk in ids:
+            lock_request_of(self.model, pk)
+        # read again under the locks: a request may have been cancelled meanwhile
+        for obj in self.model.objects.filter(pk__in=ids):
+            if not self.has_delete_permission(request, obj):
+                continue
             delete_child_document(
                 obj, request.user, reason=gettext_noop("Deleted via admin (bulk)")
             )

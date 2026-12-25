@@ -11,8 +11,10 @@ from crm.notification.services.followup_reminders import process_due_followups
 from crm.status_manager.models import StatusHistory
 from crm.status_manager.services.statuses import RequestStatus
 from crm.zetom.models import StepNote
+from crm.zetom.services.step_notes import mark_reminder_done
 
 from .test_cancelled_request_documents import CancelledRequestBase
+from .test_document_access import make_user
 
 
 class ReminderTests(CancelledRequestBase):
@@ -81,3 +83,23 @@ class ReminderTests(CancelledRequestBase):
         self._restored_at(3)
         self._tick(6)
         self.assertEqual([m.to for m in mail.outbox], [["jan@client.pl"]])
+
+    def test_ticked_off_one_is_not_mailed_after_the_return(self):
+        note = self._note(hours=5)
+        mark_reminder_done(note, self.anna)
+        self._cancel()
+        self._restored_at(3)
+        self._tick(6)
+        self.assertEqual(mail.outbox, [])
+        self.assertFalse(Notification.objects.filter(kind=NotificationKind.REMINDER).exists())
+
+    def test_missed_one_of_a_former_employee_goes_to_the_people_of_the_request(self):
+        piotr = make_user("piotr")
+        self.main.assigned_to.set([piotr])
+        self._note()
+        self._cancel()
+        self.anna.is_active = False
+        self.anna.save()
+        self._restored_at(3)
+        self._tick(4)
+        self.assertEqual(Notification.objects.get(kind=NotificationKind.REMINDER).recipient, piotr)

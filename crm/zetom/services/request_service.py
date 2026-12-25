@@ -103,8 +103,10 @@ def approve_zlecenie_action(main_id, user=None):
     main_obj = get_object_or_404(RequestMain, pk=main_id)
     latest_oferta = main_obj.oferta_set.order_by("-id").first()
     zlecenie = _approve_child(Zlecenie, main_id, price=0, from_oferta=latest_oferta)
-    if zlecenie.from_oferta:
-        close_oferta_on_zlecenie(zlecenie.from_oferta, user)
+    if latest_oferta:
+        # read again: its request was loaded before the row was locked
+        close_oferta_on_zlecenie(Oferta.objects.get(pk=latest_oferta.pk), user)
+        zlecenie.refresh_from_db()
     return zlecenie
 
 

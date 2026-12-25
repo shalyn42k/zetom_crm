@@ -19,7 +19,7 @@ from crm.zetom.models import RequestMain
 # request cancelled in between comes back to life. The order is always the
 # request, then the document. Needs a transaction.
 def lock_request_of(model, document_id):
-    if not str(document_id).isdigit():  # the page answers for a broken address
+    if not str(document_id).isdecimal():  # the page answers for a broken address
         return
     parent_id = model.objects.filter(pk=document_id).values_list("from_main_id", flat=True).first()
     if parent_id:

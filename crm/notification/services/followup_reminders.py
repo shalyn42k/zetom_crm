@@ -54,6 +54,10 @@ def _create_for_note(note: StepNote, now):
             request = _resolve_main_request(target)
             if request is not None and request.status in CLOSED_REQUEST:
                 return 0
+            if locked.done_at is not None:  # ticked off before its time
+                locked.reminder_sent_at = now
+                locked.save(update_fields=["reminder_sent_at"])
+                return 0
             missed = _missed_while_closed(locked, request)
             if missed:
                 author_works = locked.author_id and locked.author.is_active
