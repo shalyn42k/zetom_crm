@@ -13,7 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from crm.clients.models import Client
-from crm.notification.models import Notification, NotificationKind
+from crm.notification.models import EmailNotification, Notification, NotificationKind
 from crm.notification.services.followup_reminders import process_due_followups
 from crm.status_manager.models import ChildDocumentDeletion
 from crm.status_manager.services.statuses import Status
@@ -235,7 +235,7 @@ class WhoChangesTheDocumentTests(DocumentAccessBase):
         self._check(
             reverse("admin:zetom_requestmain_mail_document", args=[self.main.pk]),
             {"kind": "zlecenie", "document_id": self.order.pk},
-            lambda: Zlecenie.objects.filter(status=Status.waiting).exists(),
+            lambda: EmailNotification.objects.exists(),
         )
 
     def test_mark_done(self):
@@ -319,17 +319,80 @@ class WhoChangesTheDocumentTests(DocumentAccessBase):
             author=self.worker, target=self.order, kind=StepNote.Kind.REMINDER, text="call", next_contact_at=timezone.now(),
         )
         urls = [self._url(n) for n in ("send_to_client", "upload_files", "create_document", "delete", "step_note_create")]
-        staff_option = f'<option value="{self.order.pk}">'
+        Zlecenie.objects.filter(pk=self.order.pk).update(status=Status.in_progress)  # only such a one goes to staff
+        staff_option = f'value="{self.order.pk}" data-kind="zlecenie"'
         card = reverse("admin:zetom_requestmain_change", args=[self.main.pk])
         for user, shown in ((self.colleague, False), (self.worker, True)):
             self.client.force_login(user)
             html = self.client.get(self._url("change")).content.decode()
             for url in urls:
                 self.assertEqual(url in html, shown, (user.username, url))
-            self.assertEqual('form="step-note-form"' in html, shown)
+            self.assertEqual('id="sn-new"' in html, shown)
             self.assertIn("call", html)
             self.assertIn(self._url("download_pdf"), html)
             self.assertEqual(staff_option in self.client.get(card).content.decode(), shown)
+
+
+# claude
+class WhoAddsTheDocumentTests(DocumentAccessBase):
+    """A new order closes an offer and a new application closes the orders, so
+    adding them takes the same people as changing the documents."""
+
+    def _add(self, user, action):
+        self.client.force_login(user)
+        response = self.client.post(reverse(f"admin:zetom_requestmain_{action}", args=[self.main.pk]), follow=True)
+        return " ".join(str(m) for m in response.context["messages"]) if response.context else ""
+
+    def _count(self):
+        return Zlecenie.objects.count(), Wniosek.objects.count()
+
+    def _role(self, code, scope):
+        role = Role.objects.create(code=code, name=code, level=10, request_scope=scope)
+        role.permissions.set(Permission.objects.filter(code__in=["view_requests", "edit_requests"]))
+        return code
+
+    def test_each_role(self):
+        self.main.owners.add(make_user("owner", departments=[OWN]))
+        everything = self._role("everything", Role.RequestScope.ALL)
+        own_department = self._role("own_department", Role.RequestScope.DEPARTMENTS)
+        for user, allowed in (
+            (User.objects.create_superuser("root", "root@zetom.pl", "x"), True),
+            (make_user("boss", role="admin"), True),
+            (make_user("head", role="department_head", head_of=[OWN]), True),
+            (make_user("wide", role=everything), True),
+            (self.anna, True),  # works on the request
+            (make_user("colleague", departments=[OWN]), False),
+            (make_user("narrow", role=own_department, departments=[OWN]), False),
+            (User.objects.get(username="owner"), False),  # a mark on the request, not a place in the team
+            (make_user("audit", role="auditor"), False),
+            (make_user("other_head", role="department_head", head_of=[FOREIGN]), False),
+        ):
+            for action, step in (("zlecenie_action", (1, 0)), ("wniosek_action", (0, 1))):
+                with self.subTest(user=user.username, action=action):
+                    orders, applications = self._count()
+                    self._add(user, action)
+                    self.assertEqual(
+                        self._count(), (orders + step[0], applications + step[1]) if allowed else (orders, applications),
+                    )
+
+    def test_an_outsider_closes_nothing_and_reads_who_can_help(self):
+        offer = Oferta.objects.create(from_main=self.main, status=Status.waiting, **DATA)
+        colleague = make_user("colleague", departments=[OWN])
+        for action in ("zlecenie_action", "wniosek_action"):
+            self.assertIn("head of its department", self._add(colleague, action))
+        offer.refresh_from_db()
+        self.order.refresh_from_db()
+        self.assertEqual((offer.status, self.order.status), (Status.waiting, Status.new))
+
+    def test_the_card_offers_only_what_the_server_lets_through(self):
+        card = reverse("admin:zetom_requestmain_change", args=[self.main.pk])
+        urls = [reverse(f"admin:zetom_requestmain_{a}", args=[self.main.pk]) for a in ("zlecenie_action", "wniosek_action")]
+        for user, shown in ((make_user("colleague", departments=[OWN]), False), (self.anna, True)):
+            self.client.force_login(user)
+            html = self.client.get(card).content.decode()
+            for url in urls:
+                self.assertEqual(f'formaction="{url}"' in html, shown, (user.username, url))
+            self.assertEqual("head of its department" in html, not shown)
 
 
 class HeadReviewsTheOfferTests(DocumentAccessBase):

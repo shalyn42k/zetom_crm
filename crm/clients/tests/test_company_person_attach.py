@@ -50,4 +50,6 @@ class CompanyPersonAttachTests(TestCase):
     def test_card_offers_both_modes(self):
         html = self.client.get(reverse("admin:clients_company_change", args=[self.company.pk])).content.decode()
         self.assertIn(reverse("admin:clients_company_person_search", args=[self.company.pk]), html)
-        self.assertIn("source === 'existing'", html)
+        self.assertIn('name="source" value="existing" checked', html)
+        self.assertIn('name="source" value="new"', html)
+        self.assertIn(reverse("admin:clients_company_person_add", args=[self.company.pk]), html)

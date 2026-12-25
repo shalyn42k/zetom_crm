@@ -27,6 +27,7 @@ from crm.zetom.services.step_notes import (
     HISTORY_FILTER, OPEN_REMINDER_FILTER, create_step_note, mark_reminder_done,
 )
 from crm.zetom.services.visibility import visible_requests_for
+from crm.zetom.window_answer import window_answer
 
 User = get_user_model()
 
@@ -178,6 +179,11 @@ class BaseRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
             return None, HttpResponseForbidden(_("You don't have permission for this action."))
         return obj, None
 
+    # claude — a document can loosen it (DocumentPermissionMixin)
+    def can_close_reminder(self, request, obj):
+        return self.has_change_permission(request, obj)
+
+    @window_answer
     def step_note_create_action(self, request, object_id):
         if request.method != "POST":
             return redirect(self._change_url_for_id(object_id))
@@ -258,9 +264,11 @@ class BaseRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
         if request.method != "POST":
             return redirect(self._change_url_for_id(object_id))
 
-        obj, forbidden = self._get_obj_for_step_note(request, object_id)
-        if forbidden is not None:
-            return forbidden
+        obj = self.get_queryset(request).filter(pk=object_id).first()
+        if obj is None:
+            return HttpResponseForbidden(_("Request not found."))
+        if not self.can_close_reminder(request, obj):
+            return HttpResponseForbidden(_("You don't have permission for this action."))
 
         note = self._thread_note_or_none(obj, note_pk)
         if note is None:
@@ -449,6 +457,7 @@ class BaseRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
             "step_notes_enabled": True,
             # claude — read-only log for whoever can't change this record
             "step_notes_can_add": request is None or self.has_change_permission(request, obj),
+            "step_notes_can_close": request is None or self.can_close_reminder(request, obj),
             "step_notes": self._step_notes_for_targets(targets),
             "step_notes_open_reminders": self._open_reminders_for_targets(obj, targets),
             "step_notes_create_url": reverse(

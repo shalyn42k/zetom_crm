@@ -20,7 +20,7 @@
   .zo-overlay.is-visible { display:flex; }
   .zo-overlay__card {
     background:#1a2028; color:#e5e7eb;
-    border:1px solid #2a3442; border-radius:12px;
+    border:1px solid #2a3442; border-radius:var(--r-lg);
     padding:24px 32px; min-width:260px; text-align:center;
     box-shadow:0 20px 50px rgba(0,0,0,.5);
     font-family:inherit;
@@ -32,8 +32,8 @@
     animation:zo-spin .9s linear infinite;
   }
   @keyframes zo-spin { to { transform:rotate(360deg); } }
-  .zo-overlay__title { font-weight:600; font-size:0.875rem; margin:0 0 4px; }
-  .zo-overlay__sub { font-size:0.75rem; color:#9ca3af; margin:0; }
+  .zo-overlay__title { font-weight:600; font-size:16px; margin:0 0 4px; }
+  .zo-overlay__sub { font-size:14px; color:#9ca3af; margin:0; }
 </style>
 
 <div class="zo-overlay" id="zo-overlay" aria-hidden="true">

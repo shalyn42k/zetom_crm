@@ -37,22 +37,15 @@ ChangeList object never exists here) — this template does not use `cl`.
   <symbol id="cc-i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
 </svg>
 
-{% comment %}
-x-data sits on the stage so the "Dodaj klienta" button in the header and the
-modal at the bottom share one Alpine component. The stock add form at
-clients_client_add still works and is still a valid create path — it is simply
-no longer linked from here.
-{% endcomment %}
-<div class="cc-stage" x-data="addClientModal()">
+<div class="cc-stage">
 
   <div class="phead">
     <div>
-      <h1>{% trans "Klienci" %}</h1>
       <p class="desc">{% trans "Wspólna baza firm i osób prywatnych. Kliknij wiersz, aby otworzyć kartę." %}</p>
     </div>
     {% if has_add_permission %}
     <div class="phead-actions">
-      <button type="button" class="btn primary lg" @click="openModal()">
+      <button type="button" class="btn primary lg" data-open="cl-new">
         <svg class="i"><use href="#cc-i-plus"/></svg> {% trans "Dodaj klienta" %}
       </button>
     </div>
@@ -138,7 +131,7 @@ no longer linked from here.
                   </div>
                 </div>
               </td>
-              <td>
+              <td data-label="{% trans "NIP" %}"{% if not row.nip %} class="is-none"{% endif %}>
                 {% if row.nip %}<span class="cell-nip">{{ row.nip }}</span>{% else %}<span class="cell-nip none">—</span>{% endif %}
               </td>
               <td>
@@ -148,9 +141,9 @@ no longer linked from here.
                   <span class="pill person"><svg class="i"><use href="#cc-i-user"/></svg> {% trans "Osoba" %}</span>
                 {% endif %}
               </td>
-              <td><span class="cell-c">{{ row.telefon|default:"—" }}</span></td>
-              <td><span class="cell-c em">{{ row.email|default:"" }}</span></td>
-              <td class="c">
+              <td{% if not row.telefon %} class="is-none"{% endif %}><span class="cell-c">{{ row.telefon|default:"—" }}</span></td>
+              <td{% if not row.email %} class="is-none"{% endif %}><span class="cell-c em">{{ row.email|default:"" }}</span></td>
+              <td class="c" data-label="{% trans "Zgłoszenia" %}">
                 <span class="zgcount{% if row.zgloszenia_count == 0 %} zero{% elif row.zgloszenia_count >= 5 %} hot{% endif %}">{{ row.zgloszenia_count }}</span>
               </td>
             </tr>
@@ -195,160 +188,7 @@ no longer linked from here.
     </div>
   </div>
 
-  {% if has_add_permission %}{% include "admin/clients/client/_add_modal.html" %}{% endif %}
 </div>
 
-{% comment %}
-claude — addClientModal() must be defined unconditionally: x-data on .cc-stage
-evaluates for every viewer, including read-only ones who never get the button
-or the modal markup rendered (per has_add_permission above).
-{% endcomment %}
-<script>
-// claude — Add Client modal (see design_handoff_add_client). Rodzaj decides
-// which fields show AND which request types the picker offers: only
-// RequestMain carries a Company FK, so a firm can be attached to a Zgłoszenie
-// and nothing else. The server enforces the same rule — this is the
-// convenience half of it, not the guard.
-function addClientModal() {
-  const createUrl = "{% url 'admin:clients_client_create' %}";
-  const suggestUrl = "{% url 'admin:clients_client_request_suggest' %}";
-  const searchUrl = "{% url 'admin:clients_client_request_search' %}";
-  const csrfToken = '{{ csrf_token }}';
-  const dirtyMsg = "{% trans 'Formularz nie został zapisany. Zamknąć mimo to?' %}";
-  const emptyForm = () => ({
-    first_name: '', last_name: '', phone: '', email: '',
-    name: '', nip: '', regon: '', type_supplier: '',
-    country: '', city: '', voivodeship: '', post_code: '', street: '',
-  });
-
-  return {
-    open: false,
-    kind: 'osoba',
-    saving: false,
-    errors: [],
-    form: emptyForm(),
-    linkOpen: false,
-    q: '',
-    suggested: [],
-    recent: [],
-    picked: null,
-    total: 0,
-    shown: 0,
-
-    openModal() {
-      this.kind = 'osoba';
-      this.form = emptyForm();
-      this.errors = [];
-      this.linkOpen = false;
-      this.q = '';
-      this.suggested = [];
-      this.recent = [];
-      this.picked = null;
-      this.open = true;
-    },
-
-    // claude — closing throws away typed input, so confirm once anything has
-    // been entered (matches the handoff's click-outside behaviour).
-    dirty() {
-      return Object.values(this.form).some((v) => v) || this.picked !== null;
-    },
-    tryClose() {
-      if (this.dirty() && !window.confirm(dirtyMsg)) return;
-      this.open = false;
-    },
-
-    setKind(kind) {
-      if (this.kind === kind) return;
-      this.kind = kind;
-      // a firm can only be linked to a Zgłoszenie — drop a pick made as osoba
-      if (kind === 'firma' && this.picked && this.picked.type !== 'main') {
-        this.picked = null;
-      }
-      if (this.linkOpen) this.loadPicker();
-    },
-
-    toggleLink() {
-      this.linkOpen = !this.linkOpen;
-      if (this.linkOpen) this.loadPicker();
-    },
-
-    // claude — no query yet: ask for suggestions scored against whatever
-    // contact fields are already filled in, plus a couple of recent rows.
-    async loadPicker() {
-      const params = new URLSearchParams({
-        kind: this.kind,
-        phone: this.form.phone,
-        email: this.form.email,
-        nip: this.form.nip,
-        name: this.kind === 'firma'
-          ? this.form.name
-          : [this.form.first_name, this.form.last_name].filter(Boolean).join(' '),
-      });
-      try {
-        const r = await fetch(suggestUrl + '?' + params.toString(), {
-          headers: { 'X-Requested-With': 'XMLHttpRequest' },
-        });
-        const j = await r.json();
-        this.suggested = j.suggested || [];
-        this.recent = j.recent || [];
-        this.total = 0;
-        this.shown = 0;
-      } catch (e) {
-        this.errors = ["{% trans 'Błąd sieci. Spróbuj ponownie.' %}"];
-      }
-    },
-
-    async search() {
-      if (!this.q.trim()) {
-        this.loadPicker();
-        return;
-      }
-      const params = new URLSearchParams({ kind: this.kind, q: this.q });
-      try {
-        const r = await fetch(searchUrl + '?' + params.toString(), {
-          headers: { 'X-Requested-With': 'XMLHttpRequest' },
-        });
-        const j = await r.json();
-        this.suggested = [];
-        this.recent = j.results || [];
-        this.total = j.total || 0;
-        this.shown = this.recent.length;
-      } catch (e) {
-        this.errors = ["{% trans 'Błąd sieci. Spróbuj ponownie.' %}"];
-      }
-    },
-
-    pick(row) { this.picked = row; },
-
-    async submit() {
-      this.saving = true;
-      this.errors = [];
-      const body = new FormData();
-      body.set('kind', this.kind);
-      Object.entries(this.form).forEach(([key, value]) => body.set(key, value ?? ''));
-      if (this.picked) {
-        body.set('req_type', this.picked.type);
-        body.set('req_pk', this.picked.pk);
-      }
-      try {
-        const r = await fetch(createUrl, {
-          method: 'POST',
-          headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': csrfToken },
-          body,
-        });
-        const j = await r.json();
-        if (!j.ok) {
-          this.errors = [j.error || "{% trans 'Nie udało się zapisać.' %}"];
-          return;
-        }
-        window.location = j.url;
-      } catch (e) {
-        this.errors = ["{% trans 'Błąd sieci. Spróbuj ponownie.' %}"];
-      } finally {
-        this.saving = false;
-      }
-    },
-  };
-}
-</script>
+{% if has_add_permission %}{% include "admin/clients/client/_add_modal.html" %}{% endif %}
 {% endblock content %}

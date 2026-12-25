@@ -1,0 +1,31 @@
+{% load i18n %}
+<div class="it" data-item>
+  <div class="it-line" data-line hidden>
+    <span class="it-no" data-no></span>
+    <span data-to="name"><b data-show="name"></b><small data-show="more"></small><small class="it-qty-small" data-show="short"></small></span>
+    <button type="button" class="z-quiet" data-do="edit">{% trans "Edit" %}</button>
+    <span class="it-num it-qty" data-to="quantity" data-show="quantity"></span>
+    <span class="it-num it-price" data-to="unit_price" data-show="unit_price"></span>
+    <b class="it-num" data-show="total"></b>
+  </div>
+  <div class="it-open" data-open-item>
+    {% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+    {% for error in form.non_field_errors %}<span class="z-error">{{ error }}</span>{% endfor %}
+    <div class="z-fields">
+      {% include "admin/zetom/shared/_field.html" with field=form.name size="name" %}
+      {% include "admin/zetom/shared/_field.html" with field=form.details size="half" %}
+      {% include "admin/zetom/shared/_field.html" with field=form.norm size="half" %}
+      {% include "admin/zetom/shared/_field.html" with field=form.quantity size="third" %}
+      {% include "admin/zetom/shared/_field.html" with field=form.unit_price size="third" %}
+      <div class="z-field z-field--third"><label>{% trans "Total" %}</label><output data-show="total"></output></div>
+    </div>
+    {% if form.DELETE %}<label class="z-check" data-remove-tick>{{ form.DELETE }} {% trans "Remove" %}</label>{% endif %}
+    <div class="it-tools" data-tools hidden>
+      <button type="button" class="z-btn" data-do="done">{% trans "Done" %}</button>
+      <button type="button" class="z-quiet" data-do="copy">{% trans "Duplicate" %}</button>
+      <button type="button" class="z-quiet" data-do="up">{% trans "Move up" %}</button>
+      <button type="button" class="z-quiet" data-do="down">{% trans "Move down" %}</button>
+      <button type="button" class="z-quiet z-quiet--danger" data-do="remove">{% trans "Remove" %}</button>
+    </div>
+  </div>
+</div>

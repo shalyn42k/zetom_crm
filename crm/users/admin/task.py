@@ -110,7 +110,9 @@ class TaskAdmin(UnfoldModelAdmin):
             task_service.set_done(task, request.user, done=done)
         except PermissionDenied:
             return HttpResponseForbidden(_("You don't have permission for this action."))
-        messages.success(request, _("Task marked as done.") if done else _("Task reopened."))
+        # claude — the dashboard says it in its own bar, with "Undo"
+        if "quiet" not in request.POST:
+            messages.success(request, _("Task marked as done.") if done else _("Task reopened."))
         next_url = request.POST.get("next", "")
         if not url_has_allowed_host_and_scheme(
             next_url, allowed_hosts={request.get_host()}, require_https=request.is_secure()

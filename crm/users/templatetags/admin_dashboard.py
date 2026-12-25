@@ -93,7 +93,8 @@ def dashboard_personal_requests(user, limit=30):
         author=user,
     ).values_list("target_object_id", flat=True)
     requests = (
-        RequestMain.objects.filter(
+        visible_requests_for(user, RequestMain.objects.all())
+        .filter(
             Q(assigned_to=user)
             | Q(pk__in=noted_request_ids)
             | Q(pk__in=reminder_request_ids)

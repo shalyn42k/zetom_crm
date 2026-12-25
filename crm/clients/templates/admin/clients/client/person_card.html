@@ -41,15 +41,10 @@ company_card.css.
 
 <div class="cc-stage">
 
-  <div class="backrow">
-    <a class="btn-back" href="{% url 'admin:clients_client_changelist' %}"><svg class="i"><use href="#cc-i-arrow-l"/></svg> {% trans "Wróć" %}</a>
-    <span class="podglad-tag"><b>{% trans "Osoba" %}</b> · {% trans "podgląd" %}</span>
-  </div>
-
   <div class="id-hero">
     <span class="ava person">{{ person_initials }}</span>
     <div>
-      <div class="h-nm">
+      <div class="h-nm zs-own-title" role="heading" aria-level="1">
         {{ client.full_name|default:"—" }}
         <span class="pill person"><svg class="i"><use href="#cc-i-user"/></svg> {% trans "Osoba" %}</span>
       </div>
@@ -57,91 +52,54 @@ company_card.css.
     </div>
   </div>
 
-  {% comment %}
-  Dane osobowe — read via server-rendered fields (works without JS / in
-  tests), then handed to Alpine as the seed for the mOsobowe edit modal.
-  json_script keeps the seed XSS-safe, mirroring the Osoby kontaktowe panel
-  on the Company card.
-  {% endcomment %}
-  {{ dane_osobowe|json_script:"dane-osobowe-data" }}
   <div class="stack">
     <div class="grid2">
-      <div class="panel" x-data="osoboweModal(JSON.parse(document.getElementById('dane-osobowe-data').textContent), {{ can_edit|yesno:'true,false' }})">
+      <div class="panel">
         <div class="panel-h">
           <h2><svg class="i hico"><use href="#cc-i-user"/></svg> {% trans "Dane osobowe" %}</h2>
-          {% if can_edit %}<button type="button" class="edit-btn" @click="open()" title="{% trans 'Edytuj' %}"><svg class="i"><use href="#cc-i-edit"/></svg></button>{% endif %}
+          {% if can_edit %}<button type="button" class="edit-btn" data-open="cl-person" title="{% trans 'Edytuj' %}" aria-label="{% trans 'Edytuj dane osobowe' %}"><svg class="i"><use href="#cc-i-edit"/></svg></button>{% endif %}
         </div>
         <div class="fields">
-          <div class="frow"><span class="fk">{% trans "Imię" %}</span><span class="fv{% if not dane_osobowe.imie %} none{% endif %}" x-text="data.imie || '—'">{{ dane_osobowe.imie|default:"—" }}</span></div>
-          <div class="frow"><span class="fk">{% trans "Nazwisko" %}</span><span class="fv{% if not dane_osobowe.nazwisko %} none{% endif %}" x-text="data.nazwisko || '—'">{{ dane_osobowe.nazwisko|default:"—" }}</span></div>
-          <div class="frow"><span class="fk">{% trans "Telefon" %}</span><span class="fv{% if not dane_osobowe.telefon %} none{% endif %}" x-text="data.telefon || '—'">{{ dane_osobowe.telefon|default:"—" }}</span></div>
-          <div class="frow"><span class="fk">{% trans "E-mail" %}</span><span class="fv{% if not dane_osobowe.email %} none{% endif %}" x-text="data.email || '—'">{{ dane_osobowe.email|default:"—" }}</span></div>
+          <div class="frow"><span class="fk">{% trans "Imię" %}</span><span class="fv{% if not dane_osobowe.imie %} none{% endif %}">{{ dane_osobowe.imie|default:"—" }}</span></div>
+          <div class="frow"><span class="fk">{% trans "Nazwisko" %}</span><span class="fv{% if not dane_osobowe.nazwisko %} none{% endif %}">{{ dane_osobowe.nazwisko|default:"—" }}</span></div>
+          <div class="frow"><span class="fk">{% trans "Telefon" %}</span><span class="fv{% if not dane_osobowe.telefon %} none{% endif %}">{{ dane_osobowe.telefon|default:"—" }}</span></div>
+          <div class="frow"><span class="fk">{% trans "E-mail" %}</span><span class="fv{% if not dane_osobowe.email %} none{% endif %}">{{ dane_osobowe.email|default:"—" }}</span></div>
         </div>
-
-        {% if can_edit %}
-        {# mOsobowe — reproduces design_handoff_clients_unified §4 "Prócz mPerson: mOsobowe" #}
-        <div class="overlay" x-show="modalOpen" x-cloak @click.self="close()" @keydown.escape.window="close()">
-          <div class="modal">
-            <div class="modal-h">
-              <h3>{% trans "Edytuj dane osobowe" %}</h3>
-              <p>{% trans "Dane osoby." %}</p>
-              <button type="button" class="modal-x" @click="close()"><svg class="i"><use href="#cc-i-x"/></svg></button>
-            </div>
-            <form class="modal-b" @submit.prevent="submit()">
-              <template x-if="errors.length"><div class="form-errors"><template x-for="e in errors" :key="e"><div x-text="e"></div></template></div></template>
-              <div class="field-row">
-                <div class="field"><label>{% trans "Imię" %}</label><input type="text" x-model="form.imie" placeholder="{% trans 'np. Jan' %}"></div>
-                <div class="field"><label>{% trans "Nazwisko" %}</label><input type="text" x-model="form.nazwisko" placeholder="{% trans 'np. Kowalski' %}"></div>
-              </div>
-              <div class="field-row">
-                <div class="field"><label>{% trans "Telefon" %}</label><input type="text" x-model="form.telefon" placeholder="+48 …"></div>
-                <div class="field"><label>{% trans "E-mail" %}</label><input type="email" x-model="form.email" placeholder="nazwa@poczta.pl"></div>
-              </div>
-            </form>
-            <div class="modal-f">
-              <button type="button" class="btn" @click="close()">{% trans "Anuluj" %}</button>
-              <button type="button" class="btn primary" :disabled="saving" @click="submit()">{% trans "Zapisz" %}</button>
-            </div>
-          </div>
-        </div>
-        {% endif %}
       </div>
 
       {# Firmy — sourced from client.company_links, never Client.company_* #}
-      <div class="panel" x-data="firmyPanel({{ can_edit|yesno:'true,false' }})">
+      <div class="panel">
         <div class="panel-h">
           <h2><svg class="i hico"><use href="#cc-i-briefcase"/></svg> {% trans "Firmy" %}{% if firmy %} <span class="count">{{ firmy|length }}</span>{% endif %}</h2>
-          {% if can_edit %}<button type="button" class="btn sm" @click="open()"><svg class="i i-sm"><use href="#cc-i-plus"/></svg> {% trans "Przypisz do firmy" %}</button>{% endif %}
+          {% if can_edit %}<button type="button" class="btn sm" data-open="cl-attach"><svg class="i i-sm"><use href="#cc-i-plus"/></svg> {% trans "Przypisz do firmy" %}</button>{% endif %}
         </div>
         {% if firmy %}
         <table class="inner">
           <thead><tr><th>{% trans "Firma" %}</th><th>{% trans "Stanowisko" %}</th><th class="act">{% if can_edit %}{% trans "Operacje" %}{% endif %}</th></tr></thead>
           <tbody>
             {% for f in firmy %}
-            <tr class="rowlink" onclick="window.location='{{ f.url }}'">
+            <tr class="rowlink" onclick="if (!event.target.closest('.ops')) window.location='{{ f.url }}'">
               <td>
                 <span class="pname">
                   {% if f.is_primary %}<svg class="i i-sm primary-star" title="{% trans 'Główny' %}"><use href="#cc-i-star"/></svg>{% else %}<svg class="i i-sm muted"><use href="#cc-i-building"/></svg>{% endif %}
                   {{ f.nazwa }}
                 </span>
               </td>
-              <td class="stan">{{ f.stanowisko|default:"—" }}</td>
-              {% comment %}
-              @click.stop on every control: the whole <tr> carries an onclick
-              that navigates to the company, so without it editing or detaching
-              would immediately leave the page.
-              {% endcomment %}
+              <td class="stan{% if not f.stanowisko %} is-none{% endif %}" data-label="{% trans "Stanowisko" %}">{{ f.stanowisko|default:"—" }}</td>
+              {# the row leads to the company, its own buttons do not #}
               <td>
                 <div class="ops">
                   {% if can_edit %}
-                  <button type="button" class="opbtn" title="{% trans 'Edytuj powiązanie' %}"
-                          @click.stop="openEdit({{ f.link_pk }}, '{{ f.stanowisko|escapejs }}', {{ f.is_primary|yesno:'true,false' }})">
+                  <button type="button" class="opbtn" title="{% trans 'Edytuj powiązanie' %}" aria-label="{% trans 'Edytuj powiązanie' %}: {{ f.nazwa }}"
+                          data-open="cl-link" data-fill="{{ f.fill }}" data-about="{{ f.nazwa }}" data-action="{% url 'admin:clients_client_company_link_save' client.pk f.link_pk %}">
                     <svg class="i i-sm"><use href="#cc-i-edit"/></svg>
                   </button>
-                  <button type="button" class="opbtn del" title="{% trans 'Odłącz od firmy' %}"
-                          @click.stop="detach({{ f.link_pk }})">
-                    <svg class="i i-sm"><use href="#cc-i-trash"/></svg>
-                  </button>
+                  <form method="post" action="{% url 'admin:clients_client_company_link_detach' client.pk f.link_pk %}" data-json
+                        data-ask="{% blocktrans with company=f.nazwa %}Odłączyć od firmy {{ company }}?{% endblocktrans %}"
+                        data-ask-note="{% trans "Osoba i firma zostają w bazie. Znika tylko powiązanie, razem ze stanowiskiem." %}" data-ask-main="{% trans "Odłącz" %}">
+                    {% csrf_token %}
+                    <button type="submit" disabled data-with-script class="opbtn del" title="{% trans 'Odłącz od firmy' %}" aria-label="{% trans 'Odłącz od firmy' %}: {{ f.nazwa }}"><svg class="i i-sm"><use href="#cc-i-trash"/></svg></button>
+                  </form>
                   {% endif %}
                   <a class="opbtn" href="{{ f.url }}" title="{% trans 'Otwórz firmę' %}"><svg class="i i-sm"><use href="#cc-i-chev-r"/></svg></a>
                 </div>
@@ -154,58 +112,6 @@ company_card.css.
         <div class="empty">
           <span class="ring"><svg class="i"><use href="#cc-i-briefcase"/></svg></span>
           <p>{% trans "Ta osoba nie jest jeszcze powiązana z żadną firmą." %}</p>
-        </div>
-        {% endif %}
-
-        {% if can_edit %}
-        {# mFirma — przypisanie osoby do istniejącej firmy (Phase 3c) #}
-        <div class="overlay" x-show="modalOpen" x-cloak @click.self="close()" @keydown.escape.window="close()">
-          <div class="modal">
-            <div class="modal-h">
-              <h3>{% trans "Przypisz do firmy" %}</h3>
-              <button type="button" class="modal-x" @click="close()"><svg class="i"><use href="#cc-i-x"/></svg></button>
-            </div>
-            <div class="modal-b">
-              <div class="search">
-                <svg class="i i-sm"><use href="#cc-i-search"/></svg>
-                <input type="text" x-model="q" @input.debounce.250ms="search()" placeholder="{% trans 'Nazwa lub NIP…' %}" autofocus>
-              </div>
-              <div class="picker-list">
-                <template x-for="c in results" :key="c.id">
-                  <button type="button" class="picker-row" @click="attach(c.id)">
-                    <span class="pr-nm" x-text="c.name"></span>
-                    <span class="pr-nip mono" x-text="c.nip ? 'NIP ' + c.nip : ''"></span>
-                    <svg class="i i-sm"><use href="#cc-i-plus"/></svg>
-                  </button>
-                </template>
-                <p class="picker-empty" x-show="!results.length" x-text="q ? '{% trans "Nie znaleziono firm." %}' : '{% trans "Wpisz nazwę lub NIP firmy." %}'"></p>
-              </div>
-              <p class="picker-err" x-show="error" x-text="error"></p>
-            </div>
-          </div>
-        </div>
-
-        {# mPowiazanie — stanowisko / główny kontakt na istniejącym powiązaniu #}
-        <div class="overlay" x-show="editOpen" x-cloak @click.self="closeEdit()" @keydown.escape.window="closeEdit()">
-          <div class="modal">
-            <div class="modal-h">
-              <h3>{% trans "Edytuj powiązanie z firmą" %}</h3>
-              <p>{% trans "Rola tej osoby w wybranej firmie." %}</p>
-              <button type="button" class="modal-x" @click="closeEdit()"><svg class="i"><use href="#cc-i-x"/></svg></button>
-            </div>
-            <form class="modal-b" @submit.prevent="saveEdit()">
-              <template x-if="errors.length"><div class="form-errors"><template x-for="e in errors" :key="e"><div x-text="e"></div></template></div></template>
-              <div class="field"><label>{% trans "Stanowisko" %}</label><input type="text" x-model="editForm.position" placeholder="{% trans 'np. Dyrektor techniczny' %}"></div>
-              <label class="check">
-                <input type="checkbox" x-model="editForm.is_primary">
-                <span><span class="ct">{% trans "Główny kontakt" %}</span><span class="cd" style="display:block">{% trans "Główna osoba do kontaktu w tej firmie." %}</span></span>
-              </label>
-            </form>
-            <div class="modal-f">
-              <button type="button" class="btn" @click="closeEdit()">{% trans "Anuluj" %}</button>
-              <button type="button" class="btn primary" :disabled="saving" @click="saveEdit()">{% trans "Zapisz" %}</button>
-            </div>
-          </div>
         </div>
         {% endif %}
       </div>
@@ -292,7 +198,7 @@ company_card.css.
           <div class="panel-h">
             <h2><svg class="i hico"><use href="#cc-i-clock"/></svg> {% trans "Historia kontaktów" %}</h2>
             {% if can_edit %}
-            <button type="button" class="btn sm" @click="$dispatch('open-step-notes')"><svg class="i i-sm"><use href="#cc-i-plus"/></svg> {% trans "Dodaj kontakt" %}</button>
+            <button type="button" class="btn sm" data-open="sn-new"><svg class="i i-sm"><use href="#cc-i-plus"/></svg> {% trans "Dodaj kontakt" %}</button>
             {% endif %}
           </div>
           {% if historia %}
@@ -316,196 +222,12 @@ company_card.css.
             <p>{% trans "Brak historii kontaktów." %}</p>
           </div>
           {% endif %}
-          {% comment %}
-          claude — Task 13: shared work-log modal (Task 12), seeded by
-          _build_person_context's step_notes_* keys. hide_inline_trigger
-          suppresses the modal's own "Step notes" button — the Historia
-          panel-h button above dispatches the same open-step-notes window
-          event the modal listens for, so trigger placement and DOM
-          ancestry don't need to match.
-          {% endcomment %}
-          {% include "admin/zetom/shared/step_notes_modal.html" with step_notes_hide_inline_trigger=True %}
         </div>
       </div>
     </div>
   </div>
 </div>
 
-{% comment %}
-claude — osoboweModal() must be defined unconditionally: x-data on the Dane
-osobowe panel evaluates for every viewer (view-only users just never get the
-edit-btn/modal markup rendered, per the can_edit checks above).
-{% endcomment %}
-<script>
-// claude — Dane osobowe edit modal (Phase 3b Task 1). Alpine component that
-// mirrors personPanel() from the Company card's change_form.html: saves via
-// fetch to ClientAdmin.get_urls' clients_client_person_save endpoint and
-// redraws the panel from the JSON response, no full page reload.
-function osoboweModal(initial, canEdit) {
-  const saveUrl = "{% url 'admin:clients_client_person_save' client.pk %}";
-  const csrfToken = '{{ csrf_token }}';
-
-  return {
-    canEdit: canEdit,
-    data: { ...initial },
-    modalOpen: false,
-    saving: false,
-    errors: [],
-    form: { ...initial },
-
-    open() {
-      this.form = { ...this.data };
-      this.errors = [];
-      this.modalOpen = true;
-    },
-    close() { this.modalOpen = false; },
-
-    async submit() {
-      this.saving = true;
-      this.errors = [];
-      const body = new FormData();
-      body.set('first_name', this.form.imie);
-      body.set('last_name', this.form.nazwisko);
-      body.set('phone', this.form.telefon);
-      body.set('email', this.form.email);
-      try {
-        const r = await fetch(saveUrl, {
-          method: 'POST',
-          headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': csrfToken },
-          body,
-        });
-        const j = await r.json();
-        if (!j.ok) {
-          this.errors = [j.error || "{% trans 'Nie udało się zapisać.' %}"];
-          return;
-        }
-        this.data = { imie: j.first_name, nazwisko: j.last_name, telefon: j.phone, email: j.email };
-        this.modalOpen = false;
-      } catch (e) {
-        this.errors = ["{% trans 'Błąd sieci. Spróbuj ponownie.' %}"];
-      } finally {
-        this.saving = false;
-      }
-    },
-  };
-}
-
-// claude — Firmy panel: attach / edit / detach. Attach searches
-// clients_client_company_search (excludes already-linked firms) and posts to
-// clients_client_attach_company; edit and detach act on an existing
-// CompanyPersonLink (clients_client_company_link_save / _detach) and never
-// touch the Company or the person. Every write reloads the page — the panel is
-// server-rendered, so re-sorting and re-numbering it here would duplicate
-// _build_person_context.
-function firmyPanel(canEdit) {
-  const searchUrl = "{% url 'admin:clients_client_company_search' client.pk %}";
-  const attachUrl = "{% url 'admin:clients_client_attach_company' client.pk %}";
-  const linkBase = "{% url 'admin:clients_client_company_link_save' client.pk 0 %}";
-  const csrfToken = '{{ csrf_token }}';
-  const confirmMsg = "{% trans 'Czy na pewno chcesz odłączyć tę osobę od firmy?' %}";
-  // claude — the reverse above is built with link_pk=0 as a placeholder, so
-  // both link URLs are derived from it rather than string-built by hand.
-  const linkUrl = (linkPk, action) => linkBase.replace(/0\/save\/$/, linkPk + '/' + action + '/');
-
-  return {
-    canEdit: canEdit,
-    modalOpen: false,
-    editOpen: false,
-    saving: false,
-    errors: [],
-    editForm: { link_pk: null, position: '', is_primary: false },
-    q: '',
-    results: [],
-    error: '',
-
-    open() {
-      this.q = '';
-      this.results = [];
-      this.error = '';
-      this.modalOpen = true;
-      this.search();
-    },
-    close() { this.modalOpen = false; },
-
-    openEdit(linkPk, position, isPrimary) {
-      this.editForm = { link_pk: linkPk, position: position, is_primary: isPrimary };
-      this.errors = [];
-      this.editOpen = true;
-    },
-    closeEdit() { this.editOpen = false; },
-
-    async saveEdit() {
-      this.saving = true;
-      this.errors = [];
-      const body = new FormData();
-      body.set('position', this.editForm.position);
-      if (this.editForm.is_primary) body.set('is_primary', '1');
-      try {
-        const r = await fetch(linkUrl(this.editForm.link_pk, 'save'), {
-          method: 'POST',
-          headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': csrfToken },
-          body,
-        });
-        const j = await r.json();
-        if (!j.ok) {
-          this.errors = [j.error || "{% trans 'Nie udało się zapisać.' %}"];
-          return;
-        }
-        window.location.reload();
-      } catch (e) {
-        this.errors = ["{% trans 'Błąd sieci. Spróbuj ponownie.' %}"];
-      } finally {
-        this.saving = false;
-      }
-    },
-
-    async detach(linkPk) {
-      if (!window.confirm(confirmMsg)) return;
-      try {
-        const r = await fetch(linkUrl(linkPk, 'detach'), {
-          method: 'POST',
-          headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': csrfToken },
-        });
-        const j = await r.json();
-        if (j.ok) window.location.reload();
-      } catch (e) {
-        this.error = "{% trans 'Błąd sieci. Spróbuj ponownie.' %}";
-      }
-    },
-
-    async search() {
-      try {
-        const r = await fetch(searchUrl + '?q=' + encodeURIComponent(this.q), {
-          headers: { 'X-Requested-With': 'XMLHttpRequest' },
-        });
-        const j = await r.json();
-        this.results = j.results || [];
-      } catch (e) {
-        this.error = "{% trans 'Błąd sieci. Spróbuj ponownie.' %}";
-      }
-    },
-
-    async attach(companyId) {
-      this.error = '';
-      const body = new FormData();
-      body.set('company_id', companyId);
-      try {
-        const r = await fetch(attachUrl, {
-          method: 'POST',
-          headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': csrfToken },
-          body,
-        });
-        const j = await r.json();
-        if (!j.ok) {
-          this.error = j.error || "{% trans 'Nie udało się przypisać.' %}";
-          return;
-        }
-        window.location.reload();
-      } catch (e) {
-        this.error = "{% trans 'Błąd sieci. Spróbuj ponownie.' %}";
-      }
-    },
-  };
-}
-</script>
+{% if can_edit %}{% include "admin/clients/client/_person_windows.html" %}{% include "admin/zetom/shared/_step_note_new.html" with step_notes_can_add=True step_notes_people=step_notes_persons %}{% endif %}
+<script src="{% static 'clients/js/client_windows.js' %}?v={% now "U" %}" defer></script>
 {% endblock content %}

@@ -5,7 +5,9 @@ from django.utils import timezone
 from crm.notification.models import NotificationKind
 from crm.notification.services import inapp_service, mail_service
 from crm.notification.services.preferences import filter_email
+from crm.status_manager.models import StatusHistory
 from crm.zetom.models import RequestMain, StepNote
+from crm.zetom.services.per_req_perms import CLOSED_REQUEST
 
 TEMPLATE_NAME = "notification/inapp/staff/followup_due.txt"
 MAIL_TEMPLATE_NAME = "notification/mail/staff/followup_due.txt"
@@ -40,10 +42,27 @@ def _create_for_note(note: StepNote, now):
     send_mail = None
     with transaction.atomic():
         locked = StepNote.objects.select_for_update().get(pk=note.pk)
-        if locked.reminder_sent_at is not None:
+        if locked.reminder_sent_at is not None or locked.next_contact_at > now:  # sent or moved meanwhile
             return 0
 
         target = locked.target
+        # claude — nothing goes to the client of a cancelled request. The
+        # reminder waits; when its time passed before the request came back,
+        # its author gets it instead of the client.
+        missed = False
+        if locked.notify == StepNote.Notify.CLIENT:
+            request = _resolve_main_request(target)
+            if request is not None and request.status in CLOSED_REQUEST:
+                return 0
+            if locked.done_at is not None:  # ticked off before its time
+                locked.reminder_sent_at = now
+                locked.save(update_fields=["reminder_sent_at"])
+                return 0
+            missed = _missed_while_closed(locked, request)
+            if missed:
+                author_works = locked.author_id and locked.author.is_active
+                locked.notify = StepNote.Notify.SELF if author_works else ""
+                locked.client_email = ""
         # claude — "Komu przypomnieć: klient" — an email goes out at the set
         # time and the reminder closes itself (nothing left to do), landing
         # in the work log's history with its "sent" tag.
@@ -69,6 +88,7 @@ def _create_for_note(note: StepNote, now):
                 "note_action": locked.action or "",
                 "note_text": (locked.text or "")[:240],
                 "author": locked.author.get_username() if locked.author_id else "system",
+                "client_not_told": missed,
             }
             notifications = inapp_service.create_inapp(
                 kind=NotificationKind.REMINDER,
@@ -83,7 +103,7 @@ def _create_for_note(note: StepNote, now):
             # claude — stamped even when every recipient muted the inbox: a muted
             # reminder is a delivered one, otherwise it would retry every tick.
             locked.reminder_sent_at = now
-            locked.save(update_fields=["reminder_sent_at"])
+            locked.save(update_fields=["reminder_sent_at", "notify", "client_email"])
             created = len(notifications)
 
             def send_mail():
@@ -128,6 +148,14 @@ def resolve_followup_recipients(note: StepNote, target):
             seen.add(user.pk)
             unique.append(user)
     return unique
+
+
+# claude — the request left "cancelled" or the trash after the reminder's time
+def _missed_while_closed(note, request):
+    return request is not None and StatusHistory.objects.filter(
+        request=request, old_status__in=CLOSED_REQUEST,
+        changed_at__gte=max(note.next_contact_at, note.created_at),
+    ).exists()
 
 
 def _resolve_main_request(target):

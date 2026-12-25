@@ -31,7 +31,12 @@ def _default_recipient_targets(queryset, user, author_fallback=False):
     )
 
 
+# claude — the calendar shows a month of them, the dashboard all that wait
 def reminders_for_calendar(user, first, last, visible, models, types):
+    return open_reminders_of(user, visible, models, types).filter(next_contact_at__date__range=(first, last))
+
+
+def open_reminders_of(user, visible, models, types):
     """Filter reminders using the notification recipient cascade and visibility."""
     if not user.is_active:
         return StepNote.objects.none()
@@ -70,6 +75,5 @@ def reminders_for_calendar(user, first, last, visible, models, types):
     return StepNote.objects.filter(
         Q(kind=StepNote.Kind.REMINDER, done_at__isnull=True),
         explicit | default,
-        next_contact_at__date__range=(first, last),
         target_content_type_id__in=[types[model].pk for model in models],
     ).select_related("target_content_type").distinct()

@@ -2,7 +2,7 @@
 {% load i18n crispy_forms_tags unfold %}
 
 {% block content %}
-<div id="content-main" class="px-4">
+<div id="content-main">
     {% component "unfold/components/card.html" with title=obj %}
         <form method="post">
             {% csrf_token %}

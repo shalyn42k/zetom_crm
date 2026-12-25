@@ -3,12 +3,11 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:30+0100\n"
+"POT-Creation-Date: 2026-12-25 15:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -44,7 +43,11 @@ msgstr "Ustawienia powiadomień"
 msgid "Change password"
 msgstr "Zmień hasło"
 
-#: config/unfold_config.py templates/admin/index.html
+#: config/unfold_config.py
+msgid "Dashboard"
+msgstr "Pulpit"
+
+#: config/unfold_config.py
 msgid "Inbox"
 msgstr "Skrzynka"
 
@@ -53,28 +56,32 @@ msgid "Tasks"
 msgstr "Zadania"
 
 #: config/unfold_config.py
+msgid "Sales"
+msgstr "Sprzedaż"
+
+#: config/unfold_config.py
+msgid "New requests"
+msgstr "Nowe zgłoszenia"
+
+#: config/unfold_config.py
 msgid "Requests"
 msgstr "Zgłoszenia"
 
-#: config/unfold_config.py templates/admin/index.html
-msgid "Validation"
-msgstr "Walidacja"
-
-#: config/unfold_config.py templates/admin/index.html
-msgid "Information"
-msgstr "Informacje"
-
-#: config/unfold_config.py templates/admin/index.html
+#: config/unfold_config.py
 msgid "Offers"
 msgstr "Oferty"
 
-#: config/unfold_config.py templates/admin/index.html
+#: config/unfold_config.py
 msgid "Orders"
 msgstr "Zlecenia"
 
-#: config/unfold_config.py templates/admin/index.html
+#: config/unfold_config.py
 msgid "Applications"
 msgstr "Wnioski"
+
+#: config/unfold_config.py
+msgid "Clients"
+msgstr "Klienci"
 
 #: config/unfold_config.py
 msgid "Archive"
@@ -88,13 +95,9 @@ msgstr "Anulowane"
 msgid "Trash"
 msgstr "Kosz"
 
-#: config/unfold_config.py templates/admin/index.html
-msgid "Clients"
-msgstr "Klienci"
-
 #: config/unfold_config.py
-msgid "Users & Access"
-msgstr "Użytkownicy i dostęp"
+msgid "Administration"
+msgstr "Administracja"
 
 #: config/unfold_config.py
 msgid "Users"
@@ -108,10 +111,6 @@ msgstr "Działy"
 msgid "Roles"
 msgstr "Role"
 
-#: config/unfold_config.py templates/unfold/helpers/unauthenticated_header.html
-msgid "System"
-msgstr "System"
-
 #: config/unfold_config.py
 msgid "Activity Log"
 msgstr "Dziennik aktywności"
@@ -124,381 +123,247 @@ msgstr "Dziennik powiadomień"
 msgid "Email log"
 msgstr "Dziennik e-mail"
 
-#: templates/admin/activity_calendar.html
-msgid "Back to dashboard"
-msgstr "Powrót do pulpitu"
+#: templates/admin/_dialog.html
+msgid "Enter a full address, for example name@company.pl"
+msgstr "Wpisz pełny adres, na przykład imie@firma.pl"
 
-#: templates/admin/activity_calendar.html templates/admin/index.html
-msgid "My work"
-msgstr "Moja praca"
+#: templates/admin/_dialog.html
+msgid "Fields to fix:"
+msgstr "Pola do poprawienia:"
 
-#: templates/admin/activity_calendar.html
-msgid "My activity calendar"
-msgstr "Mój kalendarz aktywności"
-
-#: templates/admin/activity_calendar.html
-msgid ""
-"Your recorded activity and planned reminders on requests you can currently "
-"access."
+#: templates/admin/_dialog.html
+msgid "There is no connection. Everything you wrote is still here, try again."
 msgstr ""
-"Twoja zapisana aktywność i zaplanowane przypomnienia w zgłoszeniach, do "
-"których masz obecnie dostęp."
+"Nie ma połączenia. Wszystko, co wpisano, jest nadal tutaj. Spróbuj ponownie."
+
+#: templates/admin/_dialog.html
+msgid "It could not be saved. Everything you wrote is still here, try again."
+msgstr ""
+"Nie udało się zapisać. Wszystko, co wpisano, jest nadal tutaj. Spróbuj "
+"ponownie."
+
+#: templates/admin/_dialog.html templates/admin/_question.html
+msgid "Close"
+msgstr "Zamknij"
+
+#: templates/admin/_dialog.html
+msgid "Close without saving?"
+msgstr "Zamknąć bez zapisania?"
+
+#: templates/admin/_dialog.html
+msgid "What you wrote here will be lost."
+msgstr "To, co tu wpisano, zniknie."
+
+#: templates/admin/_dialog.html
+msgid "Keep writing"
+msgstr "Pisz dalej"
+
+#: templates/admin/_dialog.html
+msgid "Close without saving"
+msgstr "Zamknij bez zapisu"
+
+#: templates/admin/_dialog.html
+msgid "The page has unsaved changes."
+msgstr "Na stronie są niezapisane zmiany."
+
+#: templates/admin/_dialog.html
+msgid ""
+"This window sends only what is in it. The changes on the page will be lost."
+msgstr ""
+"To okno wysyła tylko to, co jest w nim. Zmiany na stronie zostaną utracone."
+
+#: templates/admin/_dialog.html
+msgid "Go back"
+msgstr "Wróć"
+
+#: templates/admin/_dialog.html
+msgid "Send without them"
+msgstr "Wyślij bez nich"
+
+#: templates/admin/_question.html
+msgid "There is no connection. Try again."
+msgstr "Nie ma połączenia. Spróbuj ponownie."
+
+#: templates/admin/_question.html
+msgid "It did not work. Try again."
+msgstr "Nie udało się. Spróbuj ponownie."
+
+#: templates/admin/_question.html
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: templates/admin/_question.html templates/admin/change_list.html
+msgid "Delete"
+msgstr "Usuń"
+
+#: templates/admin/activity_calendar.html
+msgid "Previous day"
+msgstr "Poprzedni dzień"
 
 #: templates/admin/activity_calendar.html
 msgid "Today"
 msgstr "Dzisiaj"
 
 #: templates/admin/activity_calendar.html
-msgid "Requests this month"
-msgstr "Zgłoszenia w tym miesiącu"
+msgid "Next day"
+msgstr "Następny dzień"
 
 #: templates/admin/activity_calendar.html
-msgid "Recorded events"
-msgstr "Zapisane zdarzenia"
+msgid "Add to this day"
+msgstr "Dodaj do tego dnia"
 
 #: templates/admin/activity_calendar.html
-msgid "Requests on selected day"
-msgstr "Zgłoszenia w wybranym dniu"
-
-#: templates/admin/activity_calendar.html
-msgid "Calendar"
-msgstr "Kalendarz"
-
-#: templates/admin/activity_calendar.html
-msgid "Previous month"
-msgstr "Poprzedni miesiąc"
-
-#: templates/admin/activity_calendar.html
-msgid "Choose month and year"
-msgstr "Wybierz miesiąc i rok"
-
-#: templates/admin/activity_calendar.html
-msgid "Year"
-msgstr "Rok"
-
-#: templates/admin/activity_calendar.html
-msgid "Show month"
-msgstr "Pokaż miesiąc"
-
-#: templates/admin/activity_calendar.html
-msgid "Next month"
-msgstr "Następny miesiąc"
+msgid "To do"
+msgstr "Do zrobienia"
 
 #: templates/admin/activity_calendar.html templates/admin/index.html
-msgid "Mon"
-msgstr "Pon"
+msgid "of"
+msgstr "z"
+
+#: templates/admin/activity_calendar.html
+msgid "Nothing is left from this day."
+msgstr "Z tego dnia nic nie zostało."
+
+#: templates/admin/activity_calendar.html
+msgid "Nothing planned for this day."
+msgstr "Na ten dzień nic nie zaplanowano."
+
+#: templates/admin/activity_calendar.html
+msgid "You can only look here, so nothing waits for you."
+msgstr "Możesz tu tylko przeglądać, więc nic na Ciebie nie czeka."
 
 #: templates/admin/activity_calendar.html templates/admin/index.html
-msgid "Tue"
-msgstr "Wt"
-
-#: templates/admin/activity_calendar.html templates/admin/index.html
-msgid "Wed"
-msgstr "Śr"
-
-#: templates/admin/activity_calendar.html templates/admin/index.html
-msgid "Thu"
-msgstr "Czw"
-
-#: templates/admin/activity_calendar.html templates/admin/index.html
-msgid "Fri"
-msgstr "Pt"
-
-#: templates/admin/activity_calendar.html templates/admin/index.html
-msgid "Sat"
-msgstr "Sob"
-
-#: templates/admin/activity_calendar.html templates/admin/index.html
-msgid "Sun"
-msgstr "Nie"
+msgid "Nothing to do for today."
+msgstr "Na dziś nic do zrobienia."
 
 #: templates/admin/activity_calendar.html
-msgid "request"
-msgid_plural "requests"
-msgstr[0] "zgłoszenie"
-msgstr[1] "zgłoszenia"
-msgstr[2] "zgłoszeń"
-msgstr[3] "zgłoszenia"
+msgid "My entries"
+msgstr "Moje wpisy"
 
 #: templates/admin/activity_calendar.html
-msgid "task"
-msgid_plural "tasks"
-msgstr[0] "zadanie"
-msgstr[1] "zadania"
-msgstr[2] "zadań"
-msgstr[3] "zadania"
+msgid "requests:"
+msgstr "zgłoszenia:"
 
 #: templates/admin/activity_calendar.html
-msgid "reminder"
-msgid_plural "reminders"
-msgstr[0] "przypomnienie"
-msgstr[1] "przypomnienia"
-msgstr[2] "przypomnień"
-msgstr[3] "przypomnienia"
+msgid "This day is still ahead."
+msgstr "Ten dzień jest dopiero przed nami."
 
 #: templates/admin/activity_calendar.html
-msgid "Each number counts distinct requests with recorded activity that day."
-msgstr ""
-"Każda liczba oznacza liczbę różnych zgłoszeń z zapisaną aktywnością tego "
-"dnia."
-
-#: templates/admin/activity_calendar.html templates/admin/index.html
-msgid "Requests with recorded activity"
-msgstr "Zgłoszenia z zapisaną aktywnością"
-
-#: templates/admin/activity_calendar.html templates/admin/index.html
-msgid "Open reminders due on this date"
-msgstr "Otwarte przypomnienia na ten dzień"
-
-#: templates/admin/activity_calendar.html templates/admin/index.html
-msgid "Tasks due"
-msgstr "Terminy zadań"
-
-#: templates/admin/activity_calendar.html
-msgid "Selected day"
-msgstr "Wybrany dzień"
-
-#: templates/admin/activity_calendar.html templates/admin/index.html
-msgid "from"
-msgstr "od"
-
-#: templates/admin/activity_calendar.html
-msgid "Planned reminders"
-msgstr "Zaplanowane przypomnienia"
-
-#: templates/admin/activity_calendar.html
-msgid "Scheduled client email"
-msgstr "Zaplanowany e-mail do klienta"
-
-#: templates/admin/activity_calendar.html
-msgid "No planned reminders on this day."
-msgstr "Brak zaplanowanych przypomnień na ten dzień."
-
-#: templates/admin/activity_calendar.html
-msgid "Recorded activity"
-msgstr "Zapisana aktywność"
-
-#: templates/admin/activity_calendar.html
-#, python-format
-msgid "%(count)s event"
-msgid_plural "%(count)s events"
-msgstr[0] "%(count)s zdarzenie"
-msgstr[1] "%(count)s zdarzenia"
-msgstr[2] "%(count)s zdarzeń"
-msgstr[3] "%(count)s zdarzenia"
-
-#: templates/admin/activity_calendar.html
-msgid "latest"
-msgstr "ostatnie"
-
-#: templates/admin/activity_calendar.html
-msgid "Open request"
-msgstr "Otwórz zgłoszenie"
-
-#: templates/admin/activity_calendar.html
-msgid "No recorded activity on this day."
-msgstr "Brak zapisanej aktywności w tym dniu."
-
-#: templates/admin/activity_calendar.html
-msgid ""
-"Only saved activity with a recorded author is shown. Past actions without an "
-"author and deleted records may be unavailable."
-msgstr ""
-"Widoczna jest tylko zapisana aktywność z określonym autorem. Wcześniejsze "
-"działania bez autora oraz usunięte zapisy mogą być niedostępne."
+msgid "No entries of yours on this day."
+msgstr "Brak Twoich wpisów z tego dnia."
 
 #: templates/admin/change_list.html
 msgid "Filters"
 msgstr "Filtry"
+
+#: templates/admin/change_list.html
+msgid "Delete the selected items?"
+msgstr "Usunąć zaznaczone pozycje?"
+
+#: templates/admin/change_list.html
+msgid "They move to the trash. You can restore them there."
+msgstr "Trafią do kosza. Można je tam przywrócić."
+
+#: templates/admin/change_list.html
+msgid "Selected:"
+msgstr "Zaznaczone:"
 
 #: templates/admin/change_list_results.html
 msgid "Expand row"
 msgstr "Rozwiń wiersz"
 
 #: templates/admin/index.html
-msgid "Django site admin"
-msgstr "Panel administracyjny"
+msgid "All things to do:"
+msgstr "Wszystkie sprawy:"
 
 #: templates/admin/index.html
-msgid "Signed in as"
-msgstr "Zalogowano jako"
+msgid "New request"
+msgstr "Nowe zgłoszenie"
 
 #: templates/admin/index.html
-msgid "No department"
-msgstr "Brak działu"
+msgid ""
+"You can only look here, so nothing waits for you. The requests are below."
+msgstr ""
+"Możesz tu tylko przeglądać, więc nic na Ciebie nie czeka. Zgłoszenia są "
+"niżej."
 
 #: templates/admin/index.html
-msgid "Needs your attention"
-msgstr "Wymaga Twojej uwagi"
+msgid "Nothing"
+msgstr "Nic"
 
-#: templates/admin/index.html
-msgid "New requests to check"
-msgstr "Nowe zgłoszenia do sprawdzenia"
-
-#: templates/admin/index.html
-msgid "Request flow"
-msgstr "Przepływ zgłoszeń"
-
-#: templates/admin/index.html
-msgid "Client workspace"
-msgstr "Obszar klientów"
-
-#: templates/admin/index.html
-msgid "Companies"
-msgstr "Firmy"
-
-#: templates/admin/index.html
-msgid "Create request"
-msgstr "Utwórz zgłoszenie"
-
-#: templates/admin/index.html
-msgid "You don’t have permission to view or edit anything."
-msgstr "Nie masz uprawnień do przeglądania ani edytowania czegokolwiek."
-
-#: templates/admin/index.html
-msgid "My tasks / My requests"
-msgstr "Moje zadania / Moje zgłoszenia"
-
-#: templates/admin/index.html
-msgid "Show my requests"
-msgstr "Pokaż moje zgłoszenia"
-
-#: templates/admin/index.html
-msgid "Search by name, company, phone…"
-msgstr "Szukaj po nazwie, firmie, telefonie…"
-
-#: templates/admin/index.html
-msgid "All"
-msgstr "Wszystkie"
-
-#: templates/admin/index.html
-msgid "Assigned to me"
-msgstr "Przypisane do mnie"
-
-#: templates/admin/index.html
-msgid "Reminders"
-msgstr "Przypomnienia"
-
-#: templates/admin/index.html
-msgid "All statuses"
-msgstr "Wszystkie statusy"
-
-#: templates/admin/index.html
-msgid "Reminder"
-msgstr "Przypomnienie"
-
-#: templates/admin/index.html
-msgid "Nothing matches the current search or filters."
-msgstr "Nic nie pasuje do bieżącego wyszukiwania lub filtrów."
-
-#: templates/admin/index.html
-msgid "No requests are assigned to you yet."
-msgstr "Nie masz jeszcze przypisanych żadnych zgłoszeń."
-
-#: templates/admin/index.html
-msgid "My tasks"
-msgstr "Moje zadania"
-
-#: templates/admin/index.html
-msgid "Give a task"
-msgstr "Zleć zadanie"
-
-#: templates/admin/index.html
-msgid "All tasks"
-msgstr "Wszystkie zadania"
-
-#: templates/admin/index.html
-msgid "Due"
-msgstr "Termin"
-
-#: templates/admin/index.html
-msgid "Done"
-msgstr "Gotowe"
-
-#: templates/admin/index.html
-msgid "No open tasks."
-msgstr "Brak otwartych zadań."
-
-#: templates/admin/index.html
-msgid "This week"
-msgstr "W tym tygodniu"
-
-#: templates/admin/index.html
-msgid "Open activity calendar"
-msgstr "Otwórz kalendarz aktywności"
-
-#: templates/admin/index.html
-msgid "Requests updated"
-msgstr "Zaktualizowane zgłoszenia"
-
-#: templates/admin/index.html
-msgid "last week"
-msgstr "poprzedni tydzień"
-
-#: templates/admin/index.html
-msgid "Open this day in the activity calendar"
-msgstr "Otwórz ten dzień w kalendarzu aktywności"
-
-#: templates/admin/index.html
-msgid "notes"
-msgstr "notatek"
-
-#: templates/admin/index.html
-msgid "reminders"
-msgstr "przypomnień"
-
-#: templates/admin/index.html
-msgid "Peak"
-msgstr "Szczyt"
-
-#: templates/admin/index.html
-msgid "Recent activity"
-msgstr "Ostatnia aktywność"
-
-#: templates/admin/index.html
-msgid "Latest changes"
-msgstr "Najnowsze zmiany"
-
-#: templates/admin/index.html
-msgid "Unknown content"
-msgstr "Nieznana treść"
-
-#: templates/admin/index.html
-msgid "Created"
-msgstr "Utworzono"
-
-#: templates/admin/index.html
-msgid "Updated"
-msgstr "Zaktualizowano"
-
-#: templates/admin/index.html
-msgid "Deleted"
-msgstr "Usunięte"
-
-#: templates/admin/index.html
-msgid "No recent actions yet."
-msgstr "Brak ostatnich działań."
-
-#: templates/admin/index.html
-msgid "Open full activity log"
-msgstr "Otwórz pełny dziennik aktywności"
+#: templates/admin/nav_sidebar.html
+msgid "Main menu"
+msgstr "Menu główne"
 
 #: templates/admin/search_form.html
 msgid "Type to search"
 msgstr "Wpisz, aby wyszukać"
+
+#: templates/unfold/helpers/add_link.html
+msgid "Add"
+msgstr "Dodaj"
+
+#: templates/unfold/helpers/header.html
+msgid "Menu"
+msgstr "Menu"
+
+#: templates/unfold/helpers/header.html
+msgid "Search requests"
+msgstr "Szukaj zgłoszeń"
+
+#: templates/unfold/helpers/header.html
+msgid "Search requests: company, person, NIP, e-mail"
+msgstr "Szukaj zgłoszeń: firma, osoba, NIP, e-mail"
+
+#: templates/unfold/helpers/header.html
+msgid "Language"
+msgstr "Język"
+
+#: templates/unfold/helpers/header.html
+#: templates/unfold/helpers/unauthenticated_header.html
+msgid "Dark"
+msgstr "Ciemny"
+
+#: templates/unfold/helpers/header.html
+#: templates/unfold/helpers/unauthenticated_header.html
+msgid "Light"
+msgstr "Jasny"
+
+#: templates/unfold/helpers/header.html
+msgid "Theme as in the system"
+msgstr "Motyw jak w systemie"
+
+#: templates/unfold/helpers/header.html
+#, python-format
+msgid "Back to: %(place)s"
+msgstr "Wróć do: %(place)s"
+
+#: templates/unfold/helpers/header.html
+#, python-format
+msgid "%(counter)s result"
+msgid_plural "%(counter)s results"
+msgstr[0] "%(counter)s wynik"
+msgstr[1] "%(counter)s wyniki"
+msgstr[2] "%(counter)s wyników"
+msgstr[3] "%(counter)s wyniku"
+
+#: templates/unfold/helpers/header.html
+msgid "Show all"
+msgstr "Pokaż wszystkie"
+
+#: templates/unfold/helpers/pagination_default.html
+#, python-format
+msgid "Found: %(count)s"
+msgstr "Znaleziono: %(count)s"
+
+#: templates/unfold/helpers/site_logo.html
+msgid "Home"
+msgstr "Strona główna"
 
 #: templates/unfold/helpers/unauthenticated_header.html
 msgid "Return to site"
 msgstr "Powrót do strony"
 
 #: templates/unfold/helpers/unauthenticated_header.html
-msgid "Light"
-msgstr "Jasny"
-
-#: templates/unfold/helpers/unauthenticated_header.html
-msgid "Dark"
-msgstr "Ciemny"
-
-#: templates/unfold/helpers/userlinks.html
-msgid "Your profile"
-msgstr "Profil użytkownika"
+msgid "System"
+msgstr "System"

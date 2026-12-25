@@ -1,0 +1,85 @@
+{% load i18n shell %}
+{% comment %}claude — the windows of the company card: its data, its address, its people.{% endcomment %}
+{% url 'admin:clients_company_save' company.pk as save_url %}
+{% dialog "co-basic" _("Edytuj dane podstawowe") action=save_url main=_("Zapisz") about=company.name mark="data-json" %}
+    <input type="hidden" name="section" value="podstawowe">
+    <div class="z-fields">
+      <div class="z-field z-field--wide"><label for="co-nip">{% trans "NIP" %}</label>
+        <div class="z-with-btn"><input id="co-nip" name="nip" type="text" inputmode="numeric" placeholder="123-456-32-18" value="{{ dane_podstawowe_form.nip }}">
+          <button type="button" class="z-btn" data-nip-lookup="{% url 'clients:nip_lookup' %}">{% trans "Pobierz z rejestru" %}</button></div>
+        <span class="z-hint" role="status" data-nip-note></span></div>
+      <div class="z-field z-field--wide"><label for="co-name">{% trans "Nazwa" %}<span class="z-need">{% trans "required" %}</span></label>
+        <input id="co-name" name="name" type="text" value="{{ dane_podstawowe_form.name }}" data-required="{% trans "Wpisz nazwę firmy" %}"></div>
+      <div class="z-field"><label for="co-regon">{% trans "REGON" %}</label>
+        <input id="co-regon" name="regon" type="text" value="{{ dane_podstawowe_form.regon }}"></div>
+      <div class="z-field"><label for="co-type">{% trans "Typ dostawcy" %}</label>
+        <select id="co-type" name="type_supplier"><option value="">{% trans "— brak —" %}</option>
+          {% for value, label in supplier_types %}<option value="{{ value }}"{% if value == dane_podstawowe_form.type_supplier %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+    </div>
+{% enddialog %}
+
+{% dialog "co-details" _("Edytuj dane szczegółowe") action=save_url main=_("Zapisz") about=company.name mark="data-json" %}
+    <input type="hidden" name="section" value="szczegolowe">
+    <div class="z-fields">
+      <div class="z-field"><label for="co-phone">{% trans "Telefon" %}</label>
+        <input id="co-phone" name="phone" type="tel" value="{{ dane_szczegolowe_form.phone }}"></div>
+      <div class="z-field"><label for="co-email">{% trans "E-mail" %}</label>
+        <input id="co-email" name="email" type="email" value="{{ dane_szczegolowe_form.email }}"></div>
+      <div class="z-field"><label for="co-street">{% trans "Ulica" %}</label>
+        <input id="co-street" name="street" type="text" value="{{ dane_szczegolowe_form.street }}"></div>
+      <div class="z-field"><label for="co-code">{% trans "Kod pocztowy" %}</label>
+        <input id="co-code" name="post_code" type="text" value="{{ dane_szczegolowe_form.post_code }}"></div>
+      <div class="z-field"><label for="co-city">{% trans "Miasto" %}</label>
+        <input id="co-city" name="city" type="text" value="{{ dane_szczegolowe_form.city }}"></div>
+      <div class="z-field"><label for="co-region">{% trans "Województwo" %}</label>
+        <input id="co-region" name="voivodeship" type="text" value="{{ dane_szczegolowe_form.voivodeship }}"></div>
+      <div class="z-field"><label for="co-country">{% trans "Kraj" %}</label>
+        <input id="co-country" name="country" type="text" value="{{ dane_szczegolowe_form.country }}"></div>
+    </div>
+{% enddialog %}
+
+{% url 'admin:clients_company_person_attach' company.pk as attach_url %}
+{% dialog "co-person" _("Dodaj osobę kontaktową") action=attach_url main=_("Dodaj") about=company.name mark="data-json" %}
+    <fieldset><legend class="z-label">{% trans "Kogo dodać" %}</legend>
+      <div class="z-pick-list z-pick-list--box">
+        <label class="z-row"><input type="radio" name="source" value="existing" checked><span>{% trans "Z bazy klientów" %}<small>{% trans "Osoba, która już jest w bazie" %}</small></span></label>
+        <label class="z-row"><input type="radio" name="source" value="new" data-action="{% url 'admin:clients_company_person_add' company.pk %}"><span>{% trans "Nowa osoba" %}<small>{% trans "Dodaj nową osobę do bazy" %}</small></span></label>
+      </div></fieldset>
+    <fieldset data-when="source:existing" data-required="{% trans "Wybierz osobę z listy" %}">
+      <div class="z-field"><label for="co-person-q">{% trans "Znajdź osobę" %}</label>
+        <input id="co-person-q" type="search" autocomplete="off" data-search-url="{% url 'admin:clients_company_person_search' company.pk %}">
+        <span class="z-hint">{% trans "Imię, nazwisko, e-mail lub telefon" %}</span></div>
+      <div class="z-pick-list z-pick-list--long z-pick-list--found" data-found-here data-name="person_id"
+           data-nobody="{% trans "Nie znaleziono. Wybierz wyżej „Nowa osoba”." %}" data-more="{% trans "Pokazano pierwsze 8. Wpisz więcej, aby zawęzić." %}"><p class="z-row">{% trans "Zacznij pisać, aby wyszukać." %}</p></div>
+    </fieldset>
+    <fieldset class="z-fields" data-when="source:new" hidden disabled>
+      <div class="z-field"><label for="co-person-first">{% trans "Imię" %}</label>
+        <input id="co-person-first" name="first_name" type="text"></div>
+      <div class="z-field"><label for="co-person-last">{% trans "Nazwisko" %}</label>
+        <input id="co-person-last" name="last_name" type="text"></div>
+      <div class="z-field"><label for="co-person-phone">{% trans "Telefon" %}</label>
+        <input id="co-person-phone" name="phone" type="tel"></div>
+      <div class="z-field"><label for="co-person-email">{% trans "E-mail" %}</label>
+        <input id="co-person-email" name="email" type="email"></div>
+    </fieldset>
+    <div class="z-field"><label for="co-person-position">{% trans "Stanowisko" %}</label>
+      <input id="co-person-position" name="position" type="text" placeholder="{% trans "np. Dyrektor techniczny" %}"></div>
+    <label class="z-check"><input type="checkbox" name="is_primary" value="1"><span>{% trans "Główny kontakt" %}<br><small>{% trans "Główna osoba do kontaktu w tej firmie." %}</small></span></label>
+{% enddialog %}
+
+{% dialog "co-person-edit" _("Edytuj osobę kontaktową") action="#" main=_("Zapisz") about=company.name mark="data-json" %}
+    <p class="z-hint">{% trans "Zmiana danych osoby działa w całej bazie, nie tylko w tej firmie." %}</p>
+    <div class="z-fields">
+      <div class="z-field"><label for="co-edit-first">{% trans "Imię" %}</label>
+        <input id="co-edit-first" name="first_name" type="text"></div>
+      <div class="z-field"><label for="co-edit-last">{% trans "Nazwisko" %}</label>
+        <input id="co-edit-last" name="last_name" type="text"></div>
+      <div class="z-field"><label for="co-edit-phone">{% trans "Telefon" %}</label>
+        <input id="co-edit-phone" name="phone" type="tel"></div>
+      <div class="z-field"><label for="co-edit-email">{% trans "E-mail" %}</label>
+        <input id="co-edit-email" name="email" type="email"></div>
+    </div>
+    <div class="z-field"><label for="co-edit-position">{% trans "Stanowisko" %}</label>
+      <input id="co-edit-position" name="position" type="text" placeholder="{% trans "np. Dyrektor techniczny" %}"></div>
+    <label class="z-check"><input type="checkbox" name="is_primary" value="1"><span>{% trans "Główny kontakt" %}<br><small>{% trans "Główna osoba do kontaktu w tej firmie." %}</small></span></label>
+{% enddialog %}

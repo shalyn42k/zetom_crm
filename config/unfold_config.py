@@ -6,6 +6,8 @@ from crm.users.utils import user_has_perm
 
 UNFOLD = {
     "SITE_TITLE": "Zetom CRM",
+    # claude — the numbers of templates/admin/index.html
+    "DASHBOARD_CALLBACK": "crm.zetom.admin.dashboard_page.dashboard_callback",
     "SITE_HEADER": "Zetom CRM",
     # claude — was a plain string, not wrapped in gettext_lazy, unlike every
     # other label in this file; renders in Unfold's sidebar header on every
@@ -19,8 +21,7 @@ UNFOLD = {
     # permission catalogue). A specialist (the default role, most users)
     # clicking their own "View profile" in this dropdown landed on a 403.
     # user_profile_edit ("/users/me/", crm/users/urls.py) is the app's own
-    # self-service page — no separate permission needed, already used the
-    # same way by templates/unfold/helpers/userlinks.html's profile link.
+    # self-service page — no separate permission needed.
     "ACCOUNT": {
         "navigation": [
             {
@@ -74,32 +75,34 @@ UNFOLD = {
     "SHOW_LANGUAGES": True,
     "BORDER_RADIUS": "6px",
 
+    # claude — one neutral and one green scale; the roles in
+    # static/css/tokens.css ride on them, so a colour changes here.
     "COLORS": {
         "base": {
-            "50": "oklch(98.5% .002 247.839)",
-            "100": "oklch(96.7% .003 264.542)",
-            "200": "oklch(92.8% .006 264.531)",
-            "300": "oklch(87.2% .01 258.338)",
-            "400": "oklch(70.7% .022 261.325)",
-            "500": "oklch(55.1% .027 264.364)",
-            "600": "oklch(44.6% .03 256.802)",
-            "700": "oklch(37.3% .034 259.733)",
-            "800": "oklch(27.8% .033 256.848)",
-            "900": "oklch(21% .034 264.665)",
-            "950": "oklch(13% .028 261.692)",
+            "50": "#f8f9fa",
+            "100": "#eef0f2",
+            "200": "#dcdfe3",
+            "300": "#c9cfd4",
+            "400": "#a5adb6",
+            "500": "#5f6771",
+            "600": "#555d66",
+            "700": "#33383f",
+            "800": "#25292e",
+            "900": "#1d2024",
+            "950": "#15171a",
         },
         "primary": {
-            "50": "oklch(98% .02 145)",
-            "100": "oklch(94% .05 145)",
-            "200": "oklch(88% .1 145)",
-            "300": "oklch(80% .15 145)",
-            "400": "oklch(70% .2 145)",
-            "500": "oklch(60% .22 145)",
-            "600": "oklch(50% .2 145)",
-            "700": "oklch(42% .18 145)",
-            "800": "oklch(35% .15 145)",
-            "900": "oklch(28% .12 145)",
-            "950": "oklch(20% .1 145)",
+            "50": "#f1f8f4",
+            "100": "#e6f2ea",
+            "200": "#c5e3cf",
+            "300": "#9cd6b1",
+            "400": "#6fd19a",
+            "500": "#4fbf7e",
+            "600": "#007f36",
+            "700": "#006a2d",
+            "800": "#00541f",
+            "900": "#1f3326",
+            "950": "#0f1a14",
         },
         "font": {
             "subtle-light": "var(--color-base-500)",
@@ -112,15 +115,23 @@ UNFOLD = {
     },
 
     "SIDEBAR": {
-        "show_search": True,
+        "show_search": False,
         "navigation": [
 
             # claude — Inbox without a group, on top. No permission gate —
             # каждый staff юзер имеет inbox (в т.ч. system-нотификации).
             {
-                "title": _("Inbox"),
-                "collapsible": False,
                 "items": [
+                    {
+                        "title": _("Dashboard"),
+                        "icon": "home",
+                        "link": reverse_lazy("admin:index"),
+                        # claude — every admin address starts with this one
+                        "active": lambda request: request.path in (
+                            reverse("admin:index"),
+                            reverse("admin:zetom_requestmain_activity_calendar"),
+                        ),
+                    },
                     {
                         "title": _("Inbox"),
                         "icon": "inbox",
@@ -135,23 +146,29 @@ UNFOLD = {
                 ],
             },
 
-            # claude — рабочие сущности в порядке workflow: Null -> Main -> документы
+            # claude — a group with a title folds in the menu (nav_sidebar.html):
+            # "name" keeps the reader's choice, "folded" is how it starts.
+            # Рабочие сущности в порядке workflow: Null -> Main -> документы
             {
-                "title": _("Requests"),
-                "collapsible": True,
+                "title": _("Sales"),
+                "name": "sales",
                 "items": [
                     {
-                        "title": _("Validation"),
+                        "title": _("New requests"),
                         "icon": "task_alt",
+                        "badge": "crm.zetom.templatetags.shell.new_requests_count",
                         "link": reverse_lazy("admin:zetom_requestnull_changelist"),
                         "permission": lambda request: user_has_perm(
                             request.user, "view_requests"
                         ),
                     },
                     {
-                        "title": _("Information"),
+                        "title": _("Requests"),
                         "icon": "folder",
                         "link": reverse_lazy("admin:zetom_requestmain_changelist"),
+                        # claude — the day page lives under this address, but belongs to the dashboard
+                        "active": lambda request: request.path.startswith(reverse("admin:zetom_requestmain_changelist"))
+                        and request.path != reverse("admin:zetom_requestmain_activity_calendar"),
                         "permission": lambda request: user_has_perm(
                             request.user, "view_requests"
                         ),
@@ -183,11 +200,31 @@ UNFOLD = {
                 ],
             },
 
+            {
+                "title": _("Clients"),
+                "name": "clients",
+                "items": [
+                    {
+                        "title": _("Clients"),
+                        "icon": "business",
+                        "link": reverse_lazy("admin:clients_client_changelist"),
+                        # claude — the card of a company belongs here too
+                        "active": lambda request: request.path.startswith(
+                            reverse("admin:app_list", args=["clients"])
+                        ),
+                        "permission": lambda request: user_has_perm(
+                            request.user, "view_clients"
+                        ),
+                    },
+                ],
+            },
+
             # claude — терминальные/мусор. TODO[other dev]: Trash, возможно,
             # надо закрыть `delete_requests` отдельно. Пока — `view_requests`.
             {
                 "title": _("Archive"),
-                "collapsible": True,
+                "name": "archive",
+                "folded": True,
                 "items": [
                     {
                         "title": _("Cancelled"),
@@ -209,25 +246,9 @@ UNFOLD = {
             },
 
             {
-                "title": _("Clients"),
-                "collapsible": True,
-                "items": [
-                    {
-                        "title": _("Clients"),
-                        "icon": "business",
-                        "link": reverse_lazy("admin:clients_client_changelist"),
-                        "permission": lambda request: user_has_perm(
-                            request.user, "view_clients"
-                        ),
-                    },
-                ],
-            },
-
-            # claude — раньше "Admin"; переименовано в "Users & Access" чтобы
-            # не путать с ролью admin и не вступать в конфликт с группой "System".
-            {
-                "title": _("Users & Access"),
-                "collapsible": True,
+                "title": _("Administration"),
+                "name": "administration",
+                "folded": True,
                 "items": [
                     {
                         "title": _("Users"),
@@ -253,17 +274,8 @@ UNFOLD = {
                             request.user, "view_roles"
                         ),
                     },
-                ],
-            },
-
-            # claude — Системные / аудит логи. Гейты совпадают с теми, что
-            # стоят на самих ModelAdmin'ах (LogEntryAdmin / NotificationAdmin /
-            # EmailNotificationAdmin), иначе пункт сайдбара виден / скрыт
-            # рассинхронно с реальным доступом.
-            {
-                "title": _("System"),
-                "collapsible": True,
-                "items": [
+                    # claude — Гейты совпадают с теми, что стоят на самих
+                    # ModelAdmin'ах, иначе пункт виден без доступа.
                     {
                         "title": _("Activity Log"),
                         "icon": "history",

@@ -36,21 +36,14 @@ def is_allowed_recipient(email):
     return email in allowed or email.partition("@")[2] in allowed
 
 
-# claude
-def _record_blocked(recipients, **fields):
-    logger.warning(
-        "notification.mail: %d recipient(s) not in EMAIL_ALLOWED_RECIPIENTS, not sent (template=%r)",
-        len(recipients), fields["template_name"],
+# claude — a letter that goes out after the commit is written down before it:
+# whoever takes the lock next sees that it is on its way. send_to_client(...,
+# reserved=...) then turns this very record into SENT or FAILED.
+def reserve(*, to, subject, template_name="", payload=None, actor=None):
+    return EmailNotification.objects.create(
+        recipient_email=to, subject=subject, template_name=template_name, payload=payload or {}, actor=actor,
+        status=EmailStatus.PENDING,
     )
-    return [
-        EmailNotification.objects.create(
-            recipient_email=email,
-            status=EmailStatus.FAILED,
-            status_reason=_("Not sent: the address is not in EMAIL_ALLOWED_RECIPIENTS."),
-            **fields,
-        )
-        for email in recipients
-    ]
 
 
 # claude
@@ -59,7 +52,7 @@ def was_sent(records):
 
 
 # claude
-def _send(*, recipients, subject, body, template_name="", payload=None, actor=None, html_body=None, attachments=()):
+def _send(*, recipients, subject, body, template_name="", payload=None, actor=None, html_body=None, attachments=(), reserved=None):
     """One EmailNotification per recipient + send_mail per recipient.
 
     Records are created in PENDING before the SMTP call. On success — flip to
@@ -78,12 +71,26 @@ def _send(*, recipients, subject, body, template_name="", payload=None, actor=No
         )
         return []
 
+    # claude
+    def record_of(email, status, reason=""):
+        if reserved is not None:
+            reserved.status, reserved.status_reason = status, reason
+            reserved.save(update_fields=["status", "status_reason"])
+            return reserved
+        return EmailNotification.objects.create(
+            recipient_email=email, actor=actor, template_name=template_name, subject=subject,
+            payload=payload or {}, status=status, status_reason=reason,
+        )
+
     records = []
     blocked = [email for email in recipients if not is_allowed_recipient(email)]
     if blocked:
-        records = _record_blocked(
-            blocked, actor=actor, template_name=template_name, subject=subject, payload=payload or {},
+        logger.warning(
+            "notification.mail: %d recipient(s) not in EMAIL_ALLOWED_RECIPIENTS, not sent (template=%r)",
+            len(blocked), template_name,
         )
+        reason = _("Not sent: the address is not in EMAIL_ALLOWED_RECIPIENTS.")
+        records = [record_of(email, EmailStatus.FAILED, reason) for email in blocked]
         recipients = [email for email in recipients if email not in blocked]
         if not recipients:
             return records
@@ -106,22 +113,9 @@ def _send(*, recipients, subject, body, template_name="", payload=None, actor=No
         )
         # Create FAILED records for each recipient
         for email in recipients:
-            record = EmailNotification.objects.create(
-                recipient_email=email,
-                actor=actor,
-                template_name=template_name,
-                subject=subject,
-                payload=payload or {},
-                status=EmailStatus.FAILED,
-                # claude — "Connection failed:" is our own text, translated;
-                # the exception text after it (e.g. "[Errno 111] Connection
-                # refused") comes straight from the OS/socket layer, not
-                # Django's i18n — same category as a stack trace, not
-                # meaningfully translatable without a brittle per-exception
-                # message-mapping table.
-                status_reason=f"{_('Connection failed:')} {connection_error}",
-            )
-            records.append(record)
+            # "Connection failed:" is our own text, translated; the exception
+            # text after it comes from the OS as it is
+            records.append(record_of(email, EmailStatus.FAILED, f"{_('Connection failed:')} {connection_error}"))
         return records
 
     # claude — `with connection:` calls connection.open() on __enter__, which
@@ -145,28 +139,12 @@ def _send(*, recipients, subject, body, template_name="", payload=None, actor=No
             open_error,
         )
         for email in recipients:
-            record = EmailNotification.objects.create(
-                recipient_email=email,
-                actor=actor,
-                template_name=template_name,
-                subject=subject,
-                payload=payload or {},
-                status=EmailStatus.FAILED,
-                status_reason=f"{_('Connection failed:')} {open_error}",
-            )
-            records.append(record)
+            records.append(record_of(email, EmailStatus.FAILED, f"{_('Connection failed:')} {open_error}"))
         return records
 
     try:
         for email in recipients:
-            record = EmailNotification.objects.create(
-                recipient_email=email,
-                actor=actor,
-                template_name=template_name,
-                subject=subject,
-                payload=payload or {},
-                status=EmailStatus.PENDING,
-            )
+            record = record_of(email, EmailStatus.PENDING)
             try:
                 # claude — optional HTML alternative and attachments
                 # (name, content, mimetype) for the document-to-client mail.
@@ -206,7 +184,8 @@ def _send(*, recipients, subject, body, template_name="", payload=None, actor=No
 
 
 # claude
-def send_to_client(*, to, subject, body, template_name="", payload=None, actor=None, html_body=None, attachments=()):
+def send_to_client(*, to, subject, body, template_name="", payload=None, actor=None, html_body=None, attachments=(),
+                   reserved=None):
     """Send a single email to a client address."""
     return _send(
         recipients=[to],
@@ -217,6 +196,7 @@ def send_to_client(*, to, subject, body, template_name="", payload=None, actor=N
         actor=actor,
         html_body=html_body,
         attachments=attachments,
+        reserved=reserved,
     )
 
 

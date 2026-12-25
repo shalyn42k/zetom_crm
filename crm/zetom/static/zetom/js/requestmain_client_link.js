@@ -1,7 +1,7 @@
-﻿// Fetch-based client link/unlink/create for the client card.
-// Edit client opens modal with fields, saves via fetch without page reload.
-// All link/unlink/create actions POST via fetch, update DOM without page reload.
-// URLs are injected via data- attributes on #client-card.
+// claude — the linked clients of a request: link, create, edit, unlink by fetch,
+// without a reload. The windows are ordinary ones (_dialogs.html, dialog.js);
+// here their forms are caught and the answer is put on the card.
+// Addresses and words come from data- attributes of #client-card.
 (function () {
   "use strict";
 
@@ -57,7 +57,6 @@
   }
 
   function buildLinkedRow(cl, card) {
-    var unlinkBase = card.dataset.unlinkUrl.replace("/0/", "/" + cl.pk + "/");
     // claude — was a hard-coded "/admin/clients/client/…": a 404 whenever
     // ADMIN_URL is set to anything but the default (as it must be in prod).
     var clientUrl = card.dataset.clientChangeUrl.replace("/0/", "/" + cl.pk + "/");
@@ -74,36 +73,10 @@
         "</div>" +
       "</div>" +
       '<div class="rm-linked-actions">' +
-        '<button type="button" class="rm-tbtn js-edit-client" data-client="' + escapeHtml(cl.pk) + '">' + escapeHtml(t("tEdit", "Edit")) + "</button>" +
-        '<button type="button" class="rm-tbtn rm-tbtn--danger js-unlink-client" data-client="' + escapeHtml(cl.pk) + '" data-url="' + escapeHtml(unlinkBase) + '">' + escapeHtml(t("tUnlink", "Unlink")) + "</button>" +
+        ("canEdit" in card.dataset ? '<button type="button" class="rm-tbtn js-edit-client" data-client="' + escapeHtml(cl.pk) + '">' + escapeHtml(t("tEdit", "Edit")) + "</button>" : "") +
+        '<button type="button" class="rm-tbtn rm-tbtn--danger js-unlink-client" data-client="' + escapeHtml(cl.pk) + '">' + escapeHtml(t("tUnlink", "Unlink")) + "</button>" +
       "</div>";
     return row;
-  }
-
-  function buildEditFormHtml(data) {
-    function field(label, name, type, value) {
-      return '<div class="rm-form-group">' +
-        '<label class="rm-label">' + escapeHtml(label) + '</label>' +
-        '<input type="' + type + '" name="' + name + '" value="' + escapeHtml(value) + '" class="rm-form-input">' +
-        '</div>';
-    }
-    // claude — phase 3c: person-only editor. Company (name/NIP) is read-only
-    // here — it lives on the linked Company, edited on the Company card.
-    function companyRow() {
-      if (!data.company_name && !data.company_nip) return "";
-      var txt = data.company_name || "";
-      if (data.company_nip) txt += (txt ? " · " : "") + "NIP " + data.company_nip;
-      return '<div class="rm-form-group">' +
-        '<label class="rm-label">' + escapeHtml(t("tCompany", "Company")) + '</label>' +
-        '<div class="rm-form-ro">' + escapeHtml(txt) + '</div>' +
-        '</div>';
-    }
-    return field(t("tFirstName", "First name"), "first_name", "text", data.first_name) +
-      field(t("tLastName", "Last name"), "last_name", "text", data.last_name) +
-      companyRow() +
-      field(t("tPhone", "Phone"), "phone", "text", data.phone) +
-      field(t("tEmail", "Email"), "email", "email", data.email) +
-      field(t("tAddress", "Address"), "address", "text", data.address);
   }
 
   // claude — escapes quotes too: the result also goes inside attribute
@@ -119,234 +92,176 @@
   document.addEventListener("DOMContentLoaded", function () {
     var card = document.getElementById("client-card");
     if (!card || !card.dataset.pk) return;
+    var list = document.getElementById("rm-linked-list"), empty = document.getElementById("rm-linked-empty");
+    var status = document.getElementById("rm-link-status");
+    var linkDialog = document.getElementById("rm-link"), editDialog = document.getElementById("rm-edit");
 
-    var list         = document.getElementById("rm-linked-list");
-    var empty        = document.getElementById("rm-linked-empty");
-    var suggestions  = document.getElementById("rm-suggestions");
-    var select       = document.getElementById("id_client");
-    var linkBtn      = document.getElementById("rm-linker-btn");
-    var createBtn    = document.getElementById("rm-create-btn");
-    var status       = document.getElementById("rm-link-status");
-    var modal        = document.getElementById("rm-edit-client-modal");
-    var modalBody    = document.getElementById("rm-modal-body");
-    var modalOverlay = document.getElementById("rm-modal-overlay");
-    var modalClose   = document.getElementById("rm-modal-close");
-    var modalCancel  = document.getElementById("rm-modal-cancel");
-    var modalSave    = document.getElementById("rm-modal-save");
-    var currentEditingClientId = null;
-    var currentEditingSaveUrl  = null;
+    function address(kind, pk) { return card.dataset[kind + "Url"].replace("/0/", "/" + pk + "/"); }
 
-    // claude — Task: the search-select + Create-from-request form (and the
-    // Suggested matches block) now live inside a modal instead of directly
-    // on the card face — see client_card.html's header comment. The fields
-    // themselves (select/linkBtn/createBtn/suggestions, looked up above)
-    // keep their ids, so every fetch/DOM-update path below is untouched;
-    // only opening/closing the wrapper is new.
-    var linkOpenBtn     = document.getElementById("rm-link-client-open");
-    var linkModal       = document.getElementById("rm-link-client-modal");
-    var linkModalOverlay = document.getElementById("rm-link-modal-overlay");
-    var linkModalClose  = document.getElementById("rm-link-modal-close");
-
-    function openLinkModal() {
-      if (linkModal) linkModal.hidden = false;
+    // the form of a window goes by fetch; a refusal leaves the window and the text
+    function send(dialog, url, data, done) {
+      zDialog.busy(dialog, true);
+      postJson(url, data)
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          zDialog.busy(dialog, false);
+          if (!d.ok) { zDialog.say(dialog, d.error || t("tError", "Error.")); return; }
+          dialog.close();
+          done(d);
+        })
+        .catch(function () { zDialog.busy(dialog, false); zDialog.say(dialog, t("tNoAnswer", "Error.")); });
     }
 
-    function closeLinkModal() {
-      if (linkModal) linkModal.hidden = true;
-    }
+    // ---- link or create ------------------------------------------------------
+    if (linkDialog) {
+      var form = linkDialog.querySelector("form"), found = form.querySelector("[data-found-here]");
+      var search = form.querySelector("[type=search]"), legend = form.querySelector("legend");
+      var suggested = found.innerHTML, suggestedName = legend.textContent, timer, asked = 0;
 
-    if (linkOpenBtn) linkOpenBtn.addEventListener("click", openLinkModal);
-    // claude — the empty-state button opens the same modal
-    document.querySelectorAll(".js-open-link").forEach(function (b) {
-      b.addEventListener("click", openLinkModal);
-    });
-    if (linkModalOverlay) linkModalOverlay.addEventListener("click", closeLinkModal);
-    if (linkModalClose) linkModalClose.addEventListener("click", closeLinkModal);
-
-    function hideEmpty() {
-      if (empty) empty.hidden = true;
-      if (suggestions) suggestions.style.display = "none";
-    }
-
-    function closeModal() {
-      if (modal) {
-        modal.hidden = true;
-        modalBody.innerHTML = "";
-        currentEditingClientId = null;
-        currentEditingSaveUrl  = null;
-      }
-    }
-
-    // Edit client — fetch data, show modal with form
-    if (list) {
-      list.addEventListener("click", function (e) {
-        var btn = e.target.closest(".js-edit-client");
-        if (!btn) return;
-        var pk = parseInt(btn.dataset.client, 10);
-        if (!pk) return;
-        var editUrl = card.dataset.editUrl.replace("/0/", "/" + pk + "/");
-        var saveUrl = card.dataset.saveUrl.replace("/0/", "/" + pk + "/");
-        fetch(editUrl)
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            if (d.ok) {
-              currentEditingClientId = pk;
-              currentEditingSaveUrl  = saveUrl;
-              modalBody.innerHTML = buildEditFormHtml(d);
-              if (modal) modal.hidden = false;
-            } else {
-              alert(t("tErrorLoading", "Error loading client data"));
-            }
-          });
-      });
-    }
-
-    // Unlink (delegated)
-    if (list) {
-      list.addEventListener("click", function (e) {
-        var btn = e.target.closest(".js-unlink-client");
-        if (!btn) return;
-        var pk  = parseInt(btn.dataset.client, 10);
-        if (!pk) return;
-        if (!window.confirm(t("tUnlinkConfirm", "Unlink this client from the request?"))) return;
-        var base = card.dataset.unlinkUrl;
-        var url  = btn.dataset.url || base.replace("/0/", "/" + pk + "/");
-        postJson(url)
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            if (d.ok) {
-              var row = list.querySelector('[data-client-pk="' + pk + '"]');
-              if (row) row.remove();
-              var remaining = list.querySelectorAll(".rm-linked-row");
-              if (!remaining.length && empty) empty.hidden = false;
-              showStatus(status, t("tUnlinked", "Unlinked."), true);
-            }
-          });
-      });
-    }
-
-    // Suggestion quick-link
-    if (suggestions) {
-      suggestions.addEventListener("click", function (e) {
-        var btn = e.target.closest(".js-link-client");
-        if (!btn) return;
-        var pk  = btn.dataset.client;
-        var url = card.dataset.linkUrl.replace("/0/", "/" + pk + "/");
-        postJson(url)
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            if (d.ok) {
-              var row = buildLinkedRow(d, card);
-              applyFilled(d.filled);
-              if (empty) list.insertBefore(row, empty);
-              else list.appendChild(row);
-              hideEmpty();
-              btn.closest(".rm-suggestion-row").remove();
-              // claude — Task: the status banner lives on the card face now
-              // (outside the modal, so an unlink triggered without ever
-              // opening the modal still shows it) — close the modal on
-              // success so that banner is actually visible instead of
-              // sitting behind the still-open overlay.
-              closeLinkModal();
-              showStatus(status, t("tLinked", "Linked."), true);
-            }
-          });
-      });
-    }
-
-    // Select -> link
-    if (linkBtn && select) {
-      linkBtn.addEventListener("click", function () {
-        var pk = select.value;
-        if (!pk) return;
-        var url = card.dataset.linkUrl.replace("/0/", "/" + pk + "/");
-        postJson(url)
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            if (d.ok) {
-              if (!d.created) { closeLinkModal(); showStatus(status, t("tAlreadyLinked", "Already linked."), true); return; }
-              var row = buildLinkedRow(d, card);
-              applyFilled(d.filled);
-              if (empty) list.insertBefore(row, empty);
-              else list.appendChild(row);
-              hideEmpty();
-              closeLinkModal();
-              showStatus(status, t("tLinked", "Linked."), true);
-            } else {
-              showStatus(status, t("tError", "Error."), false);
-            }
-          });
-      });
-    }
-
-    // Create from request
-    if (createBtn) {
-      createBtn.addEventListener("click", function () {
-        postJson(card.dataset.createUrl)
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            if (d.ok) {
-              var row = buildLinkedRow(d, card);
-              applyFilled(d.filled);
-              if (empty) list.insertBefore(row, empty);
-              else list.appendChild(row);
-              hideEmpty();
-              closeLinkModal();
-              showStatus(status, t("tCreatedLinked", "Created and linked."), true);
-              createBtn.disabled = true;
-            } else {
-              showStatus(status, t("tError", "Error."), false);
-            }
-          });
-      });
-    }
-
-    // Modal controls
-    if (modal) {
-      modalClose.addEventListener("click", closeModal);
-      modalOverlay.addEventListener("click", closeModal);
-      modalCancel.addEventListener("click", closeModal);
-
-      modalSave.addEventListener("click", function () {
-        if (!currentEditingSaveUrl) return;
-        var data = {};
-        modalBody.querySelectorAll("input").forEach(function (inp) {
-          data[inp.name] = inp.value;
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        var pk = form.querySelector("[name=client]:checked").value, company = pk.indexOf("company-") ? "" : pk.slice(8);
+        if (company) pk = "new";
+        send(linkDialog, pk === "new" ? card.dataset.createUrl : address("link", pk), company ? { company_id: company } : {}, function (d) {
+          applyFilled(d.filled);
+          var old = list.querySelector('[data-client-pk="' + d.pk + '"]');
+          if (!old) list.insertBefore(buildLinkedRow(d, card), empty);
+          empty.hidden = true;
+          form.reset();  // "new client" left picked would create the person twice
+          asked++;
+          show(suggested, suggestedName);
+          showStatus(status, pk === "new" ? t("tCreatedLinked", "Created and linked.") : old ? t("tAlreadyLinked", "Already linked.") : t("tLinked", "Linked."), true);
         });
-        postJson(currentEditingSaveUrl, data)
-          .then(function (r) { return r.json(); })
+      });
+
+      var more = form.querySelector("[data-more]"), narrow = form.querySelector("[data-narrow]");
+      var hint = document.getElementById("rm-link-hint"), hintText = hint.textContent, words = found.dataset;
+      var people, companies, next, shown;
+
+      var show = function (html, name) {
+        found.innerHTML = html; legend.textContent = name; found.scrollTop = 0;
+        more.hidden = narrow.hidden = true; hint.textContent = hintText;
+      };
+      var row = function (value, name, lines) {
+        return '<label class="z-row"><input type="radio" name="client" value="' + escapeHtml(value) + '"><span>' + escapeHtml(name) +
+          lines.filter(Boolean).map(function (l) { return "<small>" + escapeHtml(l) + "</small>"; }).join("") + "</span></label>";
+      };
+      var line = function (parts) { return parts.filter(Boolean).join(" · "); };
+      var personRow = function (p, c) {
+        if (shown[p.id]) return "";  // a person of two companies is one row
+        shown[p.id] = true;
+        return row(p.id, line([[p.first_name, p.last_name].filter(Boolean).join(" ") || p.email || p.phone, c && c.name]), [
+          line([c && c.nip && "NIP " + c.nip, c && c.city, p.phone, p.email]),
+          p.linked ? words.linked : p.requests
+            ? words.requests.replace("{n}", p.requests).replace("{d}", p.last.split("-").reverse().join(".")) : words.noRequests
+        ]);
+      };
+      var group = function (name, rows) { return rows ? '<p class="z-row">' + escapeHtml(name) + "</p>" + rows : ""; };
+
+      // one page of answers; `offset` 0 starts the list anew
+      function load(q, offset) {
+        var mine = ++asked;
+        fetch(search.dataset.searchUrl + "&q=" + encodeURIComponent(q) + "&offset=" + offset)
+          .then(function (r) { if (!r.ok) throw r; return r.json(); })
           .then(function (d) {
-            if (d.ok) {
-              // Update linked-client row label
-              var row = list.querySelector('[data-client-pk="' + currentEditingClientId + '"]');
-              if (row) {
-                var nameEl = row.querySelector(".rm-linked-name");
-                if (nameEl) nameEl.textContent = d.label;
-                var nipEl = row.querySelector(".rm-linked-nip");
-                if (nipEl) nipEl.textContent = d.nip ? "NIP " + d.nip : "";
-                var contactEl = row.querySelector(".rm-linked-contact");
-                if (contactEl) contactEl.textContent = contactLine(d.email, d.phone);
-              }
-              // claude — phase 3c: sync only person fields to the RequestMain
-              // form; the request keeps its own company snapshot (not edited
-              // through the person editor).
-              var fieldMap = {
-                "id_first_name":   d.first_name,
-                "id_last_name":    d.last_name,
-                "id_email":        d.email,
-                "id_phone":        d.phone,
-              };
-              Object.keys(fieldMap).forEach(function (id) {
-                var el = document.getElementById(id);
-                if (el) el.value = fieldMap[id] || "";
-              });
-              closeModal();
-              showStatus(status, t("tClientUpdated", "Client updated."), true);
-            } else {
-              alert(t("tErrorSaving", "Error saving client:") + " " + (d.error || t("tUnknownError", "Unknown error")));
-            }
-          });
+            if (mine !== asked) return;  // an answer to what was typed before
+            if (d.short) { show(suggested, suggestedName); hint.textContent = hint.dataset.short; return; }
+            if (!offset) { people = companies = ""; shown = {}; }
+            var picked = form.querySelector("[name=client]:checked"), top = found.scrollTop;
+            d.companies.forEach(function (c) {
+              c.people.forEach(function (p) { people += personRow(p, c); });
+              if (!words.newHere) {
+                if (!c.people.length) companies += '<p class="z-row">' + escapeHtml(c.name + ": " + words.noPeople) + "</p>";
+              } else companies += row("company-" + c.id, c.name, [line([c.nip && "NIP " + c.nip, c.city]), words.newHere]);
+            });
+            d.people.forEach(function (p) { people += personRow(p); });
+            show(group(words.people, people) + group(words.companies, companies) || '<p class="z-row">' + escapeHtml(words.nobody) + "</p>",
+              legend.dataset.found.replace("{p}", d.found.people).replace("{c}", d.found.companies));
+            next = offset + 20;
+            more.hidden = !d.more;
+            narrow.hidden = d.more || !d.capped;
+            if (!offset) return;
+            found.scrollTop = top;
+            form.querySelectorAll("[name=client]").forEach(function (i) { if (picked && i.value === picked.value) i.checked = true; });
+          })
+          .catch(function () { if (mine === asked) zDialog.say(linkDialog, t("tNoAnswer", "Error.")); });
+      }
+      search.addEventListener("input", function () {
+        clearTimeout(timer);
+        asked++;
+        var q = search.value.trim();
+        if (!q) { show(suggested, suggestedName); return; }
+        timer = setTimeout(function () { load(q, 0); }, 200);
+      });
+      more.addEventListener("click", function () { load(search.value.trim(), next); });
+      // Enter in the search does not link: the first match is only picked
+      search.addEventListener("keydown", function (e) {
+        if (e.key !== "Enter") return;
+        e.preventDefault();
+        var first = found.querySelector("input");
+        if (first) { first.checked = true; first.focus(); }
       });
     }
+
+    list.addEventListener("click", function (e) {
+      var edit = e.target.closest(".js-edit-client"), unlink = e.target.closest(".js-unlink-client");
+
+      // ---- edit ---------------------------------------------------------------
+      if (edit && editDialog) {
+        var pk = edit.dataset.client;
+        fetch(address("edit", pk))
+          .then(function (r) { return r.json(); })
+          .then(function (d) {
+            if (!d.ok) { showStatus(status, d.error || t("tErrorLoading", "Error."), false); return; }
+            editDialog.querySelectorAll(".z-field input").forEach(function (i) { i.value = d[i.name]; });
+            var company = editDialog.querySelector("[data-company]");
+            company.textContent = [d.company_name, d.company_nip && "NIP " + d.company_nip].filter(Boolean).join(" · ");
+            company.parentElement.hidden = !company.textContent;
+            editDialog.dataset.client = pk;
+            zDialog.open(editDialog);
+          })
+          .catch(function () { showStatus(status, t("tErrorLoading", "Error."), false); });
+      }
+
+      // ---- unlink --------------------------------------------------------------
+      if (unlink) {
+        var gone = unlink.closest(".rm-linked-row");
+        zDialog.ask({ dataset: { ask: t("tUnlinkConfirm", "Unlink?"), askNote: t("tUnlinkNote", ""), askMain: t("tUnlink", "Unlink") } }, function () {
+          postJson(address("unlink", unlink.dataset.client))
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+              if (!d.ok) { showStatus(status, d.error || t("tError", "Error."), false); return; }
+              gone.remove();
+              empty.hidden = !!list.querySelector(".rm-linked-row");
+              showStatus(status, t("tUnlinked", "Unlinked."), true);
+            })
+            .catch(function () { showStatus(status, t("tError", "Error."), false); });
+        });
+      }
+    });
+
+    if (editDialog) editDialog.querySelector("form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var data = {}, pk = editDialog.dataset.client;
+      editDialog.querySelectorAll(".z-field input").forEach(function (i) { data[i.name] = i.value; });
+      send(editDialog, address("save", pk), data, function (d) {
+        var row = list.querySelector('[data-client-pk="' + pk + '"]');
+        row.querySelector(".rm-linked-name").textContent = d.label;
+        row.querySelector(".rm-linked-nip").textContent = d.nip ? "NIP " + d.nip : "";
+        row.querySelector(".rm-linked-contact").textContent = contactLine(d.email, d.phone);
+        // the person goes into the open form too; the company of the request is its own
+        ["first_name", "last_name", "email", "phone"].forEach(function (name) {
+          var input = document.getElementById("id_" + name);
+          if (input) input.value = d[name] || "";
+        });
+        showStatus(status, t("tClientUpdated", "Client updated."), true);
+      });
+    });
+  });
+
+  // ---- a document for the staff: its kind goes with the picked row ----------------
+  document.addEventListener("submit", function (e) {
+    if (!e.target.matches("[data-pick-document]")) return;
+    e.target.elements.kind.value = e.target.querySelector("[name=document_id]:checked").dataset.kind;
   });
 })();

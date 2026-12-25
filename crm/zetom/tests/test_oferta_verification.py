@@ -88,13 +88,12 @@ class OfertaVerificationTests(TestCase):
         self.oferta.refresh_from_db()
         self.assertEqual(self.oferta.status, Status.new)
 
-    def test_window_shows_disabled_send_button_and_no_send_dialog(self):
+    def test_window_offers_to_ask_not_to_send_before_the_verification(self):
         self._as(self.author)
         html = self.client.get(self.url).content.decode()
-        self.assertIn('id="de-send-blocked"', html)
-        self.assertIn("disabled", html)
-        self.assertNotIn("data-de-send-open", html)
-        self.assertNotIn("data-de-send-overlay", html)
+        self.assertIn('data-open="doc-ask"', html)
+        self.assertNotIn("data-send>", html)
+        self.assertNotIn('id="doc-send"', html)
         self.assertIn(self.request_url, html)
 
     def test_pending_offer_cannot_be_sent(self):
@@ -126,7 +125,9 @@ class OfertaVerificationTests(TestCase):
         self.assertFalse(self._notifications(NotificationKind.REVIEW_REQUEST, self.checker).filter(is_read=False).exists())
 
         self._as(self.author)
-        self.assertIn("data-de-send-open", self.client.get(self.url).content.decode())
+        html = self.client.get(self.url).content.decode()
+        self.assertIn("data-send>", html)
+        self.assertIn('id="doc-send"', html)
         self._send()
         self.assertEqual(len(mail.outbox), 1)
         self.oferta.refresh_from_db()
@@ -199,6 +200,15 @@ class OfertaVerificationTests(TestCase):
         self._as(self.checker)
         self._resolve("approved")
         self._as(self.author)
+
+    # claude
+    def test_phone_of_the_client_is_in_the_summary_and_at_the_check(self):
+        phone = str(self.oferta.phone)
+        self._as(self.author)
+        self.assertContains(self.client.get(self.url), f"jan@acme.pl, {phone}</dd>")
+        self._request(self.checker)
+        self._as(self.checker)
+        self.assertContains(self.client.get(self.url), f"<dt>Phone</dt><dd>{phone}</dd>")
 
     def test_editing_after_approval_needs_new_verification(self):
         self._approve()

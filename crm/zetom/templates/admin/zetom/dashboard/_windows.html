@@ -1,0 +1,47 @@
+{% load i18n shell %}
+{% trans "The e-mail will not go out" as letter_title %}{% trans "Done, do not send" as letter_main %}
+{% dialog "db-letter" letter_title action="#" main=letter_main about=" " size="s" mark="data-json" %}
+  <input type="hidden" name="no_letter" value="1"><input type="hidden" name="next" value="{{ page.here }}">
+  <p>{% trans "This reminder sends an e-mail to the client by itself. If you mark it as done now, the client gets nothing." %}</p>
+{% enddialog %}
+{% if move %}
+  {% trans "Move the reminder" as move_title %}{% trans "Move" as move_main %}
+  {% dialog "db-move" move_title action="#" main=move_main about=" " size="s" mark="data-json" %}
+    <input type="hidden" name="next" value="{{ page.here }}">
+    <div class="z-field"><label for="db-move-when">{% trans "New day and time" %}<span class="z-need">{% trans "required" %}</span></label>
+      <input id="db-move-when" type="datetime-local" name="when" min="{{ page.min }}" data-required="{% trans "Choose the day" %}">
+      <span class="z-hint">{% trans "If the reminder is an e-mail to the client, it goes out at this time." %}</span></div>
+    <div class="db-soon"><button type="button" class="z-quiet" data-in-days="1">{% trans "tomorrow" %}</button><button type="button" class="z-quiet" data-in-days="7">{% trans "in a week" %}</button></div>
+  {% enddialog %}
+{% endif %}
+{% if page.add %}
+  {% trans "Add to this day" as add_title %}{% trans "Add" as add_main %}
+  {% dialog "db-add" add_title action=page.add.url main=add_main mark="data-json" %}
+    <input type="hidden" name="next" value="{{ page.here }}">
+    {% if page.add.reminder and page.add.task %}
+      <fieldset><legend class="z-label">{% trans "What do you want to add" %}</legend>
+        <div class="z-pick-list z-pick-list--box z-pick-list--two">
+          <label class="z-row"><input type="radio" name="kind" value="reminder" checked><span>{% trans "a reminder about a request" %}</span></label>
+          <label class="z-row"><input type="radio" name="kind" value="task"><span>{% trans "a task for a person" %}</span></label>
+        </div></fieldset>
+    {% else %}<input type="hidden" name="kind" value="{% if page.add.reminder %}reminder{% else %}task{% endif %}">{% endif %}
+    {% if page.add.task %}
+      <fieldset data-when="kind:task"><div class="z-field"><label for="db-add-person">{% trans "For whom" %}<span class="z-need">{% trans "required" %}</span></label>
+        <select id="db-add-person" name="person" data-required="{% trans "Choose a person from the list" %}"><option value=""></option>{% for p in page.add.people %}<option value="{{ p.pk }}">{{ p.get_full_name|default:p.username }}</option>{% endfor %}</select></div></fieldset>
+    {% endif %}
+    <div class="z-field"><label for="db-add-what">{% trans "What has to be done" %}<span class="z-need">{% trans "required" %}</span></label>
+      <input id="db-add-what" type="text" name="title" maxlength="200" autocomplete="off" data-required="{% trans "Write what has to be done" %}"></div>
+    <div class="z-fields">
+      <div class="z-field"><label for="db-add-day">{% trans "Day" %}<span class="z-need">{% trans "required" %}</span></label>
+        <input id="db-add-day" type="date" name="day" value="{{ page.day|date:"Y-m-d" }}" min="{{ page.min|slice:":10" }}" data-required="{% trans "Choose the day" %}"></div>
+      <fieldset class="z-field" data-when="kind:reminder"><label for="db-add-time" class="z-label">{% trans "Time" %}<span class="z-need">{% trans "required" %}</span></label>
+        <input id="db-add-time" type="time" name="time" value="{{ page.add.time }}" data-required="{% trans "Pick a date and a time." %}"></fieldset>
+    </div>
+    <fieldset data-requests="{{ page.add.requests_url }}" data-none="{% trans "No such request" %}" data-required="{% trans "Choose a request from the list" %}"><legend class="z-label">{% trans "Request" %}</legend>
+      <div class="z-field"><input type="search" autocomplete="off" aria-label="{% trans "Find a request" %}" placeholder="{% trans "company, person or number" %}"></div>
+      <div class="z-pick-list z-pick-list--long z-pick-list--found">
+        {% if page.add.task %}<label class="z-row" data-no-request><input type="radio" name="request" value=""><span>{% trans "without a request" %}</span></label>{% endif %}
+        <div data-found></div>
+      </div></fieldset>
+  {% enddialog %}
+{% endif %}

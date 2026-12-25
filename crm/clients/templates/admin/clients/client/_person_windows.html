@@ -1,0 +1,32 @@
+{% load i18n shell %}
+{% comment %}claude — the windows of the person card: the data, a company, the role in it.{% endcomment %}
+{% url 'admin:clients_client_person_save' client.pk as save_url %}
+{% dialog "cl-person" _("Edytuj dane osobowe") action=save_url main=_("Zapisz") about=client.full_name mark="data-json" %}
+    <div class="z-fields">
+      <div class="z-field"><label for="cl-person-first">{% trans "Imię" %}</label>
+        <input id="cl-person-first" name="first_name" type="text" value="{{ dane_osobowe.imie }}"></div>
+      <div class="z-field"><label for="cl-person-last">{% trans "Nazwisko" %}</label>
+        <input id="cl-person-last" name="last_name" type="text" value="{{ dane_osobowe.nazwisko }}"></div>
+      <div class="z-field"><label for="cl-person-phone">{% trans "Telefon" %}</label>
+        <input id="cl-person-phone" name="phone" type="tel" value="{{ dane_osobowe.telefon }}"></div>
+      <div class="z-field"><label for="cl-person-email">{% trans "E-mail" %}</label>
+        <input id="cl-person-email" name="email" type="email" value="{{ dane_osobowe.email }}"></div>
+    </div>
+{% enddialog %}
+
+{% url 'admin:clients_client_attach_company' client.pk as attach_url %}
+{% dialog "cl-attach" _("Przypisz do firmy") action=attach_url main=_("Przypisz") about=client.full_name mark="data-json" %}
+    <fieldset data-required="{% trans "Wybierz firmę z listy" %}">
+      <div class="z-field"><label for="cl-attach-q">{% trans "Znajdź firmę" %}</label>
+        <input id="cl-attach-q" type="search" autocomplete="off" data-search-url="{% url 'admin:clients_client_company_search' client.pk %}">
+        <span class="z-hint">{% trans "Nazwa lub NIP" %}</span></div>
+      <div class="z-pick-list z-pick-list--long z-pick-list--found" data-found-here data-name="company_id"
+           data-nobody="{% trans "Nie znaleziono firm." %}" data-more="{% trans "Pokazano pierwsze 8. Wpisz więcej, aby zawęzić." %}"><p class="z-row">{% trans "Zacznij pisać, aby wyszukać." %}</p></div>
+    </fieldset>
+{% enddialog %}
+
+{% dialog "cl-link" _("Edytuj powiązanie z firmą") action="#" main=_("Zapisz") about="-" mark="data-json" %}
+    <div class="z-field"><label for="cl-link-position">{% trans "Stanowisko" %}</label>
+      <input id="cl-link-position" name="position" type="text" placeholder="{% trans "np. Dyrektor techniczny" %}"></div>
+    <label class="z-check"><input type="checkbox" name="is_primary" value="1"><span>{% trans "Główny kontakt" %}<br><small>{% trans "Główna osoba do kontaktu w tej firmie." %}</small></span></label>
+{% enddialog %}

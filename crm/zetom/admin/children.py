@@ -11,14 +11,16 @@ FSM transitions defined in status_manager.
 # Zlecenie can have more than one Wniosek filed against it (and an Oferta
 # more than one Zlecenie), so a button living ON one specific document,
 # implying a 1:1 next-document link, didn't fit. The equivalent
-# RequestMain-page buttons ("Create order"/"Create application" in
-# requestmain.py, backed by request_service.py) were kept — they don't
-# target one specific document, and still auto-close the prior stage the
-# same way they always did (close_oferta_on_zlecenie /
-# close_zlecenie_on_wniosek, now living in status_orchestration.py, called
-# only from request_service.py). MarkDoneActionMixin below is the only
+# RequestMain-page buttons (requestmain.py, backed by request_service.py)
+# were kept: a new order closes the one offer it grew out of (chosen on the
+# request when there are several), a new application closes every order
+# (close_oferta_on_zlecenie / close_zlecenie_on_wniosek in
+# status_orchestration.py). MarkDoneActionMixin below is the only
 # manual close available on these forms themselves.
 """
+import re
+
+from django import forms
 from django.contrib import admin, messages
 from django.db import transaction
 from django.http import HttpResponseForbidden
@@ -37,10 +39,14 @@ from crm.zetom.forms import AddOferta, AddWniosek, AddZlecenie
 from crm.zetom.models import (
     DepartmentsVariants, Oferta, OfertaItem, Wniosek, Zlecenie,
 )
-from crm.zetom.services.per_req_perms import can_change_document
-from crm.zetom.services.status_orchestration import (
-    bump_new_to_in_progress, mark_child_done,
+from crm.zetom.services.per_req_perms import (
+    can_change_document, is_on_documents_team,
 )
+from crm.zetom.services.status_orchestration import (
+    bump_new_to_in_progress, lock_request_of, mark_child_done,
+)
+from crm.zetom.templatetags.oferta_format import parse_amount, pl_amount
+from crm.zetom.window_answer import window_answer
 
 from .base import BaseRequestAdmin, ReasonForm
 from .concurrency import OptimisticLockMixin
@@ -76,6 +82,21 @@ class DocumentPermissionMixin:
             obj is None or can_change_document(request.user, obj)
         )
 
+    # claude — ticking a reminder off is not a change of the document: it stays
+    # possible when the request is cancelled
+    def can_close_reminder(self, request, obj):
+        return super().has_change_permission(request, obj) and is_on_documents_team(
+            request.user, obj.from_main or obj,
+        )
+
+    # claude
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        if request.method != "POST" or not object_id:
+            return super().changeform_view(request, object_id, form_url, extra_context)
+        with transaction.atomic():
+            lock_request_of(self.model, object_id)
+            return super().changeform_view(request, object_id, form_url, extra_context)
+
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("from_main__assigned_to")
 
@@ -105,7 +126,11 @@ def _get_child_for_action(admin_instance, request, object_id, perm):
 # page "Delete selected" action) has no per-object form to hang a reason
 # on, so it falls back to a generic label, same as RequestMain's bulk path.
 class ChildDeleteReasonMixin:
+    @window_answer
+    @transaction.atomic
     def delete_view(self, request, object_id, extra_context=None):
+        if request.method == "POST":
+            lock_request_of(self.model, object_id)
         obj = self.get_object(request, object_id)
         if obj is None or not self.has_delete_permission(request, obj):
             return super().delete_view(request, object_id, extra_context)
@@ -142,7 +167,12 @@ class ChildDeleteReasonMixin:
 
     @transaction.atomic
     def delete_queryset(self, request, queryset):
-        for obj in queryset:
+        ids = sorted(queryset.values_list("pk", flat=True))
+        lock_request_of(self.model, *ids)
+        # read again under the locks: a request may have been cancelled meanwhile
+        for obj in self.model.objects.filter(pk__in=ids):
+            if not self.has_delete_permission(request, obj):
+                continue
             delete_child_document(
                 obj, request.user, reason=gettext_noop("Deleted via admin (bulk)")
             )
@@ -167,11 +197,13 @@ class MarkDoneActionMixin:
         ]
         return custom + urls
 
+    @transaction.atomic
     def mark_done_action(self, request, object_id):
         opts = self.model._meta
         change_url = f"admin:{opts.app_label}_{opts.model_name}_change"
         if request.method != "POST":
             return redirect(change_url, object_id)
+        lock_request_of(self.model, object_id)
         obj, denied = _get_child_for_action(self, request, object_id, "edit_requests")
         if denied is not None:
             return denied
@@ -181,27 +213,61 @@ class MarkDoneActionMixin:
         return redirect(change_url, object_id)
 
 
-# claude — Unfold-styled input with the browser's own calendar picker
-# (type="date" posts YYYY-MM-DD; DateField accepts it via input_formats).
+# claude — a date written the way the sheet prints it, 04.01.2027. A native
+# date input shows it in the browser's order (01/04/2027 in an English one).
+# document_form.js adds the calendar; the field reads both notations.
 class CalendarDateWidget(UnfoldAdminTextInputWidget):
-    input_type = "date"
+    def __init__(self, attrs=None):
+        super().__init__(attrs={
+            "data-date": "", "inputmode": "numeric", "autocomplete": "off", "placeholder": "31.12.2027",
+            **(attrs or {}),
+        })
 
     def format_value(self, value):
         if hasattr(value, "strftime"):
-            return value.strftime("%Y-%m-%d")
+            return value.strftime("%d.%m.%Y")
         return value or None
+
+
+# claude
+class AmountInput(UnfoldAdminTextInputWidget):
+    """An amount typed and shown the way it is printed: "1.250,50".
+
+    "1250.5", "1 250,50" and "1.250 zł" are understood too; anything else is
+    left as typed, for the field to refuse."""
+
+    def __init__(self, attrs=None):
+        super().__init__(attrs={"inputmode": "decimal", "autocomplete": "off", **(attrs or {})})
+
+    def value_from_datadict(self, data, files, name):
+        return parse_amount(super().value_from_datadict(data, files, name))
+
+    def format_value(self, value):
+        # a refused amount stays as typed: rounded for show, the next save
+        # would store a number nobody entered
+        if isinstance(value, str) and not re.fullmatch(r"\d+(\.\d{1,2})?", value):
+            return value.replace(".", ",") if re.fullmatch(r"\d+\.\d+", value) else value
+        return pl_amount(value) or value
+
+
+# claude — the order has no input of its own: document_form.js writes it here
+# when a line is moved
+class OfertaItemForm(forms.ModelForm):
+    position = forms.IntegerField(required=False, min_value=0, max_value=32767, widget=forms.HiddenInput)
+
+    def clean_position(self):
+        position = self.cleaned_data["position"]
+        return self.instance.position if position is None else position
 
 
 # claude — lines of the offer table. Permissions follow the project's RBAC,
 # not Django's own model perms (which this project never populates — the
 # inline would otherwise be hidden from everyone but superusers).
 class OfertaItemInline(StackedInline):
-    # Stacked, not tabular: the left column of the document window is too
-    # narrow for six columns side by side.
     model = OfertaItem
+    form = OfertaItemForm
     extra = 0
-    # No manual "order" field: lines keep the order they were added in.
-    fields = ("name", "details", "norm", "quantity", "unit_price")
+    fields = ("name", "details", "norm", "quantity", "unit_price", "position")
     placeholders = {
         "name": "np. Maszyna wytrzymałościowa : DSI NIEMCY typ HOZ 4000/250",
         "details": "np. Kierunek działania siły: rozciąganie, zakres :500kN.",
@@ -211,6 +277,8 @@ class OfertaItemInline(StackedInline):
     def formfield_for_dbfield(self, db_field, request, **kwargs):
         field = super().formfield_for_dbfield(db_field, request, **kwargs)
         if field is not None:
+            if db_field.name == "unit_price":
+                field.widget = AmountInput()
             if db_field.name == "details":
                 field.widget.attrs["rows"] = 2
             if db_field.name in self.placeholders:
@@ -280,6 +348,8 @@ class OfertaAdmin(
         field = super().formfield_for_dbfield(db_field, request, **kwargs)
         if field is None:
             return field
+        if db_field.name == "extra_costs":
+            field.widget = AmountInput()
         if db_field.name in self.date_fields:
             field.widget = CalendarDateWidget()
             field.input_formats = ["%Y-%m-%d", "%d.%m.%Y"]

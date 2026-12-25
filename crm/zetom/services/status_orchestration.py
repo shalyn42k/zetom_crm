@@ -11,6 +11,30 @@ from crm.status_manager.services.status_service import (
     cancel_request, handle_child_change, update_parent,
 )
 from crm.status_manager.services.statuses import RequestStatus, Status
+from crm.zetom.models import Oferta, RequestMain
+from crm.zetom.services.oferta_verification import invalidate
+
+
+# claude — every change of a document ends in update_parent(), which writes the
+# whole request row. Lock that row first and read the document after it, or a
+# request cancelled in between comes back to life. The order is always the
+# request, then the document; several requests go by id. Needs a transaction.
+def lock_request_of(model, *document_ids):
+    # the page answers for a broken address
+    ids = [pk for pk in document_ids if str(pk).isdecimal()]
+    parents = model.objects.filter(pk__in=ids, from_main__isnull=False).values_list("from_main_id", flat=True)
+    list(RequestMain.objects.select_for_update().filter(pk__in=list(parents)).order_by("pk"))
+
+
+# claude — a closed offer waits for nobody: a check asked for before is taken
+# back. The row is locked and read again, so an approval given in this very
+# moment stays. An approval or a refusal stays too.
+def _take_back_open_check(document):
+    if not isinstance(document, Oferta):
+        return
+    offer = Oferta.objects.select_for_update().filter(pk=document.pk).first()
+    if offer and offer.verification_status == Oferta.Verification.PENDING:
+        invalidate(offer)
 
 
 class ReasonRequired(Exception):
@@ -48,9 +72,8 @@ def bump_new_to_in_progress(obj, old_status, change, user):
 # Zlecenie->Wniosek counterpart) was removed by explicit request, since a
 # single Oferta/Zlecenie can have more than one Zlecenie/Wniosek filed
 # against it and a button living ON one specific Oferta implied a 1:1 link
-# that doesn't hold. The RequestMain-page path was kept as asked — it
-# doesn't target one specific linked document, it just closes out
-# everything not already done when the next stage is approved from there.
+# that doesn't hold. The order is added on the request: with two offers and
+# more the person says which one it grew out of, and only that one is closed.
 #
 # Intentionally NOT recorded in StatusHistory: that table is RequestMain-
 # scoped (StatusHistory.request is a FK to RequestMain only, no FK to child
@@ -60,13 +83,14 @@ def bump_new_to_in_progress(obj, old_status, change, user):
 # doesn't skip an existing convention.
 @transaction.atomic
 def close_oferta_on_zlecenie(oferta, user):
-    """Auto-close an Oferta when a Zlecenie is approved for its request.
+    """Auto-close the Oferta a new Zlecenie grew out of.
 
     No-op if the offer is already done, cancelled, or deleted.
     """
     if oferta.status in (Status.done, RequestStatus.cancelled, RequestStatus.deleted):
         return
 
+    _take_back_open_check(oferta)
     oferta.status = Status.done
     oferta.save(update_fields=["status"])
 
@@ -107,6 +131,7 @@ def mark_child_done(obj, user):
     if obj.status in (Status.done, RequestStatus.cancelled, RequestStatus.deleted):
         return
 
+    _take_back_open_check(obj)
     obj.status = Status.done
     obj.save(update_fields=["status"])
 

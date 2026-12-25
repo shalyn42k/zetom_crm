@@ -15,23 +15,27 @@ from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from crm.notification.models import Notification, NotificationKind
 from crm.notification.services import inapp_service
 from crm.notification.services.request_mail import document_code
+from crm.status_manager.services.statuses import Status
 from crm.users.utils import user_has_perm
-from crm.zetom.models import Oferta
+from crm.zetom.models import Oferta, RequestMain
 from crm.zetom.services.per_req_perms import (
-    is_admin, is_dep_head_of_req, is_owner_of_req,
+    CLOSED_REQUEST, DOCUMENTS_CLOSED_TEXT, documents_closed, is_admin, is_dep_head_of_req, is_owner_of_req,
 )
+from crm.zetom.services.visibility import visible_requests_for
 
 User = get_user_model()
 V = Oferta.Verification
 
 REQUEST_TEMPLATE = "notification/inapp/staff/review_requested.txt"
 RESOLVED_TEMPLATE = "notification/inapp/staff/review_resolved.txt"
+CHANGED_TEMPLATE = "notification/inapp/staff/offer_changed.txt"
 DECISIONS = (V.APPROVED, V.REJECTED)
 
 
@@ -47,11 +51,25 @@ def _may_review(user, oferta):
 
 def can_verify(user, oferta):
     """May `user` approve/reject this offer right now?"""
-    if oferta.verification_status != V.PENDING:
+    if oferta.verification_status != V.PENDING or documents_closed(oferta):
         return False
     if user.pk == oferta.verification_requested_by_id:
         return False
     return _may_review(user, oferta)
+
+
+# claude — can_verify() for a list, in one query
+def offers_to_verify(user):
+    offers = Oferta.objects.filter(verification_status=V.PENDING, from_main__isnull=False)
+    offers = visible_requests_for(user, offers.exclude(from_main__status__in=CLOSED_REQUEST))
+    offers = offers.exclude(verification_requested_by=user)
+    if is_admin(user) or user_has_perm(user, "resolve_review"):
+        return offers
+    mine = Q(from_main__in=RequestMain.owners.through.objects.filter(user=user).values("requestmain"))
+    profile = getattr(user, "profile", None)
+    if profile and profile.is_role("department_head"):
+        mine |= Q(from_main__departments__overlap=profile.head_of_departments or [])
+    return offers.filter(mine)
 
 
 def reviewer_candidates(oferta, requester):
@@ -63,6 +81,46 @@ def reviewer_candidates(oferta, requester):
         .order_by("first_name", "last_name", "username")
     )
     return [u for u in users if _may_review(u, oferta)]
+
+
+# claude — who was asked, and the message, live only in the notifications of
+# the current request: those created since it was made.
+def _requests_of(oferta):
+    if not oferta.verification_requested_at:
+        return Notification.objects.none()
+    return Notification.objects.filter(
+        kind=NotificationKind.REVIEW_REQUEST,
+        target_content_type=ContentType.objects.get_for_model(Oferta),
+        target_object_id=oferta.pk,
+        created_at__gte=oferta.verification_requested_at,
+    )
+
+
+# claude
+def asked(oferta):
+    """(people asked to verify the offer, the message they got)."""
+    sent = list(_requests_of(oferta).select_related("recipient").order_by("pk"))
+    note = (sent[0].payload or {}).get("note", "") if sent else ""
+    return [n.recipient for n in sent], note
+
+
+# claude
+def waiting_for(user):
+    """Offers this person was asked to verify and still can, oldest first."""
+    ids = Notification.objects.filter(
+        kind=NotificationKind.REVIEW_REQUEST, recipient=user,
+        target_content_type=ContentType.objects.get_for_model(Oferta),
+    ).values("target_object_id")
+    pending = visible_requests_for(
+        user, Oferta.objects.filter(verification_status=V.PENDING, pk__in=ids),
+    ).select_related("verification_requested_by", "from_main").order_by("verification_requested_at")
+    result = []
+    for oferta in pending:
+        people, note = asked(oferta)
+        if user in people and can_verify(user, oferta):
+            oferta.asked_note = note
+            result.append(oferta)
+    return result
 
 
 def can_send(oferta):
@@ -110,6 +168,14 @@ def _close_open_requests(oferta):
 
 @transaction.atomic
 def request_verification(oferta, requester, reviewers, note=""):
+    # claude — the request, then the offer (lock_request_of keeps the same
+    # order), and both read again: the offer may have been closed meanwhile
+    if oferta.from_main_id:
+        RequestMain.objects.select_for_update().filter(pk=oferta.from_main_id).first()
+    Oferta.objects.select_for_update().filter(pk=oferta.pk).first()
+    oferta.refresh_from_db()
+    if documents_closed(oferta):
+        raise ValidationError(DOCUMENTS_CLOSED_TEXT)
     if oferta.verification_status in (V.PENDING, V.APPROVED):
         raise ValidationError(_("This offer is already waiting for verification or verified."))
     allowed = {u.pk for u in reviewer_candidates(oferta, requester)}
@@ -158,9 +224,15 @@ def seen_version(oferta):
 def resolve_verification(oferta, reviewer, decision, note="", *, seen):
     if decision not in DECISIONS:
         raise ValidationError(_("Unknown decision."))
+    if decision == V.REJECTED and not note:
+        raise ValidationError(_("Write what has to be corrected: the author has to know."))
     oferta = Oferta.objects.select_for_update().get(pk=oferta.pk)
     if not _may_review(reviewer, oferta):
         raise PermissionDenied(_("You can't verify this offer."))
+    if documents_closed(oferta):  # the question waits: it is back with the request
+        raise ValidationError(DOCUMENTS_CLOSED_TEXT)
+    if oferta.status == Status.done and oferta.verification_status == V.NONE:  # closing took the question back
+        raise ValidationError(_("The offer is closed, so there is nothing to decide any more."))
     edited = oferta.verification_status == V.NONE  # an edit cancelled the request
     if edited or (oferta.verification_status == V.PENDING and seen != seen_version(oferta)):
         raise ValidationError(_("The offer changed after you opened this page. Check the current version and decide again."))
@@ -191,10 +263,12 @@ def resolve_verification(oferta, reviewer, decision, note="", *, seen):
         )
 
 
-def invalidate(oferta):
+def invalidate(oferta, editor=None):
     """The offer changed: a pending or granted approval no longer applies.
 
     Returns True when something was reset (so the caller can tell the user).
+    When `editor` is not the person who asked for verification, that person
+    is told that the offer was changed.
     """
     if oferta.verification_status not in (V.PENDING, V.APPROVED):
         return False
@@ -204,4 +278,14 @@ def invalidate(oferta):
     oferta.verification_note = ""
     oferta.save(update_fields=["verification_status", "verified_by", "verified_at", "verification_note"])
     _close_open_requests(oferta)
+    author = oferta.verification_requested_by
+    if editor is not None and author is not None and author.pk != editor.pk:
+        inapp_service.create_inapp(
+            kind=NotificationKind.SYSTEM,
+            template_name=CHANGED_TEMPLATE,
+            payload=_payload(oferta, editor_name=editor.get_full_name() or editor.username),
+            recipients=[author],
+            actor=editor,
+            target=oferta,
+        )
     return True

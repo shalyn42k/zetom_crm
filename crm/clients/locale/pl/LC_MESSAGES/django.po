@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:09+0100\n"
+"POT-Creation-Date: 2026-12-25 14:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,18 +21,22 @@ msgstr ""
 "n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
 
 #: crm/clients/admin.py
+#: crm/clients/templates/admin/clients/client/_add_modal.html
 msgid "Zgłoszenie"
 msgstr "Zgłoszenie"
 
 #: crm/clients/admin.py crm/clients/services_contacts.py
+#: crm/clients/templates/admin/clients/client/_add_modal.html
 msgid "Oferta"
 msgstr "Oferta"
 
 #: crm/clients/admin.py crm/clients/services_contacts.py
+#: crm/clients/templates/admin/clients/client/_add_modal.html
 msgid "Zlecenie"
 msgstr "Zlecenie"
 
 #: crm/clients/admin.py crm/clients/services_contacts.py
+#: crm/clients/templates/admin/clients/client/_add_modal.html
 msgid "Wniosek"
 msgstr "Wniosek"
 
@@ -221,12 +225,14 @@ msgstr "Pełna nazwa"
 #: crm/clients/models.py
 #: crm/clients/templates/admin/clients/client/_add_modal.html
 #: crm/clients/templates/admin/clients/client/klienci_list.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "NIP"
 msgstr "NIP"
 
 #: crm/clients/models.py
 #: crm/clients/templates/admin/clients/client/_add_modal.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "REGON"
 msgstr "REGON"
@@ -315,8 +321,8 @@ msgid "Dodaj klienta"
 msgstr "Dodaj klienta"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
-msgid "Wybierz rodzaj i uzupełnij dane."
-msgstr "Wybierz rodzaj i uzupełnij dane."
+msgid "Zapisz klienta"
+msgstr "Zapisz klienta"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
 msgid "Rodzaj klienta"
@@ -338,162 +344,199 @@ msgid "Klient instytucjonalny"
 msgstr "Klient instytucjonalny"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
+#: crm/clients/templates/admin/clients/client/_person_windows.html
 #: crm/clients/templates/admin/clients/client/person_card.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Imię"
 msgstr "Imię"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
+#: crm/clients/templates/admin/clients/client/_person_windows.html
 #: crm/clients/templates/admin/clients/client/person_card.html
-msgid "np. Jan"
-msgstr "np. Jan"
-
-#: crm/clients/templates/admin/clients/client/_add_modal.html
-#: crm/clients/templates/admin/clients/client/person_card.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Nazwisko"
 msgstr "Nazwisko"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
-#: crm/clients/templates/admin/clients/client/person_card.html
-msgid "np. Kowalski"
-msgstr "np. Kowalski"
+msgid "Wystarczy imię lub nazwisko"
+msgstr "Wystarczy imię lub nazwisko"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
-#: crm/clients/templates/admin/clients/client/klienci_list.html
-#: crm/clients/templates/admin/clients/client/person_card.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Telefon"
-msgstr "Telefon"
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Pobierz z rejestru"
+msgstr "Pobierz z rejestru"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
-#: crm/clients/templates/admin/clients/client/klienci_list.html
-#: crm/clients/templates/admin/clients/client/person_card.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "E-mail"
-msgstr "E-mail"
-
-#: crm/clients/templates/admin/clients/client/_add_modal.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Nazwa"
 msgstr "Nazwa"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "np. Zetom Sp. z o.o."
-msgstr "np. Zetom Sp. z o.o."
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "required"
+msgstr "wymagane"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Pobierz z rejestru"
-msgstr "Pobierz z rejestru"
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Wpisz nazwę firmy"
+msgstr "Wpisz nazwę firmy"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
 #: crm/clients/templates/admin/clients/client/klienci_list.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Typ dostawcy"
 msgstr "Typ dostawcy"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
-#: crm/clients/templates/admin/clients/company/company_card.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
 msgid "— brak —"
 msgstr "— brak —"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+#: crm/clients/templates/admin/clients/client/klienci_list.html
+#: crm/clients/templates/admin/clients/client/person_card.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
 #: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Kraj"
-msgstr "Kraj"
+msgid "Telefon"
+msgstr "Telefon"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+#: crm/clients/templates/admin/clients/client/klienci_list.html
+#: crm/clients/templates/admin/clients/client/person_card.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
 #: crm/clients/templates/admin/clients/company/company_card.html
-msgid "np. Polska"
-msgstr "np. Polska"
+msgid "E-mail"
+msgstr "E-mail"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Województwo"
-msgstr "Województwo"
-
-#: crm/clients/templates/admin/clients/client/_add_modal.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "np. mazowieckie"
-msgstr "np. mazowieckie"
-
-#: crm/clients/templates/admin/clients/client/_add_modal.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Kod pocztowy"
-msgstr "Kod pocztowy"
-
-#: crm/clients/templates/admin/clients/client/_add_modal.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Miasto"
-msgstr "Miasto"
-
-#: crm/clients/templates/admin/clients/client/_add_modal.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "np. Warszawa"
-msgstr "np. Warszawa"
-
-#: crm/clients/templates/admin/clients/client/_add_modal.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Ulica"
 msgstr "Ulica"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
 #: crm/clients/templates/admin/clients/company/company_card.html
-msgid "np. Przemysłowa 12"
-msgstr "np. Przemysłowa 12"
+msgid "Kod pocztowy"
+msgstr "Kod pocztowy"
+
+#: crm/clients/templates/admin/clients/client/_add_modal.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+#: crm/clients/templates/admin/clients/company/company_card.html
+msgid "Miasto"
+msgstr "Miasto"
+
+#: crm/clients/templates/admin/clients/client/_add_modal.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+#: crm/clients/templates/admin/clients/company/company_card.html
+msgid "Województwo"
+msgstr "Województwo"
+
+#: crm/clients/templates/admin/clients/client/_add_modal.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+#: crm/clients/templates/admin/clients/company/company_card.html
+msgid "Kraj"
+msgstr "Kraj"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
 msgid "Powiąż istniejące zgłoszenie"
 msgstr "Powiąż istniejące zgłoszenie"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
-msgid "opcjonalne"
-msgstr "opcjonalne"
+msgid "Znajdź zgłoszenie"
+msgstr "Znajdź zgłoszenie"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
-msgid "Numer lub nazwa…"
-msgstr "Numer lub nazwa…"
-
-#: crm/clients/templates/admin/clients/client/_add_modal.html
-msgid "Zostanie powiązane:"
-msgstr "Zostanie powiązane:"
-
-#: crm/clients/templates/admin/clients/client/_add_modal.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Usuń"
-msgstr "Usuń"
-
-#: crm/clients/templates/admin/clients/client/_add_modal.html
-msgid "Sugerowane · pasuje do kontaktu"
-msgstr "Sugerowane · pasuje do kontaktu"
-
-#: crm/clients/templates/admin/clients/client/_add_modal.html
-msgid "Ostatnie"
-msgstr "Ostatnie"
+msgid "Numer lub nazwa"
+msgstr "Numer lub nazwa"
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
 msgid "Brak zgłoszeń do powiązania."
 msgstr "Brak zgłoszeń do powiązania."
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
-msgid "wpisz numer lub nazwę, aby zawęzić"
-msgstr "wpisz numer lub nazwę, aby zawęzić"
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Pokazano pierwsze 8. Wpisz więcej, aby zawęzić."
+msgstr "Pokazano pierwsze 8. Wpisz więcej, aby zawęzić."
 
 #: crm/clients/templates/admin/clients/client/_add_modal.html
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Zacznij pisać, aby wyszukać."
+msgstr "Zacznij pisać, aby wyszukać."
+
+#: crm/clients/templates/admin/clients/client/_add_modal.html
+msgid "Bez zgłoszenia"
+msgstr "Bez zgłoszenia"
+
+#: crm/clients/templates/admin/clients/client/_person_windows.html
 #: crm/clients/templates/admin/clients/client/person_card.html
+msgid "Edytuj dane osobowe"
+msgstr "Edytuj dane osobowe"
+
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Zapisz"
+msgstr "Zapisz"
+
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+#: crm/clients/templates/admin/clients/client/person_card.html
+msgid "Przypisz do firmy"
+msgstr "Przypisz do firmy"
+
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+msgid "Przypisz"
+msgstr "Przypisz"
+
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+msgid "Wybierz firmę z listy"
+msgstr "Wybierz firmę z listy"
+
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+msgid "Znajdź firmę"
+msgstr "Znajdź firmę"
+
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+msgid "Nazwa lub NIP"
+msgstr "Nazwa lub NIP"
+
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+msgid "Nie znaleziono firm."
+msgstr "Nie znaleziono firm."
+
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+msgid "Edytuj powiązanie z firmą"
+msgstr "Edytuj powiązanie z firmą"
+
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+#: crm/clients/templates/admin/clients/client/person_card.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
 #: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Anuluj"
-msgstr "Anuluj"
+msgid "Stanowisko"
+msgstr "Stanowisko"
 
-#: crm/clients/templates/admin/clients/client/_add_modal.html
-msgid "Zapisz klienta"
-msgstr "Zapisz klienta"
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "np. Dyrektor techniczny"
+msgstr "np. Dyrektor techniczny"
 
-#: crm/clients/templates/admin/clients/client/klienci_list.html
-msgid "Klienci"
-msgstr "Klienci"
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+#: crm/clients/templates/admin/clients/company/company_card.html
+msgid "Główny kontakt"
+msgstr "Główny kontakt"
+
+#: crm/clients/templates/admin/clients/client/_person_windows.html
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Główna osoba do kontaktu w tej firmie."
+msgstr "Główna osoba do kontaktu w tej firmie."
 
 #: crm/clients/templates/admin/clients/client/klienci_list.html
 msgid ""
@@ -587,32 +630,6 @@ msgstr[3] ""
 "          Pokazano %(start)s–%(end)s z %(total)s klientów\n"
 "        "
 
-#: crm/clients/templates/admin/clients/client/klienci_list.html
-msgid "Formularz nie został zapisany. Zamknąć mimo to?"
-msgstr "Formularz nie został zapisany. Zamknąć mimo to?"
-
-#: crm/clients/templates/admin/clients/client/klienci_list.html
-#: crm/clients/templates/admin/clients/client/person_card.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Błąd sieci. Spróbuj ponownie."
-msgstr "Błąd sieci. Spróbuj ponownie."
-
-#: crm/clients/templates/admin/clients/client/klienci_list.html
-#: crm/clients/templates/admin/clients/client/person_card.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Nie udało się zapisać."
-msgstr "Nie udało się zapisać."
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Wróć"
-msgstr "Wróć"
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "podgląd"
-msgstr "podgląd"
-
 #: crm/clients/templates/admin/clients/client/person_card.html
 msgid "Dane osobowe"
 msgstr "Dane osobowe"
@@ -621,28 +638,6 @@ msgstr "Dane osobowe"
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Edytuj"
 msgstr "Edytuj"
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-msgid "Edytuj dane osobowe"
-msgstr "Edytuj dane osobowe"
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-msgid "Dane osoby."
-msgstr "Dane osoby."
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Zapisz"
-msgstr "Zapisz"
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-msgid "Przypisz do firmy"
-msgstr "Przypisz do firmy"
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Stanowisko"
-msgstr "Stanowisko"
 
 #: crm/clients/templates/admin/clients/client/person_card.html
 #: crm/clients/templates/admin/clients/company/company_card.html
@@ -658,6 +653,24 @@ msgid "Edytuj powiązanie"
 msgstr "Edytuj powiązanie"
 
 #: crm/clients/templates/admin/clients/client/person_card.html
+#, python-format
+msgid "Odłączyć od firmy %(company)s?"
+msgstr "Odłączyć od firmy %(company)s?"
+
+#: crm/clients/templates/admin/clients/client/person_card.html
+#: crm/clients/templates/admin/clients/company/company_card.html
+msgid ""
+"Osoba i firma zostają w bazie. Znika tylko powiązanie, razem ze stanowiskiem."
+msgstr ""
+"Osoba i firma zostają w bazie. Znika tylko powiązanie, razem ze stanowiskiem."
+
+#: crm/clients/templates/admin/clients/client/person_card.html
+#: crm/clients/templates/admin/clients/company/company_card.html
+msgid "Odłącz"
+msgstr "Odłącz"
+
+#: crm/clients/templates/admin/clients/client/person_card.html
+#: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Odłącz od firmy"
 msgstr "Odłącz od firmy"
 
@@ -668,41 +681,6 @@ msgstr "Otwórz firmę"
 #: crm/clients/templates/admin/clients/client/person_card.html
 msgid "Ta osoba nie jest jeszcze powiązana z żadną firmą."
 msgstr "Ta osoba nie jest jeszcze powiązana z żadną firmą."
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-msgid "Nazwa lub NIP…"
-msgstr "Nazwa lub NIP…"
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-msgid "Nie znaleziono firm."
-msgstr "Nie znaleziono firm."
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-msgid "Wpisz nazwę lub NIP firmy."
-msgstr "Wpisz nazwę lub NIP firmy."
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-msgid "Edytuj powiązanie z firmą"
-msgstr "Edytuj powiązanie z firmą"
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-msgid "Rola tej osoby w wybranej firmie."
-msgstr "Rola tej osoby w wybranej firmie."
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "np. Dyrektor techniczny"
-msgstr "np. Dyrektor techniczny"
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Główny kontakt"
-msgstr "Główny kontakt"
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Główna osoba do kontaktu w tej firmie."
-msgstr "Główna osoba do kontaktu w tej firmie."
 
 #: crm/clients/templates/admin/clients/client/person_card.html
 #: crm/clients/templates/admin/clients/company/company_card.html
@@ -743,101 +721,89 @@ msgstr "Dodaj kontakt"
 msgid "Brak historii kontaktów."
 msgstr "Brak historii kontaktów."
 
-#: crm/clients/templates/admin/clients/client/person_card.html
-msgid "Czy na pewno chcesz odłączyć tę osobę od firmy?"
-msgstr "Czy na pewno chcesz odłączyć tę osobę od firmy?"
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-msgid "Nie udało się przypisać."
-msgstr "Nie udało się przypisać."
-
+#: crm/clients/templates/admin/clients/company/_company_windows.html
 #: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Klient / Firma"
-msgstr "Klient / Firma"
+msgid "Edytuj dane podstawowe"
+msgstr "Edytuj dane podstawowe"
+
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+#: crm/clients/templates/admin/clients/company/company_card.html
+msgid "Edytuj dane szczegółowe"
+msgstr "Edytuj dane szczegółowe"
+
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+#: crm/clients/templates/admin/clients/company/company_card.html
+msgid "Dodaj osobę kontaktową"
+msgstr "Dodaj osobę kontaktową"
+
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Dodaj"
+msgstr "Dodaj"
+
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Kogo dodać"
+msgstr "Kogo dodać"
+
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Z bazy klientów"
+msgstr "Z bazy klientów"
+
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Osoba, która już jest w bazie"
+msgstr "Osoba, która już jest w bazie"
+
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Nowa osoba"
+msgstr "Nowa osoba"
+
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Dodaj nową osobę do bazy"
+msgstr "Dodaj nową osobę do bazy"
+
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Wybierz osobę z listy"
+msgstr "Wybierz osobę z listy"
+
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Znajdź osobę"
+msgstr "Znajdź osobę"
+
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Imię, nazwisko, e-mail lub telefon"
+msgstr "Imię, nazwisko, e-mail lub telefon"
+
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Nie znaleziono. Wybierz wyżej „Nowa osoba”."
+msgstr "Nie znaleziono. Wybierz wyżej „Nowa osoba”."
+
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Edytuj osobę kontaktową"
+msgstr "Edytuj osobę kontaktową"
+
+#: crm/clients/templates/admin/clients/company/_company_windows.html
+msgid "Zmiana danych osoby działa w całej bazie, nie tylko w tej firmie."
+msgstr "Zmiana danych osoby działa w całej bazie, nie tylko w tej firmie."
 
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Dane podstawowe"
 msgstr "Dane podstawowe"
 
 #: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Edytuj dane podstawowe"
-msgstr "Edytuj dane podstawowe"
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Dane identyfikacyjne firmy."
-msgstr "Dane identyfikacyjne firmy."
-
-#: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Dane szczegółowe"
 msgstr "Dane szczegółowe"
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Edytuj dane szczegółowe"
-msgstr "Edytuj dane szczegółowe"
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Adres i dane kontaktowe firmy."
-msgstr "Adres i dane kontaktowe firmy."
 
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Osoby kontaktowe"
 msgstr "Osoby kontaktowe"
 
 #: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Dodaj osobę kontaktową"
-msgstr "Dodaj osobę kontaktową"
+#, python-format
+msgid "Odłączyć od firmy: %(first)s %(last)s?"
+msgstr "Odłączyć od firmy: %(first)s %(last)s?"
 
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Brak osób kontaktowych przypisanych do tej firmy."
 msgstr "Brak osób kontaktowych przypisanych do tej firmy."
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Dodaj osobę"
-msgstr "Dodaj osobę"
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Edytuj osobę kontaktową"
-msgstr "Edytuj osobę kontaktową"
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Osoba kontaktowa powiązana z firmą."
-msgstr "Osoba kontaktowa powiązana z firmą."
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Z bazy klientów"
-msgstr "Z bazy klientów"
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Osoba, która już jest w bazie"
-msgstr "Osoba, która już jest w bazie"
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Nowa osoba"
-msgstr "Nowa osoba"
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Dodaj nową osobę do bazy"
-msgstr "Dodaj nową osobę do bazy"
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Znajdź osobę"
-msgstr "Znajdź osobę"
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Imię, nazwisko, e-mail lub telefon…"
-msgstr "Imię, nazwisko, e-mail lub telefon…"
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Nie znaleziono. Dodaj jako nową osobę."
-msgstr "Nie znaleziono. Dodaj jako nową osobę."
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "np. Marek"
-msgstr "np. Marek"
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "np. Wiśniewski"
-msgstr "np. Wiśniewski"
 
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Brak zgłoszeń powiązanych z tą firmą."
@@ -850,14 +816,6 @@ msgstr "Najpierw dodaj osobę kontaktową do tej firmy."
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Brak osób do wyboru"
 msgstr "Brak osób do wyboru"
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Czy na pewno chcesz usunąć tę osobę kontaktową?"
-msgstr "Czy na pewno chcesz usunąć tę osobę kontaktową?"
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Wybierz osobę z listy."
-msgstr "Wybierz osobę z listy."
 
 #: crm/clients/validators.py
 msgid ""
@@ -872,6 +830,10 @@ msgstr "Nieprawidłowa suma kontrolna NIP."
 #: crm/clients/views.py
 msgid "You do not have permission to perform this action."
 msgstr "Nie masz uprawnień do wykonania tej akcji."
+
+#: crm/clients/views.py
+msgid "Podaj imię lub nazwisko."
+msgstr "Podaj imię lub nazwisko."
 
 #: crm/clients/views.py
 msgid "Nieprawidłowy adres e-mail."
@@ -916,10 +878,6 @@ msgstr "Tego zgłoszenia nie można powiązać z tym rodzajem klienta."
 #: crm/clients/views.py
 msgid "Nie znaleziono wybranego zgłoszenia."
 msgstr "Nie znaleziono wybranego zgłoszenia."
-
-#: crm/clients/views.py
-msgid "Podaj imię lub nazwisko."
-msgstr "Podaj imię lub nazwisko."
 
 #: crm/clients/views.py
 msgid "To zgłoszenie jest już powiązane z inną firmą."

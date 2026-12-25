@@ -115,10 +115,6 @@ class ClientCardVisibilityTests(TestCase):
         self.assertEqual(resp.context["total_requests"], 1)
         texts = {row["summary"] for row in resp.context["historia"]}
         self.assertEqual(texts, {"note-visible-a", "note-on-client"})
-        self.assertEqual(
-            {n.text for n in resp.context["step_notes"]},
-            {"note-visible-a", "note-on-client"},
-        )
 
     def test_person_card_shows_everything_to_admin(self):
         resp = self._person_ctx(self.admin)

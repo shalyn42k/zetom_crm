@@ -194,8 +194,8 @@ class AdminRole(UnfoldModelAdmin):
             '<div style="display:flex;flex-wrap:wrap;gap:4px 6px;max-width:520px">{}</div>',
             format_html_join(
                 "",
-                '<span style="display:inline-block;padding:2px 8px;border-radius:999px;'
-                'font-size:0.75rem;line-height:1.6;background:rgba(127,127,127,.18);'
+                '<span style="display:inline-block;padding:2px 8px;border-radius:4px;'
+                'font-size:14px;line-height:1.6;background:rgba(127,127,127,.18);'
                 'color:inherit">{}</span>',
                 ((name,) for name in names),
             ),

@@ -1,0 +1,29 @@
+{% load i18n shell %}
+{% comment %}claude — one line on top: what state the document is in and what comes next.{% endcomment %}
+{% with v=doc_window.verification %}
+{% if doc_window.closed %}
+  <div class="z-note z-note--warn">{{ doc_window.closed }}</div>
+{% elif v.can_resolve and doc_window.reading %}
+  <div class="z-note"><b>{% if v.requested_by %}{% blocktrans with name=v.requested_by|person %}{{ name }} asks for verification of this offer.{% endblocktrans %}{% else %}{% trans "This offer waits for verification." %}{% endif %}</b>
+    {% if v.asked_me %}{% trans "Go through the four points below, then approve it or return it with a remark." %}
+    {% else %}{% trans "You were not asked, but you can check it too: the first answer counts." %}{% endif %}
+    {% if v.asked_note %}<p>{% trans "Message from the author:" %} „{{ v.asked_note }}”</p>{% endif %}</div>
+{% elif v.status == "pending" %}
+  <div class="z-note{% if v.can_resolve %} z-note--warn{% endif %}"><b>{% trans "Waiting for verification by another person." %}</b>
+    {% if v.asked %}{% trans "Asked:" %} {% for person in v.asked %}{{ person|person }}{% if not forloop.last %}, {% endif %}{% endfor %}.{% endif %}
+    {% if doc_window.can_change %}{% trans "If you save a change, the verification is cancelled and has to be asked for again." %}{% endif %}</div>
+{% elif v.status == "approved" %}
+  <div class="z-note"><b>{% if v.verified_by %}{% trans "Verified by" %} {{ v.verified_by|person }}, {{ v.verified_at|date:"d.m.Y H:i" }}{% else %}{% trans "Verified" %}{% endif %}.</b>
+    {% if doc_window.can_change %}{% trans "The offer can go to the client. If you save a change, it has to be verified again." %}{% endif %}
+    {% if v.note %}<p>„{{ v.note }}”</p>{% endif %}</div>
+{% elif v.status == "rejected" %}
+  <div class="z-note z-note--warn"><b>{{ v.verified_by|person }} {% trans "returned the offer for correction." %}</b>
+    {% if doc_window.can_change %}{% trans "Correct it and ask for verification again." %}{% endif %}
+    {% if v.note %}<p>„{{ v.note }}”</p>{% endif %}</div>
+{% elif v and doc_window.can_change %}
+  <div class="z-note" data-missing="{% trans "Still missing:" %}" data-complete="{% trans "Everything is filled in." %}"><b data-missing-text></b>
+    {% trans "Next, ask another person to verify the offer. Only then can it go to the client." %}</div>
+{% elif v %}
+  <div class="z-note">{{ doc_window.send_blocked }}</div>
+{% endif %}
+{% endwith %}

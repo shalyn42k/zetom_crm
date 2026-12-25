@@ -1,0 +1,4 @@
+{% load i18n %}{% comment %}In-app note to the person who asked for verification: someone else changed the offer.
+   Payload: request_label, document_label, editor_name. The first line is the title.{% endcomment %}{% autoescape off %}{% blocktrans %}{{ document_label }} was changed by {{ editor_name }}{% endblocktrans %}
+
+{% trans "The verification no longer applies: look at the changes and ask for it again." %}{% endautoescape %}

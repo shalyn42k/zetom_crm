@@ -13,7 +13,10 @@ owners это per-Req флаг (M2M `RequestMain.owners`), который даё
 # Django imports
 from django.contrib.auth import get_user_model
 
+from django.utils.translation import gettext_lazy as _
+
 # Local imports
+from crm.status_manager.services.statuses import RequestStatus
 from crm.users.utils import user_has_perm
 
 # claude
@@ -157,10 +160,29 @@ def request_review_eligible(sender, target, req):
     return target_is_owner or target_is_dep_head or target_is_admin
 
 
+# claude — the documents of a request that is cancelled or in the trash are
+# read-only for everybody, administrators too; a restored request gives them back.
+CLOSED_REQUEST = (RequestStatus.cancelled, RequestStatus.deleted)
+DOCUMENTS_CLOSED_TEXT = _(
+    "The request is cancelled, so its documents are read-only. Restore the request to change them."
+)
+
+
+# claude
+def documents_closed(document):
+    return document.from_main is not None and document.from_main.status in CLOSED_REQUEST
+
+
 # claude
 def can_change_documents_of(user, holder):
     """Whether `user` may change, send or delete the documents of a request
-    (`holder`; the document itself when it has no request).
+    (`holder`; the document itself when it has no request)."""
+    return holder.status not in CLOSED_REQUEST and is_on_documents_team(user, holder)
+
+
+# claude
+def is_on_documents_team(user, holder):
+    """The people side of can_change_documents_of, whatever the request's status.
 
     Narrower than seeing them: the people on the request, the head of one of
     its departments, the roles that see every request. This comes on top of

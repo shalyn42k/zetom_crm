@@ -98,9 +98,8 @@ class ClientCreateTest(TestCase):
         resp = self.client.get(
             reverse("admin:clients_client_changelist"), HTTP_HOST="127.0.0.1",
         )
-        self.assertContains(resp, "addClientModal()")
-        self.assertContains(resp, "type-opt")
-        self.assertContains(resp, "link-panel")
+        self.assertContains(resp, 'id="cl-new"')
+        self.assertContains(resp, 'data-open="cl-new"')
 
     # claude — no add permission, no modal and no button; the endpoint refuses
     # the same user anyway (test_requires_edit_permission above).
@@ -110,10 +109,7 @@ class ClientCreateTest(TestCase):
         resp = self.client.get(
             reverse("admin:clients_client_changelist"), HTTP_HOST="127.0.0.1",
         )
-        self.assertNotContains(resp, "type-opt")
-        # the button, not the factory — addClientModal() itself is defined
-        # unconditionally because x-data on .cc-stage evaluates for everyone
-        self.assertNotContains(resp, '@click="openModal()"')
+        self.assertNotContains(resp, "cl-new")
 
 
 # claude — staff user carrying view_clients only (the RBAC signal's default

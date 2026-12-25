@@ -47,7 +47,8 @@
                         </div>
                     {% endspaceless %}
 
-                    <form id="changelist-form" class="group" method="post"{% if cl.formset and cl.formset.is_multipart %} enctype="multipart/form-data"{% endif %} novalidate>
+                    {% comment %}claude — only what goes to the trash; elsewhere the page of Django says what else goes and what may not{% endcomment %}
+                    <form id="changelist-form" class="group" method="post"{% if cl.opts.model_name == "requestmain" or cl.opts.model_name == "requestnull" %} data-delete-ask="{% trans "Delete the selected items?" %}" data-delete-main="{% trans "Delete" %}" data-delete-note="{% trans "They move to the trash. You can restore them there." %}" data-delete-count="{% trans "Selected:" %}"{% endif %}{% if cl.formset and cl.formset.is_multipart %} enctype="multipart/form-data"{% endif %} novalidate>
                         {% csrf_token %}
 
                         {% if cl.formset %}

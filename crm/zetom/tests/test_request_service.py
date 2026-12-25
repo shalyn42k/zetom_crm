@@ -12,6 +12,7 @@
 # ──────────────────────────────────────────────────────────────────────────────
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.test import TestCase
 
@@ -37,8 +38,8 @@ BASE_DATA = {
 class ApproveNullActionTests(TestCase):
     """Одобрение первичной заявки: RequestNull → RequestMain.
 
-    Внутри используется update_or_create по from_null, поэтому повторный
-    вызов с тем же null обновит существующий RequestMain, а не создаст второй.
+    Заявка помнит свой лид (from_null) и после его ухода в корзину. Лид,
+    возвращённый из корзины и одобренный снова, даёт новую заявку.
     """
 
     def test_creates_requestmain_with_copied_fields(self):
@@ -151,8 +152,7 @@ class ApproveChildActionTests(TestCase):
         self.assertEqual(oferta.status, Status.done)
 
     def test_approve_zlecenie_closes_oferta_in_other_statuses_too(self):
-        # new/in_progress ofertas get force-closed too, not just waiting —
-        # opening a zlecenie always supersedes every not-yet-done oferta.
+        # new/in_progress ofertas get force-closed too, not just waiting.
         oferta = approve_oferta_action(self.main.pk)
         self.assertEqual(oferta.status, Status.new)
 
@@ -160,6 +160,16 @@ class ApproveChildActionTests(TestCase):
 
         oferta.refresh_from_db()
         self.assertEqual(oferta.status, Status.done)
+
+    # claude
+    def test_approve_zlecenie_leaves_the_other_offers_alone(self):
+        other = approve_oferta_action(self.main.pk)
+        own = approve_oferta_action(self.main.pk)
+        order = approve_zlecenie_action(self.main.pk, oferta_id=own.pk)
+        other.refresh_from_db()
+        own.refresh_from_db()
+        self.assertEqual(order.from_oferta, own)
+        self.assertEqual((other.status, own.status), (Status.new, Status.done))
 
     def test_approve_wniosek_closes_open_zlecenie(self):
         zlec = approve_zlecenie_action(self.main.pk)
@@ -197,11 +207,13 @@ class ApproveChildActionTests(TestCase):
         zlec = approve_zlecenie_action(self.main.pk)
         self.assertIsNone(zlec.from_oferta)
 
-    def test_approve_zlecenie_links_most_recent_oferta(self):
+    # claude — it used to take the newest one
+    def test_approve_zlecenie_does_not_guess_between_open_offers(self):
         approve_oferta_action(self.main.pk)
-        latest_oferta = approve_oferta_action(self.main.pk)
-        zlec = approve_zlecenie_action(self.main.pk)
-        self.assertEqual(zlec.from_oferta, latest_oferta)
+        approve_oferta_action(self.main.pk)
+        with self.assertRaises(ValidationError):
+            approve_zlecenie_action(self.main.pk)
+        self.assertFalse(Zlecenie.objects.exists())
 
     def test_approve_wniosek_records_from_zlecenie(self):
         zlec = approve_zlecenie_action(self.main.pk)

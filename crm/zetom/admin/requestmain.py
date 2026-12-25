@@ -18,28 +18,32 @@ from django.utils.translation import gettext, gettext_lazy as _, gettext_noop
 from unfold.decorators import display
 
 from crm.users.services.hierarchy import pickable_users_for
-from crm.clients.models import Client
+from crm.clients.models import Client, Company
 from crm.clients.services import create_person_with_company
 from crm.notification.services.inapp_service import (
     dismiss_pending_review_requests,
 )
 from crm.status_manager.models import StatusHistory
-from crm.status_manager.services.statuses import RequestStatus
+from crm.notification.services.request_mail import document_code
+from crm.status_manager.services.statuses import RequestStatus, Status
 from crm.users.utils import user_has_perm
 from crm.zetom.admin.card_requests import card_requests_for
-from crm.zetom.admin.filters import AssigneeFilter
+from crm.zetom.admin.filters import (
+    AssigneeFilter, ClosedWeekFilter, OpenFilter, ReceivedWeekFilter, StageFilter,
+)
 from crm.zetom.forms import AddRequestFormMain
 from crm.zetom.models import (
     Department, Oferta, RequestAttachment, RequestClientLink, RequestMain,
     RequestSource, Wniosek, Zlecenie, department_choices,
 )
+from crm.zetom.services.oferta_verification import send_blocked_reason
 from crm.zetom.services.duplicate_matcher import find_candidates
 from crm.zetom.services.history_labels import (
     history_field_label, history_value_label,
 )
 from crm.zetom.services.per_req_perms import (
-    can_assign_anyone, can_assign_target, can_change_documents_of,
-    can_manage_owners, can_resolve_review, can_unassign_target, is_owner_of_req,
+    CLOSED_REQUEST, can_assign_anyone, can_assign_target, can_change_documents_of,
+    can_manage_owners, can_resolve_review, can_unassign_target, is_on_documents_team, is_owner_of_req,
 )
 from crm.zetom.services.request_duplicate_finder import find_request_duplicates
 from crm.zetom.services.request_service import (
@@ -50,9 +54,13 @@ from crm.zetom.services.status_orchestration import (
 )
 from crm.zetom.services.uploads import upload_errors
 from crm.zetom.services.visibility import visible_requests_for
+from crm.zetom.window_answer import window_answer
 
 from .base import BaseRequestAdmin, ReasonForm
 from .concurrency import OptimisticLockMixin
+from .document_window import DOCUMENT_TITLES, client_name, signature, signature_text
+from .day_actions import DayActionsMixin
+from .reminder_actions import ReminderActionsMixin
 from .requestmain_mail import RequestMailMixin
 from .requestmain_resolve_review import (
     RequestResolveReviewMixin, latest_open_review,
@@ -82,12 +90,21 @@ def _show_client_data_read_only(form, obj):
         form.initial[name] = getattr(obj, name)
 
 
+# claude
+DOCUMENTS_TEAM_TEXT = _(
+    "Only the people working on this request add orders and applications. "
+    "The head of its department, its owner or an administrator can add you to the team."
+)
+
+
 @admin.register(RequestMain)
 class RequestMainAdmin(
     OptimisticLockMixin,
     RequestMailMixin,
     RequestReviewMixin,
     RequestResolveReviewMixin,
+    ReminderActionsMixin,
+    DayActionsMixin,
     BaseRequestAdmin,
 ):
     
@@ -104,7 +121,9 @@ class RequestMainAdmin(
       "company_nip",
       "email",
     )
-    list_filter = ("source", "status", AssigneeFilter)
+    list_filter = (
+        "source", "status", AssigneeFilter, OpenFilter, StageFilter, ReceivedWeekFilter, ClosedWeekFilter,
+    )
     fields = (
         "first_name",
         "last_name",
@@ -327,6 +346,7 @@ class RequestMainAdmin(
     # claude — bottom "Delete" button on the change form now goes through
     # the same reason-form flow as the right-side Status → Delete action,
     # instead of silently using "Deleted via admin" as the reason.
+    @window_answer
     def delete_view(self, request, object_id, extra_context=None):
         obj = self.get_object(request, object_id)
         if obj is None or not self.has_delete_permission(request, obj):
@@ -420,6 +440,47 @@ class RequestMainAdmin(
         context["wnioski"] = obj.wniosek_set.order_by("-created_at") if has_obj else []
         # claude — whether "Send email → Document" may be used here
         context["can_change_documents"] = has_obj and can_change_documents_of(request.user, obj)
+        # claude — the windows of _dialogs.html are there for those who may use them
+        context["can_send_mail"] = has_obj and user_has_perm(request.user, "send_documents")
+        if context["can_send_mail"]:
+            context["letter_signature"] = signature_text(signature(request.user))
+        context["can_request_review"] = has_obj and user_has_perm(request.user, "request_review")
+        context["can_link_clients"] = (
+            has_obj and self.has_change_permission(request, obj)
+            # the search of the window asks for both
+            and user_has_perm(request.user, "view_clients") and user_has_perm(request.user, "view_requests")
+        )
+        # unlinking does not open the client base: the server asks for edit_requests only
+        context["can_unlink_clients"] = has_obj and self.has_change_permission(request, obj)
+        context["can_edit_clients"] = user_has_perm(request.user, "edit_clients")
+        context["request_about"] = (
+            " · ".join(filter(None, [f"REQ-{obj.created_at.year}-{obj.pk:04d}", obj.company_name or client_name(obj)]))
+            if has_obj else ""
+        )
+        context["staff_documents"] = [
+            {"document": d, "kind": type(d).__name__.lower(), "code": document_code(d),
+             "title": DOCUMENT_TITLES[type(d).__name__]}
+            for d in (*context["ofertas"], *context["zlecenia"], *context["wnioski"])
+            if d.status == Status.in_progress
+        ]
+        # claude — a letter carries no document: it is sent from its own page,
+        # where the sheet and all the checks are
+        context["sendable_documents"] = [
+            {"code": document_code(d), "url": reverse(f"admin:zetom_{type(d).__name__.lower()}_change", args=[d.pk])}
+            for d in (*context["ofertas"], *context["zlecenia"], *context["wnioski"])
+            if d.status != Status.done and not (isinstance(d, Oferta) and send_blocked_reason(d))
+        ] if (
+            context["can_send_mail"] and context["can_change_documents"] and user_has_perm(request.user, "edit_requests")
+        ) else []
+        context["can_add_next_document"] = (
+            context["can_change_documents"] and self.has_change_permission(request, obj)
+        )
+        # claude — why "+ Add" is missing at orders and applications
+        context["documents_outsider"] = (
+            DOCUMENTS_TEAM_TEXT
+            if has_obj and obj.status not in CLOSED_REQUEST and self.has_change_permission(request, obj)
+            and not is_on_documents_team(request.user, obj) else ""
+        )
         # claude — total for the Documents card header.
         context["docs_count"] = (
             len(context["ofertas"]) + len(context["zlecenia"]) + len(context["wnioski"])
@@ -506,6 +567,7 @@ class RequestMainAdmin(
             context["review_default_locked"] = [u for u in review_default if u.pk in owner_ids_in_default]
             context["review_default_optional"] = [u for u in review_default if u.pk not in owner_ids_in_default]
             context["review_extras"] = review_extras
+            context["review_extras_count"] = len(review_extras)
         else:
             context["review_default_locked"] = []
             context["review_default_optional"] = []
@@ -713,7 +775,8 @@ class RequestMainAdmin(
         if request.method != "POST":
             return JsonResponse({"ok": False}, status=405)
         obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied or not user_has_perm(request.user, "view_clients"):
+        # claude — the same rights as the window that offers it
+        if denied or not all(user_has_perm(request.user, code) for code in ("view_requests", "view_clients")):
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
         cl = Client.objects.filter(pk=client_id).first()
         if not cl:
@@ -750,6 +813,12 @@ class RequestMainAdmin(
         obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
         if denied or not user_has_perm(request.user, "edit_clients"):
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
+        # claude — a company picked in the window: its new person, no other company
+        company_id, chosen = request.POST.get("company_id", ""), None
+        if company_id:
+            chosen = Company.objects.filter(pk=company_id).first() if company_id.isdecimal() else None
+            if chosen is None:
+                return JsonResponse({"ok": False, "error": _("not found")}, status=404)
         # claude — phase 3c: person + deduped Company + link (Client.company_*
         # dropped). Company data comes from the request's own snapshot.
         cl, company = create_person_with_company(
@@ -761,6 +830,7 @@ class RequestMainAdmin(
             company_nip=obj.company_nip or None,
             address=obj.address or "",
             linked_by=request.user,
+            company=chosen,
         )
         RequestClientLink.objects.create(request=obj, client=cl, linked_by=request.user)
         return JsonResponse({
@@ -1190,6 +1260,7 @@ class RequestMainAdmin(
     # claude — "Cancel request" button lives next to Delete in the submit
     # row (submit_line.html override). Same shape as delete_view: GET shows
     # the reason form, POST processes it and lands on the Cancelled archive.
+    @window_answer
     def cancel_view(self, request, object_id):
         obj, denied = self._get_req_for_action(
             request, object_id, "change_request_status"
@@ -1238,13 +1309,26 @@ class RequestMainAdmin(
         # claude — straight into the new document, data already copied over
         return redirect("admin:zetom_oferta_change", doc.pk)
 
+    # claude — a new order closes an offer and a new application closes the
+    # orders, so adding them takes the people who may change the documents
+    def _get_req_for_new_document(self, request, object_id):
+        obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
+        if denied is None and not is_on_documents_team(request.user, obj):
+            messages.error(request, DOCUMENTS_TEAM_TEXT)
+            return None, redirect("admin:zetom_requestmain_change", object_id)
+        return obj, denied
+
     def zlecenie_action(self, request, object_id):
         if request.method != "POST":
             return redirect("admin:zetom_requestmain_change", object_id)
-        _obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
+        _obj, denied = self._get_req_for_new_document(request, object_id)
         if denied is not None:
             return denied
-        doc = approve_zlecenie_action(object_id, user=request.user)
+        try:
+            doc = approve_zlecenie_action(object_id, request.user, request.POST.get("from_oferta"))
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+            return redirect("admin:zetom_requestmain_change", object_id)
         messages.success(request, _("Order created."))
         # claude — straight into the new document, data already copied over
         return redirect("admin:zetom_zlecenie_change", doc.pk)
@@ -1252,7 +1336,7 @@ class RequestMainAdmin(
     def wniosek_action(self, request, object_id):
         if request.method != "POST":
             return redirect("admin:zetom_requestmain_change", object_id)
-        _obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
+        _obj, denied = self._get_req_for_new_document(request, object_id)
         if denied is not None:
             return denied
         doc = approve_wniosek_action(object_id, user=request.user)

@@ -1,0 +1,23 @@
+{% load i18n %}
+<section class="z-card db-month" aria-labelledby="db-month-title" data-month="{{ month.first|date:"Y-m" }}" data-url="{{ month.part_url }}"{% if month.selected %} data-day="{{ month.selected|date:"Y-m-d" }}"{% endif %}>
+  <div class="z-card__head">
+    <h2 id="db-month-title" aria-live="polite">{{ month.title }}</h2>
+    <div class="db-month__tools">
+      {% if month.can_ask_entries %}<label class="db-entries"><input type="checkbox" data-entries{% if month.entries %} checked{% endif %}> {% trans "My entries" %}</label>{% endif %}
+      {% if month.previous %}<a class="z-btn db-arrow" data-to="{{ month.previous|date:"Y-m" }}" href="{% if month.selected %}{{ month.url }}?date={{ month.previous|date:"Y-m-d" }}{% else %}?month={{ month.previous|date:"Y-m" }}{% endif %}" aria-label="{% trans "Previous month" %}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12 5l-5 5 5 5"/></svg></a>{% endif %}
+      {% if month.next %}<a class="z-btn db-arrow" data-to="{{ month.next|date:"Y-m" }}" href="{% if month.selected %}{{ month.url }}?date={{ month.next|date:"Y-m-d" }}{% else %}?month={{ month.next|date:"Y-m" }}{% endif %}" aria-label="{% trans "Next month" %}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg></a>{% endif %}
+    </div>
+  </div>
+  <table class="db-days" aria-labelledby="db-month-title">
+    <thead><tr>{% for name in month.day_names %}<th scope="col">{{ name }}</th>{% endfor %}</tr></thead>
+    <tbody>
+      {% for week in month.weeks %}<tr>
+        {% for d in week %}<td>{% if d %}<a href="{{ month.url }}?date={{ d.date|date:"Y-m-d" }}"{% if d.on %} aria-current="date"{% endif %} title="{% trans "Opens the day" %}: {{ d.full }}" aria-label="{{ d.full }}{% if d.today %}, {% trans "today" %}{% endif %}{% if d.long %}, {{ d.long }}{% endif %}{% if d.entries %}, {% trans "my entries:" %} {{ d.entries }}{% endif %}">
+          <b>{{ d.date.day }}{% if d.today %} <small>{% trans "today" %}</small>{% endif %}</b>
+          {% if d.long %}<span class="db-n{% if d.late %} db-late{% endif %}"><span class="db-n__long">{{ d.long }}</span><span class="db-n__short">{{ d.short }}</span><span class="db-n__number">{{ d.number }}</span></span><span class="db-first">{{ d.first }}</span>{% endif %}
+          {% if d.entries %}<span class="db-mine"><span>{% trans "entries:" %}</span> {{ d.entries }}</span>{% endif %}
+        </a>{% endif %}</td>{% endfor %}
+      </tr>{% endfor %}
+    </tbody>
+  </table>
+</section>
