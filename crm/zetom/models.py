@@ -144,6 +144,12 @@ class RequestTemplate(SafeDeleteModel):
         if self.company_nip:
             self.company_nip = normalize_nip(self.company_nip)
 
+    # claude — who works on it now. A document follows its request: its own
+    # `assigned_to` is only a copy made when it was created.
+    @property
+    def current_assignees(self):
+        return (getattr(self, "from_main", None) or self).assigned_to
+
     @property
     def full_name(self):
         return " ".join(filter(None, (self.first_name, self.last_name)))

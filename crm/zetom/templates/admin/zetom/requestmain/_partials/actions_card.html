@@ -109,6 +109,11 @@
         </div>
 
         {# ------- Режим: документ ------- #}
+        {% if not can_change_documents %}
+        <p class="rm-modal__hint" x-show="modal.mode === 'document'">
+          {% trans "Documents of this request are sent by the people assigned to it or the head of its department." %}
+        </p>
+        {% else %}
         <form method="post"
               action="{% url 'admin:zetom_requestmain_mail_document' original.pk %}"
               class="rm-modal__form"
@@ -199,6 +204,7 @@
                     :disabled="!modal.kind">{% trans "Send to staff" %}</button>
           </footer>
         </form>
+        {% endif %}
 
         {# ------- Режим: свободное сообщение ------- #}
         <form method="post"

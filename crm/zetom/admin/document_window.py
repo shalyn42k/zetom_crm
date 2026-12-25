@@ -336,9 +336,10 @@ class DocumentWindowMixin:
         return render(request, "admin/zetom/shared/document_print.html", document_context(obj, request.user))
 
     # claude — "Pobierz PDF": the saved state of the document as a download;
-    # nothing is stored in the request's files.
+    # nothing is stored in the request's files, so the right to view is enough,
+    # the same as for printing.
     def download_pdf_action(self, request, object_id):
-        obj, allowed = self._get_doc(request, object_id, change=True)
+        obj, allowed = self._get_doc(request, object_id)
         if not allowed:
             return HttpResponseForbidden(_("You don't have permission for this action."))
         paper = document_context(obj, request.user)

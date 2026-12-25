@@ -447,6 +447,8 @@ class BaseRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
         targets = self._step_note_targets(obj)
         return {
             "step_notes_enabled": True,
+            # claude — read-only log for whoever can't change this record
+            "step_notes_can_add": request is None or self.has_change_permission(request, obj),
             "step_notes": self._step_notes_for_targets(targets),
             "step_notes_open_reminders": self._open_reminders_for_targets(obj, targets),
             "step_notes_create_url": reverse(
@@ -538,7 +540,7 @@ class BaseRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
 
     @admin.display(description=_("Assigned"))
     def assignees_display(self, obj):
-        users = obj.assigned_to.all()
+        users = obj.current_assignees.all()
         return ", ".join(u.username for u in users) or "—"
 
     @display(

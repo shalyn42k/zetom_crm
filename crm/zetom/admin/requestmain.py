@@ -29,16 +29,16 @@ from crm.users.utils import user_has_perm
 from crm.zetom.admin.filters import AssigneeFilter
 from crm.zetom.forms import AddRequestFormMain
 from crm.zetom.models import (
-    Department, RequestAttachment, RequestClientLink, RequestMain,
-    RequestSource, department_choices,
+    Department, Oferta, RequestAttachment, RequestClientLink, RequestMain,
+    RequestSource, Wniosek, Zlecenie, department_choices,
 )
 from crm.zetom.services.duplicate_matcher import find_candidates
 from crm.zetom.services.history_labels import (
     history_field_label, history_value_label,
 )
 from crm.zetom.services.per_req_perms import (
-    can_assign_anyone, can_assign_target, can_manage_owners,
-    can_resolve_review, can_unassign_target, is_owner_of_req,
+    can_assign_anyone, can_assign_target, can_change_documents_of,
+    can_manage_owners, can_resolve_review, can_unassign_target, is_owner_of_req,
 )
 from crm.zetom.services.request_duplicate_finder import find_request_duplicates
 from crm.zetom.services.request_service import (
@@ -302,11 +302,22 @@ class RequestMainAdmin(
         self._flip_to_deleted(request, obj)
         super().delete_model(request, obj)
 
+    # claude — deleting a request follows the rights on the request, and its
+    # documents go to the trash with it. Django also asks each document's own
+    # rule here, so the bulk action would refuse what the button allows.
+    def get_deleted_objects(self, objs, request):
+        to_delete, counts, perms_needed, protected = super().get_deleted_objects(objs, request)
+        if self.has_delete_permission(request):
+            perms_needed -= {m._meta.verbose_name for m in (Oferta, Zlecenie, Wniosek)}
+        return to_delete, counts, perms_needed, protected
+
     @transaction.atomic
     def delete_queryset(self, request, queryset):
+        # claude — one by one, like the button: the list hides requests with
+        # the "deleted" status, so a queryset delete after the flip found
+        # nothing and left the request and its documents half-deleted.
         for obj in queryset:
-            self._flip_to_deleted(request, obj)
-        super().delete_queryset(request, queryset)
+            self.delete_model(request, obj)
 
     # claude — bottom "Delete" button on the change form now goes through
     # the same reason-form flow as the right-side Status → Delete action,
@@ -402,6 +413,8 @@ class RequestMainAdmin(
         context["ofertas"] = obj.oferta_set.order_by("-created_at") if has_obj else []
         context["zlecenia"] = obj.zlecenie_set.order_by("-created_at") if has_obj else []
         context["wnioski"] = obj.wniosek_set.order_by("-created_at") if has_obj else []
+        # claude — whether "Send email → Document" may be used here
+        context["can_change_documents"] = has_obj and can_change_documents_of(request.user, obj)
         # claude — total for the Documents card header.
         context["docs_count"] = (
             len(context["ofertas"]) + len(context["zlecenia"]) + len(context["wnioski"])

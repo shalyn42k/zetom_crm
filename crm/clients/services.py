@@ -48,7 +48,7 @@ def build_request_rows(requests, request_type: str, owners_attr: str = "assigned
 
     `request_type` is one of main/oferta/zlecenie/wniosek (drives the id prefix
     and the open-link). `owners_attr` is the M2M holding the people to show as
-    the owner avatar stack (owners for RequestMain, assigned_to otherwise).
+    the owner avatar stack (owners for RequestMain, current_assignees for documents).
     """
     meta = _TYPE_META[request_type]
     rows = []

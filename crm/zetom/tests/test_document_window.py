@@ -243,9 +243,9 @@ class OfertaSheetAndDownloadTests(TestCase):
         page = self.client.get(reverse("admin:zetom_oferta_change", args=[self.oferta.pk]))
         self.assertContains(page, reverse("admin:zetom_oferta_download_pdf", args=[self.oferta.pk]))
 
-    def test_download_pdf_needs_change_permission(self):
+    def test_download_pdf_needs_view_permission(self):
         from crm.users.models import Role
-        Role.objects.get(code="specialist").permissions.filter(code="edit_requests").delete()
+        Role.objects.get(code="specialist").permissions.filter(code="view_requests").delete()
         response = self.client.get(reverse("admin:zetom_oferta_download_pdf", args=[self.oferta.pk]))
         self.assertEqual(response.status_code, 403)
 

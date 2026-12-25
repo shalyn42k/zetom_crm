@@ -45,9 +45,7 @@ old per-model templates did.
         {% trans "Step notes" %}{% if doc_window.notes_count %} <span class="de-count">{{ doc_window.notes_count }}</span>{% endif %}
       </button>
       <a class="de-btn" href="{{ doc_window.print_url }}" target="_blank" rel="noopener">{% trans "Print / PDF" %}</a>
-      {% if doc_window.can_change %}
-        <a class="de-btn" href="{{ doc_window.download_pdf_url }}">{% trans "Download PDF" %}</a>
-      {% endif %}
+      <a class="de-btn" href="{{ doc_window.download_pdf_url }}">{% trans "Download PDF" %}</a>
       {% if doc_window.can_send %}
         {% if doc_window.send_blocked %}
           {% comment %}claude — e.g. an offer nobody else has verified yet: the button is there but off, the reason on hover and next to it{% endcomment %}

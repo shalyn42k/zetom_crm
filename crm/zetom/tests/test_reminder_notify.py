@@ -56,7 +56,7 @@ class ReminderNotifyTests(TestCase):
         self.assertEqual(options, ["self", "users", "client"])  # specialist: no roles
         self.assertContains(response, 'name="notify"')
         head = make_user("head", role="department_head")
-        self.oferta.assigned_to.add(head)
+        self.main.assigned_to.add(head)
         self.client.force_login(head)
         response = self.client.get(reverse("admin:zetom_oferta_change", args=[self.oferta.pk]))
         options = [v for v, _label in response.context["step_notes_notify"]["options"]]
@@ -119,7 +119,7 @@ class ReminderNotifyTests(TestCase):
 
     def test_head_reminds_a_role(self):
         head = make_user("head", role="department_head")
-        self.oferta.assigned_to.add(head)
+        self.main.assigned_to.add(head)
         self.client.force_login(head)
         self._post(notify="roles", notify_roles=["specialist"])
         Notification.objects.all().delete()

@@ -64,6 +64,7 @@ user actually filled in on submit.
           <button type="button" class="modal-x" @click="open = false" aria-label="{% trans 'Close' %}">×</button>
         </div>
 
+        {% if step_notes_can_add %}
         <form id="step-note-form" method="post" action="{{ step_notes_create_url }}" class="modal-b">
           {% csrf_token %}
           <input type="hidden" name="kind" x-model="kind">
@@ -232,6 +233,7 @@ user actually filled in on submit.
             {% endif %}
           </div>
         </form>
+        {% endif %}
 
         {% comment %}
         claude — Fix-round: "Zaplanowane" above "Historia", the same split the
@@ -263,10 +265,12 @@ user actually filled in on submit.
                   modal is also included from the zetom change_form templates,
                   which have no sprite at all.
                   {% endcomment %}
+                  {% if step_notes_can_add %}
                   <form method="post" action="{{ entry.done_url }}" class="hdone">
                     {% csrf_token %}
                     <button type="submit" class="opbtn" title="{% trans 'Mark as done' %}">✓</button>
                   </form>
+                  {% endif %}
                 </div>
                 {% if entry.action %}<div class="htext"><strong>{{ entry.action }}</strong></div>{% endif %}
                 {% if entry.text %}<div class="htext">{{ entry.text|linebreaksbr }}</div>{% endif %}
@@ -309,8 +313,10 @@ user actually filled in on submit.
         </div>
 
         <div class="modal-f">
-          <button type="button" class="btn" @click="open = false">{% trans "Cancel" %}</button>
+          <button type="button" class="btn" @click="open = false">{% if step_notes_can_add %}{% trans "Cancel" %}{% else %}{% trans "Close" %}{% endif %}</button>
+          {% if step_notes_can_add %}
           <button type="submit" form="step-note-form" class="btn primary">{% trans "Add note" %}</button>
+          {% endif %}
         </div>
       </div>
     </div>

@@ -113,15 +113,10 @@ def resolve_followup_recipients(note: StepNote, target):
         if owners:
             recipients = owners
 
-    if not recipients and hasattr(target, "assigned_to"):
-        assignees = list(target.assigned_to.filter(is_active=True))
-        if assignees:
-            recipients = assignees
-
-    if not recipients and main_request is not None:
-        main_assignees = list(main_request.assigned_to.filter(is_active=True))
-        if main_assignees:
-            recipients = main_assignees
+    # claude — a document has the people of its request, not the copy made
+    # when it was created (RequestTemplate.current_assignees)
+    if not recipients and hasattr(target, "current_assignees"):
+        recipients = list(target.current_assignees.filter(is_active=True))
 
     if not recipients and note.author_id and note.author.is_active:
         recipients = [note.author]
