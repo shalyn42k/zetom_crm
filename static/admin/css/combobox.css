@@ -1,5 +1,5 @@
 /* claude
-   Searchable dropdown shared by the client picker (crm/clients/static/client/
+   Searchable dropdown shared by the client picker (crm/clients/static/clients/js/
    client_picker.js) and every <select data-combobox> (static/admin/js/
    combobox.js). Loaded on every admin page via config/unfold_config.py.
    Colours only from static/css/tokens.css roles.

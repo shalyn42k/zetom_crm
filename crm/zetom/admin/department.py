@@ -22,7 +22,7 @@ class DepartmentAdmin(UnfoldModelAdmin):
     fields = ("name", "users")
 
     class Media:
-        css = {"all": ("admin/css/department_members.css",)}
+        css = {"all": ("zetom/css/department_members.css",)}
 
     @admin.display(description=_("People"))
     def members_count(self, obj):

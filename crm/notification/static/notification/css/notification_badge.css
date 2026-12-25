@@ -1,5 +1,5 @@
 /* claude — pill-бейдж непрочитанных нотификаций. Заполняется JS-ом
-   (static/admin/js/notification_badge.js) на ссылках /notifications/. */
+   (notification/js/notification_badge.js) на ссылках /notifications/. */
 /* claude — Task 5 (visual-tokens-unification): background-color used to
    hardcode Unfold's --color-primary-500/600 with a hex fallback in each
    theme (the two fallbacks had drifted to the same value, so the

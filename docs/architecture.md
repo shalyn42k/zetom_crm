@@ -60,12 +60,12 @@
 | экран или действие в админке | `admin/<имя>.py`, адрес в `get_urls` | действие проверяет право; чужому модулю — только по просьбе |
 | адрес вне админки | `views.py` | с `RBACRequiredMixin` (`crm/users/views.py`) или `user_has_perm`; без проверки не добавлять |
 | шаблон | `crm/<app>/templates/` (подхватывает `APP_DIRS`); переопределения Unfold — корневые `templates/admin`, `templates/unfold` | наследует `admin/base_site.html`; HTML в Python (`format_html`) не добавлять |
-| CSS | `static/<приложение>/css/`, корневой класс экрана | цвета и размеры из `static/css/tokens.css` (раздел 8) |
-| JS | `static/<приложение>/js/` | экран должен либо работать без JS, либо честно отказывать (строка 50) |
+| CSS | `crm/<app>/static/<app>/css/`, корневой класс экрана | цвета и размеры из `static/css/tokens.css` (раздел 8) |
+| JS | `crm/<app>/static/<app>/js/` | экран должен либо работать без JS, либо честно отказывать (строка 50) |
 | текст для пользователя | `gettext_lazy` / `{% trans %}` + польский перевод | раздел 9 |
 | тест | `crm/<app>/tests/` | раздел 12 |
 
-**Статика в двух корнях.** Корневая `static/` (`STATICFILES_DIRS`): `static/css/tokens.css`, `static/zetom/`, `static/clients/`, `static/admin/`, `static/img/`. Внутри приложений: `crm/zetom/static/zetom/`, `crm/clients/static/client/` (единственное число), `crm/users/static/users/`, `crm/notification/static/notification/`. Префикс `zetom/` есть в обоих корнях: файл ищи по имени, а не по пути.
+**Статика.** Своё — в модуле: `crm/<модуль>/static/<модуль>/css` и `js`; адрес в шаблоне начинается с имени модуля (`zetom/css/…`), поэтому по нему видно, где файл. Общее — в корневой `static/` (`STATICFILES_DIRS`): `static/css/tokens.css`, `static/admin/` (вид админки, списки с поиском), `static/img/`. `company_card.css` лежит у клиентов, но нужен и заявкам. `activity_calendar.*` пока в `static/admin/`.
 Переводы — один корневой `locale/`, ручные — `locale_overrides/`. Настройки — `config/settings.py`, `config/urls.py`, `config/client_ip.py`. Самый большой файл админки — `crm/zetom/admin/requestmain.py`.
 Команды: `create_followup_reminders`, `check_smtp`, `admin_access` (первые две — `crm/notification/management/commands/`, последняя — `crm/users/management/commands/`, раздел 13).
 
@@ -86,11 +86,11 @@
 
 ## 5. Окно валидации, заметки, напоминания, документы
 
-**Окно валидации:** шаблон `validate.html`, стили `static/zetom/css/validation_window.css` (всё внутри `.vw-stage`). Три зоны: снимок лида, проверка (дубли и клиенты), назначение.
+**Окно валидации:** шаблон `validate.html`, стили `crm/zetom/static/zetom/css/validation_window.css` (всё внутри `.vw-stage`). Три зоны: снимок лида, проверка (дубли и клиенты), назначение.
 - Поиск дублей — `find_request_duplicates` (`services/request_duplicate_finder.py`), принимает лид и заявку. Действия с дублями идут одним полем `__action="<операция>:<тип>:<id>"` и разбираются до проверки формы.
 - Все удаления в окне и в окне дублей мягкие: лид уходит в корзину, заявка отменяется. Отменить заявку как дубль можно только с правом `change_request_status` (у специалиста его нет). Восстановление: лид — в окно валидации, заявка — в список заявок. Корзины и архивы отменённых открываются только для просмотра (`view_requests`); восстанавливает кнопка с правом `change_request_status`. Действия карточки заявки на отменённую и удалённую заявку не работают: все берут заявку через `card_requests_for` (`crm/zetom/admin/card_requests.py`).
 - Похожая заявка показывается с именем и контактами и тем, кто саму заявку не видит: так задумано, людям нужно договориться, кто ведёт клиента. Заявка, документы и цены остаются закрытыми.
-- Заявка привязывается к нескольким клиентам через `RequestClientLink`. При ручном создании дубли проверяет `static/zetom/js/requestmain_dupe_check.js` (адрес `check-duplicates/`); без JS проверки нет.
+- Заявка привязывается к нескольким клиентам через `RequestClientLink`. При ручном создании дубли проверяет `crm/zetom/static/zetom/js/requestmain_dupe_check.js` (адрес `check-duplicates/`); без JS проверки нет.
 - Не доделано (перечислено в описании модуля `crm/zetom/admin/requestnull_validate.py`; блока `.vw-dev-notice` в шаблоне уже нет): фильтр владельцев по отделам, перетаскивание главного владельца, поиск клиента (строка 38).
 
 **Лента заметок и напоминания.**
@@ -104,7 +104,7 @@
 ## 6. Клиенты и фирмы
 
 - Человек — `Client`, фирма — `Company`, связь — `CompanyPersonLink`. Создать человека с фирмой — `create_person_with_company` (`crm/clients/services.py`).
-- Экраны: `klienci_list.html` (список строится в Python, пагинация по списку), `person_card.html`, карточка фирмы `crm/clients/templates/admin/clients/company/company_card.html`. CSS — `static/clients/css/company_card.css` (`.cc-stage`).
+- Экраны: `klienci_list.html` (список строится в Python, пагинация по списку), `person_card.html`, карточка фирмы `crm/clients/templates/admin/clients/company/company_card.html`. CSS — `crm/clients/static/clients/css/company_card.css` (`.cc-stage`).
 - Привязка, отвязка и поиск клиента — `ClientAdmin.get_urls`, логика в `crm/clients/views.py`, право `edit_clients`. Из карточки заявки клиент читается и привязывается с `view_clients`, создаётся и правится с `edit_clients`; читать и править можно только клиента, связанного с этой заявкой. Всё идёт через fetch: без JS кнопки молчат (строка 50).
 - **Ловушка «создать заявку из карточки клиента»:** `?client=<id>` не может поставить связь (модель-посредник без поля формы). Форма заполняется снимком контактов, связь делается привязкой или в окне валидации.
 - **Ловушка стилей:** блок `{% block extrastyle %}` есть только в `unfold/layouts/skeleton.html`, в `unfold/base.html` его нет.

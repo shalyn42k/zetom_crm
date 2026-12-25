@@ -1,7 +1,7 @@
 {% load i18n humanize static %}
 {% comment %}
 Shared "Work log" modal — Task 12 moved this off the old sn-* stylesheet
-onto the clients app's design system (static/clients/css/company_card.css,
+onto the clients app's design system (crm/clients/static/clients/css/company_card.css,
 loaded via BaseRequestAdmin.Media). Every rule in that file is scoped
 under .cc-stage, hence the wrapper below; the wrapper carries
 style="padding:0" because .cc-stage also sets page-level padding meant for
@@ -23,7 +23,7 @@ user actually filled in on submit.
   {% comment %}
   claude — reproduces the old .sn-trigger-wrap rule (display:flex;
   justify-content:flex-end; margin:0 0 .75rem), which lived in the now-
-  deleted static/zetom/css/step_notes.css. Inline rather than a new
+  deleted crm/zetom/static/zetom/css/step_notes.css. Inline rather than a new
   company_card.css class: company_card.css is scoped under .cc-stage and
   this wrapper sits outside it (it isn't part of the cc-* modal markup),
   so a class here would need its own unscoped rule anyway.
@@ -31,7 +31,7 @@ user actually filled in on submit.
   <div style="display:flex;justify-content:flex-end;margin:0 0 .75rem">
     {% comment %}
     claude — Fix-round: rm-btn/rm-btn--primary/rm-btn--sm are only styled
-    by static/zetom/css/requestmain_detail.css, loaded solely on the
+    by crm/zetom/static/zetom/css/requestmain_detail.css, loaded solely on the
     RequestMain page's own change_form.html (extrastyle block) — not via
     BaseRequestAdmin.Media, which is what Oferta/Zlecenie/Wniosek/
     RequestNull actually share. On those pages this button had no border

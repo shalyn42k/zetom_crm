@@ -77,7 +77,7 @@ class RequestFormPickerTest(TestCase):
         resp = self.client.get(
             reverse("admin:zetom_requestmain_add"), HTTP_HOST="127.0.0.1",
         )
-        self.assertContains(resp, "client/client_picker.js")
+        self.assertContains(resp, "clients/js/client_picker.js")
 
     # claude — the picker feeds the "Link" button, which is the only way to
     # attach an existing client to a request. Exercised through the same admin

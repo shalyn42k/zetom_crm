@@ -140,7 +140,7 @@ class BaseRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
 
     class Media:
         # claude — Task 12: the shared work-log modal moved onto the clients
-        # app's cc-* design system (static/clients/css/company_card.css);
+        # app's cc-* design system (crm/clients/static/clients/css/company_card.css);
         # the old sn-* stylesheet is gone.
         css = {
             "all": ("clients/css/company_card.css",),
