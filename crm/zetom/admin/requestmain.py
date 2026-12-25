@@ -89,14 +89,6 @@ from .requestmain_review import RequestReviewMixin
 _NO_PERMISSION = _("You do not have permission to perform this action.")
 
 
-# claude — the request's own copy of the client data: prefilled from the
-# linked client / company, edited here, saved only on this request (never
-# written back to the client base), copied into a new document.
-CLIENT_DATA_FIELDS = (
-    "first_name", "last_name", "phone", "email", "company_name", "company_nip", "address", "message",
-)
-
-
 @admin.register(RequestMain)
 class RequestMainAdmin(
     OptimisticLockMixin,
@@ -426,7 +418,9 @@ class RequestMainAdmin(
         context["card"] = obj
         if can_change:
             form = context["adminform"].form
-            context["client_fields"] = [form[name] for name in CLIENT_DATA_FIELDS]
+            # the request's own copy of the client data: never written back to
+            # the client base, copied into a new document
+            context["data_form"] = form
             context["form_errors"] = form_errors(context) if form.is_bound else []
             context["other_errors"] = form.non_field_errors()
         return super().render_change_form(request, context, *args, **kwargs)

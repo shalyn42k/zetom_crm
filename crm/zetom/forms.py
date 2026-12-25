@@ -11,7 +11,7 @@ from crm.clients.fields import ClientField
 from crm.clients.validators import normalize_nip, validate_nip
 # Zetom app imports
 from crm.zetom.models import (
-    Department, Oferta, RequestMain, RequestNull, Wniosek, Zlecenie,
+    Department, Oferta, RequestMain, RequestNull, RequestSource, Wniosek, Zlecenie,
     department_choices,
 )
 
@@ -234,6 +234,10 @@ class AddRequestFormMain(TemplateForm):
             self.fields["first_name"].widget.attrs.setdefault("placeholder", "Jan")
         if "last_name" in self.fields:
             self.fields["last_name"].widget.attrs.setdefault("placeholder", "Kowalski")
+        # claude — a message from the website is the client's own words; the
+        # others were typed in by the staff and can be corrected
+        if self.instance.pk and self.instance.source == RequestSource.SITE and "message" in self.fields:
+            self.fields["message"].disabled = True
 
 
 class AddOferta(TemplateForm):

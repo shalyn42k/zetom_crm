@@ -367,6 +367,34 @@ class RequestCardTests(TestCase):
         self.assertContains(response, 'value="Nowak"')
         self.assertContains(response, "<dd>Jan Kowalski</dd>")
 
+    def test_the_words_of_the_client_from_the_website_stay(self):
+        for source, kept in (("site", True), ("phone", False)):
+            RequestMain.objects.filter(pk=self.req.pk).update(
+                source=source, message="As it came"
+            )
+            page = self._page()
+            field = 'name="message"'
+            (self.assertNotContains if kept else self.assertContains)(page, field)
+            self.client.post(self._url(), self._data(message="Changed"))
+            self.req.refresh_from_db()
+            self.assertEqual(self.req.message, "As it came" if kept else "Changed")
+
+    def test_hints_from_the_client_base_need_its_right(self):
+        role = Role.objects.create(code="ed", name="ed", level=10, request_scope="all")
+        role.permissions.set(
+            Permission.objects.filter(code__in=["view_requests", "edit_requests"])
+        )
+        editor = make_user("editor", "ed")
+        for allowed in (False, True):
+            if allowed:
+                role.permissions.add(Permission.objects.get(code="view_clients"))
+            page = self._page(editor)
+            self.assertContains(page, 'name="company_nip"')
+            check = self.assertContains if allowed else self.assertNotContains
+            check(page, "client_hints.js")
+            check(page, f'data-url="{reverse("clients:lookup")}"')
+            editor = User.objects.get(pk=editor.pk)
+
     def test_only_a_real_number_is_a_link(self):
         self.assertContains(self._page(), 'href="tel:+48-501-600-300"')
         RequestMain.objects.filter(pk=self.req.pk).update(phone="javascript:alert(1)")

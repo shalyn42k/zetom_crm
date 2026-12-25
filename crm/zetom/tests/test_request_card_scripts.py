@@ -30,3 +30,11 @@ class RequestCardScriptsTests(SimpleTestCase):
         self.assertEqual(set(inserted) - {"type", "name"}, {"escapeHtml"})
         for char in ("&", "<", ">", '"', "'"):
             self.assertRegex(source, rf"HTML_ESCAPES = {{.*{re.escape(char)}.*}}")
+
+    def test_hints_put_text_and_nothing_fills_the_window_by_itself(self):
+        source = (JS / "client_hints.js").read_text(encoding="utf-8")
+        self.assertNotIn("innerHTML", source)
+        self.assertNotIn("insertAdjacentHTML", source)
+        old = "crm/clients/static/clients/js/client_autofill.js"
+        source = (settings.BASE_DIR / old).read_text(encoding="utf-8")
+        self.assertIn('closest("dialog")) return', source)

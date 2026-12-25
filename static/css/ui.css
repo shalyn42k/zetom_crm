@@ -153,6 +153,32 @@ p.z-row:hover { background: none; }
   .z-two > .z-words { display: flex; flex-direction: column; gap: 0; height: 0; min-height: 100%; }
   .z-words blockquote { min-height: 0; overflow: auto; }
 }
+.z-words > .z-field { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+#main .z-dialog .z-words > .z-field textarea { flex: 1; min-height: 120px; }
+/* hints from the client base: in the right column or in the flow under the field */
+.z-nip-row { display: grid; grid-column: 1 / -1; grid-template-columns: 150px minmax(0, 1fr); gap: 0 16px; }
+.z-nip-row > .z-field { grid-column: auto; }
+.z-nip-row > .z-hint { grid-column: 1 / -1; }
+.z-words.is-hinting > :not(.z-hints) { display: none; }
+.z-hints { display: flex; flex-direction: column; min-height: 0; }
+.z-hints h3 { flex: none; margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+.z-hints [role="listbox"] { position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: var(--r-md); }
+.z-hints [role="option"] { padding: 10px 12px; border-top: 1px solid var(--border); overflow-wrap: anywhere; cursor: pointer; }
+.z-hints [role="option"]:first-child { border-top: 0; }
+.z-hints .z-hints__person { padding-left: 28px; border-top: 0; }
+.z-hints [role="option"]:hover { background: var(--hover); }
+.z-hints [aria-selected="true"] { background: var(--surface-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.z-hints b { font-weight: 600; }
+.z-hints small { display: block; font-size: 14px; color: var(--text-muted); }
+.z-hints mark { color: inherit; background: none; text-decoration: underline; text-underline-offset: 3px; }
+.z-hints [role="listbox"] > p { padding: 10px 12px; color: var(--text-muted); }
+.z-hints [role="option"] + p { border-top: 1px solid var(--border); }
+.z-hints--under { margin-top: 8px; }
+.z-hints--under h3 { display: none; }
+.z-hints--under [role="listbox"] { max-height: 270px; }
+.z-hints-done { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--text-muted); }
+.z-hints-done span { flex: 1 1 200px; }
+@media (max-width: 860px) { .z-nip-row { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
 @media (max-width: 860px) { .z-two .z-words blockquote { max-height: 178px; overflow: auto; } }
 @media (min-width: 1900px) { .z-dialog--xl { width: 1280px; } }
 @media (max-width: 640px) {

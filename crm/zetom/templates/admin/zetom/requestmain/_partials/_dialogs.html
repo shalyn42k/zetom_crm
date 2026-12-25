@@ -203,10 +203,40 @@
     {% for error in other_errors %}<p class="z-error">{{ error }}</p>{% endfor %}
     <input type="hidden" name="_continue" value="1">
     {% if concurrency_token %}<input type="hidden" name="_concurrency_token" value="{{ concurrency_token }}">{% endif %}
-    <div class="z-fields"{% if form_errors or other_errors %} data-open-now{% endif %}>
-      {% for field in client_fields %}
-        {% if field.name == "address" or field.name == "message" %}{% include "admin/zetom/shared/_field.html" with size="wide" %}{% else %}{% include "admin/zetom/shared/_field.html" with size="" %}{% endif %}
-      {% endfor %}
+    <div class="z-two"{% if form_errors or other_errors %} data-open-now{% endif %}>
+      <div>
+        <div class="z-fields">
+          <div class="z-nip-row">
+            {% include "admin/zetom/shared/_field.html" with field=data_form.company_nip size="" %}
+            {% include "admin/zetom/shared/_field.html" with field=data_form.company_name size="" %}
+            {% if can_open_clients %}<span class="z-hint" data-hints-little hidden>{% trans "Type at least 2 letters or 3 digits to search the client base" %}</span>{% endif %}
+          </div>
+          {% include "admin/zetom/shared/_field.html" with field=data_form.first_name size="" %}
+          {% include "admin/zetom/shared/_field.html" with field=data_form.last_name size="" %}
+          {% include "admin/zetom/shared/_field.html" with field=data_form.phone size="" %}
+          {% include "admin/zetom/shared/_field.html" with field=data_form.email size="" %}
+          {% include "admin/zetom/shared/_field.html" with field=data_form.address size="wide" %}
+        </div>
+        {% if can_open_clients %}
+          <div class="z-hints-done" data-hints-done role="status" hidden><span></span> <button type="button" class="z-quiet">{% trans "Undo" %}</button></div>
+        {% endif %}
+      </div>
+      <section class="z-words">
+        {% if data_form.message.field.disabled %}
+          <h3>{% trans "Client message" %}</h3>
+          {% if card.message %}<blockquote tabindex="0">{{ card.message }}</blockquote>
+            <p class="z-hint">{% trans "The words of the client, nobody changes them here." %}</p>
+          {% else %}<p>{% trans "There is no message in this request." %}</p>{% endif %}
+        {% else %}
+          {% trans "What the client said" as said %}{% trans "Typed in by our staff, so it can be corrected." as said_hint %}
+          {% include "admin/zetom/shared/_field.html" with field=data_form.message label=said hint=said_hint size="" %}
+        {% endif %}
+        {% if can_open_clients %}
+          <div class="z-hints" data-hints hidden data-url="{% url 'clients:lookup' %}" data-nobody="{% trans "Not in the client base. Write the details by hand." %}"
+               data-more="{% trans "There are more. Write more to narrow the results." %}" data-filled="{% trans "Filled in from the base:" %}" data-same="{% trans "The same is already here." %}">
+            <h3>{% trans "In the client base" %}</h3><div role="listbox" id="rm-hints" aria-label="{% trans "In the client base" %}"></div></div>
+        {% endif %}
+      </section>
     </div>
   {% enddialog %}
 {% endif %}

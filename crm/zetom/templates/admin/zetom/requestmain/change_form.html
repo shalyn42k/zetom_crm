@@ -48,6 +48,7 @@ The page of a new request is add_form.html.
 </div>
 {% include "admin/zetom/requestmain/_partials/_dialogs.html" %}
 {% include "admin/zetom/shared/_step_note_new.html" %}
+{% if can_open_clients and has_change_permission %}<script src="{% static 'zetom/js/client_hints.js' %}?v={% now "U" %}" defer></script>{% endif %}
 <script src="{% static 'zetom/js/request_card.js' %}?v={% now "U" %}" defer></script>
 {% endblock content %}
 {% block footer %}{% endblock footer %}

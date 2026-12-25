@@ -51,6 +51,17 @@ class ClientFlowTests(TestCase):
         self.company.refresh_from_db()
         self.assertEqual(self.company.name, "Acme Sp. z o.o.")
 
+    # claude
+    def test_a_company_with_a_long_name(self):
+        name = "Zakład " + "Bardzo Długi " * 6
+        self.company.name = name.strip()
+        self.company.save()
+        url = reverse("admin:zetom_requestmain_link_client_json", args=[self.req.pk, self.person.pk])
+        self.assertEqual(self.client.post(url).status_code, 200)
+        url = reverse("admin:zetom_requestmain_change", args=[self.req.pk])
+        data = {"email": "jan@acme.pl", "company_name": name, "_continue": "1"}
+        self.assertContains(self.client.post(url, data), "data-open-now")
+
     def test_client_information_shows_company_fields(self):
         html = self.client.get(reverse("admin:zetom_requestmain_change", args=[self.req.pk])).content.decode()
         html = html[html.index('id="rm-data"'):]

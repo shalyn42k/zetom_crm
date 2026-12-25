@@ -9,7 +9,8 @@
 // already holds, without the second round trip.
 document.addEventListener("DOMContentLoaded", function () {
     const nipField = document.getElementById("id_company_nip");
-    if (!nipField) return;
+    // the window of a request asks before it fills anything (client_hints.js)
+    if (!nipField || nipField.closest("dialog")) return;
 
     const mapping = {
         "id_phone": "phone",

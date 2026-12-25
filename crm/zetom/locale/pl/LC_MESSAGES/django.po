@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:06+0100\n"
+"POT-Creation-Date: 2026-12-25 17:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -645,6 +645,7 @@ msgstr "Usunięto:"
 
 #: crm/zetom/admin/document_window.py
 #: crm/zetom/templates/admin/zetom/dashboard/_done.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Undo"
 msgstr "Cofnij"
 
@@ -2793,6 +2794,7 @@ msgid "Edit in this request"
 msgstr "Zmień w zgłoszeniu"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Client message"
 msgstr "Wiadomość klienta"
 
@@ -2810,6 +2812,7 @@ msgid "The message as it came"
 msgstr "Wiadomość w pierwotnej postaci"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "In the client base"
 msgstr "W bazie klientów"
 
@@ -3194,6 +3197,38 @@ msgid ""
 "they are."
 msgstr ""
 "Zmienia tylko to zgłoszenie. Gotowe oferty i baza klientów zostają bez zmian."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Type at least 2 letters or 3 digits to search the client base"
+msgstr "Wpisz co najmniej 2 litery lub 3 cyfry, aby szukać w bazie klientów"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "The words of the client, nobody changes them here."
+msgstr "To słowa klienta, tutaj nikt ich nie zmienia."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "What the client said"
+msgstr "Co powiedział klient"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Typed in by our staff, so it can be corrected."
+msgstr "Wpisane przez pracownika, więc można poprawić."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Not in the client base. Write the details by hand."
+msgstr "Nie ma w bazie klientów. Wpisz dane ręcznie."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "There are more. Write more to narrow the results."
+msgstr "Jest ich więcej. Wpisz więcej, aby zawęzić wyniki."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Filled in from the base:"
+msgstr "Wpisano z bazy:"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "The same is already here."
+msgstr "To samo już tu jest."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_documents.html
 msgid "Offers, orders, applications"
