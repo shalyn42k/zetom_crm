@@ -1,0 +1,771 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 04:09+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crm/notification/admin.py
+msgid "Request ID"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Request"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Old status"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "New status"
+msgstr ""
+
+#: crm/notification/admin.py crm/notification/models.py
+msgid "Actor"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Stage"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Target"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Next contact at"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Action"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Note"
+msgstr "Note"
+
+#: crm/notification/admin.py
+msgid "Author"
+msgstr "Author"
+
+#: crm/notification/admin.py crm/notification/models.py
+msgid "Created at"
+msgstr "Created at"
+
+#: crm/notification/admin.py
+msgid "Days open"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Source"
+msgstr "Source"
+
+#: crm/notification/admin.py
+msgid "Document"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Requester"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Resolver"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Decision"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Document ID"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Document type"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "New"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Validated"
+msgstr ""
+
+#: crm/notification/admin.py
+#: crm/notification/templatetags/notification_labels.py
+msgid "Approved"
+msgstr ""
+
+#: crm/notification/admin.py
+#: crm/notification/templatetags/notification_labels.py
+msgid "Rejected"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Title"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "Rendered"
+msgstr ""
+
+#: crm/notification/admin.py crm/notification/models.py
+msgid "Payload"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "About"
+msgstr ""
+
+#: crm/notification/admin.py
+msgid "no longer exists"
+msgstr ""
+
+#: crm/notification/apps.py crm/notification/models.py
+#: crm/notification/templates/notification/inbox.html crm/notification/views.py
+msgid "Notifications"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Status change"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Review request"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Review resolved"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Assignment"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "System"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Reminder"
+msgstr "Reminder"
+
+#: crm/notification/models.py
+msgid "Pending"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Sent"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Failed"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Recipient email"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Template name"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Subject"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Status"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Status reason"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Sent at"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Email notification"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Email notifications"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "(no subject)"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Recipient"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Kind"
+msgstr "Kind"
+
+#: crm/notification/models.py
+msgid "Data to replace template placeholders."
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Target content type"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Target object id"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Is read"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Read at"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Notification"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "User"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Assigned to a request"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Request status changed"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Reminders in the inbox"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Reminders by email"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Updated at"
+msgstr "Updated at"
+
+#: crm/notification/models.py
+msgid "Notification preference"
+msgstr ""
+
+#: crm/notification/models.py
+msgid "Notification preferences"
+msgstr ""
+
+#: crm/notification/models.py
+#, python-format
+msgid "Notification preferences: %(user)s"
+msgstr ""
+
+#: crm/notification/services/followup_reminders.py
+#, python-format
+msgid "Reminder: %(code)s"
+msgstr ""
+
+#: crm/notification/services/mail_service.py
+msgid "Not sent: the address is not in EMAIL_ALLOWED_RECIPIENTS."
+msgstr ""
+
+#: crm/notification/services/mail_service.py
+msgid "Connection failed:"
+msgstr ""
+
+#: crm/notification/services/mail_service.py
+msgid "Send failed:"
+msgstr ""
+
+#: crm/notification/templates/notification/_send_overlay.html
+msgid "Sending…"
+msgstr ""
+
+#: crm/notification/templates/notification/_send_overlay.html
+msgid "Please wait, the page will refresh when it's done."
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/followup_due.txt
+#, python-format
+msgid "Follow-up due: %(target_label)s"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/followup_due.txt
+#: crm/notification/templates/notification/mail/staff/followup_due.txt
+#, python-format
+msgid "Next client contact: %(next_contact_at)s"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/followup_due.txt
+#: crm/notification/templates/notification/mail/staff/followup_due.txt
+#, python-format
+msgid "Action: %(note_action)s"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/followup_due.txt
+#: crm/notification/templates/notification/mail/staff/followup_due.txt
+#, python-format
+msgid "Author: %(author)s"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/followup_due.txt
+#: crm/notification/templates/notification/mail/staff/followup_due.txt
+#, python-format
+msgid "Note: %(note_text)s"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/request_assigned.txt
+#, python-format
+msgid "You were assigned to %(request_label)s"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/request_assigned.txt
+#, python-format
+msgid "%(actor_name)s assigned you as a specialist on this request."
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/request_restored.txt
+#, python-format
+msgid "Lead %(request_label)s restored"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/request_restored.txt
+#, python-format
+msgid "%(actor_name)s restored this lead to the Validation Window."
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/request_status_changed.txt
+#, python-format
+msgid "Request %(request_label)s: status changed"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/request_status_changed.txt
+#, python-format
+msgid ""
+"%(actor_name)s changed status from \"%(old_label)s\" to \"%(new_label)s\"."
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/review_requested.txt
+#, python-format
+msgid "%(requester_name)s requested review on %(request_label)s"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/review_requested.txt
+#, python-format
+msgid "Document: %(document_label)s"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/review_requested.txt
+msgid "(no comment provided)"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/review_resolved.txt
+#, python-format
+msgid "Review on %(request_label)s: %(decision_label)s"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/review_resolved.txt
+#, python-format
+msgid ""
+"Decision by %(resolver_name)s on your review request: %(decision_label)s"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/stale_request.txt
+#, python-format
+msgid "Unhandled request: %(request_label)s"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/stale_request.txt
+#, python-format
+msgid ""
+"Open since %(created_at)s (%(days_open)s days). No one has picked it up yet."
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/task_given.txt
+#, python-format
+msgid "New task: %(task_label)s"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/task_given.txt
+#, python-format
+msgid "%(actor_name)s gave you a task."
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "Django site admin"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "NEW"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+#, python-format
+msgid "Inbox for <strong>%(name)s</strong> · refreshed just now"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "Notification settings"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "Mark all as read"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "Filter"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "All"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "Unread"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "All kinds"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+#, python-format
+msgid "Showing <strong>%(n)s</strong> of <strong>%(total)s</strong>"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "(no title)"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "ago"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "Mark as read"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "Open"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "All caught up"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "No unread notifications."
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "No notifications yet."
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+#, python-format
+msgid "Showing %(shown)s of %(total)s"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "Previous page"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "Next page"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/client/message.txt
+#: crm/notification/templates/notification/mail/client_in_progress.txt
+msgid "Kind regards,"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/client/message.txt
+#: crm/notification/templates/notification/mail/client_in_progress.txt
+msgid "Zetom team"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/client_in_progress.txt
+#, python-format
+msgid "%(document_code)s: your offer is now in progress"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/client_in_progress.txt
+#, python-format
+msgid "%(document_code)s: your order is now in progress"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/client_in_progress.txt
+#, python-format
+msgid "%(document_code)s: your application is now in progress"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/client_in_progress.txt
+msgid "Hello"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/client_in_progress.txt
+#, python-format
+msgid ""
+"We're letting you know that your offer %(document_code)s has been accepted "
+"and is now in progress."
+msgstr ""
+
+#: crm/notification/templates/notification/mail/client_in_progress.txt
+#, python-format
+msgid ""
+"We're letting you know that your order %(document_code)s has been accepted "
+"and is now in progress."
+msgstr ""
+
+#: crm/notification/templates/notification/mail/client_in_progress.txt
+#, python-format
+msgid ""
+"We're letting you know that your application %(document_code)s has been "
+"accepted and is now in progress."
+msgstr ""
+
+#: crm/notification/templates/notification/mail/client_in_progress.txt
+msgid "Linked to request from"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/client_in_progress.txt
+msgid ""
+"We'll get back to you when the status changes or if any details need to be "
+"clarified."
+msgstr ""
+
+#: crm/notification/templates/notification/mail/client_in_progress.txt
+msgid "If you have any questions, simply reply to this email."
+msgstr ""
+
+#: crm/notification/templates/notification/mail/oferta_staff.txt
+msgid "Offer ready for review:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/oferta_staff.txt
+#: crm/notification/templates/notification/mail/staff/request_new.txt
+#: crm/notification/templates/notification/mail/staff/request_validated.txt
+#: crm/notification/templates/notification/mail/wniosek_staff.txt
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "Hello,"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/oferta_staff.txt
+msgid "An offer has been prepared for request"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/oferta_staff.txt
+#: crm/notification/templates/notification/mail/wniosek_staff.txt
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "from"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/oferta_staff.txt
+msgid "Offer details:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/oferta_staff.txt
+msgid "Number:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/oferta_staff.txt
+#: crm/notification/templates/notification/mail/staff/request_new.txt
+#: crm/notification/templates/notification/mail/staff/request_validated.txt
+#: crm/notification/templates/notification/mail/wniosek_staff.txt
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "Contact:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/oferta_staff.txt
+#: crm/notification/templates/notification/mail/staff/request_new.txt
+#: crm/notification/templates/notification/mail/staff/request_validated.txt
+#: crm/notification/templates/notification/mail/wniosek_staff.txt
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "Phone:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/oferta_staff.txt
+#: crm/notification/templates/notification/mail/wniosek_staff.txt
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "Client email:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/oferta_staff.txt
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "Amount:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/oferta_staff.txt
+#: crm/notification/templates/notification/mail/wniosek_staff.txt
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "Notes:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/oferta_staff.txt
+msgid "After this email is sent, the offer status in CRM changes to \\"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/oferta_staff.txt
+#: crm/notification/templates/notification/mail/wniosek_staff.txt
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "Sent by:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/oferta_staff.txt
+#: crm/notification/templates/notification/mail/wniosek_staff.txt
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "system"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/staff/followup_due.txt
+#, python-format
+msgid "Reminder to contact the client: %(target_label)s"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/staff/request_new.txt
+msgid "New request from the site"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/staff/request_new.txt
+msgid ""
+"A new request just arrived from the public site form and is waiting for "
+"validation."
+msgstr ""
+
+#: crm/notification/templates/notification/mail/staff/request_new.txt
+#: crm/notification/templates/notification/mail/staff/request_validated.txt
+#: crm/notification/templates/notification/mail/wniosek_staff.txt
+msgid "Internal number:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/staff/request_new.txt
+#: crm/notification/templates/notification/mail/staff/request_validated.txt
+msgid "Company:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/staff/request_new.txt
+#: crm/notification/templates/notification/mail/staff/request_validated.txt
+msgid "Email:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/staff/request_new.txt
+msgid "Open the Validation Window in CRM to approve or reject this request."
+msgstr ""
+
+#: crm/notification/templates/notification/mail/staff/request_validated.txt
+msgid "Request validated, ready to start"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/staff/request_validated.txt
+msgid "A request has just been validated and is ready to be worked on."
+msgstr ""
+
+#: crm/notification/templates/notification/mail/staff/request_validated.txt
+msgid "Check your messages in CRM to start working on this request."
+msgstr ""
+
+#: crm/notification/templates/notification/mail/wniosek_staff.txt
+msgid "Application received:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/wniosek_staff.txt
+msgid "An application has been filed for request"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/wniosek_staff.txt
+msgid "Application details:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/wniosek_staff.txt
+msgid "Client-side application number:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/wniosek_staff.txt
+msgid "After this email is sent, the application status in CRM changes to \\"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "New order needs attention:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "An order has been started for request"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "Order details:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "Order number:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "Deadline:"
+msgstr ""
+
+#: crm/notification/templates/notification/mail/zlecenie_staff.txt
+msgid "After this email is sent, the order status in CRM changes to \\"
+msgstr ""
+
+#: crm/notification/views.py
+msgid "You don't have permission to view the inbox."
+msgstr ""
+
+#: crm/notification/views.py
+msgid "Today"
+msgstr ""
+
+#: crm/notification/views.py
+msgid "Yesterday"
+msgstr ""
+
+#: crm/notification/views.py
+msgid "Earlier this week"
+msgstr ""
+
+#: crm/notification/views.py
+msgid "Older"
+msgstr ""
+
+#: crm/notification/views.py
+msgid "Not your notification."
+msgstr ""
+
+#: crm/notification/views_messages.py
+msgid "Requests"
+msgstr ""
+
+#: crm/notification/views_messages.py
+msgid "Reminders"
+msgstr ""
+
+#: crm/notification/views_messages.py
+msgid "Notification settings saved."
+msgstr ""
+
+#: crm/notification/views_messages.py
+msgid "You don't have permission for this action."
+msgstr ""

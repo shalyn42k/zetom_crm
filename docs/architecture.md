@@ -66,7 +66,7 @@
 | тест | `crm/<app>/tests/` | раздел 12 |
 
 **Статика.** Своё — в модуле: `crm/<модуль>/static/<модуль>/css` и `js`; адрес в шаблоне начинается с имени модуля (`zetom/css/…`), поэтому по нему видно, где файл. Общее — в корневой `static/` (`STATICFILES_DIRS`): `static/css/tokens.css`, `static/admin/` (вид админки, списки с поиском), `static/img/`. `company_card.css` лежит у клиентов, но нужен и заявкам. `activity_calendar.*` пока в `static/admin/`.
-Переводы — один корневой `locale/`, ручные — `locale_overrides/`. Настройки — `config/settings.py`, `config/urls.py`, `config/client_ip.py`. Самый большой файл админки — `crm/zetom/admin/requestmain.py`.
+Переводы — `crm/<модуль>/locale/`; строки `config/` и корневых шаблонов — `locale/`; ручные для чужих пакетов — `locale_overrides/` (раздел 9). Настройки — `config/settings.py`, `config/urls.py`, `config/client_ip.py`. Самый большой файл админки — `crm/zetom/admin/requestmain.py`.
 Команды: `create_followup_reminders`, `check_smtp`, `admin_access` (первые две — `crm/notification/management/commands/`, последняя — `crm/users/management/commands/`, раздел 13).
 
 ## 4. Путь заявки и статусы
@@ -150,18 +150,20 @@
 
 ## 9. Переводы
 
-- `LANGUAGE_CODE = "en"`: исходные строки в коде английские; языки `en` и `pl`. Переводим на польский: `locale/en/…/django.po` в основном пустой намеренно (пустой перевод отдаёт исходную строку). Исключение — экраны клиентов: их исходные строки польские, для них в английском каталоге стоит настоящий английский.
+- `LANGUAGE_CODE = "en"`: исходные строки в коде английские; языки `en` и `pl`. Переводим на польский: файлы `en` в основном пустые намеренно (пустой перевод отдаёт исходную строку). Исключение — экраны клиентов: их исходные строки польские, для них в английском каталоге стоит настоящий английский.
 - Оборачивать: `verbose_name`, `help_text`, `label`, `choices`, `messages.*`, `ValidationError`, заголовки админки, видимый текст шаблонов. Не оборачивать: логи, отладочные строки, ключи API.
+- **Перевод лежит в модуле.** `makemessages` запускают из корня: он сам кладёт строку в `locale` ближайшей папки. Строка, которая есть в двух модулях, пишется в оба файла одинаково: Django показывает один текст на весь сайт (тест `crm/zetom/tests/test_translations.py`). Папки модулей перечислены в `LOCALE_PATHS`: иначе одинаковая строка Unfold или Django победила бы нашу. Новому модулю папку `locale` создают до `makemessages`, иначе строки уйдут в корневую. Ветка, начатая до раскладки (25.12.2026): влить `develop`, при конфликте взять новые файлы `.po`, запустить `makemessages` из корня и вписать свои строки заново; пустую строку поймает тот же тест.
 - `makemessages` видит только `_`, `gettext`, `gettext_lazy`; другое короткое имя (`_g`) он пропустит.
 ```bash
 python manage.py makemessages -l pl -l en --no-obsolete --ignore=.venv --add-location=file
-# заполнить новые строки в locale/pl/LC_MESSAGES/django.po
+# заполнить новые строки в crm/<модуль>/locale/pl/LC_MESSAGES/django.po
 python manage.py compilemessages -l pl -l en
 ```
 `--add-location=file` оставляет в `.po` имя файла без номера строки; CI не пропустит `.po` с номерами. Проверка (обе команды должны показать 0):
 ```bash
-msgattrib --untranslated --no-obsolete locale/pl/LC_MESSAGES/django.po | grep -c '^msgid '
-msgattrib --only-fuzzy   --no-obsolete locale/pl/LC_MESSAGES/django.po | grep -c '^msgid '
+cat_po() { for f in locale/pl crm/*/locale/pl; do msgattrib "$1" --no-obsolete $f/LC_MESSAGES/django.po; done; }
+cat_po --untranslated | grep -c '^msgid '
+cat_po --only-fuzzy   | grep -c '^msgid '
 ```
 Ловушки: (1) `makemessages` подставляет новым строкам похожие старые переводы с `#, fuzzy` (так «RequestMain» получил перевод «Zlecenie»): впиши верный и убери `fuzzy`, сохранив `python-format`. (2) Длинные строки переносятся: пустые ищи через `msgattrib`. (3) `polib` не установлен. (4) `.mo` в git нет: без `compilemessages` падают тесты на польские строки. (5) Перенос шаблона между папками меняет пути в `.po`.
 

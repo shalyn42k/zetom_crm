@@ -347,10 +347,14 @@ LANGUAGES = (
 # owned by third-party packages that ship no locale/ of their own (currently
 # django-unfold's sidebar search). Kept separate from locale/ so
 # `makemessages --no-obsolete` (which only scans our own source, never
-# .venv) can't prune these on its next run. Listed first so a future
-# first-party translation of the same msgid in locale/ would win (Django
-# merges LOCALE_PATHS catalogs in reverse order — see docs).
-LOCALE_PATHS = [BASE_DIR / "locale_overrides", BASE_DIR / "locale"]
+# .venv) can't prune these on its next run. Listed first, so they win over our
+# own translation of the same string.
+# claude — each module keeps its translations in crm/<module>/locale. They are
+# listed here, not only found as app catalogs: those lose to Unfold and
+# Django for the same string, because these apps stand higher in INSTALLED_APPS.
+LOCALE_PATHS = [
+    BASE_DIR / "locale_overrides", BASE_DIR / "locale", *sorted(BASE_DIR.glob("crm/*/locale")),
+]
 
 # настройка дефолтного региона для библиотеки для валидации телефонов
 PHONENUMBER_DEFAULT_REGION = "PL"

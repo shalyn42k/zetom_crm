@@ -1,0 +1,83 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 04:09+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crm/status_manager/apps.py crm/status_manager/models.py
+msgid "Status history"
+msgstr ""
+
+#: crm/status_manager/models.py
+msgid "Status history entry"
+msgstr ""
+
+#: crm/status_manager/models.py
+msgid "Child document deletion"
+msgstr ""
+
+#: crm/status_manager/models.py
+msgid "Child document deletions"
+msgstr ""
+
+#: crm/status_manager/services/status_service.py
+msgid "Invalid status transition."
+msgstr ""
+
+#: crm/status_manager/services/status_service.py
+msgid "Automatic transition based on child document statuses."
+msgstr ""
+
+#: crm/status_manager/services/statuses.py
+msgid "New"
+msgstr ""
+
+#: crm/status_manager/services/statuses.py
+msgid "In Progress"
+msgstr ""
+
+#: crm/status_manager/services/statuses.py
+msgid "Waiting"
+msgstr ""
+
+#: crm/status_manager/services/statuses.py
+msgid "Done"
+msgstr ""
+
+#: crm/status_manager/services/statuses.py
+msgid "Active"
+msgstr ""
+
+#: crm/status_manager/services/statuses.py
+msgid "Open"
+msgstr ""
+
+#: crm/status_manager/services/statuses.py
+msgid "Closed"
+msgstr ""
+
+#: crm/status_manager/services/statuses.py
+msgid "Inactive"
+msgstr ""
+
+#: crm/status_manager/services/statuses.py
+msgid "Cancelled"
+msgstr ""
+
+#: crm/status_manager/services/statuses.py
+msgid "Deleted"
+msgstr ""

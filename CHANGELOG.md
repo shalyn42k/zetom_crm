@@ -39,6 +39,10 @@ To-do lines 2, 4, 21, 22, 35, 36, 43, 47, 48, 51, 53, 79, 97, 101, 111, 123. PRs
 
 - Polish texts call a request "zgłoszenie" everywhere; in 21 places it was "zlecenie", which means an order.
 
+### Structure
+- Styles, scripts and translations of a module live in the module (`crm/<module>/static`, `crm/<module>/locale`); the pages look and work as before. A branch started earlier: merge `develop`, take the new `.po` files, run `makemessages` from the project root and enter your strings again.
+- Tests: no Polish text is missing, and a string used in two modules reads the same in both.
+
 ### Tests
 - Passwords in the new tests are random for every run, so secret scanners have nothing to report.
 - Tests of the client card addresses of a request (`*_json`): refusal without the right or on a request the user cannot see; unlinking removes only that link.
