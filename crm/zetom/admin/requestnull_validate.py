@@ -42,6 +42,7 @@ from django.utils.translation import gettext_lazy as _, gettext_noop
 from crm.users.services.hierarchy import pickable_users_for
 from crm.clients.models import Client
 from crm.clients.services import create_person_with_company
+from crm.notification.services.inapp_service import dismiss_pending_review_requests
 from crm.notification.services.notification_service import (
     send_notification_approve_null,
 )
@@ -316,6 +317,7 @@ def _soft_delete_request_dupe(target, user) -> None:
                 target, user,
                 reason=gettext_noop("Cancelled as duplicate from the Validation Window."),
             )
+            dismiss_pending_review_requests(target.pk)
         except ValueError:
             pass  # already cancelled/deleted
     else:

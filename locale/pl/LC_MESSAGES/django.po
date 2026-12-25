@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 03:45+0100\n"
+"POT-Creation-Date: 2026-12-25 04:09+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1329,7 +1329,7 @@ msgstr "Przypisanie do zgłoszenia"
 
 #: crm/notification/models.py
 msgid "Request status changed"
-msgstr "Zmiana statusu zlecenia"
+msgstr "Zmiana statusu zgłoszenia"
 
 #: crm/notification/models.py
 msgid "Reminders in the inbox"
@@ -1420,7 +1420,7 @@ msgstr "Zostałeś/aś przypisany/a do %(request_label)s"
 #: crm/notification/templates/notification/inapp/staff/request_assigned.txt
 #, python-format
 msgid "%(actor_name)s assigned you as a specialist on this request."
-msgstr "%(actor_name)s przypisał/a Cię jako specjalistę do tego zlecenia."
+msgstr "%(actor_name)s przypisał/a Cię jako specjalistę do tego zgłoszenia."
 
 #: crm/notification/templates/notification/inapp/staff/request_restored.txt
 #, python-format
@@ -1435,7 +1435,7 @@ msgstr "%(actor_name)s przywrócił(a) to zgłoszenie do okna walidacji."
 #: crm/notification/templates/notification/inapp/staff/request_status_changed.txt
 #, python-format
 msgid "Request %(request_label)s: status changed"
-msgstr "Zlecenie %(request_label)s: zmiana statusu"
+msgstr "Zgłoszenie %(request_label)s: zmiana statusu"
 
 #: crm/notification/templates/notification/inapp/staff/request_status_changed.txt
 #, python-format
@@ -1665,7 +1665,7 @@ msgstr "Witaj,"
 
 #: crm/notification/templates/notification/mail/oferta_staff.txt
 msgid "An offer has been prepared for request"
-msgstr "Przygotowano ofertę dla zlecenia"
+msgstr "Przygotowano ofertę dla zgłoszenia"
 
 #: crm/notification/templates/notification/mail/oferta_staff.txt
 #: crm/notification/templates/notification/mail/wniosek_staff.txt
@@ -1769,15 +1769,15 @@ msgstr ""
 
 #: crm/notification/templates/notification/mail/staff/request_validated.txt
 msgid "Request validated, ready to start"
-msgstr "Zlecenie zwalidowane, gotowe do realizacji"
+msgstr "Zgłoszenie zweryfikowane, gotowe do realizacji"
 
 #: crm/notification/templates/notification/mail/staff/request_validated.txt
 msgid "A request has just been validated and is ready to be worked on."
-msgstr "Zlecenie zostało właśnie zwalidowane i jest gotowe do realizacji."
+msgstr "Zgłoszenie zostało właśnie zweryfikowane i jest gotowe do realizacji."
 
 #: crm/notification/templates/notification/mail/staff/request_validated.txt
 msgid "Check your messages in CRM to start working on this request."
-msgstr "Sprawdź wiadomości w CRM, aby rozpocząć pracę nad tym zleceniem."
+msgstr "Sprawdź wiadomości w CRM, aby rozpocząć pracę nad tym zgłoszeniem."
 
 #: crm/notification/templates/notification/mail/wniosek_staff.txt
 msgid "Application received:"
@@ -1785,7 +1785,7 @@ msgstr "Wniosek otrzymany:"
 
 #: crm/notification/templates/notification/mail/wniosek_staff.txt
 msgid "An application has been filed for request"
-msgstr "Złożono wniosek dla zlecenia"
+msgstr "Złożono wniosek dla zgłoszenia"
 
 #: crm/notification/templates/notification/mail/wniosek_staff.txt
 msgid "Application details:"
@@ -1805,7 +1805,7 @@ msgstr "Nowe zlecenie wymaga uwagi:"
 
 #: crm/notification/templates/notification/mail/zlecenie_staff.txt
 msgid "An order has been started for request"
-msgstr "Rozpoczęto realizację zlecenia"
+msgstr "Utworzono zlecenie dla zgłoszenia"
 
 #: crm/notification/templates/notification/mail/zlecenie_staff.txt
 msgid "Order details:"
@@ -2145,8 +2145,12 @@ msgstr ""
 "roli niż Twój."
 
 #: crm/users/admin/user.py
-msgid "You can give only your own departments; the others were skipped."
-msgstr "Możesz przydzielać tylko własne działy; pozostałe pominięto."
+msgid ""
+"You can give only departments whose requests you see; the others were "
+"skipped."
+msgstr ""
+"Możesz przydzielać tylko działy, których zgłoszenia widzisz; pozostałe "
+"pominięto."
 
 #: crm/users/admin/user.py
 msgid "Personal info"
@@ -3176,7 +3180,7 @@ msgstr "Przywrócono z kosza"
 
 #: crm/zetom/admin/deletedrequest.py
 msgid "Request restored."
-msgstr "Zlecenie przywrócone."
+msgstr "Zgłoszenie przywrócone."
 
 #: crm/zetom/admin/deletedvalidationrequest.py
 msgid "Request restored to the Validation Window."
@@ -3187,8 +3191,12 @@ msgid "People"
 msgstr "Osoby"
 
 #: crm/zetom/admin/department.py
-msgid "You can add people only to your own departments; nobody new was added."
-msgstr "Możesz dodawać osoby tylko do własnych działów; nikogo nie dodano."
+msgid ""
+"You can add people only to departments whose requests you see; nobody new "
+"was added."
+msgstr ""
+"Możesz dodawać osoby tylko do działów, których zgłoszenia widzisz; nikogo "
+"nie dodano."
 
 #: crm/zetom/admin/document_window.py
 msgid "Client data changed. Say where the new data came from (contact log)."
@@ -3300,7 +3308,7 @@ msgstr "Usunięte przez administratora"
 
 #: crm/zetom/admin/requestmain.py
 msgid "Request deleted."
-msgstr "Zlecenie usunięte."
+msgstr "Zgłoszenie usunięte."
 
 #: crm/zetom/admin/requestmain.py
 msgid "Delete request"
@@ -3420,7 +3428,7 @@ msgstr "Nieprawidłowy typ dokumentu."
 
 #: crm/zetom/admin/requestmain_mail.py
 msgid "Document not found for this request."
-msgstr "Dokument nie znaleziony dla tego zlecenia."
+msgstr "Nie znaleziono dokumentu dla tego zgłoszenia."
 
 #: crm/zetom/admin/requestmain_mail.py
 msgid "Document must be in progress to send."
@@ -3567,7 +3575,7 @@ msgstr "Anulowano jako duplikat z Okna walidacji."
 
 #: crm/zetom/admin/requestnull_validate.py
 msgid "Request discarded as spam (moved to Cancelled)."
-msgstr "Zlecenie odrzucone jako spam (przeniesione do Anulowanych)."
+msgstr "Zgłoszenie odrzucone jako spam (przeniesione do Anulowanych)."
 
 #: crm/zetom/admin/requestnull_validate.py
 msgid "This request was moved to trash as a duplicate."
@@ -3608,7 +3616,7 @@ msgstr "To zgłoszenie zostało już zatwierdzone przez kogoś innego."
 
 #: crm/zetom/admin/requestnull_validate.py
 msgid "Request approved and promoted."
-msgstr "Zlecenie zatwierdzone i awansowane."
+msgstr "Zgłoszenie zatwierdzone i przyjęte."
 
 #: crm/zetom/admin/requestnull_validate.py
 #, python-format
@@ -3979,19 +3987,19 @@ msgstr "Przypomnienie wymaga daty następnego kontaktu."
 
 #: crm/zetom/models.py
 msgid "Deleted Request"
-msgstr "Usunięte zlecenie"
+msgstr "Usunięte zgłoszenie"
 
 #: crm/zetom/models.py
 msgid "Deleted Requests"
-msgstr "Usunięte zlecenia"
+msgstr "Usunięte zgłoszenia"
 
 #: crm/zetom/models.py
 msgid "Cancelled Request"
-msgstr "Anulowane zlecenie"
+msgstr "Anulowane zgłoszenie"
 
 #: crm/zetom/models.py
 msgid "Cancelled Requests"
-msgstr "Anulowane zlecenia"
+msgstr "Anulowane zgłoszenia"
 
 #: crm/zetom/models.py
 msgid "Deleted Validation Request"
@@ -4761,11 +4769,11 @@ msgstr "Zmieniono"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/source_picker.html
 msgid "How was this request received?"
-msgstr "Jak zostało przyjęte to zlecenie?"
+msgstr "Jak wpłynęło to zgłoszenie?"
 
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html
 msgid "New request"
-msgstr "Nowe zlecenie"
+msgstr "Nowe zgłoszenie"
 
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html
 #, python-format
@@ -4780,7 +4788,7 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html
 msgid "This request is soft-deleted. Restore it before editing."
-msgstr "To zlecenie jest oznaczone jako usunięte. Przywróć je przed edycją."
+msgstr "To zgłoszenie jest oznaczone jako usunięte. Przywróć je przed edycją."
 
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html
 msgid "Drop files here or click to browse"

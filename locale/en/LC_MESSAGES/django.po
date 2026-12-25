@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 03:45+0100\n"
+"POT-Creation-Date: 2026-12-25 04:09+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2110,7 +2110,9 @@ msgid ""
 msgstr ""
 
 #: crm/users/admin/user.py
-msgid "You can give only your own departments; the others were skipped."
+msgid ""
+"You can give only departments whose requests you see; the others were "
+"skipped."
 msgstr ""
 
 #: crm/users/admin/user.py
@@ -3104,7 +3106,9 @@ msgid "People"
 msgstr ""
 
 #: crm/zetom/admin/department.py
-msgid "You can add people only to your own departments; nobody new was added."
+msgid ""
+"You can add people only to departments whose requests you see; nobody new "
+"was added."
 msgstr ""
 
 #: crm/zetom/admin/document_window.py
