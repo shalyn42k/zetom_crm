@@ -53,7 +53,7 @@ class ShellTests(TestCase):
 
     def test_a_page_of_the_menu_is_called_like_its_menu_item(self):
         for name, title in (
-            ("admin:index", "Dashboard"),
+            ("admin:index", "Hello, root"),
             ("notification:inbox", "Inbox"),
             ("admin:zetom_requestnull_changelist", "New requests"),
             ("admin:zetom_requestmain_changelist", "Requests"),

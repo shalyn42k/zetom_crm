@@ -5,6 +5,7 @@ card of its request. The rights are the ones of that card."""
 from django import forms
 from django.contrib import messages
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.http import Http404, HttpResponseForbidden, HttpResponseNotAllowed
 from django.shortcuts import redirect
 from django.urls import path
@@ -50,7 +51,18 @@ def _reminder(user, pk):
     return note if allowed else None
 
 
-def _back(request):
+# claude — the scheduler closes a letter at the moment it mails it. One ticked
+# off before its time is stamped too, but later than it was closed.
+def _letter_is_sent(note):
+    sent = note.reminder_sent_at
+    return (
+        note.notify == StepNote.Notify.CLIENT
+        and sent is not None
+        and (note.done_at is None or note.done_at >= sent)
+    )
+
+
+def back(request):
     url = request.POST.get("next", "")
     if url_has_allowed_host_and_scheme(
         url, allowed_hosts={request.get_host()}, require_https=request.is_secure()
@@ -83,9 +95,15 @@ class ReminderActionsMixin:
         note = _reminder(request.user, note_pk)
         if note is None:
             return HttpResponseForbidden(_NO_RIGHT)
-        # a letter to the client is not called off in silence
-        letter = note.notify == StepNote.Notify.CLIENT and note.done_at is None
-        if letter and request.POST.get("no_letter") != "1":
+        with transaction.atomic():  # the scheduler may be mailing it right now
+            note = StepNote.objects.select_for_update().get(pk=note.pk)
+            sent = _letter_is_sent(note)
+            letter = note.notify == StepNote.Notify.CLIENT and note.done_at is None
+            # a letter to the client is not called off in silence
+            silent = letter and not sent and request.POST.get("no_letter") != "1"
+            if not silent:
+                mark_reminder_done(note, request.user)
+        if silent:
             messages.warning(
                 request,
                 _(
@@ -93,10 +111,18 @@ class ReminderActionsMixin:
                 ),
                 extra_tags=REFUSED,
             )
-            return _back(request)
-        mark_reminder_done(note, request.user)
+            return back(request)
+        if sent:
+            messages.warning(
+                request,
+                _(
+                    "The e-mail to the client was already sent, so it cannot be called off. The reminder is closed."
+                ),
+                extra_tags=REFUSED,
+            )
+            return back(request)
         messages.success(request, _("Reminder closed."))
-        return _back(request)
+        return back(request)
 
     @window_answer
     def reminder_move(self, request, note_pk):
@@ -111,11 +137,11 @@ class ReminderActionsMixin:
         form = MoveReminderForm(request.POST)
         if not form.is_valid():
             messages.error(request, _("Pick a date and a time."))
-            return _back(request)
+            return back(request)
         try:
             move_reminder(note, form.cleaned_data["when"])
         except ValidationError as error:
             messages.error(request, " ".join(error.messages))
         else:
             messages.success(request, _("The reminder was moved."))
-        return _back(request)
+        return back(request)

@@ -6,6 +6,8 @@ from crm.users.utils import user_has_perm
 
 UNFOLD = {
     "SITE_TITLE": "Zetom CRM",
+    # claude — the numbers of templates/admin/index.html
+    "DASHBOARD_CALLBACK": "crm.zetom.admin.dashboard_page.dashboard_callback",
     "SITE_HEADER": "Zetom CRM",
     # claude — was a plain string, not wrapped in gettext_lazy, unlike every
     # other label in this file; renders in Unfold's sidebar header on every
@@ -125,7 +127,10 @@ UNFOLD = {
                         "icon": "home",
                         "link": reverse_lazy("admin:index"),
                         # claude — every admin address starts with this one
-                        "active": lambda request: request.path == reverse("admin:index"),
+                        "active": lambda request: request.path in (
+                            reverse("admin:index"),
+                            reverse("admin:zetom_requestmain_activity_calendar"),
+                        ),
                     },
                     {
                         "title": _("Inbox"),
@@ -161,6 +166,9 @@ UNFOLD = {
                         "title": _("Requests"),
                         "icon": "folder",
                         "link": reverse_lazy("admin:zetom_requestmain_changelist"),
+                        # claude — the day page lives under this address, but belongs to the dashboard
+                        "active": lambda request: request.path.startswith(reverse("admin:zetom_requestmain_changelist"))
+                        and request.path != reverse("admin:zetom_requestmain_activity_calendar"),
                         "permission": lambda request: user_has_perm(
                             request.user, "view_requests"
                         ),

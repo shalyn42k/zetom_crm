@@ -168,11 +168,14 @@ def waiting_for(user, offset=0, limit=PORTION):
         return _join(sources, offset, limit)
     # the administrator: all new requests are one line, the first one
     count = leads.count()
+    oldest = leads.first() if count and not offset and limit != 0 else None
     first = 1 if count else 0
     room = limit if offset or limit is None else limit - first
     rest = _join(sources, max(offset - first, 0), room)
-    if first and not offset and limit != 0:
-        rest.items.insert(0, Item("new_leads", count=count))
+    if oldest:
+        rest.items.insert(
+            0, Item("new_leads", None, oldest, oldest.created_at, count=count)
+        )
     rest.total += first
     return rest
 
@@ -209,7 +212,8 @@ def _reminders(user):
             target_content_type=types[model],
             target_object_id__in=documents.values("pk"),
         )
-    return open_reminders_of(user, working, models, types).filter(here)
+    found = open_reminders_of(user, working, models, types).filter(here)
+    return found.select_related("person")
 
 
 def _tasks(user):

@@ -150,7 +150,7 @@ class ActivityCalendarTests(TestCase):
         self.assertEqual(response.context["previous"].isoformat(), "2025-12-01")
         self.assertEqual(response.context["next"].isoformat(), "2026-02-01")
         self.assertEqual(response.context["day_count"], 0)
-        self.assertContains(response, "No recorded activity on this day.")
+        self.assertContains(response, "No entries of yours on this day.")
 
     def test_select_month_directly(self):
         response = self.client.get(reverse("admin:zetom_requestmain_activity_calendar"), {"month": "2024-02"})
@@ -159,18 +159,13 @@ class ActivityCalendarTests(TestCase):
         self.assertEqual(response.context["selected"].isoformat(), "2024-02-01")
         self.assertEqual(response.context["previous"].isoformat(), "2024-01-01")
         self.assertEqual(response.context["next"].isoformat(), "2024-03-01")
-        self.assertContains(response, 'value="02" class="activity-calendar__month-option is-selected"')
-        self.assertContains(response, 'name="year" value="2024"')
-        self.assertContains(response, 'data-period-picker')
-        self.assertContains(response, '<noscript><button type="submit"')
-        self.assertContains(response, 'href="?date=2024-02-29"')
+        self.assertContains(response, "?date=2024-02-29")
 
     def test_select_month_and_year_separately(self):
         response = self.client.get(reverse("admin:zetom_requestmain_activity_calendar"), {"month": "12", "year": "2021"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.context["selected"].isoformat(), "2021-12-01")
-        self.assertContains(response, 'value="12" class="activity-calendar__month-option is-selected"')
-        self.assertContains(response, 'name="year" value="2021"')
+        self.assertContains(response, "December 2021")
         for data in (
             {"month": "02", "year": ""},
             {"month": "02", "year": "202"},
@@ -249,8 +244,8 @@ class ActivityCalendarTests(TestCase):
                     reminder = self.reminder(obj, self.user, "Test", notify=StepNote.Notify.SELF)
                     StepNote.objects.filter(pk=reminder.pk).update(next_contact_at=when)
         response = self.client.get(reverse("admin:zetom_requestmain_activity_calendar"), {"date": "2026-10-08"})
-        for noun in ("zgłoszenie", "zgłoszenia", "zgłoszeń", "przypomnienie", "przypomnienia", "przypomnień"):
-            self.assertContains(response, f">{noun}</span>")
+        for words in ("1 zaległa", "2 zaległe", "5 zaległych"):
+            self.assertContains(response, f">{words}</span>")
 
     def test_reminder_queries_do_not_scale_with_number_of_reminders(self):
         url = reverse("admin:zetom_requestmain_activity_calendar")
@@ -334,17 +329,16 @@ class ActivityCalendarTests(TestCase):
         self.client.cookies["django_language"] = "pl"
         with override("pl"):
             response = self.client.get(reverse("admin:zetom_requestmain_activity_calendar"), {"date": "2026-10-08"})
-        self.assertContains(response, "Mój kalendarz aktywności")
-        self.assertContains(response, "Zaplanowane przypomnienia")
-        self.assertContains(response, "2 zdarzenia")
+        for words in ("Do zrobienia", "Moje wpisy", "zgłoszenia: 1", "Październik 2026"):
+            self.assertContains(response, words)
 
-    def test_activity_is_collapsed_with_count_latest_time_and_link(self):
+    def test_entries_are_listed_by_request_with_time_and_link(self):
         self.note(self.visible, self.user, "First event", self.when)
         self.note(self.visible, self.user, "Latest event", self.when + timedelta(minutes=30))
         response = self.client.get(reverse("admin:zetom_requestmain_activity_calendar"), {"date": "2026-10-08"})
-        self.assertContains(response, '<details class="activity-calendar__request">')
-        self.assertContains(response, "2 events")
-        self.assertContains(response, "12:30")
+        self.assertContains(response, '<div class="db-entry">', count=1)
+        self.assertContains(response, "<time>12:00</time>")
+        self.assertContains(response, "<time>12:30</time>")
         self.assertContains(response, "First event")
         self.assertContains(response, "Latest event")
         self.assertContains(response, reverse("admin:zetom_requestmain_change", args=[self.visible.pk]))
@@ -361,7 +355,7 @@ class ActivityCalendarTests(TestCase):
         self.assertEqual(len(response.context["reminders"]), 1)
         self.assertContains(response, "Upcoming call")
         self.assertContains(response, "00:30")
-        self.assertContains(response, "No recorded activity on this day.")
+        self.assertContains(response, "No entries of yours on this day.")
         day = next(day for week in response.context["weeks"] for day in week if day["date"].isoformat() == "2026-10-09")
         self.assertEqual(day["count"], 0)
         self.assertEqual(day["reminder_count"], 1)
@@ -389,7 +383,7 @@ class ActivityCalendarTests(TestCase):
         response = self.client.get(reverse("admin:zetom_requestmain_activity_calendar"), {"date": "2026-10-08"})
         texts = {item["note"].text for item in response.context["reminders"]}
         self.assertEqual(texts, {"Assigned to me", "For my role", "Client message"})
-        self.assertContains(response, "Scheduled client email")
+        self.assertContains(response, "will e-mail the client")
         self.assertNotContains(response, "Hidden request reminder")
         self.assertNotContains(response, "Hidden document reminder")
 
@@ -424,14 +418,12 @@ class ActivityCalendarTests(TestCase):
             day = monday + timedelta(days=offset)
             self.assertIn(f'{calendar_url}?date={day.isoformat()}', html)
 
-    # claude — item 14: this month on the dashboard, same counts as the calendar page
-    def test_dashboard_shows_this_month_with_activity_and_reminders(self):
-        today = timezone.localdate()
-        when = timezone.make_aware(datetime(today.year, today.month, today.day, 12, 0))
-        self.note(self.visible, self.user, "Called", when=when)
-        html = self.client.get(reverse("admin:index")).content.decode()
-        url = reverse("admin:zetom_requestmain_activity_calendar")
-        start = html.rindex(f'href="{url}?date={today.isoformat()}"\n')
-        cell = html[start:html.index("</a>", start)]
-        self.assertIn("crm-dashboard__cal-day--today", cell)
-        self.assertIn('class="crm-dashboard__cal-dot"', cell)
+    # claude — item 14: this month on the dashboard; one's own entries only when asked for
+    def test_dashboard_shows_this_month_and_entries_on_request(self):
+        now = timezone.now()
+        self.note(self.visible, self.user, "Called", when=now)
+        self.assertNotContains(self.client.get(reverse("admin:index")), "db-mine")
+        self.client.cookies["zt_entries"] = "1"
+        self.assertContains(
+            self.client.get(reverse("admin:index")), '<span class="db-mine"><span>entries:</span> 1</span>', html=True
+        )

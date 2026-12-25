@@ -59,6 +59,7 @@ from crm.zetom.window_answer import window_answer
 from .base import BaseRequestAdmin, ReasonForm
 from .concurrency import OptimisticLockMixin
 from .document_window import DOCUMENT_TITLES, client_name, signature, signature_text
+from .day_actions import DayActionsMixin
 from .reminder_actions import ReminderActionsMixin
 from .requestmain_mail import RequestMailMixin
 from .requestmain_resolve_review import (
@@ -103,6 +104,7 @@ class RequestMainAdmin(
     RequestReviewMixin,
     RequestResolveReviewMixin,
     ReminderActionsMixin,
+    DayActionsMixin,
     BaseRequestAdmin,
 ):
     
@@ -773,7 +775,8 @@ class RequestMainAdmin(
         if request.method != "POST":
             return JsonResponse({"ok": False}, status=405)
         obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied or not user_has_perm(request.user, "view_clients"):
+        # claude — the same rights as the window that offers it
+        if denied or not all(user_has_perm(request.user, code) for code in ("view_requests", "view_clients")):
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
         cl = Client.objects.filter(pk=client_id).first()
         if not cl:

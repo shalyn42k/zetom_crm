@@ -39,7 +39,9 @@
 - The list of requests can be filtered by stage, by open or late, and by the week a request came or was closed.
 - A request remembers the lead it came from, and with it the day the client wrote. The link used to be lost on approval; requests approved before keep only the day of approval.
 - A reminder that was moved while the reminders were being sent does not go out at the old time.
-- "My requests" on the dashboard follows the same visibility rules as the list of requests.
+- New dashboard: what waits for you, what is late and what is for today, each with one button that does it; it fits a screen of 1440 by 900 without scrolling. Below it the requests in charts, each opening the list it counts, and the month. Those who lead people see the requests received and closed by week, the stages and the people; the others see the stages of their own requests.
+- New page of a day: everything to do on it, moving a reminder, adding a reminder or a task, and one's own entries of that day. A task marked as done can be taken back at once.
+- A reminder that mails the client asks before it is called off; when the letter has already left, the CRM says so.
 
 ## 0.2 "Security", 2026-12-25
 

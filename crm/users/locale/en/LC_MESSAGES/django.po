@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:08+0100\n"
+"POT-Creation-Date: 2026-12-25 15:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,8 +23,8 @@ msgid "Invalid date."
 msgstr "Invalid date."
 
 #: crm/users/activity_views.py
-msgid "My activity calendar"
-msgstr "My activity calendar"
+msgid "Day"
+msgstr ""
 
 #: crm/users/admin/_dept_actions.py crm/users/admin/user.py
 msgid "Permission denied"

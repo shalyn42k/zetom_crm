@@ -7,9 +7,12 @@ from django.urls import reverse
 from crm.clients.models import Client, Company, CompanyPersonLink
 from crm.users.models import Permission
 from crm.zetom.models import RequestClientLink, RequestMain
-from crm.zetom.tests.test_document_access import (DATA, FOREIGN,
-                                                  DocumentAccessBase,
-                                                  make_user)
+from crm.zetom.tests.test_document_access import (
+    DATA,
+    FOREIGN,
+    DocumentAccessBase,
+    make_user,
+)
 
 
 # claude
@@ -141,9 +144,12 @@ class LookupTests(DocumentAccessBase):
             )
             self.anna.profile.extra_permissions.clear()
             page = self.client.get(card)
-            self.assertNotContains(
-                page, 'id="rm-link"', status_code=page.status_code, msg_prefix=code
+            self.assertNotContains(page, 'id="rm-link"', msg_prefix=code)
+            link = reverse(
+                "admin:zetom_requestmain_link_client_json",
+                args=[self.main.pk, self.jan.pk],
             )
+            self.assertEqual(self.client.post(link).status_code, 403, code)
 
     def test_a_request_this_user_does_not_work_with_is_not_found(self):
         hidden = RequestMain.objects.create(departments=[FOREIGN], **DATA)

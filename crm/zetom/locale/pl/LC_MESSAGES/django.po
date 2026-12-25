@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:11+0100\n"
+"POT-Creation-Date: 2026-12-25 15:27+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -79,7 +79,7 @@ msgid "Request not found."
 msgstr "Zgłoszenie nie znalezione."
 
 #: crm/zetom/admin/base.py crm/zetom/admin/children.py
-#: crm/zetom/admin/deletedrequest.py
+#: crm/zetom/admin/day_actions.py crm/zetom/admin/deletedrequest.py
 #: crm/zetom/admin/deletedvalidationrequest.py
 #: crm/zetom/admin/document_window.py crm/zetom/admin/oferta_verification.py
 #: crm/zetom/admin/reminder_actions.py crm/zetom/admin/requestmain.py
@@ -120,14 +120,18 @@ msgstr "Nie udało się zamknąć przypomnienia: %(error)s"
 msgid "Reminder closed."
 msgstr "Przypomnienie zamknięte."
 
-#: crm/zetom/admin/base.py
+#: crm/zetom/admin/base.py crm/zetom/admin/dashboard_page.py
+#: crm/zetom/templates/admin/zetom/dashboard/_row.html
+#: crm/zetom/templates/admin/zetom/dashboard/_table_head.html
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html
 msgid "Request"
 msgstr "Zgłoszenie"
 
 #: crm/zetom/admin/base.py crm/zetom/admin/children.py
-#: crm/zetom/admin/document_window.py crm/zetom/models.py
+#: crm/zetom/admin/dashboard_page.py crm/zetom/admin/document_window.py
+#: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/documents.html
 msgid "Offer"
@@ -253,6 +257,351 @@ msgstr ""
 "Odśwież stronę, aby zobaczyć aktualne dane, albo kliknij Zapisz ponownie, "
 "aby je nadpisać."
 
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "since %(day)s"
+msgstr "od %(day)s"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "returned: %(note)s"
+msgstr "zwrócona: %(note)s"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "returned"
+msgstr "zwrócona"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Correct the offer %(number)s"
+msgstr "Popraw ofertę %(number)s"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Correct"
+msgstr "Popraw"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "approved, the client is waiting"
+msgstr "zatwierdzona, klient czeka"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Send the offer %(number)s"
+msgstr "Wyślij ofertę %(number)s"
+
+#: crm/zetom/admin/dashboard_page.py
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Send"
+msgstr "Wyślij"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "asks: %(person)s"
+msgstr "prosi: %(person)s"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Check the offer %(number)s"
+msgstr "Sprawdź ofertę %(number)s"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Check"
+msgstr "Sprawdź"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Check the new request"
+msgstr "Sprawdź nowe zgłoszenie"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Check the new requests: %(number)s"
+msgstr "Sprawdź nowe zgłoszenia: %(number)s"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "the oldest: %(name)s"
+msgstr "najstarsze: %(name)s"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "nobody checked them"
+msgstr "nikt ich nie sprawdził"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Choose who leads the request"
+msgstr "Wybierz, kto prowadzi zgłoszenie"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "nobody leads it"
+msgstr "nikt nie prowadzi"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "request of %(day)s"
+msgstr "zgłoszenie z %(day)s"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Choose"
+msgstr "Wybierz"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "%(n)s day late"
+msgid_plural "%(n)s days late"
+msgstr[0] "%(n)s dzień po terminie"
+msgstr[1] "%(n)s dni po terminie"
+msgstr[2] "%(n)s dni po terminie"
+msgstr[3] "%(n)s dni po terminie"
+
+#: crm/zetom/admin/dashboard_page.py
+#: crm/zetom/templates/admin/zetom/dashboard/_month.html
+msgid "today"
+msgstr "dziś"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Task"
+msgstr "Zadanie"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "from: %(person)s"
+msgstr "od: %(person)s"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "no date"
+msgstr "bez terminu"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "will e-mail the client"
+msgstr "wyśle e-mail do klienta"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "your reminder"
+msgstr "Twoje przypomnienie"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "for your information"
+msgstr "do wiadomości"
+
+#: crm/zetom/admin/dashboard_page.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Reminder"
+msgstr "Przypomnienie"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "received %(days)s"
+msgstr "przyjęte %(days)s"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "closed %(days)s"
+msgstr "zamknięte %(days)s"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "now"
+msgstr "teraz"
+
+#: crm/zetom/admin/dashboard_page.py crm/zetom/admin/filters.py
+msgid "Unassigned"
+msgstr "Nieprzypisane"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "List of all requests"
+msgstr "Lista wszystkich zgłoszeń"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "List of my requests"
+msgstr "Lista moich zgłoszeń"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "List of open requests"
+msgstr "Lista otwartych zgłoszeń"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "List of late requests"
+msgstr "Lista zgłoszeń po terminie"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Received and closed"
+msgstr "Przyjęte i zamknięte"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Stages"
+msgstr "Etapy"
+
+#: crm/zetom/admin/dashboard_page.py
+msgctxt "those who work here"
+msgid "People"
+msgstr "Ludzie"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Requests in charts"
+msgstr "Zgłoszenia na wykresach"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Where my requests are"
+msgstr "Na jakim etapie są moje zgłoszenia"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Where the requests are"
+msgstr "Na jakim etapie są zgłoszenia"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "%(n)s late"
+msgstr "%(n)s po terminie"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgctxt "a narrow cell"
+msgid "%(n)s late"
+msgid_plural "%(n)s late"
+msgstr[0] "%(n)s zaległa"
+msgstr[1] "%(n)s zaległe"
+msgstr[2] "%(n)s zaległych"
+msgstr[3] "%(n)s zaległych"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "%(n)s to do"
+msgid_plural "%(n)s to do"
+msgstr[0] "%(n)s sprawa"
+msgstr[1] "%(n)s sprawy"
+msgstr[2] "%(n)s spraw"
+msgstr[3] "%(n)s spraw"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Mon"
+msgstr "Pon"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Tue"
+msgstr "Wt"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Wed"
+msgstr "Śr"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Thu"
+msgstr "Czw"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Fri"
+msgstr "Pt"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Sat"
+msgstr "Sob"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Sun"
+msgstr "Nie"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Waiting for you"
+msgstr "Czeka na Ciebie"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Late"
+msgstr "Po terminie"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Show those late by more than 30 days: %(n)s"
+msgstr "Pokaż ponad 30 dni po terminie: %(n)s"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "For today"
+msgstr "Na dziś"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Show those with no date: %(n)s"
+msgstr "Pokaż sprawy bez terminu: %(n)s"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Hello, %(name)s"
+msgstr "Dzień dobry, %(name)s"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Show more: %(n)s"
+msgstr "Pokaż więcej: %(n)s"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Late by more than 30 days"
+msgstr "Ponad 30 dni po terminie"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "No date"
+msgstr "Bez terminu"
+
+#: crm/zetom/admin/dashboard_page.py
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "tomorrow"
+msgstr "jutro"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "yesterday"
+msgstr "wczoraj"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "days from today: %(n)s"
+msgstr "dni od dziś: %(n)s"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "days ago: %(n)s"
+msgstr "dni temu: %(n)s"
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Dashboard"
+msgstr "Pulpit"
+
+#: crm/zetom/admin/day_actions.py
+msgid "Invalid date."
+msgstr "Nieprawidłowa data."
+
+#: crm/zetom/admin/day_actions.py
+msgid "Fill in what has to be done and the day."
+msgstr "Wpisz, co trzeba zrobić, i wybierz dzień."
+
+#: crm/zetom/admin/day_actions.py
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Choose a request from the list"
+msgstr "Wybierz zgłoszenie z listy"
+
+#: crm/zetom/admin/day_actions.py crm/zetom/admin/reminder_actions.py
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Pick a date and a time."
+msgstr "Wybierz datę i godzinę."
+
+#: crm/zetom/admin/day_actions.py crm/zetom/services/step_notes.py
+msgid "Pick a time that has not passed yet."
+msgstr "Wybierz termin, który jeszcze nie minął."
+
+#: crm/zetom/admin/day_actions.py
+msgid "The reminder was saved."
+msgstr "Przypomnienie zapisane."
+
+#: crm/zetom/admin/day_actions.py
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Choose a person from the list"
+msgstr "Wybierz osobę z listy"
+
+#: crm/zetom/admin/day_actions.py
+msgid "Choose today or a later day"
+msgstr "Wybierz dziś albo późniejszy dzień"
+
+#: crm/zetom/admin/day_actions.py
+#, python-format
+msgid "Task given to: %(person)s"
+msgstr "Zadanie dla: %(person)s"
+
 #: crm/zetom/admin/deletedrequest.py
 msgid "Restored from trash"
 msgstr "Przywrócono z kosza"
@@ -287,6 +636,7 @@ msgid "Removed:"
 msgstr "Usunięto:"
 
 #: crm/zetom/admin/document_window.py
+#: crm/zetom/templates/admin/zetom/dashboard/_done.html
 msgid "Undo"
 msgstr "Cofnij"
 
@@ -403,10 +753,6 @@ msgid "Me"
 msgstr "Mnie"
 
 #: crm/zetom/admin/filters.py
-msgid "Unassigned"
-msgstr "Nieprzypisane"
-
-#: crm/zetom/admin/filters.py
 msgid "Stage"
 msgstr "Etap"
 
@@ -465,8 +811,12 @@ msgstr ""
 "zostać wysłany."
 
 #: crm/zetom/admin/reminder_actions.py
-msgid "Pick a date and a time."
-msgstr "Wybierz datę i godzinę."
+msgid ""
+"The e-mail to the client was already sent, so it cannot be called off. The "
+"reminder is closed."
+msgstr ""
+"E-mail do klienta już wyszedł, nie można go cofnąć. Przypomnienie jest "
+"zamknięte."
 
 #: crm/zetom/admin/reminder_actions.py
 msgid "The reminder was moved."
@@ -1239,12 +1589,6 @@ msgid "Contact"
 msgstr "Kontakt"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/_document_team.html
-#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
-msgid "Reminder"
-msgstr "Przypomnienie"
-
-#: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Call"
 msgstr "Rozmowa telefoniczna"
@@ -1582,10 +1926,6 @@ msgid "Only reminders can be marked done."
 msgstr "Tylko przypomnienia można oznaczyć jako wykonane."
 
 #: crm/zetom/services/step_notes.py
-msgid "Pick a time that has not passed yet."
-msgstr "Wybierz termin, który jeszcze nie minął."
-
-#: crm/zetom/services/step_notes.py
 msgid "This reminder is already closed."
 msgstr "To przypomnienie jest już zamknięte."
 
@@ -1608,6 +1948,223 @@ msgstr "Przywróć"
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 msgid "Restore to Validation Window"
 msgstr "Przywróć do okna walidacji"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "Opens the list:"
+msgstr "Otworzy listę:"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "received"
+msgstr "przyjęte"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "closed"
+msgstr "zamknięte"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "last 8 weeks, without the unchecked requests"
+msgstr "ostatnie 8 tygodni, bez niesprawdzonych zgłoszeń"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "each request is at one stage"
+msgstr "każde zgłoszenie jest na jednym etapie"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgctxt "requests"
+msgid "open"
+msgstr "otwarte"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "open requests"
+msgstr "otwarte zgłoszenia"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "with a late reminder"
+msgstr "z przypomnieniem po terminie"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "one request can have several people"
+msgstr "zgłoszenie może mieć kilka osób"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "Next people:"
+msgstr "Następne osoby:"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "First people"
+msgstr "Pierwsze osoby"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "late"
+msgstr "po terminie"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "No open requests."
+msgstr "Brak otwartych zgłoszeń."
+
+#: crm/zetom/templates/admin/zetom/dashboard/_done.html
+msgid "Task done:"
+msgstr "Zadanie zrobione:"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_month.html
+msgid "My entries"
+msgstr "Moje wpisy"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_month.html
+msgid "Previous month"
+msgstr "Poprzedni miesiąc"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_month.html
+msgid "Next month"
+msgstr "Następny miesiąc"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_month.html
+msgid "Opens the day"
+msgstr "Otworzy dzień"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_month.html
+msgid "my entries:"
+msgstr "moje wpisy:"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_month.html
+msgid "entries:"
+msgstr "wpisy:"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_row.html
+msgid "none"
+msgstr "brak"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_row.html
+#: crm/zetom/templates/admin/zetom/dashboard/_table_head.html
+msgid "Why"
+msgstr "Dlaczego"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_row.html
+#: crm/zetom/templates/admin/zetom/dashboard/_table_head.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "When"
+msgstr "Kiedy"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_row.html
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Move"
+msgstr "Przenieś"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_row.html
+msgctxt "button"
+msgid "Done"
+msgstr "Zrobione"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_table_head.html
+msgid "What to do"
+msgstr "Co zrobić"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_table_head.html
+msgid "Button"
+msgstr "Przycisk"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "The e-mail will not go out"
+msgstr "E-mail nie wyjdzie"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Done, do not send"
+msgstr "Zrobione, nie wysyłaj"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid ""
+"This reminder sends an e-mail to the client by itself. If you mark it as "
+"done now, the client gets nothing."
+msgstr ""
+"To przypomnienie samo wyśle e-mail do klienta. Jeśli oznaczysz je teraz jako "
+"zrobione, klient nic nie dostanie."
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Move the reminder"
+msgstr "Przenieś przypomnienie"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "New day and time"
+msgstr "Nowy dzień i godzina"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "required"
+msgstr "wymagane"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Choose the day"
+msgstr "Wybierz dzień"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "If the reminder is an e-mail to the client, it goes out at this time."
+msgstr "Jeśli przypomnienie to e-mail do klienta, wyjdzie o tej porze."
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "in a week"
+msgstr "za tydzień"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Add to this day"
+msgstr "Dodaj do tego dnia"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
+msgid "Add"
+msgstr "Dodaj"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "What do you want to add"
+msgstr "Co chcesz dodać"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "a reminder about a request"
+msgstr "przypomnienie o zgłoszeniu"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "a task for a person"
+msgstr "zadanie dla osoby"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "For whom"
+msgstr "Dla kogo"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "What has to be done"
+msgstr "Co trzeba zrobić"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Write what has to be done"
+msgstr "Wpisz, co trzeba zrobić"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Day"
+msgstr "Dzień"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Time"
+msgstr "Godzina"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "No such request"
+msgstr "Nie ma takiego zgłoszenia"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Find a request"
+msgstr "Znajdź zgłoszenie"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "company, person or number"
+msgstr "firma, osoba albo numer"
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "without a request"
+msgstr "bez zgłoszenia"
 
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 msgid "This request is in the trash. Use Restore to bring it back."
@@ -1702,12 +2259,6 @@ msgstr "Zostanie w dzienniku kontaktów."
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Subject"
 msgstr "Temat"
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
-#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
-#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
-msgid "required"
-msgstr "wymagane"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
@@ -1969,13 +2520,6 @@ msgstr "Zapisz"
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "This changes the client in the client base, for every request."
 msgstr "To zmienia klienta w bazie, dla wszystkich zgłoszeń."
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-msgid "Add"
-msgstr "Dodaj"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html
 msgid "Which offer is the order for? That offer will be closed."
@@ -2761,10 +3305,6 @@ msgid "e.g. Item 2: please check the price."
 msgstr "np. Pozycja 2: proszę sprawdzić cenę."
 
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
-msgid "Send"
-msgstr "Wyślij"
-
-#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid ""
 "The message goes with your signature, the document as an attached file. "
 "Afterwards the status is “waiting”: sent, waiting for the client."
@@ -3146,10 +3686,6 @@ msgstr "Wpis trafi do karty: %(person)s."
 #: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "not chosen"
 msgstr "nie wybrano"
-
-#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
-msgid "When"
-msgstr "Kiedy"
 
 #: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Write when it was"

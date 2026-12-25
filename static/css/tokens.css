@@ -122,6 +122,17 @@ html {
   --mark-green: #1a9a3b;
   --mark-logo: #0e8f45;
 
+  /* Charts of the dashboard: stages of a request from light to dark (in the dark
+     theme the other way round), the number on each, a late part */
+  --stage-0: #a9b0b8; --stage-0-ink: #15171a;
+  --stage-1: #8dc73f; --stage-1-ink: #15171a;
+  --stage-2: #45993f; --stage-2-ink: #15171a;
+  --stage-3: #007a33; --stage-3-ink: #ffffff;
+  --stage-4: #00451d; --stage-4-ink: #ffffff;
+  --stage-5: #15171a; --stage-5-ink: #ffffff;
+  --stage-6: #868e97; --stage-6-ink: #15171a;
+  --overdue: #c62828; --overdue-ink: #ffffff;
+
   /* Status colours — light */
   --green: #1a9a3b;
   --green-bright: #166534;
@@ -184,6 +195,17 @@ html.dark {
   --selected: var(--color-primary-900, #1f3326);
   --grid-line: rgb(255 255 255 / .04);
   --mark-logo: var(--color-base-100, #eef0f2);
+
+  /* Charts of the dashboard: stages of a request from light to dark (in the dark
+     theme the other way round), the number on each, a late part */
+  --stage-0: #59616a; --stage-0-ink: #ffffff;
+  --stage-1: #2f7d3f; --stage-1-ink: #ffffff;
+  --stage-2: #55ad62; --stage-2-ink: #15171a;
+  --stage-3: #8dc73f; --stage-3-ink: #15171a;
+  --stage-4: #c5e88f; --stage-4-ink: #15171a;
+  --stage-5: #ffffff; --stage-5-ink: #15171a;
+  --stage-6: #868e97; --stage-6-ink: #15171a;
+  --overdue: #ff6b6b; --overdue-ink: #1f0f0d;
 
   /* Status colours — dark */
   --green: #22c55e;

@@ -108,7 +108,7 @@ class TaskTests(TestCase):
         html = self.client.get(reverse("admin:index")).content.decode()
         self.assertIn("Raport dzienny", html)
         self.assertNotIn("Zrobione już", html)
-        self.assertIn('class="crm-dashboard__cal-dot crm-dashboard__cal-dot--task"', html)
+        self.assertIn('<span class="db-n__long">1 to do</span>', html)
         response = self.client.get(reverse("admin:zetom_requestmain_activity_calendar"), {"date": today.isoformat()})
         self.assertEqual([t.title for t in response.context["tasks"]], ["Raport dzienny"])
 

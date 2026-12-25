@@ -1,0 +1,7 @@
+{% load i18n %}
+{% if page.just_done %}
+  <form class="z-note db-done" method="post" action="{% url "admin:users_task_done" page.just_done.pk %}" role="status">{% csrf_token %}
+    <input type="hidden" name="done" value="0"><input type="hidden" name="quiet" value="1"><input type="hidden" name="next" value="{{ page.here }}">
+    <span>{% trans "Task done:" %} <b>{{ page.just_done.title }}</b></span> <button type="submit" class="z-quiet">{% trans "Undo" %}</button>
+  </form>
+{% endif %}

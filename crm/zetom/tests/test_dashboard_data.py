@@ -1,6 +1,6 @@
 # claude — the numbers of the dashboard and the lists behind them
 import random
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
 from django.contrib.auth.models import User
@@ -266,6 +266,42 @@ class ChartsOpenTheSameListTests(DashboardBase):
                     self.assertEqual(self.rows(przyjete=monday.isoformat()), received)
                     self.assertEqual(self.rows(zamkniete=monday.isoformat()), closed)
 
+    # claude — counted by hand: midnight, the change of the clocks, the new year
+    def test_weeks_begin_on_monday_at_midnight_of_warsaw(self):
+        def at(*moment):
+            return timezone.make_aware(datetime(*moment))
+
+        for today, came, monday in (
+            (date(2025, 11, 12), at(2025, 10, 26, 23, 30), date(2025, 10, 20)),
+            (date(2025, 11, 12), at(2025, 10, 27, 0, 30), date(2025, 10, 27)),
+            (date(2026, 4, 15), at(2026, 3, 29, 23, 30), date(2026, 3, 23)),
+            (date(2026, 4, 15), at(2026, 3, 30, 0, 30), date(2026, 3, 30)),
+            (date(2026, 1, 14), at(2025, 12, 31, 23, 59), date(2025, 12, 29)),
+            (date(2026, 1, 14), at(2026, 1, 1, 0, 1), date(2025, 12, 29)),
+        ):
+            RequestMain.objects.all().update(status="closed", created_at=came)
+            StatusHistory.objects.all().delete()
+            row = RequestMain.objects.first()
+            for moment in (came - timedelta(days=14), came):  # closed twice
+                entry = StatusHistory.objects.create(
+                    request=row, old_status="open", new_status="closed"
+                )
+                StatusHistory.objects.filter(pk=entry.pk).update(changed_at=moment)
+            RequestMain.objects.update(from_null=None)
+            user, total = self.login("admin"), RequestMain.objects.count()
+            with (
+                self.subTest(came=came),
+                patch.object(timezone, "localdate", return_value=today),
+            ):
+                weeks = dashboard.weeks(user)
+                self.assertEqual(
+                    [w for w in weeks if w[1] or w[2]], [(monday, total, 1)]
+                )
+                self.assertEqual(weeks[-1][0].weekday(), 0)
+                self.assertLessEqual(weeks[-1][0], today)
+                self.assertEqual(self.rows(przyjete=monday.isoformat()), total)
+                self.assertEqual(self.rows(zamkniete=monday.isoformat()), 1)
+
     def test_people(self):
         for name in ("admin", "head", "lead"):
             rows = dashboard.people(self.login(name))
@@ -427,7 +463,7 @@ class WhatWaitsTests(DashboardBase):
 
         def got(name):
             return [
-                (i.kind, i.request.pk if i.request else i.count)
+                (i.kind, i.count or i.request.pk)
                 for i in dashboard.waiting_for(self.login(name)).items
             ]
 
@@ -617,6 +653,30 @@ class ReminderActionTests(DashboardBase):
         letter.refresh_from_db()
         self.assertIsNotNone(letter.done_at)
 
+    # an old tab: the letter went out while the row was still on the screen
+    def test_a_letter_already_sent_is_not_reported_as_called_off(self):
+        def letter(**extra):
+            return remind(
+                self.row,
+                self.user,
+                self.now - timedelta(minutes=5),
+                notify="client",
+                client_email="jan@client.pl",
+                **extra,
+            )
+
+        sent = letter(reminder_sent_at=self.now, done_at=self.now)
+        for data in ({"no_letter": "1"}, {}):
+            answer = self.post("done", sent, **data).json()
+            self.assertFalse(answer["ok"])
+            self.assertIn("already sent", str(answer))
+        # called off in time, then stamped by the scheduler: nothing was mailed
+        for note in (
+            letter(done_at=self.now - timedelta(hours=1), reminder_sent_at=self.now),
+            letter(done_at=self.now),
+        ):
+            self.assertTrue(self.post("done", note, no_letter="1").json()["ok"])
+
     def test_moving_a_letter_needs_the_right_to_write_to_clients(self):
         letter = remind(
             self.row,
@@ -665,17 +725,26 @@ class ReminderActionTests(DashboardBase):
 class ReceivedDateTests(DashboardBase):
     def test_a_request_keeps_the_day_the_client_wrote(self):
         lead = RequestNull.objects.create(**DATA)
-        RequestNull.objects.filter(pk=lead.pk).update(created_at=self.now - timedelta(days=9))
+        RequestNull.objects.filter(pk=lead.pk).update(
+            created_at=self.now - timedelta(days=9)
+        )
         first = approve_null_action(lead.pk)
         row = with_received(RequestMain.objects.all()).get()
-        self.assertEqual((row.from_null_id, row.received_at), (lead.pk, self.now - timedelta(days=9)))
+        self.assertEqual(
+            (row.from_null_id, row.received_at), (lead.pk, self.now - timedelta(days=9))
+        )
         self.assertFalse(RequestNull.objects.exists())
 
         # back from the trash and approved again: a second request, the first is not touched
-        RequestMain.objects.filter(pk=first.pk).update(departments=[HOME], message="edited")
+        RequestMain.objects.filter(pk=first.pk).update(
+            departments=[HOME], message="edited"
+        )
         RequestNull.deleted_objects.get().undelete()
         second = approve_null_action(lead.pk)
         first.refresh_from_db()
-        self.assertEqual((first.departments, first.message, first.from_null_id), ([HOME], "edited", None))
+        self.assertEqual(
+            (first.departments, first.message, first.from_null_id),
+            ([HOME], "edited", None),
+        )
         self.assertNotEqual(second.pk, first.pk)
         self.assertEqual(RequestMain.objects.get(pk=second.pk).from_null_id, lead.pk)

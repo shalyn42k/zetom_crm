@@ -1,6 +1,6 @@
 # claude
-"""At which stage a request is. One rule for the ring on the dashboard, the
-filter of the list and the request card, computed by the database.
+"""At which stage a request is. One rule for the ring on the dashboard and the
+filter of the list, computed by the database.
 
 A request with several documents is at the first stage that still waits for us:
 preparing, ready to send, being checked, work in progress, the client decides."""
