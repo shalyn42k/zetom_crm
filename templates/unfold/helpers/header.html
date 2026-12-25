@@ -49,6 +49,7 @@
               {% if request.user.profile.job_title %}<small>{{ request.user.profile.job_title }}</small>
               {% elif request.user.profile.role %}<small>{% trans request.user.profile.role.name %}</small>{% endif %}
             </p>
+            <button type="button" class="zs-user__item" x-on:click="switchTheme('auto'); open = false">{% trans "Theme as in the system" %}</button>
             {% include "unfold/helpers/account_links.html" %}
           </div>
         </div>

@@ -82,6 +82,26 @@ class ShellTests(TestCase):
             with self.subTest(name):
                 self.assertTrue(heading(self.get(reverse(name)))[0])
 
+    def test_a_page_shows_one_title(self):
+        """A page with a title of its own hides the one of the header."""
+        trashed = RequestMain.objects.create(**BASE)
+        trashed.status = "deleted"
+        trashed.save()
+        trashed.delete()
+        for url in (
+            reverse("admin:auth_user_change", args=[self.specialist.pk]),
+            reverse("admin:zetom_requestmain_change", args=[self.main.pk]),
+            reverse("admin:zetom_deletedrequest_change", args=[trashed.pk]),
+            reverse("admin:zetom_oferta_change", args=[self.oferta.pk]),
+            reverse("admin:zetom_requestmain_activity_calendar"),
+            reverse("user_profile_edit"),
+        ):
+            with self.subTest(url):
+                titles = re.findall(r"<h1[^>]*>", self.get(url).content.decode())
+                titles = [t for t in titles if "de-paper" not in t]
+                own = [t for t in titles if "zs-own-title" in t]
+                self.assertEqual(len(titles), 2 if own else 1, titles)
+
     def test_the_menu_counts_new_requests_the_person_can_see(self):
         RequestNull.objects.create(**BASE)
         RequestNull.objects.create(**{**BASE, "departments": ["DEPARTMENT_1"]})

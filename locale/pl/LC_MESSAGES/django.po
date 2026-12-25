@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:55+0100\n"
+"POT-Creation-Date: 2026-12-25 05:05+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -512,6 +512,10 @@ msgstr "Ciemny"
 #: templates/unfold/helpers/unauthenticated_header.html
 msgid "Light"
 msgstr "Jasny"
+
+#: templates/unfold/helpers/header.html
+msgid "Theme as in the system"
+msgstr "Motyw jak w systemie"
 
 #: templates/unfold/helpers/header.html
 #, python-format

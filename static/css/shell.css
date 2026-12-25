@@ -49,6 +49,9 @@ html.dark .zs-theme .zs-theme__light { display: inline-flex; }
 .zs-user__who { margin: 0 0 6px; padding: 6px 16px 10px; font-weight: 600; border-bottom: 1px solid var(--border); }
 .zs-user__who small { display: block; font-size: 14px; font-weight: 400; color: var(--text-muted); }
 
+.zs-user__item { margin: 0 4px; padding: 8px 12px; text-align: left; border-radius: var(--r-md); cursor: pointer; }
+.zs-user__item:hover { background: var(--hover); }
+
 /* page title; a page with a better title of its own marks it zs-own-title */
 #main:has(.zs-own-title) .zs-head h1 { display: none; }
 .zs-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding: 20px 32px 16px; }
@@ -86,7 +89,10 @@ html.dark { color-scheme: dark; }
   #main > .px-4 { padding-left: 12px; padding-right: 12px; }
 }
 @media (max-width: 760px) {
-  .zs-search { display: none; }
+  .zs-top { flex-wrap: wrap; gap: 8px 12px; height: auto; padding: 8px 12px; }
+  .zs-search { order: 1; width: 100%; }
+  .zs-search input { padding-right: 12px; }
+  .zs-search kbd { display: none; }
 }
 @media (max-width: 400px) {
   .zs-theme .material-symbols-outlined { display: none; }
