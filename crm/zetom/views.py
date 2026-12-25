@@ -20,6 +20,7 @@ from crm.users.utils import user_has_perm
 # Zetom app imports
 from crm.zetom.forms import AddRequestFormNull
 from crm.zetom.models import RequestAttachment, RequestNull, RequestSource
+from crm.zetom.services import intake_limits
 
 logger = logging.getLogger(__name__)
 
@@ -72,13 +73,25 @@ def _site_token_ok(request, expected):
     return scheme == "Bearer" and hmac.compare_digest(token.strip(), expected)
 
 
+# claude
+def _too_many_requests():
+    response = JsonResponse({"error": "too many requests"}, status=429)
+    response["Retry-After"] = intake_limits.RETRY_AFTER
+    return response
+
+
 @csrf_exempt
 @require_POST
 def site_request(request):
     expected = getattr(settings, "SITE_INTAKE_TOKEN", "")
     if not expected:
         raise Http404
+    if intake_limits.body_too_large(request):
+        return JsonResponse({"error": "too large"}, status=413)
+    if intake_limits.address_blocked(request):
+        return _too_many_requests()
     if not _site_token_ok(request, expected):
+        intake_limits.register_bad_token(request)
         return JsonResponse({"error": "unauthorized"}, status=401)
     try:
         payload = json.loads(request.body)
@@ -100,6 +113,8 @@ def site_request(request):
     ).order_by("-created_at").first()
     if duplicate is not None:
         return JsonResponse({"id": duplicate.pk, "duplicate": True}, status=200)
+    if intake_limits.hourly_cap_reached():
+        return _too_many_requests()
 
     new_request = form.save(commit=False)
     new_request.source = RequestSource.SITE
