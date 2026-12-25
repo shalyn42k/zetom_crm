@@ -5,7 +5,6 @@ request gets them back (docs/architecture.md, section 7)."""
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
-from django.core import mail
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.http import Http404
@@ -13,6 +12,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 
+from crm.notification.models import EmailNotification
 from crm.status_manager.services.status_service import cancel_request
 from crm.status_manager.services.statuses import RequestStatus, Status
 from crm.zetom.models import (Oferta, RequestAttachment, RequestMain, StepNote,
@@ -123,7 +123,8 @@ class DocumentsAreReadOnlyTests(CancelledRequestBase):
                 )
         self.assertEqual(RequestAttachment.objects.count(), 3)
         self.assertFalse(StepNote.objects.exists())
-        self.assertEqual(mail.outbox, [])
+        # a letter is written down before it leaves (after the commit)
+        self.assertFalse(EmailNotification.objects.exists())
 
     def test_bulk_delete_from_the_list_removes_nothing(self):
         self._cancel()
@@ -228,7 +229,8 @@ class DocumentsAreReadOnlyTests(CancelledRequestBase):
                     "message": "m",
                 },
             )
-        self.assertEqual(mail.outbox, [])
+        # a letter is written down before it leaves (after the commit)
+        self.assertFalse(EmailNotification.objects.exists())
         self.main.refresh_from_db()
         self.assertEqual(self.main.status, RequestStatus.cancelled)
 
