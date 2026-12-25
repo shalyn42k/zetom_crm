@@ -34,6 +34,9 @@ class RestOfWindowsTests(DocumentAccessBase):
         ):
             html = self._html(name, pk)
             with self.subTest(name):
+                # a document has its log in a window, the card has it on the page
+                log = 'data-open="sn-log"' if "zlecenie" in name else 'id="history"'
+                self.assertIn(log, html)
                 self.assertIn('data-open="sn-new"', html)
                 window = html.split('id="sn-new"', 1)[1].split("</dialog>", 1)[0]
                 self.assertIn('data-when="kind:reminder" hidden disabled', window)

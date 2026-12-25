@@ -5,7 +5,7 @@
     {% if people_to_add %}<button type="button" class="z-quiet" data-open="rm-person">{% trans "Add a person" %}</button>{% endif %}</div>
   <ul class="rq-rows">
     {% for row in team %}
-      <li><div><b>{{ row.user|person }}</b><small>{% if row.main %}{% trans "main person" %}{% if row.role %}, {% endif %}{% endif %}{{ row.role }}</small></div>
+      <li><div><b>{{ row.user|person }}</b><small>{% if row.main %}{% trans "main person" %}{% if row.about %}, {% endif %}{% endif %}{{ row.about }}</small></div>
         <div class="rq-do">
           {% if row.make_main %}<form method="post" action="{{ row.make_main }}">{% csrf_token %}<button type="submit" class="z-quiet" aria-label="{% trans "Make main" %}: {{ row.user|person }}">{% trans "Make main" %}</button></form>{% endif %}
           {% if row.unmake_main %}<form method="post" action="{{ row.unmake_main }}">{% csrf_token %}<button type="submit" class="z-quiet" aria-label="{% trans "Remove main role" %}: {{ row.user|person }}">{% trans "Remove main role" %}</button></form>{% endif %}

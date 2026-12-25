@@ -14,7 +14,7 @@
   <div class="z-card__body">
     <dl class="z-facts">
       <dt>{% trans "Person" %}</dt><dd>{% if card.first_name or card.last_name %}{{ card.first_name|default:"" }} {{ card.last_name|default:"" }}{% else %}{% trans "none" %}{% endif %}</dd>
-      <dt>{% trans "Phone" %}</dt><dd>{% if card.phone %}<a class="z-link" href="{{ card.phone.as_rfc3966|default:card.phone }}">{{ card.phone }}</a>{% else %}{% trans "none" %}{% endif %}</dd>
+      <dt>{% trans "Phone" %}</dt><dd>{% if card.phone.is_valid %}<a class="z-link" href="{{ card.phone.as_rfc3966 }}">{{ card.phone }}</a>{% else %}{{ card.phone|default:_("none") }}{% endif %}</dd>
       <dt>{% trans "Email" %}</dt><dd>{% if card.email %}<a class="z-link" href="mailto:{{ card.email }}">{{ card.email }}</a>{% else %}{% trans "none" %}{% endif %}</dd>
       <dt>{% trans "Company" %}</dt><dd>{{ card.company_name|default:_("none") }}</dd>
       <dt>{% trans "NIP" %}</dt><dd>{{ card.company_nip|default:_("none") }}</dd>
@@ -30,7 +30,8 @@
     <ul class="rq-rows rq-rows--plain">
       {% for client in linked_clients %}
         <li><div>{% if can_open_clients %}<a class="z-link" href="{% url 'admin:clients_client_change' client.pk %}">{{ client.short_label }}</a>{% else %}{{ client.short_label }}{% endif %}
-            <small>{{ client.primary_company.name|default:"" }}</small></div>
+            {% with company=client.primary_company %}<small>{{ company.name|default:"" }}{% if company.nip %}{% if company.name %}, {% endif %}NIP {{ company.nip }}{% endif %}</small>{% endwith %}
+            <small>{{ client.email|default:"" }}{% if client.email and client.phone %}, {% endif %}{{ client.phone|default:"" }}</small></div>
           {% if can_unlink_clients %}<div class="rq-do">
             {% if can_link_clients and can_edit_clients %}<button type="button" class="z-quiet js-edit-client" data-client="{{ client.pk }}" aria-label="{% trans "Edit" %}: {{ client.short_label }}">{% trans "Edit" %}</button>{% endif %}
             <form method="post" action="{% url 'admin:zetom_requestmain_unlink_client_json' card.pk client.pk %}" data-json

@@ -399,7 +399,7 @@ class BaseRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
             .filter(HISTORY_FILTER)
             .select_related("author", "person")
             .annotate(sort_at=Coalesce("contacted_at", "created_at"))
-            .order_by("-sort_at")[:100]
+            .order_by("-sort_at")
         )
         for note in notes:
             note.stage_label = labels.get((note.target_content_type_id, note.target_object_id), "")

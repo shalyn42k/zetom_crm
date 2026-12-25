@@ -9,7 +9,7 @@
   <ul class="rq-rows">
     {% if open_review %}
       <li class="rq-waits"><span class="rq-mark rq-mark--wait" aria-hidden="true"></span>
-        <div><b>{{ open_review.payload.note|default:_("Question without a text") }}</b>
+        <div><b>{% if not open_review_read %}{% trans "Question" %}{% else %}{{ open_review.payload.note|default:_("Question without a text") }}{% endif %}</b>
           <small>{% trans "Question from" %} {{ open_review.actor|person }}, {{ open_review.created_at|date:"d.m.Y H:i" }}</small></div>
         {% if can_resolve_review %}<button type="button" class="z-btn" data-open="rm-resolve">{% trans "Answer" %}</button>{% endif %}</li>
     {% endif %}

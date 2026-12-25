@@ -13,7 +13,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
-from crm.clients.models import Client
+from crm.clients.models import Client, Company, CompanyPersonLink
 from crm.notification.models import Notification, NotificationKind
 from crm.status_manager.services.statuses import Status
 from crm.zetom.models import (
@@ -24,6 +24,7 @@ from crm.zetom.models import (
     StepNote,
     Wniosek,
     Zlecenie,
+    department_choices,
 )
 
 from .test_document_access import OWN, make_user
@@ -91,6 +92,45 @@ class RequestCardTests(TestCase):
         self.assertIn("ask", self._button())
         Zlecenie.objects.filter(pk=order.pk).update(status=Status.done)
         self.assertNotIn("ask", self._button())
+
+    def test_an_application_follows_the_order_of_its_button(self):
+        sent = Zlecenie.objects.create(from_main=self.req, status=Status.waiting, **DOC)
+        Zlecenie.objects.create(from_main=self.req, **DOC)  # newer, not sent yet
+        button = self._button()
+        self.assertIn(str(self._url("wniosek_action")), button["post"])
+        self.client.post(button["post"], button.get("fields", {}))
+        self.assertEqual(Wniosek.objects.get().from_zlecenie_id, sent.pk)
+
+    def test_the_window_of_documents_names_the_order_too(self):
+        first = Zlecenie.objects.create(from_main=self.req, **DOC)
+        Zlecenie.objects.create(from_main=self.req, **DOC)
+        rows = self._page().context["new_documents"]
+        address = f"{self._url('wniosek_action')}?from_zlecenie={first.pk}"
+        self.assertIn(address, [row["action"] for row in rows])
+        self.client.post(address, {"from_oferta": ""})
+        self.assertEqual(Wniosek.objects.get().from_zlecenie_id, first.pk)
+
+    def test_an_order_of_another_request_is_refused(self):
+        Zlecenie.objects.create(from_main=self.req, status=Status.waiting, **DOC)
+        other = RequestMain.objects.create(**DOC, departments=[OWN])
+        alien = Zlecenie.objects.create(from_main=other, **DOC)
+        for value in (alien.pk, "abc"):
+            answer = self.client.post(
+                self._url("wniosek_action"), {"from_zlecenie": value}, **JSON
+            ).json()
+            self.assertFalse(answer["ok"])
+        self.assertFalse(Wniosek.objects.exists())
+
+    def test_a_request_without_an_offer_says_why_it_is_open(self):
+        order = Zlecenie.objects.create(from_main=self.req, status=Status.done, **DOC)
+        Wniosek.objects.create(
+            from_main=self.req, from_zlecenie=order, status=Status.done, **DOC
+        )
+        page = self._page()
+        following = page.context["following"]
+        self.assertNotContains(page, "Everything here is done")
+        self.assertIn("The offer is missing", following["text"])
+        self.assertEqual(following["button"]["post"], self._url("oferta_action"))
 
     def test_a_sent_application_is_marked_as_done_from_the_card(self):
         paper = Wniosek.objects.create(from_main=self.req, status=Status.waiting, **DOC)
@@ -169,6 +209,12 @@ class RequestCardTests(TestCase):
         self.assertNotIn(worker, self.req.owners.all())
         self.assertNotIn(worker, self.req.assigned_to.all())
 
+    def test_departments_of_the_people_are_on_the_card(self):
+        self.req.assigned_to.add(make_user("worker", departments=[OWN]))
+        about = [r["about"] for r in self._page().context["team"] if not r["main"]]
+        name = dict(department_choices())[OWN]
+        self.assertEqual(about, [f"Specialist, {name}"])
+
     def test_a_main_person_outside_the_team_is_on_the_card(self):
         self.assertFalse(self.req.assigned_to.exists())
         team = self._page().context["team"]
@@ -207,6 +253,38 @@ class RequestCardTests(TestCase):
         call = next(row for row in feed if row["title"] == "Rozmowa")
         self.assertEqual(call["place"], "Offer A/1")
 
+    def test_the_words_of_a_question_are_for_those_it_concerns(self):
+        asker = make_user("asker", departments=[OWN])
+        first = make_user("first", "auditor")
+        second = make_user("second", "auditor")
+        stranger = make_user("stranger", departments=[OWN])
+        for person in (first, second):
+            Notification.objects.create(
+                recipient=person,
+                actor=asker,
+                kind=NotificationKind.REVIEW_REQUEST,
+                target=self.req,
+                payload={"note": "Poufne pytanie"},
+            )
+        for user, reads in (
+            (asker, True),
+            (first, True),
+            (second, True),
+            (self.boss, True),
+            (stranger, False),
+        ):
+            with self.subTest(user.username):
+                page = self._page(user)
+                check = self.assertContains if reads else self.assertNotContains
+                check(page, "Poufne pytanie")
+                self.assertContains(page, "Question from")
+
+    def test_the_whole_contact_log_is_counted(self):
+        note = {"author": self.boss, "target": self.req, "contacted_at": timezone.now()}
+        for number in range(103):
+            StepNote.objects.create(text=f"Rozmowa {number}", **note)
+        self.assertEqual(self._page().context["feed_count"], 104)
+
     def test_history_ends_with_the_changes_of_the_data(self):
         self.req.last_name = "Nowak"
         self.req.save()
@@ -241,6 +319,16 @@ class RequestCardTests(TestCase):
             response, self._url() + "#files", fetch_redirect_response=False
         )
         self.assertFalse(RequestAttachment.objects.exists())
+
+    def test_files_of_a_deleted_document_leave_the_card(self):
+        offer = Oferta.objects.create(from_main=self.req, **DOC)
+        file = RequestAttachment.objects.create(
+            oferta=offer, file=ContentFile(b"x", name="plan.txt")
+        )
+        self.addCleanup(file.file.delete, save=False)
+        self.assertEqual(self._page().context["files_count"], 1)
+        offer.delete()
+        self.assertEqual(self._page().context["files_count"], 0)
 
     def test_files_are_not_deleted_from_the_card_without_the_right(self):
         file = RequestAttachment.objects.create(
@@ -278,6 +366,13 @@ class RequestCardTests(TestCase):
         self.assertContains(response, 'value="Nowak"')
         self.assertContains(response, "<dd>Jan Kowalski</dd>")
 
+    def test_only_a_real_number_is_a_link(self):
+        self.assertContains(self._page(), 'href="tel:+48-501-600-300"')
+        RequestMain.objects.filter(pk=self.req.pk).update(phone="javascript:alert(1)")
+        page = self._page()
+        self.assertNotContains(page, 'href="javascript:')
+        self.assertNotContains(page, 'href="None"')
+
     def test_similar_clients_are_offered_until_one_is_linked(self):
         person = Client.objects.create(
             first_name="Jan", last_name="Kowalski", email="jan@client.pl"
@@ -291,6 +386,25 @@ class RequestCardTests(TestCase):
         self.assertNotContains(page, f'action="{url}"')
         self.assertContains(page, self._url("unlink_client_json", person.pk))
         self.assertContains(page, "js-edit-client")
+
+    def test_a_linked_client_shows_the_contact_from_the_base(self):
+        person = Client.objects.create(
+            first_name="Anna",
+            last_name="Lis",
+            email="anna@acme.pl",
+            phone="+48501600301",
+        )
+        company = Company.objects.create(name="Acme SA", nip="1234563218")
+        CompanyPersonLink.objects.create(company=company, person=person)
+        RequestClientLink.objects.create(request=self.req, client=person)
+        page = self._page()
+        for text in ("anna@acme.pl", "+48 501 600 301", "Acme SA, NIP 1234563218"):
+            self.assertContains(page, text)
+
+    def test_the_contact_of_the_client_is_on_the_card(self):
+        page = self._page()
+        for text in ("<dd>Jan Kowalski</dd>", 'href="mailto:jan@client.pl"', "Acme"):
+            self.assertContains(page, text)
 
     def test_link_answer_carries_the_contact(self):
         person = Client.objects.create(
@@ -318,12 +432,27 @@ class RequestCardTests(TestCase):
                 self._page()
             return len(found)
 
-        for _number in range(2):
-            Zlecenie.objects.create(from_main=self.req, **DOC)
+        def add(number):
+            asked_at = timezone.now()
+            for _number in range(number):
+                Zlecenie.objects.create(from_main=self.req, **DOC)
+                Wniosek.objects.create(from_main=self.req, **DOC)
+                offer = Oferta.objects.create(
+                    from_main=self.req,
+                    verification_status=V.PENDING,
+                    verification_requested_at=asked_at,
+                    **DOC,
+                )
+                Notification.objects.create(
+                    recipient=self.boss,
+                    kind=NotificationKind.REVIEW_REQUEST,
+                    target=offer,
+                )
+
+        add(2)
         self._page()
         before = count()
-        for _number in range(6):
-            Zlecenie.objects.create(from_main=self.req, **DOC)
+        add(6)
         self.assertLessEqual(count(), before + 2)
 
     def test_the_page_of_a_new_request_has_its_own_form(self):

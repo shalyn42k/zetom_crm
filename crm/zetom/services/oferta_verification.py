@@ -104,6 +104,21 @@ def asked(oferta):
     return [n.recipient for n in sent], note
 
 
+# claude — the people of asked() for several offers, in one query
+def asked_people(offers):
+    waiting = {o.pk: o for o in offers if o.verification_status == V.PENDING and o.verification_requested_at}
+    people = {offer.pk: [] for offer in offers}
+    if waiting:
+        sent = Notification.objects.filter(
+            kind=NotificationKind.REVIEW_REQUEST, target_object_id__in=waiting,
+            target_content_type=ContentType.objects.get_for_model(Oferta),
+        ).select_related("recipient").order_by("pk")
+        for row in sent:
+            if row.created_at >= waiting[row.target_object_id].verification_requested_at:
+                people[row.target_object_id].append(row.recipient)
+    return people
+
+
 # claude
 def waiting_for(user):
     """Offers this person was asked to verify and still can, oldest first."""

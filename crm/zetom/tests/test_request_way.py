@@ -1,7 +1,7 @@
 # claude
 """The rule "what comes next" for every state of a request."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from django.test import SimpleTestCase
 
@@ -18,7 +18,7 @@ from crm.zetom.services.request_way import (
 
 V = Oferta.Verification
 ALL = Rights(choose_main=False, add_offer=True, documents=True, send=True)
-START = datetime(2026, 12, 1, tzinfo=timezone.utc)
+START = datetime(2026, 12, 1, tzinfo=UTC)
 
 
 def _doc(model, pk, status=Status.new, **fields):
@@ -95,6 +95,17 @@ class WayTests(SimpleTestCase):
 
     def test_an_offer_closed_without_an_order_asks_for_another(self):
         self.assertEqual(way([offer(status=Status.done)]).step, Step.CREATE_OFFER)
+
+    def test_all_done_yet_open_names_what_is_missing(self):
+        done = Status.done
+        no_offer = way([], [order(5, done, of=None)], [application(9, done, of=5)])
+        self.assertEqual(
+            (no_offer.missing, no_offer.step), (("offer",), Step.CREATE_OFFER)
+        )
+        no_order = way([offer(status=done)], [], [application(9, done, of=None)])
+        self.assertEqual(
+            (no_order.missing, no_order.step), (("order",), Step.ADD_DOCUMENT)
+        )
 
     def test_a_closed_or_cancelled_request_has_no_step(self):
         for status in (

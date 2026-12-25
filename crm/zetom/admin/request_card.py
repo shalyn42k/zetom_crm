@@ -20,7 +20,7 @@ from crm.zetom.services.oferta_verification import (
     _label as offer_name,
 )
 from crm.zetom.services.oferta_verification import (
-    asked,
+    asked_people,
     can_verify,
     send_blocked_reason,
 )
@@ -50,13 +50,19 @@ from .document_window import (
     signature,
     signature_text,
 )
-from .request_feed import changes_of, feed_of
+from .request_feed import changes_of, feed_of, was_asked
 from .requestmain_resolve_review import latest_open_review
 
 DOCUMENTS_TEAM_TEXT = gettext_lazy(
     "Only the people working on this request add orders and applications. "
     "The head of its department, its main person or an administrator can add you to the team."
 )
+
+MISSING = {
+    "offer": gettext_lazy("The offer is missing."),
+    "order": gettext_lazy("The order is missing."),
+    "application": gettext_lazy("The application is missing."),
+}
 
 LAST_ENTRIES = 4
 LAST_FILES = 5
@@ -112,12 +118,12 @@ def _act(name, obj, *args):
 
 
 # claude
-def say(chain, user, rights):
+def say(chain, user, rights, asked):
     """One sentence under the title: how things are in this chain."""
     offer = chain.offer
     state = chain.state
     if state == State.CHECKING:
-        people, _note = asked(offer)
+        people = asked[offer.pk]
         if offer.pk in rights.asked:
             return _("%(name)s asks you to check the offer.") % {
                 "name": _name(offer.verification_requested_by)
@@ -149,7 +155,7 @@ def say(chain, user, rights):
         State.ORDER_CLOSED: _("The order is closed. Next comes the application."),
         State.APPLICATION: _("Fill in the application and send it."),
         State.APPLICATION_SENT: _("When it is settled, mark it as done."),
-        State.FINISHED: _("Everything here is done."),
+        State.FINISHED: _("The documents of this row are done."),
     }[state]
 
 
@@ -171,8 +177,10 @@ def button(obj, chain, step, orders, number=False):
         label = f"{label}: {number_of(chain.last)}"
     if step == Step.CHOOSE_MAIN:
         return {"label": label, "open": "rm-main"}
+    if step == Step.ADD_DOCUMENT:
+        return {"label": label, "open": "rm-document"}
     if step == Step.CREATE_OFFER:
-        if chain:
+        if chain and chain.offer:
             label = _("Create another offer")
         return {"label": label, "post": _act("oferta_action", obj)}
     if step == Step.CREATE_ORDER:
@@ -186,7 +194,11 @@ def button(obj, chain, step, orders, number=False):
             "yes": _("Create the order"),
         }
     if step == Step.CREATE_APPLICATION:
-        made = {"label": label, "post": _act("wniosek_action", obj)}
+        made = {
+            "label": label,
+            "post": _act("wniosek_action", obj),
+            "fields": {"from_zlecenie": chain.order.pk},
+        }
         closing = _closing(orders)
         if closing:
             made.update(
@@ -211,13 +223,13 @@ def button(obj, chain, step, orders, number=False):
 
 
 # claude
-def _next(obj, user, way, chains, rights, orders):
+def _next(obj, user, way, chains, rights, orders, asked):
     """State by the title, the line under it and the main button."""
     many = len(chains) > 1
     chain = way.chain
     made = {"button": None}
     if way.step:
-        own = way.step in (Step.CHOOSE_MAIN, Step.CREATE_OFFER)
+        own = way.step in (Step.CHOOSE_MAIN, Step.CREATE_OFFER, Step.ADD_DOCUMENT)
         made["button"] = button(obj, chain, way.step, orders, many and not own)
     state = chain.state if chain else None
     made["state"] = {
@@ -231,6 +243,14 @@ def _next(obj, user, way, chains, rights, orders):
     elif way.nobody:
         made["title"] = _("Nobody leads this request yet.")
         made["text"] = _("Choose the main person, that person takes care of the offer.")
+    elif way.missing:
+        made["title"] = _("The documents are done, but the request is still open.")
+        made["text"] = " ".join(
+            [
+                _("It closes when an offer, an order and an application are done."),
+                *(str(MISSING[part]) for part in way.missing),
+            ]
+        )
     elif chain is None:
         made["title"] = _("There is no offer yet.")
         made["text"] = (
@@ -244,7 +264,7 @@ def _next(obj, user, way, chains, rights, orders):
         made["title"] = (
             f"{number_of(chain.last)}: {state.label}." if many else f"{state.label}."
         )
-        made["text"] = say(chain, user, rights)
+        made["text"] = say(chain, user, rights, asked)
     return made
 
 
@@ -279,7 +299,7 @@ def _cells(chain):
 
 
 # claude
-def _rows(obj, user, chains, way, rights, orders):
+def _rows(obj, user, chains, way, rights, orders, asked):
     """The chains; the ones the main button is not about have their own small one."""
     rows = []
     for chain in chains:
@@ -289,7 +309,7 @@ def _rows(obj, user, chains, way, rights, orders):
             "name": number_of(chain.offer or chain.last),
         }
         if chain is not way.chain or way.nobody:
-            row["text"] = "" if way.closed else say(chain, user, rights)
+            row["text"] = "" if way.closed else say(chain, user, rights, asked)
         if not way.closed:
             row["button"] = _side_button(obj, user, chain, way, rights, orders)
         rows.append(row)
@@ -345,17 +365,24 @@ def _new_documents(obj, rights, offers, orders):
             "value": "none",
             "note": nothing,
         },
-        {
-            "label": _("Application"),
-            "action": _act("wniosek_action", obj),
-            "note": (
-                _("These orders will be closed: %(numbers)s.") % {"numbers": closing}
-                if closing
-                else nothing
-            ),
-        },
     ]
-    return rows
+    note = (
+        _("These orders will be closed: %(numbers)s.") % {"numbers": closing}
+        if closing
+        else nothing
+    )
+    address = _act("wniosek_action", obj)
+    if len(orders) < 2:
+        return [*rows, {"label": _("Application"), "action": address, "note": note}]
+    return rows + [
+        {
+            "label": _("Application from the order %(number)s")
+            % {"number": number_of(order)},
+            "action": f"{address}?from_zlecenie={order.pk}",
+            "note": note,
+        }
+        for order in orders
+    ]
 
 
 # ---- people, files, client -----------------------------------------------------
@@ -365,6 +392,13 @@ def _new_documents(obj, rights, offers, orders):
 def _role(user):
     role = getattr(getattr(user, "profile", None), "role", None)
     return str(role) if role else ""
+
+
+# claude
+def _about(user):
+    profile = getattr(user, "profile", None)
+    departments = profile.departments_summary() if profile else ""
+    return ", ".join(filter(None, [_role(user), departments]))
 
 
 # claude
@@ -382,7 +416,7 @@ def _team(obj, user):
         {
             "user": person,
             "main": person.pk in main,
-            "role": _role(person),
+            "about": _about(person),
             "make_main": (
                 _act("set_owner", obj, person.pk)
                 if leads and person.is_active and person.pk not in main
@@ -402,7 +436,6 @@ def _team(obj, user):
         for person in people
     ]
     rows.sort(key=lambda row: not row["main"])
-    labels = dict(department_choices())
     others = (
         pickable_users_for(user, User.objects.filter(is_active=True))
         .exclude(pk__in=team)
@@ -412,21 +445,7 @@ def _team(obj, user):
     to_add = [
         {
             "user": person,
-            "about": ", ".join(
-                filter(
-                    None,
-                    [
-                        _role(person),
-                        *(
-                            str(labels.get(code, code))
-                            for code in getattr(
-                                getattr(person, "profile", None), "departments", None
-                            )
-                            or []
-                        ),
-                    ],
-                )
-            ),
+            "about": _about(person),
         }
         for person in others
         if can_assign_target(user, person, obj)
@@ -434,7 +453,7 @@ def _team(obj, user):
     to_lead = []
     if leads and not main:
         to_lead = [
-            {"user": row["user"], "about": f"{_('in the team')}, {row['role']}"}
+            {"user": row["user"], "about": f"{_('in the team')}, {row['about']}"}
             for row in rows
             if row["make_main"]
         ] + to_add
@@ -512,6 +531,7 @@ def card_context(obj, user, can_change, notes, reminders):
         document.from_main = obj  # one object for every question about rights
     may_change_documents = can_change_documents_of(user, obj)
     team, to_add, to_lead = _team(obj, user)
+    asked = asked_people(offers)
     rights = Rights(
         choose_main=bool(to_lead),
         add_offer=can_change,
@@ -520,7 +540,7 @@ def card_context(obj, user, can_change, notes, reminders):
         asked=frozenset(
             offer.pk
             for offer in offers
-            if can_verify(user, offer) and user in asked(offer)[0]
+            if user in asked[offer.pk] and can_verify(user, offer)
         ),
     )
     chains = chains_of(offers, orders, applications)
@@ -531,8 +551,8 @@ def card_context(obj, user, can_change, notes, reminders):
     labels = dict(department_choices())
     departments = [(code, labels.get(code, code)) for code in obj.departments or []]
     title = obj.company_name or client_name(obj) or request_code(obj)
-    following = _next(obj, user, way, chains, rights, orders)
-    feed = feed_of(obj, notes, documents, places)
+    following = _next(obj, user, way, chains, rights, orders, asked)
+    feed = feed_of(obj, user, notes, documents, places)
     files = _files(obj, can_change, rights.documents)
     for reminder in reminders:
         target = reminder.target_content_type_id, reminder.target_object_id
@@ -540,6 +560,7 @@ def card_context(obj, user, can_change, notes, reminders):
     asks = user_has_perm(user, "request_review")
     locked, optional, extras = _reviewers(obj, user) if asks else ([], [], [])
     sends = user_has_perm(user, "send_documents")
+    question, answers = latest_open_review(obj), can_resolve_review(user, obj)
     return {
         "shell_heading": {
             "title": title,
@@ -552,7 +573,7 @@ def card_context(obj, user, can_change, notes, reminders):
         },
         "request_about": " · ".join([request_code(obj), title]),
         "following": following,
-        "chains": _rows(obj, user, chains, way, rights, orders),
+        "chains": _rows(obj, user, chains, way, rights, orders, asked),
         "new_documents": _new_documents(obj, rights, offers, orders),
         "documents_outsider": (
             DOCUMENTS_TEAM_TEXT
@@ -609,8 +630,9 @@ def card_context(obj, user, can_change, notes, reminders):
         "review_default_optional": optional,
         "review_extras": extras,
         "review_extras_count": len(extras),
-        "can_resolve_review": can_resolve_review(user, obj),
-        "open_review": latest_open_review(obj),
+        "can_resolve_review": answers,
+        "open_review": question,
+        "open_review_read": answers or was_asked(user, question),
         "can_change_request_status": user_has_perm(user, "change_request_status"),
         **_client(obj, user, can_change),
     }

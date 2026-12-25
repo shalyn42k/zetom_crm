@@ -1146,7 +1146,13 @@ class RequestMainAdmin(
         _obj, denied = self._get_req_for_new_document(request, object_id)
         if denied is not None:
             return denied
-        doc = approve_wniosek_action(object_id, user=request.user)
+        # claude — the window names the order in its address, the button in a field
+        order = request.POST.get("from_zlecenie") or request.GET.get("from_zlecenie")
+        try:
+            doc = approve_wniosek_action(object_id, request.user, order)
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+            return redirect("admin:zetom_requestmain_change", object_id)
         messages.success(request, _("Application created."))
         # claude — straight into the new document, data already copied over
         return redirect("admin:zetom_wniosek_change", doc.pk)

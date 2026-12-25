@@ -119,8 +119,8 @@ def _get_child_for_action(admin_instance, request, object_id, perm):
     return obj, None
 
 
-# claude — child documents are hard-deleted (no soft-delete status to flip,
-# unlike RequestMain), so the only place to capture "why" is at delete time.
+# claude — a deleted child document stays in the database, hidden (safedelete),
+# and so do its files. It has no status "deleted", unlike RequestMain, so the only place to capture "why" is at delete time.
 # Mirrors RequestMainAdmin.delete_view (requestmain.py): single-object
 # delete shows a reason form before actually deleting; bulk delete (list-
 # page "Delete selected" action) has no per-object form to hang a reason

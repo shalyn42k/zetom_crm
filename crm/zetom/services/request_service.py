@@ -142,11 +142,17 @@ def approve_zlecenie_action(main_id, user=None, oferta_id=None):
 
 
 # claude — closes every order of the request: an order has no button of its own.
+# It follows the order that was named; with none named, the newest one.
 @transaction.atomic
-def approve_wniosek_action(main_id, user=None):
-    main_obj = get_object_or_404(RequestMain, pk=main_id)
-    latest_zlecenie = main_obj.zlecenie_set.order_by("-id").first()
-    wniosek = _approve_child(Wniosek, main_id, from_zlecenie=latest_zlecenie)
+def approve_wniosek_action(main_id, user=None, zlecenie_id=None):
+    # the orders are read under the lock of the request
+    main_obj = get_object_or_404(RequestMain.objects.select_for_update(), pk=main_id)
+    orders = list(main_obj.zlecenie_set.order_by("-id"))
+    if zlecenie_id:
+        orders = [z for z in orders if str(z.pk) == str(zlecenie_id)]
+        if not orders:
+            raise ValidationError(_("This order is not on the request any more. Choose again."))
+    wniosek = _approve_child(Wniosek, main_id, from_zlecenie=orders[0] if orders else None)
     for zlecenie in wniosek.from_main.zlecenie_set.all():
         close_zlecenie_on_wniosek(zlecenie, user)
     return wniosek

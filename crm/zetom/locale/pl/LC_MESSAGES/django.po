@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 16:24+0100\n"
+"POT-Creation-Date: 2026-12-25 16:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -841,7 +841,21 @@ msgid ""
 "Only the people working on this request add orders and applications. The "
 "head of its department, its main person or an administrator can add you to "
 "the team."
-msgstr "Zlecenia i wnioski dodają tylko osoby pracujące nad tym zgłoszeniem. Do zespołu może Cię dodać kierownik działu, osoba główna albo administrator."
+msgstr ""
+"Zlecenia i wnioski dodają tylko osoby pracujące nad tym zgłoszeniem. Do "
+"zespołu może Cię dodać kierownik działu, osoba główna albo administrator."
+
+#: crm/zetom/admin/request_card.py
+msgid "The offer is missing."
+msgstr "Brakuje oferty."
+
+#: crm/zetom/admin/request_card.py
+msgid "The order is missing."
+msgstr "Brakuje zlecenia."
+
+#: crm/zetom/admin/request_card.py
+msgid "The application is missing."
+msgstr "Brakuje wniosku."
 
 #: crm/zetom/admin/request_card.py
 #, python-format
@@ -907,8 +921,8 @@ msgid "When it is settled, mark it as done."
 msgstr "Gdy sprawa będzie załatwiona, oznacz wniosek jako zakończony."
 
 #: crm/zetom/admin/request_card.py
-msgid "Everything here is done."
-msgstr "Tu wszystko jest gotowe."
+msgid "The documents of this row are done."
+msgstr "Dokumenty w tym wierszu są gotowe."
 
 #: crm/zetom/admin/request_card.py
 msgid "Someone"
@@ -976,6 +990,14 @@ msgid "Choose the main person, that person takes care of the offer."
 msgstr "Wybierz osobę główną, ona zajmie się ofertą."
 
 #: crm/zetom/admin/request_card.py
+msgid "The documents are done, but the request is still open."
+msgstr "Dokumenty są gotowe, ale zgłoszenie jest nadal otwarte."
+
+#: crm/zetom/admin/request_card.py
+msgid "It closes when an offer, an order and an application are done."
+msgstr "Zamknie się, gdy oferta, zlecenie i wniosek będą gotowe."
+
+#: crm/zetom/admin/request_card.py
 msgid "There is no offer yet."
 msgstr "Nie ma jeszcze oferty."
 
@@ -983,7 +1005,8 @@ msgstr "Nie ma jeszcze oferty."
 msgid ""
 "Read the client message, then create the offer. Client details fill in by "
 "themselves."
-msgstr "Przeczytaj wiadomość klienta i utwórz ofertę. Dane klienta wypełnią się same."
+msgstr ""
+"Przeczytaj wiadomość klienta i utwórz ofertę. Dane klienta wypełnią się same."
 
 #: crm/zetom/admin/request_card.py
 msgid "The team will prepare it."
@@ -1033,6 +1056,11 @@ msgid "Order without an offer"
 msgstr "Zlecenie bez oferty"
 
 #: crm/zetom/admin/request_card.py
+#, python-format
+msgid "Application from the order %(number)s"
+msgstr "Wniosek ze zlecenia %(number)s"
+
+#: crm/zetom/admin/request_card.py
 msgid "in the team"
 msgstr "w zespole"
 
@@ -1054,6 +1082,7 @@ msgid "Asked to check the offer"
 msgstr "Prośba o sprawdzenie oferty"
 
 #: crm/zetom/admin/request_feed.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
 msgid "Question"
 msgstr "Pytanie"
 
@@ -2174,6 +2203,10 @@ msgid ""
 msgstr ""
 "Zgłoszenie ma kilka otwartych ofert. Wybierz tę, której dotyczy zlecenie."
 
+#: crm/zetom/services/request_service.py
+msgid "This order is not on the request any more. Choose again."
+msgstr "Tego zlecenia nie ma już w zgłoszeniu. Wybierz ponownie."
+
 #: crm/zetom/services/request_stage.py
 msgid "Offer in preparation"
 msgstr "Oferta w przygotowaniu"
@@ -2270,6 +2303,12 @@ msgstr "Wybierz osobę główną"
 #: crm/zetom/services/request_way.py
 msgid "Create the offer"
 msgstr "Utwórz ofertę"
+
+#: crm/zetom/services/request_way.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_documents.html
+msgid "Add a document"
+msgstr "Dodaj dokument"
 
 #: crm/zetom/services/step_notes.py
 msgid "Unknown recipient type."
@@ -2742,7 +2781,10 @@ msgid ""
 "it goes to the heads of its departments, and without those to the "
 "administrators. The client gets nothing and the status of the document does "
 "not change."
-msgstr "Dokument trafi e-mailem do osób głównych w zgłoszeniu. Gdy ich nie ma, do kierowników działów, a gdy i tych nie ma, do administratorów. Klient nic nie dostanie, a status dokumentu się nie zmieni."
+msgstr ""
+"Dokument trafi e-mailem do osób głównych w zgłoszeniu. Gdy ich nie ma, do "
+"kierowników działów, a gdy i tych nie ma, do administratorów. Klient nic nie "
+"dostanie, a status dokumentu się nie zmieni."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Pick a document"
@@ -2955,11 +2997,6 @@ msgid "This changes the client in the client base, for every request."
 msgstr "To zmienia klienta w bazie, dla wszystkich zgłoszeń."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/_documents.html
-msgid "Add a document"
-msgstr "Dodaj dokument"
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Create the document"
 msgstr "Utwórz dokument"
 
@@ -3006,7 +3043,8 @@ msgstr "Dane klienta w tym zgłoszeniu"
 msgid ""
 "Changes only this request. Offers already made and the client base stay as "
 "they are."
-msgstr "Zmienia tylko to zgłoszenie. Gotowe oferty i baza klientów zostają bez zmian."
+msgstr ""
+"Zmienia tylko to zgłoszenie. Gotowe oferty i baza klientów zostają bez zmian."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_documents.html
 msgid "Offers, orders, applications"
@@ -3111,7 +3149,9 @@ msgstr "Brak plików."
 msgid ""
 "A file stays where it was added, there are no copies. New files go to the "
 "request."
-msgstr "Plik zostaje tam, gdzie go dodano, kopii nie ma. Nowe pliki trafiają do zgłoszenia."
+msgstr ""
+"Plik zostaje tam, gdzie go dodano, kopii nie ma. Nowe pliki trafiają do "
+"zgłoszenia."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_people.html
 msgid "Pick a person"

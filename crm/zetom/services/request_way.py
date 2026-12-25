@@ -47,6 +47,7 @@ class Step(models.TextChoices):
     # of the request itself, not of a chain
     CHOOSE_MAIN = "choose_main", _("Choose the main person")
     CREATE_OFFER = "create_offer", _("Create the offer")
+    ADD_DOCUMENT = "add_document", _("Add a document")
 
 
 _STEP_OF = {
@@ -125,6 +126,8 @@ class Way:
     step: Step | None = None  # the one main button
     nobody: bool = False  # no main person, and the one who looks chooses it
     closed: bool = False
+    # every document is done, yet a request closes only with all three of them
+    missing: tuple = ()
 
 
 # claude
@@ -187,6 +190,17 @@ def way_of(status, chains, has_main, rights):
         return Way(chain, Step.CHOOSE_MAIN, nobody=True)
     if not going:
         # nothing yet, or every offer was closed without an order
-        again = all(chain.state == State.OFFER_CLOSED for chain in chains)
-        return Way(chain, Step.CREATE_OFFER if again and rights.add_offer else None)
+        if all(chain.state == State.OFFER_CLOSED for chain in chains):
+            return Way(chain, Step.CREATE_OFFER if rights.add_offer else None)
+        missing = tuple(
+            part
+            for part in ("offer", "order", "application")
+            if not any(getattr(chain, part) for chain in chains)
+        )
+        step = None
+        if "offer" in missing:
+            step = Step.CREATE_OFFER if rights.add_offer else None
+        elif missing and rights.documents:
+            step = Step.ADD_DOCUMENT
+        return Way(chain, step, missing=missing)
     return Way(chain, steps[id(chain)])

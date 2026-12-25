@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 16:24+0100\n"
+"POT-Creation-Date: 2026-12-25 16:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -817,6 +817,18 @@ msgid ""
 msgstr ""
 
 #: crm/zetom/admin/request_card.py
+msgid "The offer is missing."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The order is missing."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The application is missing."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
 #, python-format
 msgid "%(name)s asks you to check the offer."
 msgstr ""
@@ -880,7 +892,7 @@ msgid "When it is settled, mark it as done."
 msgstr ""
 
 #: crm/zetom/admin/request_card.py
-msgid "Everything here is done."
+msgid "The documents of this row are done."
 msgstr ""
 
 #: crm/zetom/admin/request_card.py
@@ -949,6 +961,14 @@ msgid "Choose the main person, that person takes care of the offer."
 msgstr ""
 
 #: crm/zetom/admin/request_card.py
+msgid "The documents are done, but the request is still open."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "It closes when an offer, an order and an application are done."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
 msgid "There is no offer yet."
 msgstr ""
 
@@ -1006,6 +1026,11 @@ msgid "Order without an offer"
 msgstr ""
 
 #: crm/zetom/admin/request_card.py
+#, python-format
+msgid "Application from the order %(number)s"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
 msgid "in the team"
 msgstr ""
 
@@ -1027,6 +1052,7 @@ msgid "Asked to check the offer"
 msgstr ""
 
 #: crm/zetom/admin/request_feed.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
 msgid "Question"
 msgstr ""
 
@@ -2116,6 +2142,10 @@ msgid ""
 "The request has several open offers. Choose the one the order comes from."
 msgstr ""
 
+#: crm/zetom/services/request_service.py
+msgid "This order is not on the request any more. Choose again."
+msgstr ""
+
 #: crm/zetom/services/request_stage.py
 msgid "Offer in preparation"
 msgstr ""
@@ -2211,6 +2241,12 @@ msgstr ""
 
 #: crm/zetom/services/request_way.py
 msgid "Create the offer"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_documents.html
+msgid "Add a document"
 msgstr ""
 
 #: crm/zetom/services/step_notes.py
@@ -2887,11 +2923,6 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "This changes the client in the client base, for every request."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/_documents.html
-msgid "Add a document"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
