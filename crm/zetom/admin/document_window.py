@@ -256,7 +256,8 @@ def document_state(obj):
     if verification == "none":
         return {"kind": "draft", "label": obj.get_status_display()}
     kind = {"pending": "wait", "approved": "ready", "rejected": "back"}[verification]
-    return {"kind": kind, "label": obj.get_verification_status_display()}
+    label = _("Ready to send") if verification == "approved" else obj.get_verification_status_display()
+    return {"kind": kind, "label": label}
 
 
 # claude

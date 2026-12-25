@@ -249,11 +249,24 @@ class OfferFormTests(OfferScreen):
         self.assertEqual(self.oferta.extra_costs, Decimal("1050.50"))
         self.assertEqual(self.oferta.price, Decimal("6052.50"))
 
+    def test_half_a_grosz_of_vat_is_rounded_up(self):
+        self.oferta.items.all().delete()
+        self.oferta.extra_costs = Decimal("5101.50")  # 23 % is 1173.345
+        self.assertEqual(self.oferta.vat_amount, Decimal("1173.35"))
+        self.assertEqual(self.oferta.gross_total, Decimal("6274.85"))
+
     def test_a_wrong_amount_comes_back_with_a_link_to_the_field(self):
         response = self.save(**{"items-1-unit_price": "abc"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'href="#id_items-1-unit_price"')
         self.assertContains(response, 'value="abc"')
+
+    def test_a_refused_amount_comes_back_unchanged(self):
+        # three decimals are refused; showing "1,25" would save another amount next time
+        response = self.save(**{"items-1-unit_price": "1,250"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'value="1,250"')
+        self.assertContains(self.save(vat_rate="x", extra_costs="1.050,5"), 'value="1.050,50"')
 
     def test_items_keep_the_order_they_were_put_in(self):
         self.save(**{"items-0-position": 2, "items-1-position": 1})

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 05:22+0100\n"
+"POT-Creation-Date: 2026-12-25 05:36+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -294,6 +294,10 @@ msgstr ""
 
 #: crm/zetom/admin/document_window.py
 msgid "price of item"
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+msgid "Ready to send"
 msgstr ""
 
 #: crm/zetom/admin/document_window.py
@@ -980,6 +984,7 @@ msgid "Waiting for verification"
 msgstr ""
 
 #: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
 msgid "Verified"
 msgstr ""
 

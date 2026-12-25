@@ -1,5 +1,5 @@
 import contextvars
-from decimal import Decimal
+from decimal import ROUND_HALF_UP, Decimal
 
 # Django imports
 from django.contrib.auth.models import User
@@ -325,7 +325,7 @@ class Oferta(RequestTemplate):
 
     @property
     def vat_amount(self):
-        return (self.net_total * Decimal(self.vat_rate) / Decimal(100)).quantize(Decimal("0.01"))
+        return (self.net_total * Decimal(self.vat_rate) / Decimal(100)).quantize(Decimal("0.01"), ROUND_HALF_UP)
 
     @property
     def gross_total(self):

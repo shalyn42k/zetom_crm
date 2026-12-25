@@ -204,9 +204,12 @@
     if (tick) tick.hidden = true;
   }
   function remove(item) {
-    var bar = document.createElement("div"), text = document.createElement("span"), undo = document.createElement("button");
-    if (isNew(item) && blank(item)) { drop(item); refresh(); return; }
     drop(item);
+    if (!isNew(item) || !blank(item)) offerUndo(item).focus();
+    refresh();
+  }
+  function offerUndo(item) {
+    var bar = document.createElement("div"), text = document.createElement("span"), undo = document.createElement("button");
     bar.className = "it-gone";
     text.textContent = words.removed + " " + (part(item, "name").value.trim() || "…");
     undo.type = "button"; undo.className = "z-btn"; undo.textContent = words.undo;
@@ -216,8 +219,7 @@
     });
     bar.append(text, undo);
     item.after(bar);
-    undo.focus();
-    refresh();
+    return undo;
   }
   function move(item, step) {
     var all = items(), other = all[all.indexOf(item) + step];
@@ -230,8 +232,10 @@
   // untouched offer stays untouched and keeps its verification.
   function writeOrder() {
     var live = items().filter(function (item) { return !(isNew(item) && blank(item)); });
-    var last = -1, key = 0, fine = live.every(function (item, i) {
-      var position = +part(item, "position").value || 0, id = +part(item, "id").value || 1e12 + i;
+    var last = -1, key = 0, fine = live.every(function (item) {
+      // new items are stored in the order of their form numbers: items-N-name
+      var number = +part(item, "name").name.split("-").slice(-2)[0];
+      var position = +part(item, "position").value || 0, id = +part(item, "id").value || 1e12 + number;
       var follows = position > last || (position === last && id > key);
       last = position; key = id;
       return follows;
@@ -320,7 +324,10 @@
     $("[data-add]", box).id = "doc-add-item";
     $("[data-add]", box).hidden = $("[data-help]", box).hidden = false;
     $("[data-add]", box).addEventListener("click", function () { add(); });
-    $$("[data-item]", list).forEach(dress);
+    $$("[data-item]", list).forEach(function (item) {
+      dress(item);
+      if (removed(item)) { item.hidden = true; offerUndo(item); }  // after a refused save
+    });
     openItem(null);
     list.addEventListener("click", function (e) {
       var item = e.target.closest("[data-item]"), button = e.target.closest("[data-do]");
@@ -410,6 +417,7 @@
       e.preventDefault();
       $("[data-source-error]").hidden = false;
       $("[data-send-after]").value = "";
+      $$("[data-asked]", form).forEach(function (el) { el.remove(); });
       goTo($("#source-channel"));
       return;
     }

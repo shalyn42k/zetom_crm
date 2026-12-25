@@ -24,6 +24,7 @@
 .doc-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .doc-more > [open] { flex: 1 0 100%; }
 .doc-more .z-fields + .z-fields { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }
+.doc-stage .z-field textarea[name="notes"] { field-sizing: content; min-height: 72px !important; }
 .doc-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0 16px; }
 .doc-source { grid-column: 1 / -1; }
 
@@ -83,7 +84,7 @@
   .doc-stage { padding-bottom: 0; }
   .doc-bar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 -32px; padding: 10px 32px; background: var(--surface); border-top: 1px solid var(--border-strong); }
   .doc-bar__sum { flex: 1; font-size: 14px; color: var(--text-muted); }
-  .doc-bar__sum b { display: block; font-size: 17px; color: var(--text); }
+  .doc-bar__sum b { display: block; white-space: nowrap; font-size: 17px; color: var(--text); }
   .it-foot { bottom: 64px; }
   body:has(.doc-bar) .zs-head__actions > .z-btn { display: none; }  /* they are in the bar */
 }

@@ -10,6 +10,7 @@
 - "Ask for verification" saves the form first, so nothing typed is lost. Returning an offer needs a remark. The person who verifies reads the offer as four questions next to the sheet and edits it only on purpose.
 - Offers waiting for your verification are on top of the inbox. When someone else changes an offer you asked to verify, you are told.
 - Orders and applications use the same screen.
+- VAT of an offer is rounded half up; half a grosz could be rounded down.
 
 ## 0.2 "Security", 2026-12-25
 

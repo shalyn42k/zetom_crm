@@ -19,6 +19,8 @@ FSM transitions defined in status_manager.
 # only from request_service.py). MarkDoneActionMixin below is the only
 # manual close available on these forms themselves.
 """
+import re
+
 from django import forms
 from django.contrib import admin, messages
 from django.db import transaction
@@ -208,6 +210,10 @@ class AmountInput(UnfoldAdminTextInputWidget):
         return parse_amount(super().value_from_datadict(data, files, name))
 
     def format_value(self, value):
+        # a refused amount stays as typed: rounded for show, the next save
+        # would store a number nobody entered
+        if isinstance(value, str) and not re.fullmatch(r"\d+(\.\d{1,2})?", value):
+            return value.replace(".", ",") if re.fullmatch(r"\d+\.\d+", value) else value
         return pl_amount(value) or value
 
 
