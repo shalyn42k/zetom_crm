@@ -19,6 +19,8 @@ and "next_contact_at" never go out together.
       <select id="sn-owner">
         {% for p in step_notes_people %}<option data-action="{% url 'admin:clients_client_step_note_create' p.pk %}"{% if forloop.first %} selected{% endif %}>{{ p }}</option>{% endfor %}
       </select></div>
+  {% elif step_notes_people and step_notes_people.0|stringformat:"s" != step_notes_target_label %}
+    <p class="z-fact">{% blocktrans with person=step_notes_people.0 %}The entry goes to the card of {{ person }}.{% endblocktrans %}</p>
   {% endif %}
 
   <fieldset class="z-fields" data-when="kind:contact">
@@ -33,17 +35,16 @@ and "next_contact_at" never go out together.
       </select></div>
     <div class="z-field"><label for="sn-when">{% trans "When" %}</label>
       <input id="sn-when" type="datetime-local" name="contacted_at" data-now value="{% now "Y-m-d\TH:i" %}" data-required="{% trans "Write when it was" %}"></div>
-    {% if not step_notes_people %}
-      {% if step_notes_persons %}
+      {% if step_notes_persons and not step_notes_people %}
         <div class="z-field"><label for="sn-person">{% trans "Person" %}</label>
           <select id="sn-person" name="person">
             <option value="">{% trans "not in the client base" %}</option>
             {% for person in step_notes_persons %}<option value="{{ person.pk }}">{{ person }}</option>{% endfor %}
-          </select></div>
+          </select>
+          <span class="z-hint">{% trans "Not in the list?" %} <a class="z-link" href="{% url 'admin:clients_client_changelist' %}" target="_blank" rel="noopener">{% trans "Open the client list" %}</a></span></div>
       {% endif %}
-      <div class="z-field"><label for="sn-contact-person">{% if step_notes_persons %}{% trans "Or type a name" %}{% else %}{% trans "Person" %}{% endif %}</label>
+      <div class="z-field"><label for="sn-contact-person">{% if step_notes_persons or step_notes_people %}{% trans "Or type a name" %}{% else %}{% trans "Person" %}{% endif %}</label>
         <input id="sn-contact-person" type="text" name="contact_person" maxlength="255" placeholder="{% trans 'e.g. Anna from accounting' %}"></div>
-    {% endif %}
     <div class="z-field z-field--wide"><label for="sn-done">{% trans "What was done" %}</label>
       <input id="sn-done" type="text" name="action" maxlength="255" placeholder="{% trans 'e.g. Called client, clarified deadline' %}"></div>
     <div class="z-field z-field--wide"><label for="sn-note">{% trans "Note for colleagues" %}</label>

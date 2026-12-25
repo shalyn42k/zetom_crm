@@ -98,7 +98,7 @@ company_card.css.
                         data-ask="{% blocktrans with company=f.nazwa %}Odłączyć od firmy {{ company }}?{% endblocktrans %}"
                         data-ask-note="{% trans "Osoba i firma zostają w bazie. Znika tylko powiązanie, razem ze stanowiskiem." %}" data-ask-main="{% trans "Odłącz" %}">
                     {% csrf_token %}
-                    <button type="submit" class="opbtn del" title="{% trans 'Odłącz od firmy' %}" aria-label="{% trans 'Odłącz od firmy' %}: {{ f.nazwa }}"><svg class="i i-sm"><use href="#cc-i-trash"/></svg></button>
+                    <button type="submit" disabled data-with-script class="opbtn del" title="{% trans 'Odłącz od firmy' %}" aria-label="{% trans 'Odłącz od firmy' %}: {{ f.nazwa }}"><svg class="i i-sm"><use href="#cc-i-trash"/></svg></button>
                   </form>
                   {% endif %}
                   <a class="opbtn" href="{{ f.url }}" title="{% trans 'Otwórz firmę' %}"><svg class="i i-sm"><use href="#cc-i-chev-r"/></svg></a>

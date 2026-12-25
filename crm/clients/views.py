@@ -161,6 +161,13 @@ def client_autofill(request):
 #
 # Empty is always allowed (every field guarded here is optional); only a
 # non-empty invalid value is rejected.
+def _no_name_error(data):
+    if (data.get("first_name") or "").strip() or (data.get("last_name") or "").strip():
+        return None
+    return gettext("Podaj imię lub nazwisko.")
+
+
+# claude
 def _invalid_email_error(email: str):
     if not email:
         return None
@@ -241,7 +248,7 @@ def company_person_add(request, pk):
     is_primary = bool(request.POST.get("is_primary"))
     email = request.POST.get("email", "").strip()
     phone = request.POST.get("phone", "").strip()
-    error = _invalid_email_error(email) or _invalid_phone_error(phone)
+    error = _no_name_error(request.POST) or _invalid_email_error(email) or _invalid_phone_error(phone)
     if error:
         return JsonResponse({"ok": False, "error": error}, status=400)
 
@@ -275,7 +282,7 @@ def company_person_edit(request, pk, link_pk):
     is_primary = bool(request.POST.get("is_primary"))
     email = request.POST.get("email", "").strip()
     phone = request.POST.get("phone", "").strip()
-    error = _invalid_email_error(email) or _invalid_phone_error(phone)
+    error = _no_name_error(request.POST) or _invalid_email_error(email) or _invalid_phone_error(phone)
     if error:
         return JsonResponse({"ok": False, "error": error}, status=400)
 
@@ -394,7 +401,7 @@ def person_save(request, pk):
     person = get_object_or_404(Client, pk=pk)
     email = request.POST.get("email", "").strip()
     phone = request.POST.get("phone", "").strip()
-    error = _invalid_email_error(email) or _invalid_phone_error(phone)
+    error = _no_name_error(request.POST) or _invalid_email_error(email) or _invalid_phone_error(phone)
     if error:
         return JsonResponse({"ok": False, "error": error}, status=400)
 
@@ -728,7 +735,7 @@ def client_create(request):
     else:
         email = request.POST.get("email", "").strip()
         phone = request.POST.get("phone", "").strip()
-        error = _invalid_email_error(email) or _invalid_phone_error(phone)
+        error = _no_name_error(request.POST) or _invalid_email_error(email) or _invalid_phone_error(phone)
         if error:
             return JsonResponse({"ok": False, "error": error}, status=400)
         values = {
@@ -737,10 +744,6 @@ def client_create(request):
             "email": email or None,
             "phone": phone or None,
         }
-        if not (values["first_name"] or values["last_name"]):
-            return JsonResponse(
-                {"ok": False, "error": gettext("Podaj imię lub nazwisko.")}, status=400,
-            )
 
     with transaction.atomic():
         if kind == "firma":

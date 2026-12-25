@@ -148,3 +148,42 @@ class ClientWindowsTests(TestCase):
         ):
             with self.subTest(name=name):
                 self.assertIn(f'name="{name}"', window)
+
+    def test_a_person_needs_a_name(self):
+        saves = (
+            self._url("company_person_add", self.company.pk),
+            self._url("company_person_edit", self.company.pk, self.link.pk),
+            self._url("client_person_save", self.person.pk),
+        )
+        for url in saves:
+            with self.subTest(url):
+                data = {"first_name": " ", "last_name": "", "email": "x@example.com"}
+                resp = self.client.post(url, data, HTTP_HOST="127.0.0.1")
+                self.assertEqual(resp.status_code, 400)
+                self.assertEqual(resp.json()["error"], "Enter a first or last name.")
+        self.assertEqual(Client.objects.count(), 1)
+        self.person.refresh_from_db()
+        self.assertEqual(self.person.first_name, "Jan")
+
+    def _url(self, name, *args):
+        return reverse(f"admin:clients_{name}", args=args)
+
+    # the question lives in the script: without it the button does nothing
+    def test_detaching_waits_for_the_script(self):
+        for page in (
+            self._page("client_change", self.person.pk),
+            self._page("company_change", self.company.pk),
+        ):
+            self.assertContains(
+                page,
+                '<button type="submit" disabled data-with-script class="opbtn del"',
+            )
+        script = Path(settings.BASE_DIR, "static/js/dialog.js").read_text()
+        self.assertIn('$$("[data-with-script]")', script)
+
+    # a check of the source, there is no browser in the test suite
+    def test_a_new_list_of_requests_drops_the_choice_that_is_gone(self):
+        script = Path(
+            settings.BASE_DIR, "crm/clients/static/clients/js/client_windows.js"
+        ).read_text()
+        self.assertIn("if (same) same.checked = true; else noRequest(form);", script)

@@ -573,15 +573,26 @@ class NewEntryWindowTest(TestCase):
         window = self._window("client", self.people[0].pk)
         self.assertIn(f'action="{self._url(self.people[0])}"', window)
         self.assertNotIn("sn-owner", window)
+        self.assertIn('name="contact_person"', window)  # someone who is not in the base
 
     def test_company_card_offers_its_people(self):
         self.assertEqual(self._window("company", self.company.pk), "")  # nobody to write about
         CompanyPersonLink.objects.create(company=self.company, person=self.people[0])
-        self.assertIn(f'action="{self._url(self.people[0])}"', self._window("company", self.company.pk))
+        window = self._window("company", self.company.pk)
+        self.assertIn(f'action="{self._url(self.people[0])}"', window)
+        self.assertIn("The entry goes to the card of Anna Testowa.", window)
         CompanyPersonLink.objects.create(company=self.company, person=self.people[1])
         window = self._window("company", self.company.pk)
         for person in self.people:
             self.assertIn(f'<option data-action="{self._url(person)}"', window)
+        self.assertIn('name="contact_person"', window)
+
+    def test_a_talk_with_someone_outside_the_base_is_kept(self):
+        self.client.post(self._url(self.people[0]), {
+            "kind": "contact", "contacted_at": "2026-12-01T10:00", "contact_person": "Ewa z księgowości", "text": "x",
+        })
+        note = StepNote.objects.get()
+        self.assertEqual((note.person, note.contact_person), (self.people[0], "Ewa z księgowości"))
 
     # the two kinds share the names of their fields: only one may be switched on
     def test_the_part_not_picked_is_switched_off(self):

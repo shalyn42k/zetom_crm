@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:09+0100\n"
+"POT-Creation-Date: 2026-12-25 14:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2873,6 +2873,11 @@ msgid "What has to be done later"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+#, python-format
+msgid "The entry goes to the card of %(person)s."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "not chosen"
 msgstr ""
 
@@ -2886,6 +2891,14 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "not in the client base"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Not in the list?"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Open the client list"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_step_note_new.html

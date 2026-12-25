@@ -47,8 +47,8 @@
                         </div>
                     {% endspaceless %}
 
-                    {% comment %}claude — deleting a list of users keeps the page with everything that goes with them{% endcomment %}
-                    <form id="changelist-form" class="group" method="post"{% if cl.opts.model_name != "user" %} data-delete-ask="{% trans "Delete the selected items?" %}" data-delete-main="{% trans "Delete" %}" data-delete-note="{% if cl.opts.model_name == "requestmain" or cl.opts.model_name == "requestnull" %}{% trans "They move to the trash. You can restore them there." %}{% else %}{% trans "There is no button to bring them back." %}{% endif %}" data-delete-count="{% trans "Selected:" %}"{% endif %}{% if cl.formset and cl.formset.is_multipart %} enctype="multipart/form-data"{% endif %} novalidate>
+                    {% comment %}claude — only what goes to the trash; elsewhere the page of Django says what else goes and what may not{% endcomment %}
+                    <form id="changelist-form" class="group" method="post"{% if cl.opts.model_name == "requestmain" or cl.opts.model_name == "requestnull" %} data-delete-ask="{% trans "Delete the selected items?" %}" data-delete-main="{% trans "Delete" %}" data-delete-note="{% trans "They move to the trash. You can restore them there." %}" data-delete-count="{% trans "Selected:" %}"{% endif %}{% if cl.formset and cl.formset.is_multipart %} enctype="multipart/form-data"{% endif %} novalidate>
                         {% csrf_token %}
 
                         {% if cl.formset %}

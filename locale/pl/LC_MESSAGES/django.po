@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:08+0100\n"
+"POT-Creation-Date: 2026-12-25 14:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -378,10 +378,6 @@ msgstr "Usunąć zaznaczone pozycje?"
 #: templates/admin/change_list.html
 msgid "They move to the trash. You can restore them there."
 msgstr "Trafią do kosza. Można je tam przywrócić."
-
-#: templates/admin/change_list.html
-msgid "There is no button to bring them back."
-msgstr "Nie ma przycisku, który je przywróci."
 
 #: templates/admin/change_list.html
 msgid "Selected:"

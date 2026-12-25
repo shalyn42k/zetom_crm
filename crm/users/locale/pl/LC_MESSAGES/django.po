@@ -778,7 +778,9 @@ msgstr "Odbierz"
 msgid ""
 "%(department)s: the person stays in it, but is no longer its head. You can "
 "grant it again."
-msgstr "%(department)s: osoba zostaje w dziale, ale przestaje nim kierować. Można nadać tę funkcję ponownie."
+msgstr ""
+"%(department)s: osoba zostaje w dziale, ale przestaje nim kierować. Można "
+"nadać tę funkcję ponownie."
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
 msgid "Revoke head status"
@@ -801,7 +803,9 @@ msgstr "Zmień na dodatkowy"
 msgid ""
 "%(department)s stays among the departments of this person. You can make it "
 "primary again."
-msgstr "%(department)s zostaje wśród działów tej osoby. Można go znowu ustawić jako główny."
+msgstr ""
+"%(department)s zostaje wśród działów tej osoby. Można go znowu ustawić jako "
+"główny."
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
 msgid "Demote from primary"
@@ -836,7 +840,9 @@ msgstr "Usuń"
 msgid ""
 "%(department)s: the person may stop seeing its requests. You can add the "
 "department again."
-msgstr "%(department)s: osoba może przestać widzieć zgłoszenia tego działu. Dział można dodać ponownie."
+msgstr ""
+"%(department)s: osoba może przestać widzieć zgłoszenia tego działu. Dział "
+"można dodać ponownie."
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
 msgid "Remove from department"
@@ -1075,7 +1081,10 @@ msgid ""
 "They will be signed out everywhere immediately and will not be able to log "
 "in. Role, departments and history are kept. You can reactivate them at any "
 "time."
-msgstr "Zostanie od razu wylogowany ze wszystkich urządzeń i nie będzie mógł się zalogować. Rola, działy i historia zostają. Konto można w każdej chwili aktywować ponownie."
+msgstr ""
+"Zostanie od razu wylogowany ze wszystkich urządzeń i nie będzie mógł się "
+"zalogować. Rola, działy i historia zostają. Konto można w każdej chwili "
+"aktywować ponownie."
 
 #: crm/users/templates/admin/auth/user/submit_line.html
 msgid "Reactivate user"
@@ -1088,7 +1097,9 @@ msgstr "Usunąć tę rolę?"
 #: crm/users/templates/admin/users/role/submit_line.html
 msgid ""
 "Nobody has this role, so nobody loses access. It cannot be brought back."
-msgstr "Nikt nie ma tej roli, więc nikt nie straci dostępu. Roli nie da się przywrócić."
+msgstr ""
+"Nikt nie ma tej roli, więc nikt nie straci dostępu. Roli nie da się "
+"przywrócić."
 
 #: crm/users/templates/admin/users/task/change_form.html
 msgid "Mark as done"

@@ -31,9 +31,13 @@
       if (search.zHint) found(search).innerHTML = search.zHint;  // our own words from the page
       if (search.dataset.suggestUrl && search.getClientRects().length) load(search);
     });
-    if (form.elements.req_pk) form.elements.req_pk.value = form.elements.req_type.value = "";
-    var none = form.querySelector("[name=request][value='']");
-    if (none) none.checked = true;
+    noRequest(form);
+  }
+  // the hidden fields follow the marked row: no row, no request
+  function noRequest(form) {
+    if (!form.elements.req_pk) return;
+    form.elements.req_pk.value = form.elements.req_type.value = "";
+    form.querySelector("[name=request][value='']").checked = true;
   }
   function found(search) { return search.closest("fieldset").querySelector("[data-found-here]"); }
 
@@ -72,8 +76,12 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (mine !== search.zAsked) return;  // an answer to what was typed before
-        var items = d.results || (d.suggested || []).concat(d.recent || []);
+        var items = d.results || (d.suggested || []).concat(d.recent || []), marked = list.querySelector("input:checked");
         list.replaceChildren.apply(list, items.map(function (item) { return row(item, list); }));
+        if (marked) {  // the marked row stays marked while it is still in the list
+          var same = Array.from(list.querySelectorAll("input")).find(function (i) { return i.value === marked.value; });
+          if (same) same.checked = true; else noRequest(form);
+        }
         if (!items.length) list.append(line(list.dataset.nobody));
         else if (d.results && items.length >= LONG) list.append(line(list.dataset.more));
         list.scrollTop = 0;

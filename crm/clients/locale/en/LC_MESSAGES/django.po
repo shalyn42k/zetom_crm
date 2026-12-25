@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:00+0100\n"
+"POT-Creation-Date: 2026-12-25 14:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -821,6 +821,10 @@ msgid "You do not have permission to perform this action."
 msgstr ""
 
 #: crm/clients/views.py
+msgid "Podaj imię lub nazwisko."
+msgstr "Enter a first or last name."
+
+#: crm/clients/views.py
 msgid "Nieprawidłowy adres e-mail."
 msgstr "Invalid e-mail address."
 
@@ -863,10 +867,6 @@ msgstr "This request cannot be linked to this kind of client."
 #: crm/clients/views.py
 msgid "Nie znaleziono wybranego zgłoszenia."
 msgstr "The selected request was not found."
-
-#: crm/clients/views.py
-msgid "Podaj imię lub nazwisko."
-msgstr "Enter a first or last name."
 
 #: crm/clients/views.py
 msgid "To zgłoszenie jest już powiązane z inną firmą."

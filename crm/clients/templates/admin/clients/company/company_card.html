@@ -122,7 +122,7 @@ design_handoff_clients_unified/Zetom Klienci.html §2.
                       data-ask="{% blocktrans with first=row.imie last=row.nazwisko %}Odłączyć od firmy: {{ first }} {{ last }}?{% endblocktrans %}"
                       data-ask-note="{% trans "Osoba i firma zostają w bazie. Znika tylko powiązanie, razem ze stanowiskiem." %}" data-ask-main="{% trans "Odłącz" %}">
                   {% csrf_token %}
-                  <button type="submit" class="opbtn del" title="{% trans 'Odłącz od firmy' %}" aria-label="{% trans 'Odłącz od firmy' %}: {{ row.imie }} {{ row.nazwisko }}"><svg class="i i-sm"><use href="#cc-i-trash"/></svg></button>
+                  <button type="submit" disabled data-with-script class="opbtn del" title="{% trans 'Odłącz od firmy' %}" aria-label="{% trans 'Odłącz od firmy' %}: {{ row.imie }} {{ row.nazwisko }}"><svg class="i i-sm"><use href="#cc-i-trash"/></svg></button>
                 </form>
               </div>
             </td>

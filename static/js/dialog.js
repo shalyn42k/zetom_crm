@@ -173,6 +173,10 @@
     if (e.target.matches("dialog.z-dialog :is([type=radio], select)") && e.target.form) sync(e.target.form);
   });
   document.addEventListener("input", function (e) { if (e.target.matches("dialog [data-filter]")) filter(e.target); });
+  // Enter in a search looks for something, it does not send the form
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && e.target.matches("dialog.z-dialog [type=search]")) e.preventDefault();
+  });
   document.addEventListener("reset", function (e) {
     if (e.target.matches("dialog.z-dialog form")) setTimeout(function () { sync(e.target); $$("[data-filter]", e.target).forEach(filter); });
   });
@@ -206,7 +210,7 @@
     if (e.defaultPrevented) return;
     var d = e.target.closest("dialog.z-dialog");
     if (d) {
-      if (!navigator.onLine) { e.preventDefault(); say(d, d.dataset.offline); return; }
+      if (!navigator.onLine) { e.preventDefault(); say(d, d.dataset.offline); leaving = false; return; }
       if (changedForm() && !leaving) { e.preventDefault(); strip(d, "leave"); return; }
       if (e.target.matches("[data-json]")) { e.preventDefault(); send(e.target, d); return; }
       busy(d, true);
@@ -220,7 +224,7 @@
     if (d.zBusy) return;
     say(d, "");
     busy(d, true);
-    function refused(text) { busy(d, false); say(d, text); }
+    function refused(text) { busy(d, false); say(d, text); leaving = false; }
     fetch(form.getAttribute("action"), { method: "POST", body: new FormData(form), headers: { "X-Requested-With": "XMLHttpRequest" } })
       .then(function (r) {
         return r.json().then(function (answer) {
@@ -336,6 +340,9 @@
       d.close();
     }
   });
+
+  // a button whose question lives here waits for this script
+  $$("[data-with-script]").forEach(function (b) { b.disabled = false; });
 
   window.zDialog = { open: open, close: close, busy: busy, say: say, ask: question };
 })();

@@ -94,17 +94,22 @@ class RestOfWindowsTests(DocumentAccessBase):
                 )
                 self.assertFalse(type(row).objects.filter(pk=row.pk).exists())
 
-    # a user goes with everything that belongs to them: the page lists it
-    def test_lists_ask_in_a_window_except_users(self):
-        for name, asks in (
-            ("zetom_requestmain", True),
-            ("zetom_zlecenie", True),
-            ("users_task", True),
-            ("auth_user", False),
+    # what goes to the trash asks in a window; for the rest the page of Django
+    # says what else goes and what may not be deleted
+    def test_only_lists_with_a_trash_ask_in_a_window(self):
+        asks = {"zetom_requestmain": True, "zetom_requestnull": True}
+        for name in (
+            *asks,
+            "zetom_zlecenie",
+            "users_task",
+            "users_role",
+            "zetom_department",
+            "auth_user",
         ):
             with self.subTest(name):
                 self.assertEqual(
-                    "data-delete-ask=" in self._html(f"{name}_changelist"), asks
+                    "data-delete-ask=" in self._html(f"{name}_changelist"),
+                    asks.get(name, False),
                 )
 
     def test_user_card_asks_in_a_window(self):

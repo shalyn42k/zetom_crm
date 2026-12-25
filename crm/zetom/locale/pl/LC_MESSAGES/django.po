@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:09+0100\n"
+"POT-Creation-Date: 2026-12-25 14:29+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2642,7 +2642,9 @@ msgstr "Treść oferty i wiadomości została sprawdzona."
 msgid ""
 "The document disappears from its request and from the lists. There is no "
 "button to bring it back."
-msgstr "Dokument zniknie ze zgłoszenia i z list. Nie ma przycisku, który go przywróci."
+msgstr ""
+"Dokument zniknie ze zgłoszenia i z list. Nie ma przycisku, który go "
+"przywróci."
 
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 #: crm/zetom/templates/admin/zetom/shared/document_change_form.html
@@ -2974,6 +2976,11 @@ msgid "What has to be done later"
 msgstr "Co trzeba zrobić później"
 
 #: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+#, python-format
+msgid "The entry goes to the card of %(person)s."
+msgstr "Wpis trafi do karty: %(person)s."
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "not chosen"
 msgstr "nie wybrano"
 
@@ -2988,6 +2995,14 @@ msgstr "Wpisz, kiedy to było"
 #: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "not in the client base"
 msgstr "spoza bazy klientów"
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Not in the list?"
+msgstr "Nie ma na liście?"
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Open the client list"
+msgstr "Otwórz listę klientów"
 
 #: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Or type a name"

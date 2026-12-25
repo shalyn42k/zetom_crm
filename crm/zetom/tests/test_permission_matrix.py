@@ -333,6 +333,8 @@ def _routes(f):
             "phone": "+48501600302",
         },
         "admin:zetom_requestmain_dup_request_action": {"action": "delete_all_dupes"},
+        "admin:clients_client_person_save": {"first_name": "Jan"},
+        "admin:clients_company_person_add": {"first_name": "Jan"},
         "admin:clients_company_person_edit": {
             "first_name": "Jan",
             "last_name": "Kowalski",
