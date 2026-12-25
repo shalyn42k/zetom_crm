@@ -14,6 +14,8 @@
 # ──────────────────────────────────────────────────────────────────────────────
 
 from django.apps import apps
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
 from django.test import TestCase
 
 from crm.users.models import Permission, Role
@@ -66,3 +68,27 @@ class RbacDefaultsSyncExistingRowsTests(TestCase):
         self.assertTrue(
             admin_role.permissions.filter(code="edit_roles").exists()
         )
+
+
+# claude
+class CustomRoleSurvivesMigrateTests(TestCase):
+    """A role made in the admin is not touched when migrate runs again."""
+
+    def test_custom_role_and_its_holder_stay_the_same(self):
+        role = Role.objects.create(code="custom_kontroler", name="Kontroler ofert", level=20, request_scope="all")
+        role.permissions.set(Permission.objects.filter(code__in=["view_requests", "resolve_review"]))
+        user = get_user_model().objects.create_user("kontroler", password="x")
+        user.profile.role = role
+        user.profile.save()
+
+        call_command("migrate", verbosity=0, interactive=False)
+
+        role.refresh_from_db()
+        self.assertEqual(
+            (role.name, role.level, role.request_scope, role.is_system), ("Kontroler ofert", 20, "all", False)
+        )
+        self.assertEqual(
+            set(role.permissions.values_list("code", flat=True)), {"view_requests", "resolve_review"}
+        )
+        user.profile.refresh_from_db()
+        self.assertEqual(user.profile.role, role)
