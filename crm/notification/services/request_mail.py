@@ -6,9 +6,12 @@
 отправкой занимается mail_service; никаких прямых send_mail тут нет.
 """
 # Django imports
+from django.conf import settings
 from django.template.loader import render_to_string
+from django.utils import translation
 
 # Local imports
+from crm.notification.models import EmailNotification, EmailStatus
 from crm.notification.services import mail_service
 from crm.notification.services.recipients import default_recipients_emails
 from crm.status_manager.services.statuses import Status
@@ -100,31 +103,28 @@ def send_document_to_staff(document, actor=None):
     return mail_service.was_sent(records)
 
 
-# claude
-def send_document_to_client(document):
+# claude — "we are working on your request": one letter for a request, not one
+# for every document. A letter that did not go out does not count.
+def send_request_started(document):
     parent = document.from_main
     to = document.email or (parent.email if parent else "")
     if not to:
         return
+    sent = EmailNotification.objects.filter(
+        template_name=CLIENT_IN_PROGRESS_TEMPLATE, status__in=[EmailStatus.SENT, EmailStatus.PENDING],
+    )
+    about = {"request_id": parent.pk} if parent else {
+        "document_id": document.pk, "document_kind": _document_kind(document),
+    }
+    if sent.filter(**{f"payload__{key}": value for key, value in about.items()}).exists():
+        return
 
-    kind = _document_kind(document)
-    rendered = render_to_string(CLIENT_IN_PROGRESS_TEMPLATE, {
-        "document": document,
-        "parent": parent,
-        # claude — was document_kind=_DOC_KIND_LABEL.get(...) (a bare raw
-        # English noun — "offer"/"order"/"application" — substituted
-        # straight into the template), which left client emails reading
-        # "Twoje offer jest teraz w realizacji": Django's {% trans %} has no
-        # way to pick the right possessive pronoun or past-participle
-        # ending (oferta=feminine, zlecenie=neuter, wniosek=masculine) for
-        # a noun dropped in from a variable, so even a perfect catalog
-        # entry for the noun alone can't fix the surrounding grammar. Now
-        # passes the raw kind name and lets the template branch into three
-        # fully independent, correctly-declined sentences instead — see
-        # client_in_progress.txt.
-        "kind": kind,
-        "document_code": _document_code(document),
-    })
+    with translation.override(settings.CLIENT_EMAIL_LANGUAGE):
+        rendered = render_to_string(CLIENT_IN_PROGRESS_TEMPLATE, {
+            "document": document,
+            "parent": parent,
+            "code": f"REQ-{parent.created_at.year}-{parent.pk:04d}" if parent else _document_code(document),
+        })
     subject, body = _split_subject_body(rendered)
 
     mail_service.send_to_client(
@@ -134,7 +134,7 @@ def send_document_to_client(document):
         template_name=CLIENT_IN_PROGRESS_TEMPLATE,
         payload={
             "document_id": document.pk,
-            "document_kind": kind,
+            "document_kind": _document_kind(document),
             "request_id": parent.pk if parent else None,
         },
     )

@@ -1,7 +1,7 @@
 """Сигналы для автоотправки писем при смене статуса дочерних документов.
 
 Триггер Б из ТЗ: когда `Oferta` / `Zlecenie` / `Wniosek` переходит в
-`Status.in_progress`, клиенту автоматически уходит письмо. Сигналы живут
+`Status.in_progress`, клиенту автоматически уходит письмо, одно на заявку. Сигналы живут
 здесь (а не в `status_manager/signals.py`), потому что рассылка — это
 доменная зона `notification`, а status_manager занимается только своей
 каскадной логикой.
@@ -43,7 +43,7 @@ def _capture_old_status(sender, instance, **kwargs):
 
 # claude
 def _send_client_on_in_progress(sender, instance, created, **kwargs):
-    """If the document just transitioned into in_progress, email the client."""
+    """The first document of a request got to work: tell the client once."""
     old = getattr(instance, "_old_status", None)
     # claude — set by the "send document to client" action: the finished
     # document is being emailed right now, a second "it's in progress" mail
@@ -51,7 +51,7 @@ def _send_client_on_in_progress(sender, instance, created, **kwargs):
     if getattr(instance, "_skip_in_progress_mail", False):
         return
     if old != instance.status and instance.status == Status.in_progress:
-        request_mail.send_document_to_client(instance)
+        request_mail.send_request_started(instance)
 
 
 # claude — wire the pair of receivers for each of the three document models

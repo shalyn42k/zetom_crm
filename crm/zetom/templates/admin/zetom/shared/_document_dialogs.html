@@ -8,7 +8,7 @@
     <div class="z-card__head"><h2 id="doc-ask-title">{% trans "Verification by a second person" %}</h2></div>
     <div class="z-dialog__body">
       {% if v.candidates %}
-        <p>{% trans "The people you tick get a notification. The first answer counts: approved, or returned to you with a remark. The client gets nothing yet." %}</p>
+        <p>{% trans "The people you tick get a notification. The first answer counts: approved, or returned to you with a remark. The offer does not go to the client yet." %}</p>
         <fieldset>
           <legend class="z-label">{% trans "Who should verify" %}</legend>
           {% for person in v.candidates %}
