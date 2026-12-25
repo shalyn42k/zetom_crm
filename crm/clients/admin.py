@@ -20,6 +20,7 @@ from crm.zetom.models import (
     Wniosek, WniosekClientLink, Zlecenie, ZlecenieClientLink, department_choices,
 )
 from crm.zetom.services.step_notes import create_step_note, mark_reminder_done
+from crm.zetom.window_answer import window_answer
 
 from . import views
 from .models import Client, Company, CompanyPersonLink, SupplierType
@@ -436,6 +437,7 @@ class ClientAdmin(admin.ModelAdmin):
     # A reminder with no next_contact_at fails StepNote's invariant inside
     # create_step_note() and surfaces as messages.error — the reason this
     # method must not pre-fill or "repair" anything itself.
+    @window_answer
     def step_note_create_action(self, request, pk):
         if request.method != "POST":
             return redirect(self._client_change_url(pk))

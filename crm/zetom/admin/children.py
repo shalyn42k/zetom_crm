@@ -46,6 +46,7 @@ from crm.zetom.services.status_orchestration import (
     bump_new_to_in_progress, lock_request_of, mark_child_done,
 )
 from crm.zetom.templatetags.oferta_format import parse_amount, pl_amount
+from crm.zetom.window_answer import window_answer
 
 from .base import BaseRequestAdmin, ReasonForm
 from .concurrency import OptimisticLockMixin
@@ -125,6 +126,7 @@ def _get_child_for_action(admin_instance, request, object_id, perm):
 # page "Delete selected" action) has no per-object form to hang a reason
 # on, so it falls back to a generic label, same as RequestMain's bulk path.
 class ChildDeleteReasonMixin:
+    @window_answer
     @transaction.atomic
     def delete_view(self, request, object_id, extra_context=None):
         if request.method == "POST":

@@ -3,7 +3,7 @@
 {% if can_send_mail and original.email %}
   {% url 'admin:zetom_requestmain_mail_freeform' original.pk as letter_url %}
   {% trans "Write to the client" as letter_title %}{% trans "Send to client" as letter_main %}{% trans "Sending…" as sending %}
-  {% dialog "rm-letter" letter_title action=letter_url main=letter_main about=request_about size="xl" busy=sending %}
+  {% dialog "rm-letter" letter_title action=letter_url main=letter_main about=request_about size="xl" busy=sending mark="data-json" %}
     <div class="z-two">
       <div>
         <p class="z-fact">{% blocktrans with email=original.email %}The letter goes to {{ email }}.{% endblocktrans %}</p>
@@ -22,7 +22,7 @@
   {% url 'admin:zetom_requestmain_mail_document' original.pk as staff_url %}
   {% trans "Send a document to staff" as staff_title %}{% trans "Send to staff" as staff_main %}{% trans "Sending…" as sending %}
   {% if staff_documents %}
-    {% dialog "rm-to-staff" staff_title action=staff_url main=staff_main about=request_about busy=sending mark="data-pick-document" %}
+    {% dialog "rm-to-staff" staff_title action=staff_url main=staff_main about=request_about busy=sending mark="data-pick-document data-json" %}
       <p>{% trans "The document goes by e-mail to the owners of the request. Without owners it goes to the heads of its departments, without them to the administrators. The client gets nothing and the status of the document does not change." %}</p>
       <input type="hidden" name="kind">
       <fieldset data-required="{% trans "Pick a document" %}"><legend class="z-label">{% trans "Which document" %}</legend>
@@ -43,7 +43,7 @@
 {% if can_resolve_review and open_review %}
   {% url 'admin:zetom_requestmain_resolve_review' original.pk as resolve_url %}
   {% trans "Resolve review" as resolve_title %}{% trans "Submit decision" as resolve_main %}
-  {% dialog "rm-resolve" resolve_title action=resolve_url main=resolve_main about=request_about %}
+  {% dialog "rm-resolve" resolve_title action=resolve_url main=resolve_main about=request_about mark="data-json" %}
     <section class="z-words">
       <h3>{% if open_review.actor %}{{ open_review.actor|person }}{% else %}{% trans "Unknown specialist" %}{% endif %}, {{ open_review.created_at|date:"d.m.Y H:i" }}</h3>
       {% if open_review.payload.document_label %}<p>{{ open_review.payload.document_label }}</p>{% endif %}
@@ -64,7 +64,7 @@
   {% url 'admin:zetom_requestmain_request_review' original.pk as review_url %}
   {% trans "Request review" as review_title %}{% trans "Send request" as review_main %}{% trans "Sending…" as sending %}
   {% if review_default_locked or review_default_optional or review_extras %}
-    {% dialog "rm-review" review_title action=review_url main=review_main about=request_about busy=sending %}
+    {% dialog "rm-review" review_title action=review_url main=review_main about=request_about busy=sending mark="data-json" %}
       {% if review_default_locked %}
         <p class="z-fact">{% trans "Always notified (owners)" %}: <b>{% for u in review_default_locked %}{{ u|person }}{% if not forloop.last %}, {% endif %}{% endfor %}</b></p>
       {% endif %}
@@ -90,7 +90,7 @@
 {% if can_change_request_status and original.status != "cancelled" %}
   {% url "admin:zetom_requestmain_cancel" original.pk as cancel_url %}
   {% trans "Cancel request" as cancel_title %}{% trans "Do not cancel" as keep_it %}
-  {% dialog "rm-cancel" cancel_title action=cancel_url main=cancel_title cancel=keep_it about=request_about danger=True %}
+  {% dialog "rm-cancel" cancel_title action=cancel_url main=cancel_title cancel=keep_it about=request_about danger=True mark="data-json" %}
     <p>{% trans "The request moves to the archive. Its documents can only be read, and reminders to the client are not mailed. You can restore it there." %}</p>
     <div class="z-field"><label for="rm-cancel-reason">{% trans "Reason" %}<span class="z-need">{% trans "required" %}</span></label>
       <textarea id="rm-cancel-reason" name="reason" rows="3" data-required="{% trans "Write why" %}"></textarea></div>
@@ -100,7 +100,7 @@
 {% if has_delete_permission %}
   {% url "admin:zetom_requestmain_delete" original.pk as delete_url %}
   {% trans "Delete request" as delete_title %}
-  {% dialog "rm-delete" delete_title action=delete_url main=delete_title about=request_about danger=True %}
+  {% dialog "rm-delete" delete_title action=delete_url main=delete_title about=request_about danger=True mark="data-json" %}
     <p>{% trans "The request and its documents move to the trash. You can restore them there." %}</p>
     <div class="z-field"><label for="rm-delete-reason">{% trans "Reason" %}<span class="z-need">{% trans "required" %}</span></label>
       <textarea id="rm-delete-reason" name="reason" rows="3" data-required="{% trans "Write why" %}"></textarea></div>

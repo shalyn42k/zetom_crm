@@ -95,6 +95,9 @@
     d.addEventListener("focusin", function (e) { if (e.target.matches("input, select, textarea")) d.zLast = e.target; });
     d.addEventListener("close", function () {
       d.zStart = undefined;
+      // refused by the server: the page behind may show an old state
+      if (d.zAfter && !changedForm()) location.assign(d.zAfter);
+      d.zAfter = "";
       $$("[aria-invalid=true]", d).forEach(function (i) { mark(i, ""); });
     });
   }
@@ -221,7 +224,7 @@
     fetch(form.getAttribute("action"), { method: "POST", body: new FormData(form), headers: { "X-Requested-With": "XMLHttpRequest" } })
       .then(function (r) {
         return r.json().then(function (answer) {
-          if (!answer.ok) refused(answer.error || d.dataset.failed);
+          if (!answer.ok) { refused(answer.error || d.dataset.failed); d.zAfter = answer.url; }
           else if (answer.url) location.assign(answer.url);
           else location.reload();
         }, function () { refused(d.dataset.failed); });

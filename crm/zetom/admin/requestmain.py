@@ -51,6 +51,7 @@ from crm.zetom.services.status_orchestration import (
 )
 from crm.zetom.services.uploads import upload_errors
 from crm.zetom.services.visibility import visible_requests_for
+from crm.zetom.window_answer import window_answer
 
 from .base import BaseRequestAdmin, ReasonForm
 from .concurrency import OptimisticLockMixin
@@ -336,6 +337,7 @@ class RequestMainAdmin(
     # claude — bottom "Delete" button on the change form now goes through
     # the same reason-form flow as the right-side Status → Delete action,
     # instead of silently using "Deleted via admin" as the reason.
+    @window_answer
     def delete_view(self, request, object_id, extra_context=None):
         obj = self.get_object(request, object_id)
         if obj is None or not self.has_delete_permission(request, obj):
@@ -1228,6 +1230,7 @@ class RequestMainAdmin(
     # claude — "Cancel request" button lives next to Delete in the submit
     # row (submit_line.html override). Same shape as delete_view: GET shows
     # the reason form, POST processes it and lands on the Cancelled archive.
+    @window_answer
     def cancel_view(self, request, object_id):
         obj, denied = self._get_req_for_action(
             request, object_id, "change_request_status"

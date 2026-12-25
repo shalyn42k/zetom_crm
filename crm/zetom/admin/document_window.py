@@ -49,6 +49,7 @@ from crm.zetom.services.per_req_perms import (
 from crm.zetom.services.reminder_targets import client_email_choices
 from crm.zetom.services.status_orchestration import lock_request_of
 from crm.zetom.services.uploads import upload_errors
+from crm.zetom.window_answer import REFUSED, window_answer
 
 logger = logging.getLogger(__name__)
 
@@ -487,6 +488,7 @@ class DocumentWindowMixin:
         messages.success(request, _("Document saved to files: %(name)s") % {"name": name})
         return redirect(self._change_url(obj) + "#files")
 
+    @window_answer
     def send_to_client_action(self, request, object_id):
         """Email the finished document to the client: a short message in the
         mail body + the document as a PDF attachment. Then: status -> waiting
@@ -542,7 +544,10 @@ class DocumentWindowMixin:
                 messages.error(request, blocked)
                 return redirect(self._change_url(obj))
             if self._sent_recently(obj):
-                messages.warning(request, _("This document was just sent. Wait a moment before sending it again."))
+                messages.warning(
+                    request, _("This document was just sent. Wait a moment before sending it again."),
+                    extra_tags=REFUSED,  # the letter did not go out: the window stays
+                )
                 return redirect(self._change_url(obj))
             letter = self._letter(request, obj, to, subject, message)
         if letter is None:

@@ -8,7 +8,7 @@ and "next_contact_at" never go out together.
 {% endcomment %}
 {% if step_notes_can_add %}
 {% trans "New entry in the contact log" as new_title %}{% trans "Add entry" as new_main %}
-{% dialog "sn-new" new_title action=step_notes_create_url main=new_main about=step_notes_target_label %}
+{% dialog "sn-new" new_title action=step_notes_create_url main=new_main about=step_notes_target_label mark="data-json" %}
   <fieldset><legend class="z-label">{% trans "What to write down" %}</legend>
     <div class="z-pick-list z-pick-list--box">
       <label class="z-row"><input type="radio" name="kind" value="contact" checked><span>{% trans "Contact" %}<small>{% trans "A conversation that already took place" %}</small></span></label>

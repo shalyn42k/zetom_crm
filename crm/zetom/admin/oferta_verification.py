@@ -15,6 +15,7 @@ from django.utils.translation import gettext_lazy as _
 
 from crm.zetom.models import Oferta
 from crm.zetom.services import oferta_verification as verification
+from crm.zetom.window_answer import window_answer
 
 User = get_user_model()
 V = Oferta.Verification
@@ -32,6 +33,7 @@ class OfertaVerificationMixin:
 
     # ---- actions ----------------------------------------------------------
 
+    @window_answer
     def request_verification_action(self, request, object_id):
         if request.method != "POST":
             return redirect(self._change_url(object_id))
@@ -68,6 +70,7 @@ class OfertaVerificationMixin:
             self._ask(request, obj, request.POST.getlist("ask_reviewer_ids"), request.POST.get("ask_note"))
         return response
 
+    @window_answer
     def resolve_verification_action(self, request, object_id):
         if request.method != "POST":
             return redirect(self._change_url(object_id))

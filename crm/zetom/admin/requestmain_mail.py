@@ -23,6 +23,7 @@ from crm.users.utils import user_has_perm
 from crm.zetom.admin.card_requests import card_requests_for
 from crm.zetom.models import Oferta, Wniosek, Zlecenie
 from crm.zetom.services.per_req_perms import can_change_document
+from crm.zetom.window_answer import window_answer
 
 # claude
 KIND_TO_MODEL = {
@@ -69,6 +70,7 @@ class RequestMailMixin:
             return None, HttpResponseForbidden(_("Request not found."))
         return obj, None
 
+    @window_answer
     def mail_document_action(self, request, object_id):
         if request.method != "POST":
             return redirect("admin:zetom_requestmain_change", object_id)
@@ -106,6 +108,7 @@ class RequestMailMixin:
             messages.error(request, _("The email could not be sent. See the email log."))
         return redirect("admin:zetom_requestmain_change", object_id)
 
+    @window_answer
     def mail_freeform_action(self, request, object_id):
         if request.method != "POST":
             return redirect("admin:zetom_requestmain_change", object_id)

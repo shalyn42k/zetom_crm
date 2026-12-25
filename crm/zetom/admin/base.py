@@ -27,6 +27,7 @@ from crm.zetom.services.step_notes import (
     HISTORY_FILTER, OPEN_REMINDER_FILTER, create_step_note, mark_reminder_done,
 )
 from crm.zetom.services.visibility import visible_requests_for
+from crm.zetom.window_answer import window_answer
 
 User = get_user_model()
 
@@ -182,6 +183,7 @@ class BaseRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
     def can_close_reminder(self, request, obj):
         return self.has_change_permission(request, obj)
 
+    @window_answer
     def step_note_create_action(self, request, object_id):
         if request.method != "POST":
             return redirect(self._change_url_for_id(object_id))
