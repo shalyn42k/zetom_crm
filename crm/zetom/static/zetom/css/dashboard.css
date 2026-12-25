@@ -58,6 +58,7 @@ a.db-title:hover { text-decoration: underline 2px currentColor; }
 .db-columns .db-title { display: inline; margin-right: 6px; }
 .db-columns .db-todo .db-do { grid-column: 2; grid-row: 2 / 5; align-self: center; }
 .db-stage .db-none::before { content: none !important; }
+.db-columns .db-todo td.db-none { display: none; }
 .db-columns td[data-label]::before { content: attr(data-label) ": "; color: var(--text-muted); font-weight: 400; }
 @media (min-width: 1241px) {
   .db-columns tr { grid-template-rows: 1fr auto auto auto; }
@@ -84,6 +85,8 @@ a.db-title:hover { text-decoration: underline 2px currentColor; }
 .db-legend .z-quiet { margin-left: auto; }
 .db-received { background: var(--input-border); }
 .db-closed { background: var(--accent); }
+/* not by the colour alone: the received ones are hatched */
+.db-weeks .db-received, .db-legend:has(.db-closed) .db-received { background: repeating-linear-gradient(135deg, var(--input-border) 0 5px, color-mix(in srgb, var(--input-border) 55%, var(--surface)) 5px 8px); border: 1px solid var(--input-border); }
 .db-overdue { background: var(--overdue); color: var(--overdue-ink); }
 .db-chart ol { margin: 0; padding: 0; list-style: none; }
 
@@ -93,7 +96,7 @@ a.db-title:hover { text-decoration: underline 2px currentColor; }
 .db-weeks small { padding-top: 6px; font-size: 14px; line-height: 1.2; text-align: center; color: var(--text-muted); }
 .db-weeks div > * { display: flex; flex-direction: column; justify-content: flex-end; width: 26px; text-align: center; }
 .db-weeks b { font-size: 14px; font-weight: 600; line-height: 18px; }
-.db-weeks span b { font-weight: 400; color: var(--text-muted); }
+.db-weeks span > b { font-weight: 400; color: var(--text-muted); }
 .db-weeks i { flex: 0 1 calc((100% - 18px) * var(--h)); border-radius: 4px 4px 0 0; }
 .db-weeks a:hover { background: var(--hover); }
 
@@ -122,7 +125,7 @@ a.db-title:hover { text-decoration: underline 2px currentColor; }
 .db-stages li > span { color: var(--text-muted); }
 .db-stages a b { font-weight: 600; }
 
-.db-people { flex: 1; display: grid; grid-auto-rows: minmax(28px, 44px); align-content: center; font-size: 14px; }
+.db-people { flex: 1; display: grid; grid-auto-rows: minmax(28px, 1fr); max-height: calc(var(--shown) * 44px); margin-block: auto; font-size: 14px; }
 .db-people li { display: grid; grid-template-columns: minmax(120px, 30%) minmax(0, 1fr) 28px; align-items: center; gap: 10px; }
 .db-people__name { overflow: hidden; color: var(--link); text-decoration: underline 1px var(--input-border); text-underline-offset: 3px; text-overflow: ellipsis; white-space: nowrap; }
 .db-people div > div { display: flex; gap: 2px; height: 24px; }
@@ -206,9 +209,10 @@ a.db-title:hover { text-decoration: underline 2px currentColor; }
   .db-columns { display: flex; flex-direction: column; row-gap: 16px; }
   .db-columns :is(.z-card, .db-todo, tbody), .db-todo, .db-todo tbody, .db-todo .db-group, .db-todo .db-group > * { display: block; }
   .db-todo thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .db-todo .db-group > * { height: auto; padding: 6px 16px; }
+  .db-todo .db-group > :is(th, td):first-child { width: auto; height: auto; padding: 6px 16px; }
   .db-todo tr:not(.db-group) { display: grid; grid-template-columns: minmax(0, 1fr) 112px; column-gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
   .db-todo tr:not(.db-group) td { display: block; grid-column: 1; width: auto; height: auto; padding: 1px 0; border: 0; }
+  .db-todo tr:not(.db-group) td.db-none { display: none; }
   .db-todo tr:not(.db-group) .db-what { grid-column: 1 / -1; }
   .db-todo td[data-label]::before { content: attr(data-label) ": "; color: var(--text-muted); font-weight: 400; }
   .db-todo tr:not(.db-group) .db-do { grid-column: 2; grid-row: 2 / 5; align-self: center; }
@@ -224,6 +228,6 @@ a.db-title:hover { text-decoration: underline 2px currentColor; }
   .db-ring__round { flex: none; width: 200px; }
   .db-stages { flex: none; width: 100%; max-width: none; }
   .db-stages li > * { min-height: 44px; }
-  .db-people { grid-auto-rows: 44px; }
+  .db-people { grid-auto-rows: 44px; max-height: none; }
   .db-arrow { width: 44px; min-height: 44px; }
 }

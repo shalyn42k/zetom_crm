@@ -13,7 +13,7 @@
     {% if tab.key == "weeks" %}
       <p class="db-legend"><span><i class="db-received"></i>{% trans "received" %}: {{ tab.data.received }}</span><span><i class="db-closed"></i>{% trans "closed" %}: {{ tab.data.closed }}</span><span class="db-muted">{% trans "last 8 weeks, without the unchecked requests" %}</span></p>
       <ol class="db-weeks">{% for c in tab.data.columns %}<li><div>
-        {% for b in c.bars %}{% if b.url %}<a href="{{ b.url }}" data-tip="{{ opens }} {{ b.text }} ({{ b.number }})" aria-label="{{ opens }} {{ b.text }} ({{ b.number }})"><b>{{ b.number }}</b><i class="db-{{ b.kind }}" style="--h:{{ b.height }}"></i></a>{% else %}<span><b>0</b></span>{% endif %}{% endfor %}
+        {% for b in c.bars %}{% if b.url %}<a href="{{ b.url }}" data-tip="{{ opens }} {{ b.text }} ({{ b.number }})" aria-label="{{ opens }} {{ b.text }} ({{ b.number }})"><b>{{ b.number }}</b><i class="db-{{ b.kind }}" style="--h:{{ b.height }}"></i></a>{% else %}<span><b aria-hidden="true">0</b><span class="db-hide">{{ b.text }}: 0</span></span>{% endif %}{% endfor %}
       </div><small>{{ c.name }}</small></li>{% endfor %}</ol>
     {% elif tab.key == "stages" %}
       <p class="db-legend"><span class="db-muted">{% trans "each request is at one stage" %}</span></p>
@@ -26,7 +26,7 @@
       </div>
     {% else %}
       <p class="db-legend"><span><i class="db-received"></i>{% trans "open requests" %}</span><span><i class="db-overdue"></i>{% trans "with a late reminder" %}</span><span class="db-muted">{% trans "one request can have several people" %}</span><button type="button" class="z-quiet" data-people data-next="{% trans "Next people:" %}" data-first="{% trans "First people" %}" hidden></button></p>
-      <ol class="db-people">{% for p in tab.data.rows %}<li>
+      <ol class="db-people" style="--shown:{{ tab.data.rows|length|default:1 }}">{% for p in tab.data.rows %}<li>
         <a class="db-people__name" href="{{ p.url }}" data-tip="{{ opens }} {{ p.name }}, {% trans "open" context "requests" %} ({{ p.number }})">{{ p.name }}</a>
         <div><div style="width:{{ p.width }}%">
           {% if p.late %}<a class="db-overdue" style="flex-grow:{{ p.late }}" href="{{ p.late_url }}" data-tip="{{ opens }} {{ p.name }}, {% trans "late" %} ({{ p.late }})" aria-label="{{ opens }} {{ p.name }}, {% trans "late" %} ({{ p.late }})">{{ p.late }}</a>{% endif %}

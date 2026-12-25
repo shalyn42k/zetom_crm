@@ -13,6 +13,7 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 
 from crm.clients.services import readable_requests_for
+from crm.notification.models import EmailNotification, EmailStatus
 from crm.users.utils import user_has_perm
 from crm.zetom.models import RequestMain, StepNote
 from crm.zetom.services.per_req_perms import is_on_documents_team
@@ -60,6 +61,16 @@ def _letter_is_sent(note):
         and sent is not None
         and (note.done_at is None or note.done_at >= sent)
     )
+
+
+# claude — stamped by the scheduler, then refused by the mail server
+def _letter_failed(note):
+    last = (
+        EmailNotification.objects.filter(payload__step_note_id=note.pk)
+        .order_by("-pk")
+        .first()
+    )
+    return last is not None and last.status == EmailStatus.FAILED
 
 
 def back(request):
@@ -113,13 +124,15 @@ class ReminderActionsMixin:
             )
             return back(request)
         if sent:
-            messages.warning(
-                request,
-                _(
+            if _letter_failed(note):
+                text = _(
+                    "The e-mail to the client could not be sent: the mail server refused it. The reminder is closed, write to the client yourself."
+                )
+            else:
+                text = _(
                     "The e-mail to the client was already sent, so it cannot be called off. The reminder is closed."
-                ),
-                extra_tags=REFUSED,
-            )
+                )
+            messages.warning(request, text, extra_tags=REFUSED)
             return back(request)
         messages.success(request, _("Reminder closed."))
         return back(request)

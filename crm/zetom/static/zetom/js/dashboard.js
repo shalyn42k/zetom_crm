@@ -47,6 +47,7 @@
     var rows = $$("li", list);
     if (from >= rows.length) from = 0;
     rows.forEach(function (r, i) { r.hidden = i < from || i >= from + FIRST; });
+    list.style.setProperty("--shown", Math.min(rows.length - from, FIRST) || 1);
     var left = rows.length - from - FIRST;
     button.hidden = rows.length <= FIRST;
     button.textContent = left > 0 ? button.dataset.next + " " + left : button.dataset.first;
@@ -61,6 +62,7 @@
       $("[data-list-of=" + t.dataset.chart + "]").hidden = !on;
     });
     remember("zt_chart", key);
+    if (innerWidth > 1240 && stage.getBoundingClientRect().bottom + scrollY > innerHeight - 16) fit();
   }
   stage.addEventListener("click", function (e) {
     var tab = e.target.closest("[data-chart]");

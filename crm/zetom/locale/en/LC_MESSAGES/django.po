@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:27+0100\n"
+"POT-Creation-Date: 2026-12-25 15:40+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -289,6 +289,10 @@ msgstr ""
 #: crm/zetom/admin/dashboard_page.py
 #, python-format
 msgid "asks: %(person)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "asked for verification"
 msgstr ""
 
 #: crm/zetom/admin/dashboard_page.py
@@ -785,6 +789,12 @@ msgstr ""
 msgid ""
 "This reminder sends an e-mail to the client. Confirm that the e-mail is not "
 "to be sent."
+msgstr ""
+
+#: crm/zetom/admin/reminder_actions.py
+msgid ""
+"The e-mail to the client could not be sent: the mail server refused it. The "
+"reminder is closed, write to the client yourself."
 msgstr ""
 
 #: crm/zetom/admin/reminder_actions.py
@@ -1825,19 +1835,19 @@ msgid "Offer in preparation"
 msgstr ""
 
 #: crm/zetom/services/request_stage.py
-msgid "Offer ready to send"
-msgstr ""
-
-#: crm/zetom/services/request_stage.py
 msgid "Offer being checked"
 msgstr ""
 
 #: crm/zetom/services/request_stage.py
-msgid "Work in progress"
+msgid "Offer ready to send"
 msgstr ""
 
 #: crm/zetom/services/request_stage.py
 msgid "Client decides"
+msgstr ""
+
+#: crm/zetom/services/request_stage.py
+msgid "Work in progress"
 msgstr ""
 
 #: crm/zetom/services/request_stage.py

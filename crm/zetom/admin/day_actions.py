@@ -86,11 +86,13 @@ class DayActionsMixin:
         found = _requests(request.user)
         if words:
             number = words.rsplit("-", 1)[-1]
-            match = (
-                Q(company_name__icontains=words)
-                | Q(first_name__icontains=words)
-                | Q(last_name__icontains=words)
-            )
+            match = Q()
+            for word in words.split():  # "Jan Kowalski" and "Kowalski Acme"
+                match &= (
+                    Q(company_name__icontains=word)
+                    | Q(first_name__icontains=word)
+                    | Q(last_name__icontains=word)
+                )
             if number.isdecimal() and len(number) < 10:
                 match |= Q(pk=int(number))
             found = found.filter(match)

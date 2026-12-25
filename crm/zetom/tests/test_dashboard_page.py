@@ -130,6 +130,35 @@ class DeskTests(PageBase):
         self.assertEqual((everything["shown"], everything["more"]), (45, None))
         self.assertEqual(group(waiting="x")["shown"], first["shown"])
 
+    def test_a_button_returns_to_the_page_as_it_was(self):
+        self.task("Forgotten", days=-40)
+        self.login("specialist")
+
+        def returns_to(**params):
+            page = self.client.get(DAY, params).context["page"]
+            return page["here"]
+
+        self.assertEqual(returns_to(), DAY)
+        self.assertEqual(returns_to(old="1", waiting="40"), f"{DAY}?waiting=40&old=1")
+        self.assertEqual(returns_to(date="2026-02-03"), f"{DAY}?date=2026-02-03")
+        page = self.client.get(DAY, {"old": "1"})
+        self.assertContains(page, f'value="{DAY}?old=1&amp;done=')
+
+    def test_only_those_who_may_send_are_told_to_send(self):
+        self.document(
+            Oferta,
+            self.row,
+            verification_status=V.APPROVED,
+            verification_requested_by=self.spec,
+        )
+        user = self.login("specialist")
+        self.assertContains(self.client.get(DESK), "Send the offer")
+        user.profile.role.permissions.remove(
+            *user.profile.role.permissions.filter(code="send_documents")
+        )
+        user.profile.extra_permissions.clear()
+        self.assertNotContains(self.client.get(DESK), "Send the offer")
+
     def test_more_rows_do_not_mean_more_queries(self):
         def fill(number):
             for n in range(number):
@@ -310,6 +339,9 @@ class AddToDayTests(PageBase):
 
         self.login("specialist")
         self.assertEqual(found("acme"), [self.row.pk])
+        for words in ("Jan Kowalski", "kowalski acme", "Jan  Acme"):
+            self.assertIn(self.row.pk, found(words), words)
+        self.assertEqual(found("Jan Nowak"), [])
         code = f"REQ-{self.row.created_at.year}-{self.row.pk:04d}"
         self.assertIn(self.row.pk, found(code))
         self.assertEqual(len(found("")), 2)

@@ -87,7 +87,11 @@ def _approved(item, user):
 
 def _verify(item, user):
     asks = _person(item.subject.verification_requested_by)
-    why = _("asks: %(person)s") % {"person": asks} if asks else ""
+    why = (
+        _("asks: %(person)s") % {"person": asks}
+        if asks
+        else _("asked for verification")
+    )
     return _offer(item, _("Check the offer %(number)s"), why, _("Check"))
 
 
@@ -560,7 +564,15 @@ def day_context(request, day, activity):
     has no date. `activity` is calendar_activity() of that day."""
     user, today = request.user, timezone.localdate()
     url = reverse("admin:zetom_requestmain_activity_calendar")
-    here = url if day == today else f"{url}?date={day.isoformat()}"
+    # the buttons return to the same day with the same parts open
+    kept = {
+        name: str(_asked(request, name))
+        for name in ("waiting", "old")
+        if day == today and name in request.GET
+    }
+    if day != today:
+        kept = {"date": day.isoformat()}
+    here = f"{url}?{urlencode(kept)}" if kept else url
     distance = (day - today).days
     groups = []
 

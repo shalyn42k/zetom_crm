@@ -2,8 +2,10 @@
 """At which stage a request is. One rule for the ring on the dashboard and the
 filter of the list, computed by the database.
 
-A request with several documents is at the first stage that still waits for us:
-preparing, ready to send, being checked, work in progress, the client decides."""
+Stage lists them along the way of a request; so do the ring and the filter. A
+request with several documents is at the first stage that still waits for us,
+and that order is with_stage(): preparing, ready to send, being checked, work
+in progress, the client decides."""
 
 from django.db import models
 from django.db.models import Case, Exists, OuterRef, Q, Value, When
@@ -21,10 +23,10 @@ NOT_SENT = (Status.new, Status.in_progress)
 class Stage(models.TextChoices):
     NO_OFFER = "none", _("No offer yet")
     PREPARING = "preparing", _("Offer in preparation")
-    READY = "ready", _("Offer ready to send")
     CHECKING = "checking", _("Offer being checked")
-    WORK = "work", _("Work in progress")
+    READY = "ready", _("Offer ready to send")
     CLIENT = "client", _("Client decides")
+    WORK = "work", _("Work in progress")
     FINISHED = "finished", _("Documents closed")
 
 

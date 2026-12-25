@@ -141,7 +141,11 @@ def waiting_for(user, offset=0, limit=PORTION):
             lambda o: Item("returned", o, o.from_main, o.verified_at),
         ),
         (
-            mine.filter(verification_status=V.APPROVED),
+            (
+                mine.filter(verification_status=V.APPROVED)
+                if user_has_perm(user, "send_documents")
+                else mine.none()
+            ),
             lambda o: Item("approved", o, o.from_main, o.verified_at),
         ),
         (

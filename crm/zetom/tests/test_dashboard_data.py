@@ -10,6 +10,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
+from crm.notification.models import EmailNotification, EmailStatus
 from crm.notification.services.followup_reminders import _create_for_note
 from crm.status_manager.models import StatusHistory
 from crm.status_manager.services.statuses import RequestStatus, Status
@@ -164,6 +165,12 @@ class StageTests(DashboardBase):
         ):
             with self.subTest(expected=expected, documents=documents):
                 self.assertEqual(self.stage(*documents), expected)
+
+    def test_the_ring_follows_the_way_of_a_request(self):
+        self.assertEqual(
+            [stage.value for stage, _n in dashboard.ring(self.login("admin"))],
+            "none preparing checking ready client work finished".split(),
+        )
 
     def test_a_deleted_document_does_not_count(self):
         self.assertEqual(
@@ -670,6 +677,12 @@ class ReminderActionTests(DashboardBase):
             answer = self.post("done", sent, **data).json()
             self.assertFalse(answer["ok"])
             self.assertIn("already sent", str(answer))
+        EmailNotification.objects.create(
+            payload={"step_note_id": sent.pk}, status=EmailStatus.FAILED
+        )
+        answer = self.post("done", sent, no_letter="1").json()
+        self.assertFalse(answer["ok"])
+        self.assertIn("could not be sent", str(answer))
         # called off in time, then stamped by the scheduler: nothing was mailed
         for note in (
             letter(done_at=self.now - timedelta(hours=1), reminder_sent_at=self.now),
