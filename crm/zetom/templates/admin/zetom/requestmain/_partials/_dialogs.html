@@ -233,7 +233,7 @@
         {% endif %}
         {% if can_open_clients %}
           <div class="z-hints" data-hints hidden data-url="{% url 'clients:lookup' %}" data-nobody="{% trans "Not in the client base. Write the details by hand." %}"
-               data-more="{% trans "There are more. Write more to narrow the results." %}" data-filled="{% trans "Filled in from the base:" %}" data-same="{% trans "The same is already here." %}">
+               data-more="{% trans "There are more. Write more to narrow the results." %}" data-filled="{% trans "Filled in from the base:" %}" data-emptied="{% trans "Emptied, the base has none:" %}" data-same="{% trans "The same is already here." %}">
             <h3>{% trans "In the client base" %}</h3><div role="listbox" id="rm-hints" aria-label="{% trans "In the client base" %}"></div></div>
         {% endif %}
       </section>

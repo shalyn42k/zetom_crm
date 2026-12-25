@@ -45,6 +45,8 @@
 - New page of a day: everything to do on it, moving a reminder, adding a reminder or a task, and one's own entries of that day. A task marked as done can be taken back at once.
 - New request card: one line says how things are and what comes next, with one main button for it; offers, orders and applications stand as chains with the amount; contacts, statuses, questions, checks of offers and changes of the data are one history on the page; files of the request and of its documents are one list. The client's phone, e-mail and message are in sight at once. The main person is chosen in a window, also from outside the team. Clients of the base that look the same are offered with one button. On a phone the main button stays at the bottom of the screen.
 - A reminder that mails the client asks before it is called off; when the letter has already left, the CRM says so.
+- Only people who can open an offer are offered as those who verify it: before, the head of another department could be asked and then could not open it.
+- The day page keeps words whole at 1280 px; the lists of deleted and cancelled new requests have a proper heading.
 - Linking a client whose company has a name longer than 50 characters gave an error page; the name is now shortened in the request.
 
 ### Requests from the site

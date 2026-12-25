@@ -23,7 +23,7 @@
 .db-todo { width: 100%; table-layout: fixed; border-collapse: collapse; }
 .db-todo form { margin: 0; }
 .db-todo thead th { height: 34px; padding: 0 8px; text-align: left; font-size: 14px; font-weight: 400; color: var(--text-muted); border-bottom: 1px solid var(--border); }
-.db-todo th:first-child, .db-todo td:first-child { width: 28%; padding-left: 16px; }
+.db-todo th:first-child, .db-todo td:first-child { width: 26%; padding-left: 16px; }
 .db-todo th:nth-child(2) { width: 19%; }
 .db-todo th:nth-child(4) { width: 96px; }
 .db-todo th:nth-child(5) { width: 122px; }
@@ -187,9 +187,15 @@ a.db-title:hover { text-decoration: underline 2px currentColor; }
 
 /* ---- widths ------------------------------------------------------------------------- */
 @media (min-width: 1241px) {
-  .db-stage--day { grid-template-columns: minmax(0, 1fr) 468px; align-items: start; }
   .db-stage--desk { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; }
   .db-stage--desk:has(> .db-done) { grid-template-rows: auto auto 1fr; }
+}
+/* the month stands aside only where "Why" of the day table keeps its words whole */
+@media (min-width: 1280px) {
+  .db-stage--day { grid-template-columns: minmax(0, 1fr) 360px; align-items: start; }
+}
+@media (min-width: 1400px) {
+  .db-stage--day { grid-template-columns: minmax(0, 1fr) 468px; }
 }
 @media (min-width: 1400px) and (max-width: 1699px) {
   .db-stage--desk { grid-template-columns: minmax(0, 1fr) 640px; }

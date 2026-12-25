@@ -56,6 +56,17 @@ class TrashViewOnlyTests(TestCase):
                 resp = self.client.get(reverse(f"admin:{name}", args=[obj.pk]))
                 self.assertEqual(resp.status_code, 200)
 
+    def test_lists_of_leads_are_named(self):
+        self._login("view_requests")
+        for name, title in (
+            ("zetom_deletedvalidationrequest_changelist", "Deleted Validation Requests"),
+            ("zetom_cancelledvalidationrequest_changelist", "Cancelled Validation Requests"),
+        ):
+            with self.subTest(page=name):
+                resp = self.client.get(reverse(f"admin:{name}"), headers={"accept-language": "en"})
+                self.assertContains(resp, title)
+                self.assertNotContains(resp, "to view")
+
     def test_post_to_trash_form_changes_nothing(self):
         self._login("view_requests")
         for name, obj in (

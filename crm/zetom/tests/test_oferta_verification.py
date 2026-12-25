@@ -9,8 +9,10 @@ from django.urls import reverse
 
 from crm.notification.models import Notification, NotificationKind
 from crm.status_manager.services.statuses import Status
+from crm.users.models import Role
 from crm.zetom.admin.children import OfertaAdmin
 from crm.zetom.models import Oferta, RequestAttachment
+from crm.zetom.services.oferta_verification import reviewer_candidates
 
 User = get_user_model()
 V = Oferta.Verification
@@ -150,6 +152,21 @@ class OfertaVerificationTests(TestCase):
         self.assertIn(self.checker, candidates)
         self.assertNotIn(self.author, candidates)
         self.assertNotIn(self.outsider, candidates)
+
+    # claude
+    def test_only_people_who_can_open_the_offer_are_asked(self):
+        away = User.objects.create_user("away", "away@zetom.pl", "x", is_staff=True)
+        away.profile.role = Role.objects.get(code="department_head")
+        away.profile.head_of_departments = ["DEPARTMENT_9"]
+        away.profile.save()
+        away = User.objects.get(pk=away.pk)
+        self.assertNotIn(away, reviewer_candidates(self.oferta, self.author))
+        self.client.force_login(self.author)
+        self._request(away)
+        self.oferta.refresh_from_db()
+        self.assertNotEqual(self.oferta.verification_status, Oferta.Verification.PENDING)
+        self.oferta.assigned_to.add(away)  # now it opens for them
+        self.assertIn(away, reviewer_candidates(self.oferta, self.author))
 
     def test_request_needs_an_eligible_reviewer(self):
         self._as(self.author)

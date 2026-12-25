@@ -73,6 +73,12 @@ class DeletedValidationRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
     def get_queryset(self, request):
         return visible_requests_for(request.user, RequestNull.deleted_objects.all())
 
+    # claude — not in the menu, so the shell has no name for it: without this
+    # the heading is Django's "Select ... to view"
+    def changelist_view(self, request, extra_context=None):
+        title = self.model._meta.verbose_name_plural
+        return super().changelist_view(request, {"title": title, **(extra_context or {})})
+
     def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
         extra_context = extra_context or {}
         extra_context["show_save"] = False

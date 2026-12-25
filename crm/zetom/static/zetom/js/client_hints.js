@@ -118,20 +118,31 @@
     field.value = value;
     field.dispatchEvent(new Event("input", { bubbles: true }));  // an error under it goes away
   }
-  function take(values) {
-    var changed = [];
+  // a company or another person comes whole: what the base does not have is
+  // emptied, so that the NIP or the phone of the one before does not stay
+  function whole(values) {
+    var result = Object.assign({}, values), names = ["first_name", "last_name"];
+    var other = names.some(function (key) { return key in values && form.elements[key].value.trim() !== values[key]; });
+    ["phone", "email"].forEach(function (key) { if (!result[key] && !other) delete result[key]; });
+    return result;
+  }
+  function take(picked) {
+    var changed = [], emptied = [], values = whole(picked);
     hide();
     before = {};
     FIELDS.forEach(function (key) {
       var field = form.elements[key], value = values[key];
       before[key] = field.value;
-      if (!value || field.value === value) return;
+      if (value === undefined || field.value === value) return;
       set(field, value);
-      changed.push(form.querySelector('label[for="' + field.id + '"]').textContent.trim());
+      (value ? changed : emptied).push(form.querySelector('label[for="' + field.id + '"]').textContent.trim());
     });
     done.hidden = false;
-    done.querySelector("span").textContent = changed.length ? words.filled + " " + changed.join(", ") + "." : words.same;
-    undo.hidden = !changed.length;
+    done.querySelector("span").textContent = [
+      changed.length && words.filled + " " + changed.join(", ") + ".",
+      emptied.length && words.emptied + " " + emptied.join(", ") + "."
+    ].filter(Boolean).join(" ") || words.same;
+    undo.hidden = !changed.length && !emptied.length;
   }
   undo.addEventListener("click", function () {
     FIELDS.forEach(function (key) { if (form.elements[key].value !== before[key]) set(form.elements[key], before[key]); });

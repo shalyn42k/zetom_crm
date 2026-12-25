@@ -72,15 +72,22 @@ def offers_to_verify(user):
     return offers.filter(mine)
 
 
+# claude — `resolve_review` alone does not open a request of another department
+def _can_open(user, oferta):
+    if not user_has_perm(user, "view_requests"):
+        return False
+    return visible_requests_for(user, Oferta.objects.filter(pk=oferta.pk)).exists()
+
+
 def reviewer_candidates(oferta, requester):
-    """Active staff, other than the requester, who could verify the offer."""
+    """Active staff, other than the requester, who could open and verify the offer."""
     users = (
         User.objects.filter(is_active=True, is_staff=True)
         .exclude(pk=requester.pk)
         .select_related("profile__role")
         .order_by("first_name", "last_name", "username")
     )
-    return [u for u in users if _may_review(u, oferta)]
+    return [u for u in users if _may_review(u, oferta) and _can_open(u, oferta)]
 
 
 # claude — who was asked, and the message, live only in the notifications of
