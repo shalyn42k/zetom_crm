@@ -12,7 +12,24 @@ Params: title, letter, docs, prefix, change_url_name, action_url.
     <span class="rm-dgroup__icon" aria-hidden="true">{{ letter }}</span>
     <h3 class="rm-dgroup__title">{{ title }}</h3>
     <span class="rm-dgroup__count">{{ docs|length }}</span>
-    {% if has_change_permission %}
+    {% if has_change_permission and offers|length > 1 %}
+      {% comment %}claude — which offer the order grows out of; only that one is closed.{% endcomment %}
+      <details class="rm-tmore rm-dgroup__new">
+        <summary class="rm-tbtn" aria-label="{% trans 'Add' %}: {{ title }}">+ {% trans "Add" %}</summary>
+        <div class="rm-tmore__menu rm-dgroup__from">
+          <p>{% trans "Which offer is the order for? That offer will be closed." %}</p>
+          {% for o in offers %}
+            <button type="submit" formaction="{{ action_url }}" formmethod="post" formnovalidate class="rm-tmore__item"
+                    onclick="setTimeout(() => this.disabled = true)"
+                    name="from_oferta" value="{{ o.pk }}">OFR-{{ o.created_at|date:"Y" }}-{{ o.pk|stringformat:"04d" }}
+              <small>{{ o.get_status_display }}{% if o.subject %} · {{ o.subject|truncatechars:60 }}{% endif %}</small></button>
+          {% endfor %}
+          <button type="submit" formaction="{{ action_url }}" formmethod="post" formnovalidate class="rm-tmore__item"
+                    onclick="setTimeout(() => this.disabled = true)"
+                  name="from_oferta" value="none">{% trans "Without an offer" %} <small>{% trans "Nothing is closed" %}</small></button>
+        </div>
+      </details>
+    {% elif has_change_permission %}
       <button type="submit" formaction="{{ action_url }}" formmethod="post" formnovalidate
               onclick="setTimeout(() => this.disabled = true)"
               class="rm-tbtn rm-dgroup__new" aria-label="{% trans 'Add' %}: {{ title }}">

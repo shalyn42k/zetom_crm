@@ -21,8 +21,9 @@ from django.utils.translation import gettext_lazy as _
 from crm.notification.models import Notification, NotificationKind
 from crm.notification.services import inapp_service
 from crm.notification.services.request_mail import document_code
+from crm.status_manager.services.statuses import Status
 from crm.users.utils import user_has_perm
-from crm.zetom.models import Oferta
+from crm.zetom.models import Oferta, RequestMain
 from crm.zetom.services.per_req_perms import (
     DOCUMENTS_CLOSED_TEXT, documents_closed, is_admin, is_dep_head_of_req, is_owner_of_req,
 )
@@ -152,6 +153,12 @@ def _close_open_requests(oferta):
 
 @transaction.atomic
 def request_verification(oferta, requester, reviewers, note=""):
+    # claude — the request, then the offer (lock_request_of keeps the same
+    # order), and both read again: the offer may have been closed meanwhile
+    if oferta.from_main_id:
+        RequestMain.objects.select_for_update().filter(pk=oferta.from_main_id).first()
+    Oferta.objects.select_for_update().filter(pk=oferta.pk).first()
+    oferta.refresh_from_db()
     if documents_closed(oferta):
         raise ValidationError(DOCUMENTS_CLOSED_TEXT)
     if oferta.verification_status in (V.PENDING, V.APPROVED):
@@ -209,6 +216,8 @@ def resolve_verification(oferta, reviewer, decision, note="", *, seen):
         raise PermissionDenied(_("You can't verify this offer."))
     if documents_closed(oferta):  # the question waits: it is back with the request
         raise ValidationError(DOCUMENTS_CLOSED_TEXT)
+    if oferta.status == Status.done and oferta.verification_status == V.NONE:  # closing took the question back
+        raise ValidationError(_("The offer is closed, so there is nothing to decide any more."))
     edited = oferta.verification_status == V.NONE  # an edit cancelled the request
     if edited or (oferta.verification_status == V.PENDING and seen != seen_version(oferta)):
         raise ValidationError(_("The offer changed after you opened this page. Check the current version and decide again."))

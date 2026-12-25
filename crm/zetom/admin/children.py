@@ -11,12 +11,11 @@ FSM transitions defined in status_manager.
 # Zlecenie can have more than one Wniosek filed against it (and an Oferta
 # more than one Zlecenie), so a button living ON one specific document,
 # implying a 1:1 next-document link, didn't fit. The equivalent
-# RequestMain-page buttons ("Create order"/"Create application" in
-# requestmain.py, backed by request_service.py) were kept — they don't
-# target one specific document, and still auto-close the prior stage the
-# same way they always did (close_oferta_on_zlecenie /
-# close_zlecenie_on_wniosek, now living in status_orchestration.py, called
-# only from request_service.py). MarkDoneActionMixin below is the only
+# RequestMain-page buttons (requestmain.py, backed by request_service.py)
+# were kept: a new order closes the one offer it grew out of (chosen on the
+# request when there are several), a new application closes every order
+# (close_oferta_on_zlecenie / close_zlecenie_on_wniosek in
+# status_orchestration.py). MarkDoneActionMixin below is the only
 # manual close available on these forms themselves.
 """
 import re
@@ -167,8 +166,7 @@ class ChildDeleteReasonMixin:
     @transaction.atomic
     def delete_queryset(self, request, queryset):
         ids = sorted(queryset.values_list("pk", flat=True))
-        for pk in ids:
-            lock_request_of(self.model, pk)
+        lock_request_of(self.model, *ids)
         # read again under the locks: a request may have been cancelled meanwhile
         for obj in self.model.objects.filter(pk__in=ids):
             if not self.has_delete_permission(request, obj):

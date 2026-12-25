@@ -16,8 +16,11 @@
 - A document waits for the client only after a letter to the client; mailing it to staff no longer changes its status.
 - A contact or a reminder can be added from the client and company cards again: the window opened without its form.
 - Documents of a cancelled request are read-only for everybody: they open, print and download; a restored request gives them back. An open verification waits. Reminders to the client are not mailed while the request is cancelled; one missed in that time goes to its author.
-- The client gets one letter for a request, "we are working on your request", in Polish; it no longer says that an offer was accepted.
-- A new order closes only the offer it grew out of, not every offer of the request.
+- The client gets one letter for a request, "we are working on your request", in the language set by `CLIENT_EMAIL_LANGUAGE`; it no longer says that an offer was accepted. Once a document was mailed to the client, the letter is not sent any more.
+- Letters to the client leave after the data is saved: a slow mail server no longer holds the request, and a failed save mails nobody.
+- A reminder to the client that was ticked off before its time is not mailed, on any request.
+- A new order closes only the offer it grew out of, not every offer of the request. With two offers and more you say which one.
+- A closed offer no longer waits for verification: the open question is taken back.
 - The client's phone is in the summary of an offer and on the page of the person who verifies it.
 - VAT of an offer is rounded half up; half a grosz could be rounded down.
 

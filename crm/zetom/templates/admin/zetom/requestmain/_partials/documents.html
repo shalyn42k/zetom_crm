@@ -28,7 +28,7 @@ ofertas|length|add:zlecenia|length applied |length to the sum and always showed 
     {% url "admin:zetom_requestmain_wniosek_action" original.pk as wniosek_new %}
     {% trans "Offer" as t_offer %}{% trans "Order" as t_order %}{% trans "Application" as t_app %}
     {% include "admin/zetom/requestmain/_partials/_doc_group.html" with title=t_offer letter="O" docs=ofertas prefix="OFR" change_url_name="admin:zetom_oferta_change" action_url=oferta_new %}
-    {% include "admin/zetom/requestmain/_partials/_doc_group.html" with title=t_order letter="Z" docs=zlecenia prefix="ZLC" change_url_name="admin:zetom_zlecenie_change" action_url=zlecenie_new %}
+    {% include "admin/zetom/requestmain/_partials/_doc_group.html" with title=t_order letter="Z" docs=zlecenia prefix="ZLC" change_url_name="admin:zetom_zlecenie_change" action_url=zlecenie_new offers=ofertas %}
     {% include "admin/zetom/requestmain/_partials/_doc_group.html" with title=t_app letter="W" docs=wnioski prefix="WNI" change_url_name="admin:zetom_wniosek_change" action_url=wniosek_new %}
   </div>
   </div>
