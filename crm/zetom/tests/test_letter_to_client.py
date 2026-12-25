@@ -10,8 +10,9 @@ from django.urls import reverse
 from django.utils import timezone
 
 from crm.notification.models import EmailNotification, EmailStatus
-from crm.status_manager.services.statuses import RequestStatus
+from crm.status_manager.services.statuses import RequestStatus, Status
 from crm.zetom.models import RequestMain, StepNote
+from crm.zetom.services.request_service import approve_zlecenie_action
 
 from .test_document_access import DocumentAccessBase
 
@@ -115,3 +116,21 @@ class LetterToClientTests(DocumentAccessBase):
             (mail.outbox, StepNote.objects.count(), EmailNotification.objects.count()),
             ([], 0, 0),
         )
+
+    # a letter carries no document: it leads to the page of the document
+    def test_the_letter_leads_to_documents_that_can_be_sent(self):
+        done = approve_zlecenie_action(self.main.pk)
+        type(done).objects.filter(pk=done.pk).update(status=Status.done)
+        self.client.force_login(self.anna)
+        page = self.client.get(self.card)
+        self.assertContains(page, self._url("change") + "#send")
+        self.assertNotContains(page, self._url("change", doc=done) + "#send")
+        page = self.client.get(self._url("change"))
+        self.assertContains(page, 'id="doc-send"')
+        self.assertContains(page, "data-send-sheet")
+        self.anna.profile.departments = ["DEPARTMENT_1"]
+        self.anna.profile.save()
+        self.main.assigned_to.remove(self.anna)
+        page = self.client.get(self.card)
+        self.assertEqual(page.status_code, 200)
+        self.assertNotContains(page, "#send")

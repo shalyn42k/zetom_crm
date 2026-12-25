@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:45+0100\n"
+"POT-Creation-Date: 2026-12-25 14:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1581,6 +1581,14 @@ msgid "Your signature is added below"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Send a document"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "It has its own letter, with the sheet next to it."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "What the client wrote"
 msgstr ""
 
@@ -2601,6 +2609,10 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "I have checked the text of the offer and of the message."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "What the client gets"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html

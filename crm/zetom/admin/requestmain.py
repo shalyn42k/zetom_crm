@@ -452,6 +452,13 @@ class RequestMainAdmin(
             for d in (*context["ofertas"], *context["zlecenia"], *context["wnioski"])
             if d.status == Status.in_progress
         ]
+        # claude — a letter carries no document: it is sent from its own page,
+        # where the sheet and all the checks are
+        context["sendable_documents"] = [
+            {"code": document_code(d), "url": reverse(f"admin:zetom_{type(d).__name__.lower()}_change", args=[d.pk])}
+            for d in (*context["ofertas"], *context["zlecenia"], *context["wnioski"])
+            if d.status != Status.done
+        ] if context["can_send_mail"] and context["can_change_documents"] else []
         context["can_add_next_document"] = (
             context["can_change_documents"] and self.has_change_permission(request, obj)
         )

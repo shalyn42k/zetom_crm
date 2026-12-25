@@ -82,15 +82,22 @@
 
   // "Send to client" sends the saved version: with unsaved edits it saves
   // first, the server answers with #send and the window opens then.
+  // The page is saved by then, so its sheet is the one that goes.
   var sendDialog = document.getElementById("doc-send");
+  function openSend() {
+    var pane = $("[data-send-sheet]", sendDialog);
+    pane.replaceChildren(paper.cloneNode(true));
+    zDialog.open(sendDialog);
+    fit(pane);
+  }
   on(Array.from(document.querySelectorAll("[data-send]")), "click", function () {
-    if (!changed()) { zDialog.open(sendDialog); return; }
+    if (!changed()) { openSend(); return; }
     $("[data-send-after]").value = "1";
     save();
   });
   if (location.hash === "#send") {
     history.replaceState(null, "", location.pathname + location.search);
-    if (sendDialog) zDialog.open(sendDialog);
+    if (sendDialog) openSend();
   }
 
   // "Save and ask": with unsaved edits the choice travels inside the admin

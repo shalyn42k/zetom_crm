@@ -45,20 +45,26 @@
 
 {% if doc_window.can_send and not doc_window.send_blocked %}
   {% trans "Send to client" as send_title %}{% trans "Send" as send_main %}{% trans "Sending…" as sending %}
-  {% dialog "doc-send" send_title action=doc_window.send_url main=send_main about=about busy=sending mark="data-json" %}
-    <p>{% trans "The message goes with your signature, the document as an attached file. Afterwards the status is “waiting”: sent, waiting for the client." %}</p>
-    <div class="z-field"><label for="doc-send-to">{% trans "To" %}<span class="z-need">{% trans "required" %}</span></label>
-      {% comment %}suggests the client's known addresses, any other address can be typed{% endcomment %}
-      <input id="doc-send-to" type="email" name="to" list="doc-send-emails" data-required="{% trans "Write the address" %}" autocomplete="off" value="{{ doc_window.client_emails.0|default:'' }}" placeholder="nazwa@firma.pl">
-      <datalist id="doc-send-emails">{% for email in doc_window.client_emails %}<option value="{{ email }}"></option>{% endfor %}</datalist></div>
-    <div class="z-field"><label for="doc-send-subject">{% trans "Subject" %}<span class="z-need">{% trans "required" %}</span></label>
-      <input id="doc-send-subject" type="text" name="subject" maxlength="255" value="{{ doc_window.send_subject }}" data-required="{% trans "Write the subject of the letter" %}"></div>
-    <div class="z-field"><label for="doc-send-message">{% trans "Message" %}</label>
-      <textarea id="doc-send-message" name="message" rows="7">{{ doc_window.send_message }}</textarea></div>
-    {% if doc_window.send_warning %}
-      <div class="z-note z-note--warn"><p>{{ doc_window.send_warning }}</p>
-        <div><label class="z-check"><input type="checkbox" name="text_checked" value="1" data-required="{% trans "Check the text and tick the box" %}"> <span>{% trans "I have checked the text of the offer and of the message." %}</span></label></div></div>
-    {% endif %}
+  {% dialog "doc-send" send_title action=doc_window.send_url main=send_main about=about size="xl" busy=sending mark="data-json" %}
+    <div class="z-two">
+      <div>
+        <p>{% trans "The message goes with your signature, the document as an attached file. Afterwards the status is “waiting”: sent, waiting for the client." %}</p>
+        <div class="z-field"><label for="doc-send-to">{% trans "To" %}<span class="z-need">{% trans "required" %}</span></label>
+          {% comment %}suggests the client's known addresses, any other address can be typed{% endcomment %}
+          <input id="doc-send-to" type="email" name="to" list="doc-send-emails" data-required="{% trans "Write the address" %}" autocomplete="off" value="{{ doc_window.client_emails.0|default:'' }}" placeholder="nazwa@firma.pl">
+          <datalist id="doc-send-emails">{% for email in doc_window.client_emails %}<option value="{{ email }}"></option>{% endfor %}</datalist></div>
+        <div class="z-field"><label for="doc-send-subject">{% trans "Subject" %}<span class="z-need">{% trans "required" %}</span></label>
+          <input id="doc-send-subject" type="text" name="subject" maxlength="255" value="{{ doc_window.send_subject }}" data-required="{% trans "Write the subject of the letter" %}"></div>
+        <div class="z-field"><label for="doc-send-message">{% trans "Message" %}</label>
+          <textarea id="doc-send-message" name="message" rows="7">{{ doc_window.send_message }}</textarea></div>
+        {% if doc_window.send_warning %}
+          <div class="z-note z-note--warn"><p>{{ doc_window.send_warning }}</p>
+            <div><label class="z-check"><input type="checkbox" name="text_checked" value="1" data-required="{% trans "Check the text and tick the box" %}"> <span>{% trans "I have checked the text of the offer and of the message." %}</span></label></div></div>
+        {% endif %}
+      </div>
+      <section class="z-words" aria-labelledby="doc-send-sheet"><h3 id="doc-send-sheet">{% trans "What the client gets" %}</h3>
+        <div class="de-preview" data-send-sheet tabindex="0" role="region" aria-labelledby="doc-send-sheet"></div></section>
+    </div>
   {% enddialog %}
 {% endif %}
 

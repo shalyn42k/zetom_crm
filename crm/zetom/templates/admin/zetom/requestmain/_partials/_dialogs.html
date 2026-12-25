@@ -13,6 +13,10 @@
           <textarea id="rm-letter-body" name="body" rows="12" data-required="{% trans "Write the message" %}"></textarea></div>
         <div class="z-field"><span class="z-label">{% trans "Your signature is added below" %}</span>
           <p class="z-fact">{{ letter_signature|linebreaksbr }}</p></div>
+        {% if sendable_documents %}
+          <p>{% trans "Send a document" %}: {% for d in sendable_documents %}<a href="{{ d.url }}#send">{{ d.code }}</a>{% if not forloop.last %}, {% endif %}{% endfor %}.
+            {% trans "It has its own letter, with the sheet next to it." %}</p>
+        {% endif %}
       </div>
       <section class="z-words"><h3>{% trans "What the client wrote" %}</h3>
         {% if original.message %}<blockquote tabindex="0">{{ original.message }}</blockquote>{% else %}<p>{% trans "There is no message in this request." %}</p>{% endif %}</section>
