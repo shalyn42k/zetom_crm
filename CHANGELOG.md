@@ -36,6 +36,7 @@
 - A closed offer no longer waits for verification: the open question is taken back.
 - The client's phone is in the summary of an offer and on the page of the person who verifies it.
 - VAT of an offer is rounded half up; half a grosz could be rounded down.
+- "My requests" on the dashboard follows the same visibility rules as the list of requests.
 
 ## 0.2 "Security", 2026-12-25
 
