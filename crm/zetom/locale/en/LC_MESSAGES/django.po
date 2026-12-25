@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 12:56+0100\n"
+"POT-Creation-Date: 2026-12-25 13:12+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -411,6 +411,13 @@ msgstr ""
 
 #: crm/zetom/admin/requestmain.py
 msgid "You do not have permission to perform this action."
+msgstr ""
+
+#: crm/zetom/admin/requestmain.py
+msgid ""
+"Only the people working on this request add orders and applications. The "
+"head of its department, its owner or an administrator can add you to the "
+"team."
 msgstr ""
 
 #: crm/zetom/admin/requestmain.py
