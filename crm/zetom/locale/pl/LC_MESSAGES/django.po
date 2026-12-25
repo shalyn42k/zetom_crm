@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:29+0100\n"
+"POT-Creation-Date: 2026-12-25 14:37+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -589,6 +589,19 @@ msgstr "Wiadomość wysłana do pracowników."
 #: crm/zetom/admin/requestmain_mail.py
 msgid "Subject and body are required."
 msgstr "Temat i treść są wymagane."
+
+#: crm/zetom/admin/requestmain_mail.py
+msgid "There is no client email in this request."
+msgstr "W tym zgłoszeniu nie ma adresu e-mail klienta."
+
+#: crm/zetom/admin/requestmain_mail.py
+msgid "This letter was just sent."
+msgstr "Ten list został przed chwilą wysłany."
+
+#: crm/zetom/admin/requestmain_mail.py
+#, python-format
+msgid "Letter to the client: %(subject)s"
+msgstr "List do klienta: %(subject)s"
 
 #: crm/zetom/admin/requestmain_mail.py
 msgid "Mail sent to client."
@@ -1584,6 +1597,10 @@ msgid "The letter goes to %(email)s."
 msgstr "List trafi na adres %(email)s."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "It will be kept in the contact log."
+msgstr "Zostanie w dzienniku kontaktów."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Subject"
 msgstr "Temat"
@@ -1602,6 +1619,10 @@ msgstr "Wpisz temat listu"
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Write the message"
 msgstr "Wpisz treść listu"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Your signature is added below"
+msgstr "Pod listem znajdzie się Twój podpis"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "What the client wrote"

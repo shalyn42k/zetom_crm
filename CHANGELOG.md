@@ -26,6 +26,7 @@
 - The contact log of a request opens as a list; a new entry has a window of its own, the same on the cards of clients and companies. "When" starts with the current time, a reminder asks for its date, colleagues and address before it is sent. On the company card you pick the person in the window.
 - Deleting a document asks for the reason on the spot. Deleting a role, a task, a department or picked requests, deactivating a user and taking a department off a user ask in the same window and say whether it can be brought back. The other lists keep the page that says what else goes and what may not be deleted.
 - When the server refuses what was sent from a window of a request or a document (a missing field, a mail server that does not answer), the reason is shown in the window and everything typed stays.
+- A letter to the client is signed with the lines of its author's profile and kept in the contact log of the request. The same letter pressed twice goes once.
 - A letter to the client shows what the client wrote next to it. Sending a document to staff has a window of its own ("⋯" menu), with only the documents that can be sent. Linking a client: pick from the list, then confirm. Cancelling and deleting a request ask for the reason on the spot.
 - Orders and applications are added by the people working on the request, the head of its department and the roles that see every request. Others read on the card who can add them to the team.
 - An offer mailed to an address other than the client's no longer stops the letter "we are working on your request".

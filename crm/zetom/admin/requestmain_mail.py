@@ -9,11 +9,15 @@ Rendering + SMTP live in `crm.notification.services`. This file only parses
 the POST, validates state, shows messages, and redirects back.
 """
 # Django imports
+from datetime import timedelta
+
 from django import forms
 from django.contrib import messages
+from django.db import transaction
 from django.http import HttpResponseForbidden
 from django.shortcuts import redirect
 from django.urls import path
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 # Local imports
@@ -21,9 +25,11 @@ from crm.notification.services import request_mail
 from crm.status_manager.services.statuses import Status
 from crm.users.utils import user_has_perm
 from crm.zetom.admin.card_requests import card_requests_for
-from crm.zetom.models import Oferta, Wniosek, Zlecenie
+from crm.zetom.models import Oferta, RequestMain, StepNote, Wniosek, Zlecenie
 from crm.zetom.services.per_req_perms import can_change_document
-from crm.zetom.window_answer import window_answer
+from crm.zetom.window_answer import REFUSED, window_answer
+
+from .document_window import signature, signature_text
 
 # claude
 KIND_TO_MODEL = {
@@ -31,6 +37,10 @@ KIND_TO_MODEL = {
     "zlecenie": Zlecenie,
     "wniosek": Wniosek,
 }
+
+
+# claude — the same letter pressed twice goes once
+SAME_LETTER_AGAIN_AFTER = timedelta(minutes=2)
 
 
 # claude
@@ -121,14 +131,33 @@ class RequestMailMixin:
             messages.error(request, _("Subject and body are required."))
             return redirect("admin:zetom_requestmain_change", object_id)
 
-        sent = request_mail.send_freeform_to_client(
-            request_main=obj,
-            subject=form.cleaned_data["subject"],
-            body=form.cleaned_data["body"],
-            from_user=request.user,
-        )
-        if sent:
-            messages.success(request, _("Mail sent to client."))
-        else:
+        # claude — written down under the lock, sent after it: a second press
+        # sees the letter, and a request cancelled a moment ago stops it.
+        subject, body = form.cleaned_data["subject"], form.cleaned_data["body"]
+        with transaction.atomic():
+            RequestMain.objects.select_for_update().filter(pk=obj.pk).first()
+            obj, forbidden = self._get_req_for_mail_action(request, object_id)
+            if forbidden is not None:
+                return forbidden
+            if not obj.email:
+                messages.error(request, _("There is no client email in this request."))
+                return redirect("admin:zetom_requestmain_change", object_id)
+            letter = request_mail.reserve_freeform(
+                request_main=obj, subject=subject, body=body, from_user=request.user,
+                again_after=SAME_LETTER_AGAIN_AFTER,
+            )
+        if letter is None:
+            messages.warning(request, _("This letter was just sent."), extra_tags=REFUSED)
+        elif not request_mail.send_freeform_to_client(
+            reserved=letter, body=body, signature=signature_text(signature(request.user)),
+        ):
             messages.error(request, _("The email could not be sent. See the email log."))
+        else:
+            StepNote.objects.create(
+                author=request.user, kind=StepNote.Kind.CONTACT, channel=StepNote.Channel.EMAIL,
+                contacted_at=timezone.now(), contact_person=letter.recipient_email,
+                action=str(_("Letter to the client: %(subject)s") % {"subject": subject})[:255], text=body,
+                target=obj,
+            )
+            messages.success(request, _("Mail sent to client."))
         return redirect("admin:zetom_requestmain_change", object_id)

@@ -6,11 +6,13 @@
   {% dialog "rm-letter" letter_title action=letter_url main=letter_main about=request_about size="xl" busy=sending mark="data-json" %}
     <div class="z-two">
       <div>
-        <p class="z-fact">{% blocktrans with email=original.email %}The letter goes to {{ email }}.{% endblocktrans %}</p>
+        <p class="z-fact">{% blocktrans with email=original.email %}The letter goes to {{ email }}.{% endblocktrans %} {% trans "It will be kept in the contact log." %}</p>
         <div class="z-field"><label for="rm-letter-subject">{% trans "Subject" %}<span class="z-need">{% trans "required" %}</span></label>
           <input id="rm-letter-subject" name="subject" type="text" maxlength="200" autocomplete="off" data-required="{% trans "Write the subject of the letter" %}"></div>
         <div class="z-field"><label for="rm-letter-body">{% trans "Message" %}<span class="z-need">{% trans "required" %}</span></label>
           <textarea id="rm-letter-body" name="body" rows="12" data-required="{% trans "Write the message" %}"></textarea></div>
+        <div class="z-field"><span class="z-label">{% trans "Your signature is added below" %}</span>
+          <p class="z-fact">{{ letter_signature|linebreaksbr }}</p></div>
       </div>
       <section class="z-words"><h3>{% trans "What the client wrote" %}</h3>
         {% if original.message %}<blockquote tabindex="0">{{ original.message }}</blockquote>{% else %}<p>{% trans "There is no message in this request." %}</p>{% endif %}</section>

@@ -6,6 +6,7 @@
 отправкой занимается mail_service; никаких прямых send_mail тут нет.
 """
 # Stdlib
+import hashlib
 from datetime import timedelta
 
 # Django imports
@@ -180,16 +181,29 @@ def send_request_started(document):
 
 
 # claude
-def send_freeform_to_client(*, request_main, subject, body, from_user):
-    """True — sent."""
-    if not request_main.email:
-        return False
+def _letter_mark(to, subject, body):
+    """Tells one letter from another without keeping its text in the mail log."""
+    return hashlib.sha256("\n".join((to, subject, body)).encode()).hexdigest()
+
+
+# claude
+def reserve_freeform(*, request_main, subject, body, from_user, again_after):
+    """The record of a letter about to go, or None: the very same letter went
+    out, or is going out, within `again_after`. Call it with the request locked."""
+    mark = _letter_mark(request_main.email, subject, body)
+    recent = on_its_way(sent_since=timezone.now() - again_after)
+    if recent.filter(payload__request_id=request_main.pk, payload__letter=mark).exists():
+        return None
+    return mail_service.reserve(
+        to=request_main.email, subject=subject, actor=from_user,
+        payload={"request_id": request_main.pk, "letter": mark},
+    )
+
+
+# claude
+def send_freeform_to_client(*, reserved, body, signature):
+    """True — sent. `reserved` comes from reserve_freeform."""
     records = mail_service.send_to_client(
-        to=request_main.email,
-        subject=subject,
-        body=body,
-        template_name="",
-        payload={"request_id": request_main.pk},
-        actor=from_user,
+        to=reserved.recipient_email, subject=reserved.subject, body=f"{body}\n\n--\n{signature}", reserved=reserved,
     )
     return mail_service.was_sent(records)

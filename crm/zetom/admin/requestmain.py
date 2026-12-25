@@ -55,7 +55,7 @@ from crm.zetom.window_answer import window_answer
 
 from .base import BaseRequestAdmin, ReasonForm
 from .concurrency import OptimisticLockMixin
-from .document_window import DOCUMENT_TITLES, client_name
+from .document_window import DOCUMENT_TITLES, client_name, signature, signature_text
 from .requestmain_mail import RequestMailMixin
 from .requestmain_resolve_review import (
     RequestResolveReviewMixin, latest_open_review,
@@ -433,6 +433,8 @@ class RequestMainAdmin(
         context["can_change_documents"] = has_obj and can_change_documents_of(request.user, obj)
         # claude — the windows of _dialogs.html are there for those who may use them
         context["can_send_mail"] = has_obj and user_has_perm(request.user, "send_documents")
+        if context["can_send_mail"]:
+            context["letter_signature"] = signature_text(signature(request.user))
         context["can_request_review"] = has_obj and user_has_perm(request.user, "request_review")
         context["can_link_clients"] = (
             has_obj and self.has_change_permission(request, obj) and user_has_perm(request.user, "view_clients")
