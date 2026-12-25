@@ -19,7 +19,7 @@ from crm.notification.services.notification_service import (
 from crm.users.utils import user_has_perm
 # Zetom app imports
 from crm.zetom.forms import AddRequestFormNull
-from crm.zetom.models import RequestAttachment, RequestNull, RequestSource
+from crm.zetom.models import Department, RequestAttachment, RequestNull, RequestSource
 from crm.zetom.services import intake_limits
 
 logger = logging.getLogger(__name__)
@@ -60,7 +60,7 @@ def attachment_download(request, pk):
 # Divi contact form forwards every submission here as JSON, authenticated by
 # a shared token (SITE_INTAKE_TOKEN). The site keeps sending its own e-mail,
 # so a rejected or failed call never loses a lead. Only the contact fields
-# are taken from the payload (never `client`, `status`, ...).
+# and the department are taken from the payload (never `client`, `status`, ...).
 SITE_INTAKE_FIELDS = ("first_name", "last_name", "phone", "email", "company_name", "message")
 # A double click or a retry from the site within this window returns the
 # request already created instead of a second one.
@@ -72,6 +72,29 @@ def _site_token_ok(request, expected):
     scheme, _sep, token = header.partition(" ")
     # claude — bytes: compare_digest refuses non-ASCII strings with an error
     return scheme == "Bearer" and hmac.compare_digest(token.strip().encode(), expected.encode())
+
+
+# claude — the department picked on the site, as a list for the lead. A code
+# the list does not know is no reason to lose a lead: it arrives without one.
+def _site_department(payload):
+    code = payload.get("department")
+    if not code:
+        return []
+    if isinstance(code, str) and Department.objects.filter(code=code.strip()).exists():
+        return [code.strip()]
+    logger.warning("site intake: unknown department, the request is taken without one")
+    return []
+
+
+# claude — the same person sending the same text again. Without an email the
+# phone number tells people apart, else two clients would become one request.
+def _recent_duplicate(contact):
+    same = {"email": contact["email"], "message": contact["message"]}
+    if not contact["email"]:
+        same["phone"] = contact["phone"]
+    return RequestNull.objects.filter(
+        source=RequestSource.SITE, created_at__gte=timezone.now() - SITE_INTAKE_DEDUP_WINDOW, **same,
+    ).order_by("-created_at").first()
 
 
 # claude
@@ -106,12 +129,7 @@ def site_request(request):
     if not form.is_valid():
         return JsonResponse({"errors": form.errors.get_json_data()}, status=400)
 
-    duplicate = RequestNull.objects.filter(
-        source=RequestSource.SITE,
-        email=form.cleaned_data["email"],
-        message=form.cleaned_data["message"],
-        created_at__gte=timezone.now() - SITE_INTAKE_DEDUP_WINDOW,
-    ).order_by("-created_at").first()
+    duplicate = _recent_duplicate(form.cleaned_data)
     if duplicate is not None:
         return JsonResponse({"id": duplicate.pk, "duplicate": True}, status=200)
     if intake_limits.hourly_cap_reached():
@@ -119,6 +137,7 @@ def site_request(request):
 
     new_request = form.save(commit=False)
     new_request.source = RequestSource.SITE
+    new_request.departments = _site_department(payload)
     new_request.save()
     try:
         send_notification_to_staff(new_request)

@@ -193,7 +193,9 @@ cat_po --only-fuzzy   | grep -c '^msgid '
 ## 11. Связка с сайтом WordPress (zetomkatowice.eu)
 
 Форма «Kontakt» на сайте (Divi) после отправки шлёт поля в CRM: `POST /zetom/api/site-request/` с заголовком `Authorization: Bearer <SITE_INTAKE_TOKEN>`. Письмо на biuro@zetom.eu уходит как раньше, поэтому при недоступной CRM заявка не теряется. Заявка появляется в окне валидации с источником «Site».
-- Пустой `SITE_INTAKE_TOKEN` — адрес отвечает 404 (выключен). Ответы: 201 `{"id"}` создана; 200 `{"id","duplicate":true}` тот же email и текст за 10 минут; 400 `{"errors"}` проверка полей (имя, фамилия, телефон, email обязательны); 401 нет или неверный токен; 404 токен не задан; 405 не POST; 413 тело больше 32 КБ; 429 лимит частоты (см. ниже).
+- Пустой `SITE_INTAKE_TOKEN` — адрес отвечает 404 (выключен). Ответы: 201 `{"id"}` создана; 200 `{"id","duplicate":true}` тот же email и текст за 10 минут (без почты — тот же телефон и текст); 400 `{"errors"}` проверка полей (обязательны имя, фамилия и телефон или почта, хотя бы одно; заполненное с ошибкой тоже отказ); 401 нет или неверный токен; 404 токен не задан; 405 не POST; 413 тело больше 32 КБ; 429 лимит частоты (см. ниже).
+- **Отдел с сайта** — необязательное поле `department`, один код из модели `Department`. Обращение сразу с этим отделом: его видят и могут разобрать руководитель и сотрудники отдела (`visible_requests_for`), письмо уходит руководителю, а если у руководителей нет адреса — админам; в окне валидации отдел отмечен, его можно сменить. Без отдела обращение видят только роли с охватом «все заявки», письмо уходит админам. Незнакомый код заявку не отклоняет: она приходит без отдела, в логе строка `site intake: unknown department`.
+- **Без почты** автоматические письма клиенту не уходят: об этом строка на карточке заявки и в окне документа. Привязка клиента заполняет пустые телефон и почту из его карточки (`fill_empty_from_client`).
 - **Лимиты приёма** (`crm/zetom/services/intake_limits.py`): тело до 32 КБ; после 10 неверных токенов с одного адреса за час — 429 с `Retry-After: 3600` до конца часа (адрес — `CF-Connecting-IP`, работает только при `TRUST_CF_CONNECTING_IP`, иначе неверный токен лишь пишется в лог); не больше 60 заявок с сайта в час (по базе, дубли не считаются). Счётчик неверных токенов хранится в кэше процесса, поэтому у трёх процессов gunicorn порог до 3×10. Числа — константы модуля; переопределить можно только в `settings.py` (`SITE_INTAKE_MAX_BYTES`, `SITE_INTAKE_MAX_BAD_TOKENS`, `SITE_INTAKE_MAX_PER_HOUR`), из `.env` они не читаются.
 **Настройка.**
 1. CRM: токен `python3 -c "import secrets; print(secrets.token_urlsafe(32))"` → `SITE_INTAKE_TOKEN` в `.env` сервера → перезапуск `web`. Проверка `curl -i -X POST https://<домен-crm>/zetom/api/site-request/ -H "Authorization: Bearer <токен>" -H "Content-Type: application/json" -d '{"first_name":"Test","last_name":"Integracja","phone":"+48…","email":"test@…","message":"test"}'` → `201`; тестовую заявку потом удалить в окне валидации.
@@ -217,6 +219,14 @@ add_action( 'et_pb_contact_form_submit', function ( $fields, $has_error, $form_i
         $value = function ( $id ) use ( $fields ) {
             return isset( $fields[ $id ]['value'] ) ? sanitize_text_field( $fields[ $id ]['value'] ) : '';
         };
+        // Название отдела в форме → код отдела в CRM. Названия слева — точно как в форме,
+        // коды справа — из списка отделов CRM (Admin → Departments).
+        $departments = array(
+            'Zespół badawczy'   => 'DEPARTMENT_0',
+            'Zespół kalibracji' => 'DEPARTMENT_1',
+            // … остальные отделы, которые есть в форме
+        );
+        $department = $value( 'dzial' );
         $payload = array(
             'first_name'   => $value( 'imie' ),
             'last_name'    => $value( 'nazwisko' ),
@@ -225,6 +235,8 @@ add_action( 'et_pb_contact_form_submit', function ( $fields, $has_error, $form_i
             'company_name' => $value( 'firma' ),
             'message'      => isset( $fields['wiadomosc']['value'] )
                 ? sanitize_textarea_field( $fields['wiadomosc']['value'] ) : '',
+            // отдел не выбран — пусто; названия нет в таблице — CRM примет заявку и запишет промах в лог
+            'department'   => isset( $departments[ $department ] ) ? $departments[ $department ] : $department,
         );
         $response = wp_remote_post( ZETOM_CRM_URL, array(
             'timeout' => 5,
@@ -243,8 +255,8 @@ add_action( 'et_pb_contact_form_submit', function ( $fields, $has_error, $form_i
     }
 }, 10, 3 );
 ```
-3. Проверка: отправить форму на zetomkatowice.eu/kontakt/ → заявка в окне валидации с источником «Site» → обычное письмо Divi на biuro@ пришло.
-- Ключи полей (`imie`, `nazwisko`, `telefon`, `email`, `firma`, `wiadomosc`) сверены с формой 27.11.2026 (не сверено с сайтом сейчас); переименуют поле в Divi — поправить ключ во фрагменте.
+3. Проверка: отправить форму на zetomkatowice.eu/kontakt/ → заявка в окне валидации с источником «Site» → обычное письмо Divi на biuro@ пришло. Если в форме есть выбор отдела — ещё одна пробная заявка с отделом: в окне валидации он отмечен, в логе CRM нет строки `unknown department`.
+- Ключи полей (`imie`, `nazwisko`, `telefon`, `email`, `firma`, `wiadomosc`) сверены с формой 25.12.2026; телефон в ней необязателен, почта обязательна. Выбора отдела на странице нет: ключ `dzial` во фрагменте — предложение, до появления поля отдел пустой. Коды отделов сверить с базой, где работает CRM: у отдела, заведённого в админке, код `DEPARTMENT_<id>`; переименуют поле в Divi — поправить ключ во фрагменте.
 - Если CRM за Cloudflare, в WAF разрешить путь `/zetom/api/site-request/`, иначе WordPress получит 403 с HTML Cloudflare.
 - Диагностика по `debug.log` WordPress (строка `ZETOM CRM intake failed`): 401 — токены не совпали; 404 — токен не задан или адрес неверный; 400 — поля не прошли проверку; 403 с HTML Cloudflare — WAF; 429 — лимит частоты или много неверных токенов с адреса сайта (смотреть лог CRM, строки `site intake`); 413 — слишком длинное сообщение.
 - Токен общий для CRM и WordPress; в документы и чат его не писать. Проверка перед выпуском — строка 8 списка дел.

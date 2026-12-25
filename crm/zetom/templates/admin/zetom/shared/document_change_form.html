@@ -79,6 +79,10 @@ old per-model templates did.
     </div>
   </div>
 
+  {% if doc_window.no_client_email %}
+    <p class="de-notice" role="note">{% trans "No client email. Automatic letters to the client are not sent." %}</p>
+  {% endif %}
+
   <div class="de-layout">
     <div class="de-main">{{ block.super }}</div>
     {% include "admin/zetom/shared/_concurrency_token.html" %}

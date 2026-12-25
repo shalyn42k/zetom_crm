@@ -118,6 +118,10 @@ class RequestMailMixin:
             messages.error(request, _("Subject and body are required."))
             return redirect("admin:zetom_requestmain_change", object_id)
 
+        if not obj.email:
+            messages.error(request, _("The request has no email address. Add it in the client information first."))
+            return redirect("admin:zetom_requestmain_change", object_id)
+
         sent = request_mail.send_freeform_to_client(
             request_main=obj,
             subject=form.cleaned_data["subject"],

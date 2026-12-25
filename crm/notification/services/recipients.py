@@ -97,6 +97,12 @@ def default_recipients_emails(request_main):
     return [u.email for u in default_recipients(request_main) if u.email]
 
 
+# claude — a new lead must reach somebody: heads of its department without an
+# email address leave it to the administrators.
+def new_lead_emails(lead):
+    return default_recipients_emails(lead) or [u.email for u in _admins() if u.email]
+
+
 # claude
 def _all_dep_heads():
     """Все active dep_head'ы (без фильтра по отделам Req)."""

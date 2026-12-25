@@ -592,6 +592,8 @@ class DocumentWindowMixin:
             "client_fields": CLIENT_FIELDS,
             "send_url": reverse(f"{prefix}_send_to_client", args=[obj.pk]),
             "client_emails": client_email_choices(obj),
+            # claude — the address request_mail writes to on its own
+            "no_client_email": not (obj.email or (parent and parent.email)),
             "send_subject": _send_subject(obj, paper),
             "send_message": _send_message(obj, paper),
             "can_send": can_change and user_has_perm(request.user, "send_documents"),

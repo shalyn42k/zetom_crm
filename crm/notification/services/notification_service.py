@@ -11,7 +11,10 @@ from django.utils.text import Truncator
 
 # Local imports
 from crm.notification.services import mail_service
-from crm.notification.services.recipients import default_recipients_emails
+from crm.notification.services.recipients import (
+    default_recipients_emails,
+    new_lead_emails,
+)
 from crm.notification.services.request_mail import _split_subject_body
 from crm.zetom.models import RequestMain, RequestNull
 
@@ -28,10 +31,8 @@ def _one_line(text, limit=80):
 def send_notification_to_staff(request_object: RequestNull):
     """Triggered by the website intake (`views.site_request`).
 
-    RequestNull has no departments resolution path yet — until the staff
-    validates it, we have no way to pick a dep_head. Fallback to admins
-    via `default_recipients_emails` (which on empty owners + empty
-    departments already falls back to admins).
+    A lead that names a department (picked on the site) goes to the heads of
+    that department, any other one to the administrators.
     """
     # claude — typed by a stranger on the site: one short line each, so the
     # text can't pose as a part of our own mail.
@@ -44,7 +45,7 @@ def send_notification_to_staff(request_object: RequestNull):
     mail_service.send_to_staff(
         subject=subject,
         body=body,
-        recipients=default_recipients_emails(request_object),
+        recipients=new_lead_emails(request_object),
         template_name=REQUEST_NEW_TEMPLATE,
         payload={"request_id": request_object.pk, "stage": "new"},
     )
