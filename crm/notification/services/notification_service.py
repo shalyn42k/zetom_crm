@@ -20,7 +20,7 @@ REQUEST_VALIDATED_TEMPLATE = "notification/mail/staff/request_validated.txt"
 
 # claude
 def send_notification_to_staff(request_object: RequestNull):
-    """Triggered by the public site form (`views.email_template`).
+    """Triggered by the website intake (`views.site_request`).
 
     RequestNull has no departments resolution path yet — until the staff
     validates it, we have no way to pick a dep_head. Fallback to admins

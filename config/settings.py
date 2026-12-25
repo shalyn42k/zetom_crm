@@ -258,8 +258,7 @@ DATABASES = {
     }
 }
 
-# claude — per-process cache: the public form throttle
-# (crm/zetom/services/throttle.py) and Django internals. Good enough for one
+# claude — per-process cache for Django internals. Good enough for one
 # server; a shared Redis/DB cache only matters when running several hosts.
 CACHES = {
     "default": {
@@ -289,15 +288,12 @@ EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL") or EMAIL_HOST_USER or "noreply@localhost"
 # claude — without a timeout a hanging SMTP server blocks the request (and
 # the gunicorn worker) until gunicorn kills it; mail is sent inline from
-# the public form and from the document window.
+# the site intake and from the document window.
 EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "15"))
 
-# claude — uploads (public form, request card, document window). One limit
+# claude — uploads (request card, document window). One limit
 # for every place a file is accepted, see crm/zetom/services/uploads.py.
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "20"))
-PUBLIC_FORM_MAX_FILES = int(os.getenv("PUBLIC_FORM_MAX_FILES", "5"))
-# Submissions of the public form per visitor IP per hour.
-PUBLIC_FORM_RATE_PER_HOUR = int(os.getenv("PUBLIC_FORM_RATE_PER_HOUR", "10"))
 
 
 # Password validation

@@ -1,7 +1,5 @@
-# claude — one place for the upload limits. Files are accepted on the public
-# form (anonymous), on the request card and in the document window; before,
-# only the document window checked the size and the public form took any
-# number of files of any size from anyone.
+# claude — one place for the upload limits. Files are accepted on the request
+# card and in the document window.
 from django.conf import settings
 from django.utils.translation import gettext as _
 

@@ -12,15 +12,6 @@ UNFOLD = {
     # authenticated admin page regardless of active language.
     "SITE_SUBHEADER": _("Control Panel"),
 
-# дропдаун сверху
-    "SITE_DROPDOWN": [
-        {
-            "icon": "mail",
-            "title": _("Email Form"),
-            "link": reverse_lazy("zetom:index"),
-        },
-    ],
-
 # дропдаун снизу
     # claude — Fix-round: was reverse("admin:auth_user_change", args=[pk]),
     # the raw Django admin User page — that requires view_users/edit_users,

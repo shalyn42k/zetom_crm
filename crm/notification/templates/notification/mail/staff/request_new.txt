@@ -1,5 +1,5 @@
-{% load i18n %}{% comment %}Письмо стаффу: пришла новая заявка с публичной формы.
-   Зовётся из views.email_template, когда AddRequestFormNull
+{% load i18n %}{% comment %}Письмо стаффу: пришла новая заявка с сайта.
+   Зовётся из views.site_request, когда AddRequestFormNull
    успешно сохранена. RequestNull ещё не валидирован — задача
    стаффа: открыть Validation Window и подтвердить/отклонить.
    Контекст рендера:

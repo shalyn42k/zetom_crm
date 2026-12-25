@@ -106,7 +106,6 @@ class SiteSmokeTests(TestCase):
             ("notification:settings", []),
             ("notification:unread_count", []),
             ("user_profile_edit", []),
-            ("zetom:index", []),
         ]
         for name, args in extra:
             try:
