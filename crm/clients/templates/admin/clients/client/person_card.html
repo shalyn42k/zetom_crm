@@ -120,7 +120,7 @@ company_card.css.
                   {{ f.nazwa }}
                 </span>
               </td>
-              <td class="stan">{{ f.stanowisko|default:"—" }}</td>
+              <td class="stan{% if not f.stanowisko %} is-none{% endif %}" data-label="{% trans "Stanowisko" %}">{{ f.stanowisko|default:"—" }}</td>
               {% comment %}
               @click.stop on every control: the whole <tr> carries an onclick
               that navigates to the company, so without it editing or detaching

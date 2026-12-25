@@ -435,13 +435,13 @@ html.dark .cc-stage select.dropdown { background-image: url("data:image/svg+xml,
 /* a phone: a row of a table is a block, one value under another */
 @media (max-width: 700px) {
   .cc-stage table.tbl { min-width: 0; }
-  .cc-stage :is(table.tbl, table.inner) thead { display: none; }
+  .cc-stage :is(table.tbl, table.inner) thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .cc-stage :is(table.tbl, table.inner) :is(tbody, td) { display: block; }
   .cc-stage :is(table.tbl, table.inner) tbody tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
   .cc-stage :is(table.tbl, table.inner) tbody tr:last-child { border-bottom: 0; }
   .cc-stage :is(table.tbl, table.inner) tbody td { padding: 0; border: 0; overflow-wrap: anywhere; }
   .cc-stage table.tbl tbody td:first-child { flex: 1 0 100%; }
-  .cc-stage table.tbl tbody td.is-none { display: none; }
+  .cc-stage :is(table.tbl, table.inner) tbody td.is-none { display: none; }
   .cc-stage td[data-label]::before { content: attr(data-label) ": "; color: var(--text-3); }
   .cc-stage table.inner tbody td:last-child:has(.ops) { margin-left: auto; }
 }

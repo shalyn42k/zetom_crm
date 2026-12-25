@@ -160,7 +160,7 @@
 #main :is(.rm-dgroup__icon, .crm-dashboard__week-delta--up, .activity-calendar__day.is-selected) { color: var(--green-bright); }
 #main .activity-calendar__day.is-selected :is(strong, span) { color: inherit; }
 /* out of the line, so the underline of the link stops at its word */
-#main .crm-dashboard__flow-link { position: relative; }
+#main .crm-dashboard__flow-link { position: relative; padding-right: 44px; }
 #main .crm-dashboard__flow-link .crm-dashboard__flow-count { position: absolute; right: 4px; }
 #main .crm-dashboard__week-head > span { display: flex; flex-wrap: wrap; gap: 8px; }
 #main :is(.bg-primary-600, .bg-white):is(a, button) { font-weight: 600; }
@@ -171,4 +171,4 @@
 body:has(.rm-header .rm-tmore) .zs-head__actions { display: none; }
 @media (max-width: 400px) { #main .crm-dashboard__week-head { flex-wrap: wrap; } #main .crm-dashboard__main > * { min-width: 0; } }
 #main .crm-dashboard__activity-list { align-content: start; grid-auto-rows: max-content; }
-#main .crm-dashboard__activity-item { flex: none; height: auto; min-height: 0; }
+#main .crm-dashboard__activity-item { height: auto; min-height: 0; }

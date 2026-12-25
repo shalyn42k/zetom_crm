@@ -198,9 +198,9 @@ design_handoff_clients_unified/Zetom Klienci.html §2.
             <tr>
               <td><span class="pname"><svg class="i i-sm primary-star" title="{% trans 'Główny kontakt' %}" x-show="row.glowny"><use href="#cc-i-star"/></svg> <span x-text="row.imie"></span></span></td>
               <td x-text="row.nazwisko"></td>
-              <td class="muted" x-text="row.email || '—'"></td>
-              <td x-text="row.telefon || '—'"></td>
-              <td class="stan" x-text="row.stanowisko || '—'"></td>
+              <td class="muted" :class="!row.email && 'is-none'" x-text="row.email || '—'"></td>
+              <td :class="!row.telefon && 'is-none'" x-text="row.telefon || '—'"></td>
+              <td class="stan" :class="!row.stanowisko && 'is-none'" data-label="{% trans "Stanowisko" %}" x-text="row.stanowisko || '—'"></td>
               {% if can_edit %}
               <td>
                 <div class="ops">

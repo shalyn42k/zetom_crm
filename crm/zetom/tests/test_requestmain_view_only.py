@@ -39,3 +39,10 @@ class ViewOnlyRequestCardTests(TestCase):
             self.assertIn(name, form.fields)
             self.assertTrue(form.fields[name].disabled, name)
             self.assertEqual(form[name].value(), value)
+
+    # claude
+    def test_menu_holds_only_the_list_of_changes(self):
+        page = self.client.get(reverse("admin:zetom_requestmain_change", args=[self.req.pk]))
+        for name, shown in (("history", True), ("cancel", False), ("delete", False)):
+            link = f'href="{reverse(f"admin:zetom_requestmain_{name}", args=[self.req.pk])}"'
+            (self.assertContains if shown else self.assertNotContains)(page, f'class="rm-tmore__item" {link}' if shown else link)
