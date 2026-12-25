@@ -216,3 +216,19 @@ class StaleReminderVisibilityTests(TestCase):
         recipients = set(Notification.objects.values_list("recipient_id", flat=True))
         self.assertIn(admin.pk, recipients)
         self.assertNotIn(specialist.pk, recipients)
+
+    def test_no_reminder_without_the_right_to_view_requests(self):
+        role = Role.objects.create(
+            code="edit_only", name="e", request_scope=Role.RequestScope.ALL
+        )
+        role.permissions.set(Permission.objects.filter(code="edit_requests"))
+        user = _specialist("edit_only", [])
+        user.profile.role = role
+        user.profile.save()
+        req = RequestMain.objects.create(**BASE_REQ)
+        RequestMain.objects.filter(pk=req.pk).update(
+            created_at=timezone.now() - timedelta(days=30),
+        )
+        with self.settings(STALE_REQUEST_REMINDER_EPOCH="2000-01-01"):
+            stale.process_stale_requests()
+        self.assertFalse(Notification.objects.filter(recipient=user).exists())

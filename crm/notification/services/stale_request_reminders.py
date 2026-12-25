@@ -14,12 +14,12 @@ from django.contrib.contenttypes.models import ContentType
 from django.db import transaction
 from django.utils import timezone
 
+from crm.clients.services import readable_requests_for
 from crm.notification.models import Notification, NotificationKind
 from crm.notification.services import inapp_service
 from crm.status_manager.services.statuses import RequestStatus
 from crm.users.utils import user_has_perm
 from crm.zetom.models import RequestMain, StepNote
-from crm.zetom.services.visibility import visible_requests_for
 
 TEMPLATE_NAME = "notification/inapp/staff/stale_request.txt"
 
@@ -65,7 +65,7 @@ def process_stale_requests(now=None):
     candidate_ids = [r.pk for r in candidates]
     seen_by = {
         u.pk: set(
-            visible_requests_for(
+            readable_requests_for(
                 u, RequestMain.objects.filter(pk__in=candidate_ids)
             ).values_list("pk", flat=True)
         )
