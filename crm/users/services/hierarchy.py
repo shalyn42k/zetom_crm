@@ -69,12 +69,13 @@ def can_manage_user(viewer, target):
     if SCOPE_WIDTH[request_scope_of(target)] > SCOPE_WIDTH[request_scope_of(viewer)]:
         return False
     profile = getattr(target, "profile", None)
-    if request_scope_of(target) != Role.RequestScope.ASSIGNED and not all(
-        can_give_department(viewer, code)
-        for code in [*(profile.departments or []), *(profile.head_of_departments or [])]
-    ):
+    if profile is None:
+        return True
+    # whatever the target's role shows now: another role would open them
+    departments = {*(profile.departments or []), *(profile.head_of_departments or [])}
+    if not all(can_give_department(viewer, code) for code in departments):
         return False
-    return profile is None or all(user_has_perm(viewer, code) for code in profile.permission_codes())
+    return all(user_has_perm(viewer, code) for code in profile.permission_codes())
 
 
 # claude
@@ -90,11 +91,17 @@ def can_set_departments(viewer, target):
 
 # claude
 def can_give_department(viewer, code):
-    """A department opens its requests: give only one whose requests you see."""
-    if viewer.is_superuser or request_scope_of(viewer) == Role.RequestScope.ALL:
+    """A department opens its requests: give only one whose requests you see.
+
+    Keep in step with ``visible_requests_for`` (crm/zetom/services/visibility.py)."""
+    scope = request_scope_of(viewer)
+    if viewer.is_superuser or scope == Role.RequestScope.ALL:
         return True
-    profile = getattr(viewer, "profile", None)
-    return profile is not None and code in {*(profile.departments or []), *(profile.head_of_departments or [])}
+    if scope != Role.RequestScope.DEPARTMENTS:
+        return False
+    profile = viewer.profile
+    codes = profile.head_of_departments if profile.role.code == "department_head" else profile.departments
+    return code in (codes or [])
 
 
 # claude

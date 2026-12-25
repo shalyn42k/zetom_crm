@@ -426,6 +426,18 @@ class MoreRightsThanMineTests(PeopleBase):
         role = _role("deptman", 10, scope="departments", perms=["view_users"])
         self.assertTrue(self._password_changes(_user("own", role=role, departments=["DEPARTMENT_1"])))
         self.assertFalse(self._password_changes(_user("foreign", role=role, departments=["DEPARTMENT_2"])))
+        assigned = _role("assigned", 10, scope="assigned", perms=["view_users"])
+        self.assertFalse(self._password_changes(_user("dormant", role=assigned, departments=["DEPARTMENT_2"])))
+
+    def test_departments_to_give_are_the_ones_whose_requests_are_seen(self):
+        head = _user("head2", "department_head", departments=["DEPARTMENT_1", "DEPARTMENT_2"])
+        head.profile.head_of_departments = ["DEPARTMENT_1"]
+        self.assertTrue(hierarchy.can_give_department(head, "DEPARTMENT_1"))
+        self.assertFalse(hierarchy.can_give_department(head, "DEPARTMENT_2"))
+        narrow = _user("narrow", role=_role("narrow", 50, scope="assigned"), departments=["DEPARTMENT_1"])
+        self.assertFalse(hierarchy.can_give_department(narrow, "DEPARTMENT_1"))
+        self.assertFalse(hierarchy.can_give_department(_user("norole", departments=["DEPARTMENT_1"]), "DEPARTMENT_1"))
+        self.assertTrue(hierarchy.can_give_department(self.admin, "DEPARTMENT_2"))
 
     def test_account_that_sees_more_requests(self):
         watcher = _user("watcher", role=_role("watch", 10, scope="all", perms=["view_users"]))
