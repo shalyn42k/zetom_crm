@@ -169,7 +169,7 @@ class StageTests(DashboardBase):
     def test_the_ring_follows_the_way_of_a_request(self):
         self.assertEqual(
             [stage.value for stage, _n in dashboard.ring(self.login("admin"))],
-            "none preparing checking ready client work finished".split(),
+            ["none", "preparing", "checking", "ready", "client", "work", "finished"],
         )
 
     def test_a_deleted_document_does_not_count(self):
