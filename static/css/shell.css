@@ -110,8 +110,12 @@ html.dark { color-scheme: dark; }
 /* Unfold's own main button follows the accent of the theme. */
 html.dark .bg-primary-600.text-white { background: var(--accent); color: var(--accent-ink); }
 
+/* a long word in a read-only form wraps instead of widening the page */
+#content fieldset { min-width: 0; }
+#content .readonly { min-width: 0; overflow-wrap: anywhere; }
+
 /* Unfold pulls the list 16px out on both sides, the page has 12 here. */
+@media (max-width: 1160px) { #main #changelist, #main #changelist .module { margin-inline: 0; } }
 @media (max-width: 760px) {
-  #changelist { margin-inline: 0; }
   #changelist > .result-list-wrapper { padding-inline: 0; }
 }

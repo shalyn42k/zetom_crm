@@ -11,6 +11,7 @@
 - Offers waiting for your verification are on top of the inbox. When someone else changes an offer you asked to verify, you are told.
 - Orders and applications use the same screen.
 - Every screen, the older ones too, has the same buttons, fields, text sizes and links. On a wide monitor the header and the page share the same edges, and the offer sheet gets the extra width.
+- Clients and contact persons read as cards on a phone; no screen scrolls sideways on a tablet. The list of all changes of a request moved to its "⋯" menu.
 - Dates of offers and orders are typed and shown as on the sheet (04.01.2027), with a calendar button. Files are added in one step.
 - A document waits for the client only after a letter to the client; mailing it to staff no longer changes its status.
 - A contact or a reminder can be added from the client and company cards again: the window opened without its form.

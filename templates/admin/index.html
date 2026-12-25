@@ -1587,7 +1587,7 @@
                             <div class="crm-dashboard__week-head">
                                 <p class="crm-dashboard__section-eyebrow" id="crm-dashboard-tasks-title">{% translate "My tasks" %} <span class="crm-dashboard__flow-count">{{ my_tasks.count }}</span></p>
                                 <span>
-                                    {% if my_tasks.add_url %}<a href="{{ my_tasks.add_url }}" class="crm-dashboard__text-link">{% translate "Give a task" %}</a> · {% endif %}
+                                    {% if my_tasks.add_url %}<a href="{{ my_tasks.add_url }}" class="crm-dashboard__text-link">{% translate "Give a task" %}</a>{% endif %}
                                     <a href="{{ my_tasks.list_url }}" class="crm-dashboard__text-link">{% translate "All tasks" %}</a>
                                 </span>
                             </div>

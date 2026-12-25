@@ -107,6 +107,8 @@
     background: var(--cal-day);
 }
 .activity-calendar__day strong { color: var(--cal-link); font-size: 16px; }
+/* the number and the sign fit the cell, the word is for a screen reader */
+.activity-calendar__count-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .activity-calendar__day-counts { display: flex; flex-direction: column; gap: 2px; }
 .activity-calendar__day .activity-calendar__day-reminders { color: var(--cal-reminder); }
 .activity-calendar__day .activity-calendar__day-tasks { color: var(--blue); } /* claude — item 13 */
@@ -136,6 +138,5 @@
     .activity-calendar__summary { grid-template-columns: 1fr; }
     .activity-calendar__day { min-height: 58px; padding: 5px; }
     .activity-calendar__day strong { font-size: 14px; }
-    .activity-calendar__count-label { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
     .activity-calendar__panel { padding: 14px; }
 }

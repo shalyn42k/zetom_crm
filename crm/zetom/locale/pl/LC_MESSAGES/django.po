@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 12:01+0100\n"
+"POT-Creation-Date: 2026-12-25 12:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1544,6 +1544,10 @@ msgid "More actions"
 msgstr "Więcej działań"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "All changes"
+msgstr "Wszystkie zmiany"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
 #: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
 #: crm/zetom/templates/admin/zetom/shared/_document_team.html
@@ -1592,7 +1596,9 @@ msgstr ""
 msgid ""
 "The selected document will be e-mailed to staff. Its status does not change: "
 "it waits for the client only after a letter to the client."
-msgstr "Wybrany dokument zostanie wysłany pracownikom. Jego status się nie zmieni: na klienta czeka dopiero po wysłaniu wiadomości do klienta."
+msgstr ""
+"Wybrany dokument zostanie wysłany pracownikom. Jego status się nie zmieni: "
+"na klienta czeka dopiero po wysłaniu wiadomości do klienta."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
 msgid "Document type"

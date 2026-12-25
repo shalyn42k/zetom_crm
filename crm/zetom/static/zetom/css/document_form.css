@@ -85,14 +85,13 @@
   .doc-grid { grid-template-columns: minmax(0, 1fr); }
   .doc-sheet { display: none; }
   .doc-stage { padding-bottom: 0; }
-  .doc-bar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 -32px; padding: 10px 32px; background: var(--surface); border-top: 1px solid var(--border-strong); }
+  .doc-bar { position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 -12px; padding: 10px 12px; background: var(--surface); border-top: 1px solid var(--border-strong); }
   .doc-bar__sum { flex: 1; font-size: 14px; color: var(--text-muted); }
   .doc-bar__sum b { display: block; white-space: nowrap; font-size: 17px; color: var(--text); }
   .it-foot { bottom: 64px; }
   body:has(.doc-bar) .zs-head__actions > .z-btn { display: none; }  /* they are in the bar */
 }
 @media (max-width: 640px) {
-  .doc-bar { margin: 0 -12px; padding: 10px 12px; }
   .doc-bar .z-btn--main { flex: 1 0 100%; }
   .it-foot { bottom: 118px; padding: 8px 12px; }
   .it-head { display: none; }

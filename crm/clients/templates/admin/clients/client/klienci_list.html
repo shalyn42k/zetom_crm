@@ -137,7 +137,7 @@ no longer linked from here.
                   </div>
                 </div>
               </td>
-              <td>
+              <td data-label="{% trans "NIP" %}"{% if not row.nip %} class="is-none"{% endif %}>
                 {% if row.nip %}<span class="cell-nip">{{ row.nip }}</span>{% else %}<span class="cell-nip none">—</span>{% endif %}
               </td>
               <td>
@@ -147,9 +147,9 @@ no longer linked from here.
                   <span class="pill person"><svg class="i"><use href="#cc-i-user"/></svg> {% trans "Osoba" %}</span>
                 {% endif %}
               </td>
-              <td><span class="cell-c">{{ row.telefon|default:"—" }}</span></td>
-              <td><span class="cell-c em">{{ row.email|default:"" }}</span></td>
-              <td class="c">
+              <td{% if not row.telefon %} class="is-none"{% endif %}><span class="cell-c">{{ row.telefon|default:"—" }}</span></td>
+              <td{% if not row.email %} class="is-none"{% endif %}><span class="cell-c em">{{ row.email|default:"" }}</span></td>
+              <td class="c" data-label="{% trans "Zgłoszenia" %}">
                 <span class="zgcount{% if row.zgloszenia_count == 0 %} zero{% elif row.zgloszenia_count >= 5 %} hot{% endif %}">{{ row.zgloszenia_count }}</span>
               </td>
             </tr>

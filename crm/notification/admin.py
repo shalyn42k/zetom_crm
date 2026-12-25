@@ -94,7 +94,7 @@ def _pretty_json(value):
         rows = format_html_join(
             "",
             "<div style='display:flex;gap:8px;padding:2px 0'>"
-            "<span style='color:var(--font-subtle-light, #71717a);min-width:11ch'>{}</span>"
+            "<span style='color:var(--text-muted);min-width:11ch'>{}</span>"
             "<span>{}</span></div>",
             (
                 (_PAYLOAD_KEY_LABELS.get(k, k), _payload_display_value(k, v))
@@ -197,7 +197,7 @@ class NotificationAdmin(ModelAdmin):
         except NoReverseMatch:
             return format_html("{} — #{}", ct_label, obj.target_object_id)
         return format_html(
-            '<a href="{}">{}</a> <span style="color:var(--font-subtle-light, #71717a)">({})</span>',
+            '<a href="{}">{}</a> <span style="color:var(--text-muted)">({})</span>',
             url, str(target), ct_label,
         )
 

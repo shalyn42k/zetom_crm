@@ -47,10 +47,10 @@
   <button type="button" class="rm-tbtn" @click="openMail()">{% trans "Send email" %}</button>
   {% url "admin:zetom_requestmain_cancel" original.pk as cancel_url %}
   {% url "admin:zetom_requestmain_delete" original.pk as delete_url %}
-  {% if can_change_request_status and original.status != "cancelled" or has_delete_permission %}
     <details class="rm-tmore">
       <summary class="rm-tbtn" aria-label="{% trans 'More actions' %}">⋯</summary>
       <div class="rm-tmore__menu">
+        <a class="rm-tmore__item" href="{% url "admin:zetom_requestmain_history" original.pk %}">{% trans "All changes" %}</a>
         {% if can_change_request_status and original.status != "cancelled" %}
           <a class="rm-tmore__item" href="{{ cancel_url }}">{% trans "Cancel request" %}</a>
         {% endif %}
@@ -59,7 +59,6 @@
         {% endif %}
       </div>
     </details>
-  {% endif %}
   {% if has_change_permission %}
     <button type="submit" form="{{ opts.model_name }}_form" name="_continue" value="1" class="rm-tbtn rm-tbtn--primary">{% trans "Save" %}</button>
   {% endif %}
