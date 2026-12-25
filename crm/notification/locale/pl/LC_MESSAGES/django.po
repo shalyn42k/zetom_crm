@@ -325,7 +325,9 @@ msgstr "Następny kontakt z klientem: %(next_contact_at)s"
 msgid ""
 "This reminder was not sent to the client: the request was cancelled at that "
 "time."
-msgstr "To przypomnienie nie zostało wysłane do klienta: zgłoszenie było wtedy anulowane."
+msgstr ""
+"To przypomnienie nie zostało wysłane do klienta: zgłoszenie było wtedy "
+"anulowane."
 
 #: crm/notification/templates/notification/inapp/staff/followup_due.txt
 #: crm/notification/templates/notification/mail/staff/followup_due.txt

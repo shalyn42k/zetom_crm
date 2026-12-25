@@ -35,7 +35,11 @@ from django.utils import timezone, translation
 from django.utils.text import capfirst, slugify
 from django.utils.translation import gettext_lazy as _
 
-from crm.notification.services.request_mail import document_code
+from crm.notification.services import mail_service
+from crm.notification.services.request_mail import (
+    DOCUMENT_TO_CLIENT_TEMPLATE, document_code, on_its_way,
+)
+from crm.status_manager.services.status_service import handle_child_change
 from crm.status_manager.services.statuses import RequestStatus, Status
 from crm.users.utils import user_has_perm
 from crm.zetom.models import RequestAttachment, StepNote
@@ -420,9 +424,11 @@ class DocumentWindowMixin:
         response["Content-Disposition"] = f'attachment; filename="{pdf_name(paper)}"'
         return response
 
+    @transaction.atomic
     def upload_files_action(self, request, object_id):
         if request.method != "POST":
             return redirect(self._change_url(object_id))
+        lock_request_of(self.model, object_id)
         obj, allowed = self._get_doc(request, object_id, change=True)
         if not allowed:
             return HttpResponseForbidden(_("You don't have permission for this action."))
@@ -440,23 +446,27 @@ class DocumentWindowMixin:
         messages.success(request, _("%(n)d file(s) uploaded.") % {"n": len(files)})
         return redirect(self._change_url(obj) + "#files")
 
+    @transaction.atomic
     def delete_file_action(self, request, object_id, attachment_id):
         if request.method != "POST":
             return redirect(self._change_url(object_id))
+        lock_request_of(self.model, object_id)
         obj, allowed = self._get_doc(request, object_id, change=True)
         if not allowed:
             return HttpResponseForbidden(_("You don't have permission for this action."))
         att = RequestAttachment.objects.filter(pk=attachment_id, **{self._fk_name(): obj}).first()
         if att is not None:
-            att.file.delete(save=False)
             att.delete()
+            transaction.on_commit(lambda: att.file.delete(save=False))
             messages.success(request, _("Attachment deleted."))
         return redirect(self._change_url(obj) + "#files")
 
+    @transaction.atomic
     def create_document_action(self, request, object_id):
         """Save the current sheet as a new file version in the files list."""
         if request.method != "POST":
             return redirect(self._change_url(object_id))
+        lock_request_of(self.model, object_id)
         obj, allowed = self._get_doc(request, object_id, change=True)
         if not allowed:
             return HttpResponseForbidden(_("You don't have permission for this action."))
@@ -512,14 +522,13 @@ class DocumentWindowMixin:
             messages.error(request, warning)
             return redirect(self._change_url(obj))
 
-        # claude — sending takes seconds (PDF + SMTP) and every extra click on
-        # "Send" used to mail the client again. Lock the document row for the
-        # whole send: a parallel click waits here, then sees the fresh send
-        # and stops. The document is read again under the lock, and the block
-        # is checked again: an edit saved a moment ago takes the approval back,
-        # and the client must get the current text.
-        # The row of the request comes first: cancelling it waits for the send,
-        # and a request cancelled a moment ago stops it.
+        # claude — every extra click on "Send" used to mail the client again.
+        # The letter is built and written down as "being sent" under the lock:
+        # a parallel click waits here, then sees it and stops. The document is
+        # read again under the lock, and the block is checked again: an edit
+        # saved a moment ago takes the approval back, and the client must get
+        # the current text. A request cancelled a moment ago stops it too.
+        # The mail server is slow, so it is asked after the commit.
         with transaction.atomic():
             lock_request_of(type(obj), obj.pk)
             obj = type(obj).objects.select_for_update().filter(pk=obj.pk).first()
@@ -535,38 +544,36 @@ class DocumentWindowMixin:
             if self._sent_recently(obj):
                 messages.warning(request, _("This document was just sent. Wait a moment before sending it again."))
                 return redirect(self._change_url(obj))
-            return self._send_document(request, obj, to, subject, message)
+            letter = self._letter(request, obj, to, subject, message)
+        if letter is None:
+            messages.error(request, _("The PDF could not be created. Try again or contact the administrator."))
+        elif not mail_service.was_sent(mail_service.send_to_client(**letter)):
+            messages.error(request, _("The email could not be sent. See the email log."))
+        else:
+            return self._after_sending(request, obj, letter, message)
+        return redirect(self._change_url(obj))
 
     SEND_AGAIN_AFTER_SECONDS = 120
-    SEND_TEMPLATE = "admin/zetom/shared/document_email.html"
 
     def _sent_recently(self, obj):
-        from crm.notification.models import EmailNotification, EmailStatus
-
         since = timezone.now() - timedelta(seconds=self.SEND_AGAIN_AFTER_SECONDS)
         # only the document itself: the automatic "in progress" mail about it
         # goes out on the first save and must not hold the sending back
-        return EmailNotification.objects.filter(
-            template_name=self.SEND_TEMPLATE,
+        return on_its_way(sent_since=since).filter(
+            template_name=DOCUMENT_TO_CLIENT_TEMPLATE,
             payload__document_id=obj.pk,
             payload__document_kind=type(obj).__name__,
-            status__in=[EmailStatus.SENT, EmailStatus.PENDING],
-            created_at__gte=since,
         ).exists()
 
-    def _send_document(self, request, obj, to, subject, message):
-        from crm.notification.services import mail_service
-        from crm.status_manager.services.status_service import (
-            handle_child_change,
-        )
-
+    # claude
+    def _letter(self, request, obj, to, subject, message):
+        """Arguments for mail_service.send_to_client, or None: no PDF."""
         paper = document_context(obj, request.user)
         try:
             pdf = document_pdf(paper)
         except DocumentPdfError:
             logger.exception("document PDF failed for %s %s", type(obj).__name__, obj.pk)
-            messages.error(request, _("The PDF could not be created. Try again or contact the administrator."))
-            return redirect(self._change_url(obj))
+            return None
         sig = signature(request.user)
         logo = _logo_png()
         attachments = [(pdf_name(paper), pdf, "application/pdf")]
@@ -575,33 +582,45 @@ class DocumentWindowMixin:
             image.add_header("Content-ID", "<zetom-logo>")
             image.add_header("Content-Disposition", "inline", filename="zetom.png")
             attachments.append((image,))
-        html_body = render_to_string(self.SEND_TEMPLATE, {
+        html_body = render_to_string(DOCUMENT_TO_CLIENT_TEMPLATE, {
             "subject": subject, "message": message, "signature": sig, "logo_cid": "zetom-logo" if logo else "",
         })
-        records = mail_service.send_to_client(
-            to=to, subject=subject, body=f"{message}\n\n--\n{signature_text(sig)}", html_body=html_body,
-            attachments=attachments,
-            template_name=self.SEND_TEMPLATE,
-            payload={"document_id": obj.pk, "document_kind": type(obj).__name__},
-            actor=request.user,
-        )
-        if not any(r.status == "SENT" for r in records):
-            messages.error(request, _("The email could not be sent. See the email log."))
-            return redirect(self._change_url(obj))
+        return {
+            "to": to, "subject": subject, "body": f"{message}\n\n--\n{signature_text(sig)}",
+            "html_body": html_body, "attachments": attachments, "template_name": DOCUMENT_TO_CLIENT_TEMPLATE,
+            "reserved": mail_service.reserve(
+                to=to, subject=subject, template_name=DOCUMENT_TO_CLIENT_TEMPLATE, actor=request.user,
+                payload={
+                    "document_id": obj.pk, "document_kind": type(obj).__name__, "request_id": obj.from_main_id,
+                },
+            ),
+        }
 
+    # claude — the client has the letter: its copy and the entry in the work log
+    # are kept even if the request was cancelled meanwhile; the status then stays.
+    @transaction.atomic
+    def _after_sending(self, request, obj, letter, message):
+        to, subject = letter["to"], letter["subject"]
+        lock_request_of(type(obj), obj.pk)
+        obj = type(obj).objects.select_for_update().filter(pk=obj.pk).first()
+        if obj is None:  # deleted while the letter was on its way
+            messages.success(request, _("Sent to %(email)s.") % {"email": to})
+            return redirect(f"admin:zetom_{self._fk_name()}_changelist")
+        closed = documents_closed(obj)
         # status: sent to the client, waiting for an answer (the FSM only
         # allows new -> in_progress -> waiting, so walk it; no "in progress"
         # auto-mail on the way — the client is getting the document itself).
         obj._skip_in_progress_mail = True
-        if obj.status == Status.new:
+        if obj.status == Status.new and not closed:
             handle_child_change(obj, Status.in_progress, reason=None, user=request.user)
-        if obj.status == Status.in_progress:
+        if obj.status == Status.in_progress and not closed:
             handle_child_change(obj, Status.waiting, reason=None, user=request.user)
 
         stamp = timezone.localtime().strftime("%Y%m%d-%H%M")
+        name, pdf, _type = letter["attachments"][0]
         RequestAttachment.objects.create(
             **{self._fk_name(): obj},
-            file=ContentFile(pdf, name=pdf_name(paper, f"-wyslane-{stamp}")),
+            file=ContentFile(pdf, name=f"{name.removesuffix('.pdf')}-wyslane-{stamp}.pdf"),
             uploaded_by=request.user,
         )
         StepNote.objects.create(
@@ -611,7 +630,8 @@ class DocumentWindowMixin:
             text=message,
             target_content_type=ContentType.objects.get_for_model(type(obj)), target_object_id=obj.pk,
         )
-        messages.success(request, _("Sent to %(email)s. Status: waiting for the client.") % {"email": to})
+        text = _("Sent to %(email)s.") if closed else _("Sent to %(email)s. Status: waiting for the client.")
+        messages.success(request, text % {"email": to})
         return redirect(self._change_url(obj))
 
     def response_change(self, request, obj):

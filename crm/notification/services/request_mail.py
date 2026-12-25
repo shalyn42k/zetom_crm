@@ -5,10 +5,15 @@
 (журнал писем). Реальной
 отправкой занимается mail_service; никаких прямых send_mail тут нет.
 """
+# Stdlib
+from datetime import timedelta
+
 # Django imports
 from django.conf import settings
+from django.db import transaction
+from django.db.models import Q
 from django.template.loader import render_to_string
-from django.utils import translation
+from django.utils import timezone, translation
 
 # Local imports
 from crm.notification.models import EmailNotification, EmailStatus
@@ -32,6 +37,10 @@ _DOC_PREFIX = {
 }
 
 CLIENT_IN_PROGRESS_TEMPLATE = "notification/mail/client_in_progress.txt"
+# the letter that carries a document (DocumentWindowMixin.send_to_client_action)
+DOCUMENT_TO_CLIENT_TEMPLATE = "admin/zetom/shared/document_email.html"
+# a letter still "being sent" after this long was cut off half way
+PENDING_COUNTS_FOR = timedelta(minutes=10)
 
 
 # claude
@@ -103,20 +112,43 @@ def send_document_to_staff(document, actor=None):
     return mail_service.was_sent(records)
 
 
+# claude
+def on_its_way(sent_since=None):
+    """Letters that went out (since then, when given) or are going out now."""
+    sent = Q(status=EmailStatus.SENT)
+    if sent_since is not None:
+        sent &= Q(created_at__gte=sent_since)
+    pending = Q(status=EmailStatus.PENDING, created_at__gte=timezone.now() - PENDING_COUNTS_FOR)
+    return EmailNotification.objects.filter(sent | pending)
+
+
+# claude
+def _client_already_knows(document):
+    """The letter about this request, or a document of it, went to the client."""
+    parent = document.from_main
+    documents = [document] if parent is None else [
+        *parent.oferta_set.all(), *parent.zlecenie_set.all(), *parent.wniosek_set.all(),
+    ]
+    about = Q()
+    for item in documents:
+        about |= Q(payload__document_id=item.pk, payload__document_kind=_document_kind(item))
+    if parent is not None:
+        about |= Q(payload__request_id=parent.pk)
+    return on_its_way().filter(
+        about, template_name__in=[CLIENT_IN_PROGRESS_TEMPLATE, DOCUMENT_TO_CLIENT_TEMPLATE],
+    ).exists()
+
+
 # claude — "we are working on your request": one letter for a request, not one
-# for every document. A letter that did not go out does not count.
+# for every document, and none once the client has a document in hand. A letter
+# that did not go out does not count. It leaves after the commit, so the mail
+# server holds no lock and a save that fails mails nobody.
 def send_request_started(document):
     parent = document.from_main
     to = document.email or (parent.email if parent else "")
     if not to:
         return
-    sent = EmailNotification.objects.filter(
-        template_name=CLIENT_IN_PROGRESS_TEMPLATE, status__in=[EmailStatus.SENT, EmailStatus.PENDING],
-    )
-    about = {"request_id": parent.pk} if parent else {
-        "document_id": document.pk, "document_kind": _document_kind(document),
-    }
-    if sent.filter(**{f"payload__{key}": value for key, value in about.items()}).exists():
+    if _client_already_knows(document):
         return
 
     with translation.override(settings.CLIENT_EMAIL_LANGUAGE):
@@ -127,17 +159,13 @@ def send_request_started(document):
         })
     subject, body = _split_subject_body(rendered)
 
-    mail_service.send_to_client(
-        to=to,
-        subject=subject,
-        body=body,
-        template_name=CLIENT_IN_PROGRESS_TEMPLATE,
-        payload={
-            "document_id": document.pk,
-            "document_kind": _document_kind(document),
-            "request_id": parent.pk if parent else None,
-        },
-    )
+    letter = {"to": to, "subject": subject, "template_name": CLIENT_IN_PROGRESS_TEMPLATE}
+    reserved = mail_service.reserve(**letter, payload={
+        "document_id": document.pk,
+        "document_kind": _document_kind(document),
+        "request_id": parent.pk if parent else None,
+    })
+    transaction.on_commit(lambda: mail_service.send_to_client(**letter, body=body, reserved=reserved))
 
 
 # claude
