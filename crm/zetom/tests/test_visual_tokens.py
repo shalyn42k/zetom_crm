@@ -37,7 +37,7 @@ SKELETON_HTML = (
 # email_form.css основная часть цветов уже была на oklch(...), не hex —
 # только 5 литералов конвертированы 1:1 (rgb()/white), сами --zf-*
 # переменные не перепривязаны к общим ролям (см. комментарий в файле).
-# Задача 6: static/zetom/css/requestmain_detail.css — самый рискованный файл
+# Задача 6: crm/zetom/static/zetom/css/requestmain_detail.css — самый рискованный файл
 # (1191 строка, 175 литералов, 40% всей краски проекта). Убран шедоуинг
 # --surface/--border/--text/--green/--green-bright/--red/--amber/--blue/
 # --purple/--slate/--input-bg/--shadow-lg/--r-lg внутри .rm-scrim (эти имена
@@ -45,18 +45,16 @@ SKELETON_HTML = (
 # (--rm-st-closed — на --text-subtle, у него нет статусного аналога).
 MIGRATED_FILES = [
     "static/admin/css/custom_admin.css",
-    "static/clients/css/company_card.css",
-    "static/clients/css/client_pages.css",
-    "static/zetom/css/validation_window.css",
-    "crm/zetom/static/zetom/css/email_form.css",
-    "static/admin/css/notification_badge.css",
+    "crm/clients/static/clients/css/company_card.css",
+    "crm/zetom/static/zetom/css/validation_window.css",
+    "crm/notification/static/notification/css/notification_badge.css",
     # claude — document window + messages panel, born on tokens.
     "crm/zetom/static/zetom/css/document_editor.css",
     "crm/notification/static/notification/css/messages.css",
     "crm/zetom/static/zetom/css/step_notes_notify.css",
-    "static/zetom/css/requestmain_toolbar.css",
+    "crm/zetom/static/zetom/css/requestmain_toolbar.css",
     "static/admin/css/combobox.css",
-    "static/zetom/css/requestmain_detail.css",
+    "crm/zetom/static/zetom/css/requestmain_detail.css",
 ]
 
 # Hex-литерал цвета: #fff, #ffffff, #ffffffcc и т.п. rgba(...) сюда не
@@ -73,7 +71,7 @@ HEX_COLOR_RE = re.compile(r"#[0-9a-fA-F]{3,8}\b")
 # Exemptions (deliberately narrow, not "any rgba() is fine"):
 #   1. Pure black — r=g=b=0, e.g. rgba(0,0,0,.6) or rgb(0, 0, 0). Treated
 #      the same as the `white`/`black` CSS keywords already used freely
-#      elsewhere in these files (see email_form.css, validation_window.css):
+#      elsewhere in these files (see validation_window.css):
 #      a universal colour, not a project palette decision, so it needs no
 #      role. This is checked in code below (RGB_LITERAL_RE captures the
 #      channels; the test filters out the (0, 0, 0) triple), not in the
@@ -96,7 +94,7 @@ def _non_exempt_rgb_matches(content):
 
 # claude — fix-round (Task 5): RGB_LITERAL_RE was enforced only on the
 # three files Task 5 owned — static/admin/css/custom_admin.css (Task 3) and
-# static/clients/css/company_card.css / client_pages.css (Task 4) carried
+# crm/clients/static/clients/css/company_card.css / client_pages.css (Task 4) carried
 # pre-existing non-exempt literal rgba() tints that predated this stricter
 # check, named at the time as follow-up debt rather than fixed on the spot
 # (out of Task 5's file scope).
@@ -113,12 +111,10 @@ def _non_exempt_rgb_matches(content):
 # regex or shrinking the file list.
 RGB_STRICT_FILES = [
     "static/admin/css/custom_admin.css",
-    "static/clients/css/company_card.css",
-    "static/clients/css/client_pages.css",
-    "static/zetom/css/validation_window.css",
-    "crm/zetom/static/zetom/css/email_form.css",
-    "static/admin/css/notification_badge.css",
-    "static/zetom/css/requestmain_detail.css",
+    "crm/clients/static/clients/css/company_card.css",
+    "crm/zetom/static/zetom/css/validation_window.css",
+    "crm/notification/static/notification/css/notification_badge.css",
+    "crm/zetom/static/zetom/css/requestmain_detail.css",
 ]
 
 # claude — Task 7: RGB_STRICT_FILES above now equals MIGRATED_FILES (every
@@ -145,42 +141,9 @@ RGB_STRICT_FILES = [
 HSL_LITERAL_RE = re.compile(r"hsla?\(\s*-?\d[^)]*\)")
 OKLCH_LITERAL_RE = re.compile(r"oklch\(\s*-?\d[^)]*\)")
 
-# claude — Task 7 fix-round: static/css/tokens.css's roles now carry a
-# var()-fallback hex, so email_form.css no longer needs to stay fully
-# literal to survive rendering outside a ModelAdmin changeform — see that
-# file's header comment for the full story. The 8 values that were an
-# exact byte-for-byte match to both an Unfold base/primary-N step AND the
-# specific role tokens.css assigns that same step (--zf-border/--zf-text/
-# --zf-text-muted/--zf-text-subtle in light, --zf-surface/--zf-text/
-# --zf-text-muted/--zf-text-subtle in dark, --zf-primary in light) were
-# repointed at those roles and no longer appear here. What remains
-# exempt is every value that has no exact-step role to repoint at —
-# either the closest role sits on a *different* numeric step (dark
-# --zf-border is base-800, tokens.css's --border role is base-700 — using
-# it would silently shift this card's colour), or the hue (145 for
-# --zf-primary-hover/--zf-primary-ring/--zf-notice-*, 25 for
-# --zf-error-*) has no role at all. Scoped per-file (not a global value
-# allowlist), so the same numbers appearing in some other file's literal
-# oklch() would still be caught, and any *new* literal oklch() added to
-# email_form.css beyond this known list would be too.
-OKLCH_EXEMPT_BY_FILE = {
-    "crm/zetom/static/zetom/css/email_form.css": {
-        "oklch(27.8% .033 256.848)",
-        "oklch(28% .12 145)",
-        "oklch(28% .12 25)",
-        "oklch(37.3% .034 259.733)",
-        "oklch(42% .18 145)",
-        "oklch(45% .2 25)",
-        "oklch(60% .22 145)",
-        "oklch(70% .2 145 / 0.35)",
-        "oklch(70% .2 145)",
-        "oklch(80% .15 145)",
-        "oklch(80% .15 25)",
-        "oklch(94% .05 145)",
-        "oklch(94% .05 25)",
-        "oklch(96% .03 25)",
-    },
-}
+# claude — per-file exemptions for literal oklch(). Empty: the only file that
+# needed one, the stylesheet of the removed anonymous form, is gone.
+OKLCH_EXEMPT_BY_FILE = {}
 
 
 def _strip_comments(content):
@@ -387,11 +350,7 @@ class NoRawHexOutsideTokensTests(SimpleTestCase):
 
     def test_no_raw_oklch_outside_tokens(self):
         # claude — Task 7: literal oklch() — see the OKLCH_LITERAL_RE and
-        # OKLCH_EXEMPT_BY_FILE comments above for what this catches and the
-        # one deliberate, per-file exemption (email_form.css's whole
-        # --zf-* palette — that page can't consume var(--color-base-N)/
-        # var(--color-primary-N) at all, confirmed live, so its colours
-        # have to stay genuinely self-sufficient literals).
+        # OKLCH_EXEMPT_BY_FILE comments above.
         for relative_path in MIGRATED_FILES:
             path = settings.BASE_DIR / relative_path
             with self.subTest(file=relative_path):

@@ -30,17 +30,22 @@ from unfold.admin import StackedInline
 from unfold.widgets import UnfoldAdminTextInputWidget
 
 from crm.status_manager.services.status_service import (
-    delete_child_document, save_child_with_status, update_parent,
+    delete_child_document, save_child_with_status,
 )
 from crm.users.utils import user_has_perm
 from crm.zetom.forms import AddOferta, AddWniosek, AddZlecenie
-from crm.zetom.models import Oferta, OfertaItem, Wniosek, Zlecenie
+from crm.zetom.models import (
+    DepartmentsVariants, Oferta, OfertaItem, Wniosek, Zlecenie,
+)
+from crm.zetom.services.per_req_perms import can_change_document
 from crm.zetom.services.status_orchestration import (
     bump_new_to_in_progress, mark_child_done,
 )
 
 from .base import BaseRequestAdmin, ReasonForm
+from .concurrency import OptimisticLockMixin
 from .document_window import DocumentWindowMixin
+from .oferta_verification import OfertaVerificationMixin
 
 # claude — document window fieldsets: the template's own fields first, the
 # client snapshot collapsed underneath.
@@ -57,6 +62,24 @@ CLIENT_FIELDSET = (
 )
 
 
+# claude — a document is changed and deleted by the people on its request, the
+# head of the department and the roles that see everything; the others who see
+# the request only read it (can_change_document). On top of the role's right.
+class DocumentPermissionMixin:
+    def has_change_permission(self, request, obj=None):
+        return super().has_change_permission(request, obj) and (
+            obj is None or can_change_document(request.user, obj)
+        )
+
+    def has_delete_permission(self, request, obj=None):
+        return super().has_delete_permission(request, obj) and (
+            obj is None or can_change_document(request.user, obj)
+        )
+
+    def get_queryset(self, request):
+        return super().get_queryset(request).prefetch_related("from_main__assigned_to")
+
+
 # claude — permission gate for the mark-done action below. Returns
 # (obj, None) on success, or (None, HttpResponseForbidden) when the caller
 # should bail out. 403 (not a redirect+message) matches the pattern already
@@ -70,6 +93,8 @@ def _get_child_for_action(admin_instance, request, object_id, perm):
     obj = admin_instance.get_queryset(request).filter(pk=object_id).first()
     if obj is None:
         return None, HttpResponseForbidden(_("Not found."))
+    if not can_change_document(request.user, obj):
+        return None, HttpResponseForbidden(_("You don't have permission for this action."))
     return obj, None
 
 
@@ -208,7 +233,10 @@ class OfertaItemInline(StackedInline):
 
 
 @admin.register(Oferta)
-class OfertaAdmin(DocumentWindowMixin, ChildDeleteReasonMixin, MarkDoneActionMixin, BaseRequestAdmin):
+class OfertaAdmin(
+    OptimisticLockMixin, OfertaVerificationMixin, DocumentWindowMixin, ChildDeleteReasonMixin,
+    MarkDoneActionMixin, DocumentPermissionMixin, BaseRequestAdmin,
+):
     actions = []
     form = AddOferta
     can_mark_done = True
@@ -234,6 +262,14 @@ class OfertaAdmin(DocumentWindowMixin, ChildDeleteReasonMixin, MarkDoneActionMix
     )
     # dates from a calendar (native date picker)
     date_fields = ("offer_date", "inquiry_date")
+
+    # claude — the sheet and the message are worded for calibration only; the
+    # company gave no samples for its other services yet.
+    def send_warning(self, obj):
+        departments = obj.departments or (obj.from_main.departments if obj.from_main else [])
+        if DepartmentsVariants.DEPARTMENT_1 in departments:
+            return None
+        return _("The offer sheet is worded for calibration, and this offer isn't for the calibration team.")
     placeholders = {
         "offer_number": _("set automatically when empty"),
         "completion_term": "np. listopad 2025 r.",
@@ -284,7 +320,9 @@ class OfertaAdmin(DocumentWindowMixin, ChildDeleteReasonMixin, MarkDoneActionMix
 # needs a Wniosek keeps its Zlecenie open rather than getting force-closed
 # by hand from this form.
 @admin.register(Zlecenie)
-class ZlecenieAdmin(DocumentWindowMixin, ChildDeleteReasonMixin, BaseRequestAdmin):
+class ZlecenieAdmin(
+    OptimisticLockMixin, DocumentWindowMixin, ChildDeleteReasonMixin, DocumentPermissionMixin, BaseRequestAdmin,
+):
     actions = []
     form = AddZlecenie
 
@@ -302,7 +340,7 @@ class ZlecenieAdmin(DocumentWindowMixin, ChildDeleteReasonMixin, BaseRequestAdmi
     list_filter = ("source",)
     readonly_fields = ("from_main",)
     fieldsets = (
-        (_("Order"), {"fields": (("deadline", "price"), "notes")}),
+        (_("Order"), {"fields": ("deadline", "price", "notes")}),
         CLIENT_FIELDSET,
     )
     warn_unsaved_form = True
@@ -317,7 +355,10 @@ class ZlecenieAdmin(DocumentWindowMixin, ChildDeleteReasonMixin, BaseRequestAdmi
 
 
 @admin.register(Wniosek)
-class WniosekAdmin(DocumentWindowMixin, ChildDeleteReasonMixin, MarkDoneActionMixin, BaseRequestAdmin):
+class WniosekAdmin(
+    OptimisticLockMixin, DocumentWindowMixin, ChildDeleteReasonMixin, MarkDoneActionMixin,
+    DocumentPermissionMixin, BaseRequestAdmin,
+):
     actions = []
     form = AddWniosek
     can_mark_done = True

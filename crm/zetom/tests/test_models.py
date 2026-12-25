@@ -17,7 +17,7 @@ from django.test import TestCase
 
 from crm.status_manager.services.statuses import RequestStatus, Status
 from crm.zetom.models import (
-    DepartmentsVariants, Oferta, RequestMain, RequestNull, Wniosek, Zlecenie,
+    Oferta, RequestMain, RequestNull, Wniosek, Zlecenie,
 )
 
 # Минимальный набор обязательных полей RequestTemplate.
@@ -31,7 +31,7 @@ BASE_DATA = {
 # ─────────────────────────── RequestNull ──────────────────────────────────────
 
 class RequestNullModelTests(TestCase):
-    """RequestNull — «черновик» заявки с публичной формы.
+    """RequestNull — «черновик» заявки: приём с сайта или ручное создание.
 
     Поля phone/email обязательны. company_nip валидируется регулярным
     выражением ^\\d{10}$ (NIP по польскому стандарту).

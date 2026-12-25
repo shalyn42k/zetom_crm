@@ -1,5 +1,6 @@
 import base64
 import secrets
+from datetime import timedelta
 from io import BytesIO
 from urllib.parse import quote
 
@@ -7,12 +8,14 @@ import qrcode
 import qrcode.image.svg
 from django.contrib import messages
 from django.contrib.admin.sites import site as admin_site
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth.models import User
 from django.core.exceptions import PermissionDenied
-from django.shortcuts import get_object_or_404, redirect, render
+from django.db import transaction
+from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.views import View
@@ -21,22 +24,13 @@ from django_otp.plugins.otp_static.models import StaticDevice, StaticToken
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from crm.users import otp_trust
-from crm.users.models import UserProfile
-from crm.users.services.deactivation import deactivate_user
-from crm.users.utils import PRIVILEGED_ROLE_CODES, user_has_perm
+from crm.users.utils import user_has_perm
 
-from .forms import (
-    CustomUserChangeForm, CustomUserCreateForm, UserProfileEditForm,
-)
+from .forms import UserProfileEditForm
 
 
-# claude — до этого КАЖДАЯ вьюшка users_ui ниже была голым `View` без
-# единой проверки доступа, хотя роутится публично из config/urls.py.
-# Анонимный POST на /users/<pk>/delete/ удалял любого юзера, а POST на
-# /users/<pk>/edit/ с is_superuser=1 выдавал полные права — шаблон
-# user_form.html рендерит форму циклом `{% for field in form %}`, то есть
-# отдаёт все поля CustomUserChangeForm, включая привилегированные.
-# CSRF барьером не был: токен приезжал на том же анонимном GET.
+# claude — образец закрытия адреса вне админки правом (docs/architecture.md §3):
+# вход обязателен, без кода права — 403.
 class RBACRequiredMixin(LoginRequiredMixin):
     """Логин + один permission-код из RBAC-каталога (crm/users/signals.py)."""
 
@@ -52,184 +46,6 @@ class RBACRequiredMixin(LoginRequiredMixin):
         return super().dispatch(request, *args, **kwargs)
 
 
-# claude — те же ограничения, что CustomUserAdmin.get_form ставит в админке.
-# Без них users_ui оставался обходным путём вокруг всей RBAC-модели.
-# Django игнорирует POST для disabled-полей (берёт значение из initial),
-# поэтому это защита и от подделанной формы, а не только косметика.
-def _harden_user_form(form, request, target=None):
-    # is_active / is_staff из этой формы убраны совсем: staff'ом управляет
-    # система, а деактивация идёт своим маршрутом (UserDeactivateView),
-    # который отзывает сессии и пишет в Activity Log.
-    for name in ("is_active", "is_staff"):
-        form.fields.pop(name, None)
-
-    if "is_superuser" in form.fields and not request.user.is_superuser:
-        form.fields["is_superuser"].disabled = True
-
-    role_field = form.fields.get("role")
-    if role_field is not None:
-        if not user_has_perm(request.user, "edit_roles"):
-            role_field.disabled = True
-        elif not request.user.is_superuser:
-            role_field.queryset = role_field.queryset.exclude(
-                code__in=PRIVILEGED_ROLE_CODES
-            )
-            # Себе роль не меняем — как и в админке.
-            if target is not None and target.pk == request.user.pk:
-                role_field.disabled = True
-
-    # claude — otp_exempt is a mandatory-2FA kill switch (Enforce2FAMiddleware
-    # skips anyone with profile.otp_exempt=True). It was never gated at all —
-    # any account holding plain `edit_users` (not even `edit_roles`) could
-    # flip it on themselves or anyone else via this same form, permanently
-    # opting out of 2FA. Same permission `role` already requires here.
-    otp_field = form.fields.get("otp_exempt")
-    if otp_field is not None and not user_has_perm(request.user, "edit_roles"):
-        otp_field.disabled = True
-
-    return form
-
-
-class UserListView(RBACRequiredMixin, View):
-    """Список всех пользователей"""
-
-    required_perm = "view_users"
-
-    def get(self, request):
-        # claude — было select_related("userprofile"), но related_name у
-        # UserProfile.user — "profile", так что страница падала с FieldError
-        # на каждом запросе (тесты обходили это моком менеджера).
-        users = User.objects.all().select_related("profile")
-        return render(request, "users/user_list.html", {"users": users})
-
-
-class UserCreateView(RBACRequiredMixin, View):
-    """Создание нового пользователя"""
-
-    required_perm = "edit_users"
-
-    def get(self, request):
-        form = _harden_user_form(CustomUserCreateForm(), request)
-        return render(request, "users/user_form.html", {"form": form, "mode": "create"})
-
-    def post(self, request):
-        form = _harden_user_form(CustomUserCreateForm(request.POST), request)
-
-        if form.is_valid():
-            form.save()
-            messages.success(request, _("User created."))
-            return redirect("user_list")
-
-        return render(request, "users/user_form.html", {"form": form, "mode": "create"})
-
-
-class UserEditView(RBACRequiredMixin, View):
-    """Редактирование пользователя"""
-
-    required_perm = "edit_users"
-
-    # claude — was missing entirely: this form exposes username/email/
-    # new_password1/new_password2 (CustomUserChangeForm, forms.py) and
-    # _harden_user_form only ever disabled is_superuser/role, never these —
-    # so any account holding the single permission `edit_users` (not even
-    # `edit_roles`, let alone superuser) could open /users/<pk>/edit/ for a
-    # real superuser and set their password/email directly. Full account
-    # takeover. Same guard UserDeactivateView._guard already applies below
-    # (target is superuser and actor isn't → forbidden); that view got it,
-    # this one never did.
-    def _forbidden_target(self, request, user):
-        return user.is_superuser and not request.user.is_superuser
-
-    def get(self, request, pk):
-        user = get_object_or_404(User, pk=pk)
-        if self._forbidden_target(request, user):
-            raise PermissionDenied
-        profile = UserProfile.objects.get(user=user)
-
-        form = _harden_user_form(
-            CustomUserChangeForm(
-                instance=user,
-                initial={"role": profile.role, "departments": profile.departments},
-            ),
-            request,
-            target=user,
-        )
-
-        return render(request, "users/user_form.html", {"form": form, "mode": "edit"})
-
-    def post(self, request, pk):
-        user = get_object_or_404(User, pk=pk)
-        if self._forbidden_target(request, user):
-            raise PermissionDenied
-        profile = UserProfile.objects.get(user=user)
-
-        form = _harden_user_form(
-            CustomUserChangeForm(
-                request.POST,
-                instance=user,
-                initial={"role": profile.role},
-            ),
-            request,
-            target=user,
-        )
-
-        if form.is_valid():
-            form.save()
-            messages.success(request, _("User updated."))
-            return redirect("user_list")
-
-        return render(request, "users/user_form.html", {"form": form, "mode": "edit"})
-
-
-# claude — раньше это был UserDeleteView с голым user.delete(). Теперь
-# деактивация: единый путь с админкой (см. project-решение в
-# crm/users/services/deactivation.py). Hard-delete остался только в
-# админке и только суперюзеру — там есть страница подтверждения,
-# которая проговаривает, что вместе с юзером умирает его Activity Log.
-class UserDeactivateView(RBACRequiredMixin, View):
-    """Отзыв доступа у пользователя (soft-delete)"""
-
-    required_perm = "edit_users"
-
-    def _guard(self, request, user):
-        # Те же два правила, что в bulk-действиях админки.
-        if user.pk == request.user.pk:
-            return _("You cannot deactivate your own account.")
-        if user.is_superuser and not request.user.is_superuser:
-            return _("You don't have permission for this action.")
-        return None
-
-    def get(self, request, pk):
-        user = get_object_or_404(User, pk=pk)
-        return render(request, "users/user_confirm_delete.html", {
-            "user": user,
-            "blocked": self._guard(request, user),
-        })
-
-    def post(self, request, pk):
-        user = get_object_or_404(User, pk=pk)
-
-        blocked = self._guard(request, user)
-        if blocked:
-            messages.error(request, blocked)
-            return redirect("user_list")
-
-        deactivate_user(user, actor=request.user)
-        messages.success(request, _("User deactivated."))
-        return redirect("user_list")
-
-
-class UserDetailView(RBACRequiredMixin, View):
-    """Просмотр профиля пользователя"""
-
-    required_perm = "view_users"
-
-    def get(self, request, pk):
-        user = get_object_or_404(User, pk=pk)
-        profile = UserProfile.objects.get(user=user)
-        return render(request, "users/user_detail.html", {"user": user, "profile": profile})
-
-
 # claude — своя страница профиля: отдельного permission не нужно, но
 # аноним сюда попадать не должен (request.user был бы AnonymousUser,
 # и форма привязалась бы к нему).
@@ -242,7 +58,17 @@ class UserProfileEditView(LoginRequiredMixin, View):
     # сайта. each_context(request) — то же самое, что и обычные страницы
     # админки получают через AdminSite.
     def _context(self, request, form):
-        return {**admin_site.each_context(request), "form": form}
+        # claude — own notification switches live on this page now (the
+        # separate /notifications/settings/ page redirects here). The block
+        # posts to notification:settings, which saves and comes back.
+        from crm.notification.services import preferences
+        from crm.notification.views_messages import preference_rows
+
+        return {
+            **admin_site.each_context(request),
+            "form": form,
+            "notif_groups": preference_rows(preferences.get_preferences(request.user)),
+        }
 
     def get(self, request):
         form = UserProfileEditForm(instance=request.user)
@@ -308,6 +134,39 @@ def _safe_next(request):
     return reverse("admin:index")
 
 
+# claude — each session sets up its own secret; the first to confirm wins.
+_PENDING_KEY = "otp_setup_device"
+_PENDING_LIFETIME = timedelta(hours=1)
+
+
+# claude
+def _pending_device(request):
+    """(device, is_new): the unconfirmed device of this session."""
+    pending = TOTPDevice.objects.filter(user=request.user, confirmed=False)
+    pending.filter(created_at__lt=timezone.now() - _PENDING_LIFETIME).delete()
+    device = pending.filter(pk=request.session.get(_PENDING_KEY)).first()
+    if device is not None:
+        return device, False
+    device = TOTPDevice.objects.create(user=request.user, name="default", confirmed=False)
+    request.session[_PENDING_KEY] = device.pk
+    return device, True
+
+
+# claude
+@transaction.atomic
+def _confirm_device(user, device, token):
+    """True — bound, False — wrong code, None — another session was first."""
+    get_user_model().objects.select_for_update().get(pk=user.pk)
+    if TOTPDevice.objects.filter(user=user, confirmed=True).exists():
+        return None
+    if not device.verify_token(token):
+        return False
+    device.confirmed = True
+    device.save()
+    TOTPDevice.objects.filter(user=user, confirmed=False).delete()
+    return True
+
+
 @login_required
 def otp_gate(request):
     user = request.user
@@ -318,14 +177,18 @@ def otp_gate(request):
 
     # ---------- ветка A: устройства ещё нет — регистрация ----------
     if confirmed is None:
-        device, _created = TOTPDevice.objects.get_or_create(
-            user=user, confirmed=False, defaults={"name": "default"},
-        )
-        if request.method == "POST":
+        device, is_new = _pending_device(request)
+        if request.method == "POST" and is_new:
+            # claude — the code on the screen belonged to a secret that is gone
+            messages.error(request, _("This setup has expired. Scan the new code."))
+        elif request.method == "POST":
             token = request.POST.get("token", "").strip()
-            if device.verify_token(token):
-                device.confirmed = True
-                device.save()
+            bound = _confirm_device(user, device, token)
+            if bound is None:
+                # claude — someone finished the setup in another browser
+                messages.error(request, _("Two-factor authentication is already set up for this account."))
+                return render(request, "users/otp_verify.html", admin_site.each_context(request))
+            if bound:
                 codes = _generate_backup_codes(user)
                 otp_login(request, device)
                 request.session["otp_setup_codes"] = codes  # покажем один раз

@@ -4,6 +4,7 @@ Read-only view of soft-deleted requests with custom Restore /
 Hard-delete buttons in the submit bar (rendered in the trash
 change_form template via admin URLs registered below).
 """
+
 from django.contrib import admin, messages
 from django.db import transaction
 from django.shortcuts import redirect
@@ -15,7 +16,12 @@ from crm.status_manager.models import StatusHistory
 from crm.status_manager.services.statuses import RequestStatus
 from crm.users.utils import user_has_perm
 from crm.zetom.models import (
-    DeletedRequest, Oferta, RequestMain, Wniosek, Zlecenie, department_choices,
+    DeletedRequest,
+    Oferta,
+    RequestMain,
+    Wniosek,
+    Zlecenie,
+    department_choices,
 )
 from crm.zetom.services.visibility import visible_requests_for
 
@@ -30,12 +36,32 @@ class DeletedRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
     # claude — see cancelledrequest.py's identical fix: raw "departments"
     # rendered as literal codes, display_departments shows translated labels.
     readonly_fields = (
-        "status", "first_name", "last_name", "phone", "display_departments", "assigned_to",
-        "company_name", "company_nip", "email", "address", "message", "source",
+        "status",
+        "first_name",
+        "last_name",
+        "phone",
+        "display_departments",
+        "assigned_to",
+        "company_name",
+        "company_nip",
+        "email",
+        "address",
+        "message",
+        "source",
     )
     fields = (
-        "status", "first_name", "last_name", "phone", "display_departments", "assigned_to",
-        "company_name", "company_nip", "email", "address", "message", "source",
+        "status",
+        "first_name",
+        "last_name",
+        "phone",
+        "display_departments",
+        "assigned_to",
+        "company_name",
+        "company_nip",
+        "email",
+        "address",
+        "message",
+        "source",
     )
 
     # ---------- RBAC ----------
@@ -43,8 +69,12 @@ class DeletedRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
     def has_add_permission(self, request):
         return False
 
+    # claude — the page opens for viewing; the form itself is never saved.
+    # Restore goes through its own URL with its own permission check.
     def has_change_permission(self, request, obj=None):
-        # Allow opening the change view so the Restore action works.
+        return False
+
+    def has_view_permission(self, request, obj=None):
         return user_has_perm(request.user, "view_requests")
 
     def has_delete_permission(self, request, obj=None):
@@ -69,14 +99,14 @@ class DeletedRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
         if obj is not None:
             # SOFT_DELETE_CASCADE soft-deletes children too — read via
             # all_objects so we still see what was attached at delete time.
-            context["ofertas"] = (
-                Oferta.all_objects.filter(from_main=obj).order_by("-created_at")
+            context["ofertas"] = Oferta.all_objects.filter(from_main=obj).order_by(
+                "-created_at"
             )
-            context["zlecenia"] = (
-                Zlecenie.all_objects.filter(from_main=obj).order_by("-created_at")
+            context["zlecenia"] = Zlecenie.all_objects.filter(from_main=obj).order_by(
+                "-created_at"
             )
-            context["wnioski"] = (
-                Wniosek.all_objects.filter(from_main=obj).order_by("-created_at")
+            context["wnioski"] = Wniosek.all_objects.filter(from_main=obj).order_by(
+                "-created_at"
             )
             dept_labels = dict(department_choices())
             context["assigned_departments"] = [
@@ -101,15 +131,10 @@ class DeletedRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
                 view(self.restore_action),
                 name="zetom_deletedrequest_restore",
             ),
-            path(
-                "<path:object_id>/hard-delete/",
-                view(self.hard_delete_action),
-                name="zetom_deletedrequest_hard_delete",
-            ),
         ]
         return custom + urls
 
-    # ---------- Restore / hard-delete actions ----------
+    # ---------- Restore action ----------
 
     # claude
     def _get_trashed_for_action(self, request, object_id, perm):
@@ -150,17 +175,3 @@ class DeletedRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
         )
         messages.success(request, _("Request restored."))
         return redirect("admin:zetom_requestmain_change", object_id)
-
-    @transaction.atomic
-    def hard_delete_action(self, request, object_id):
-        if request.method != "POST":
-            return redirect("admin:zetom_deletedrequest_change", object_id)
-        obj, denied = self._get_trashed_for_action(
-            request, object_id, "delete_requests"
-        )
-        if denied is not None:
-            return denied
-        from safedelete.config import HARD_DELETE
-        obj.delete(force_policy=HARD_DELETE)
-        messages.success(request, _("Request permanently deleted."))
-        return redirect("admin:zetom_deletedrequest_changelist")

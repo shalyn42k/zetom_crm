@@ -8,6 +8,7 @@ request_mail.py. На каждое письмо создаёт запись `Ema
 """
 # Stdlib
 import logging
+import re
 
 # Django imports
 from django.conf import settings
@@ -20,6 +21,41 @@ from crm.notification.models import EmailNotification, EmailStatus
 
 # claude
 logger = logging.getLogger(__name__)
+
+
+# claude
+def is_allowed_recipient(email):
+    """EMAIL_ALLOWED_RECIPIENTS: "*", or a list of addresses and whole domains."""
+    allowed = {item.strip().lower() for item in settings.EMAIL_ALLOWED_RECIPIENTS.split(",") if item.strip()}
+    if "*" in allowed:
+        return True
+    # one plain address only: a list or "Name <address>" could hide another one
+    if not re.fullmatch(r"[^@\s,;<>]+@[^@\s,;<>]+", email or ""):
+        return False
+    email = email.lower()
+    return email in allowed or email.partition("@")[2] in allowed
+
+
+# claude
+def _record_blocked(recipients, **fields):
+    logger.warning(
+        "notification.mail: %d recipient(s) not in EMAIL_ALLOWED_RECIPIENTS, not sent (template=%r)",
+        len(recipients), fields["template_name"],
+    )
+    return [
+        EmailNotification.objects.create(
+            recipient_email=email,
+            status=EmailStatus.FAILED,
+            status_reason=_("Not sent: the address is not in EMAIL_ALLOWED_RECIPIENTS."),
+            **fields,
+        )
+        for email in recipients
+    ]
+
+
+# claude
+def was_sent(records):
+    return any(r.status == EmailStatus.SENT for r in records)
 
 
 # claude
@@ -37,13 +73,20 @@ def _send(*, recipients, subject, body, template_name="", payload=None, actor=No
     if not recipients:
         logger.warning(
             "notification.mail: skipping send, no recipients "
-            "(subject=%r, template=%r)",
-            subject,
+            "(template=%r)",  # claude — no subject: it may name a client
             template_name,
         )
         return []
 
     records = []
+    blocked = [email for email in recipients if not is_allowed_recipient(email)]
+    if blocked:
+        records = _record_blocked(
+            blocked, actor=actor, template_name=template_name, subject=subject, payload=payload or {},
+        )
+        recipients = [email for email in recipients if email not in blocked]
+        if not recipients:
+            return records
     # claude — Open one SMTP connection for the whole batch. Was: `send_mail`
     # per recipient, which means TCP+STARTTLS+AUTH+QUIT each iteration. With
     # Gmail at ~1-2s per handshake a 5-recipient send took ~10s; with a shared
@@ -182,7 +225,7 @@ def send_to_staff(*, subject, body, recipients, template_name="", payload=None, 
     """Send an email to staff.
 
     `recipients` is required and is expected to be resolved dynamically via
-    `services/recipients.py` (dep_heads_or_admins_emails / specialists / etc.)
+    `services/recipients.py` (default_recipients_emails / specialists / etc.)
     for the specific Req context. Empty list is allowed — `_send` will skip
     with a warning instead of raising.
     """

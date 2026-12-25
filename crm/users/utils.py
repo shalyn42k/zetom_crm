@@ -1,8 +1,8 @@
 # claude — роли, которые non-superuser НЕ может присвоить никому: дают
 # глобальные права уровня админа, поэтому только сам superuser вправе
 # повышать до них (защита от RBAC-эскалации).
-# Живёт здесь, а не в admin/user.py, чтобы `crm.users.views` мог
-# импортировать константу, не втягивая за собой весь модуль админки.
+# Живёт здесь, а не в admin/user.py, чтобы константу можно было
+# импортировать, не втягивая за собой весь модуль админки.
 PRIVILEGED_ROLE_CODES = frozenset({"admin", "all_seeing"})
 
 
@@ -19,4 +19,4 @@ def user_has_perm(user, perm):
     if not profile:
         return False
 
-    return profile.effective_permissions().filter(code=perm).exists()
+    return perm in profile.permission_codes()

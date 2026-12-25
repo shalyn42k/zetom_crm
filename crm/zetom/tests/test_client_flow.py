@@ -76,8 +76,12 @@ class DocumentSourceAndSendTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_superuser("boss", "b@zetom.pl", "x", first_name="Anna", last_name="Nowak")
         self.client.force_login(self.user)
+        # claude — these tests are about sending; the mandatory second-person
+        # verification is covered in test_oferta_verification.py.
         self.oferta = Oferta.objects.create(first_name="Jan", last_name="Kowalski", phone="+48501600300",
-                                            email="jan@acme.pl", company_name="Acme", offer_number="LTO/1/2025-10")
+                                            email="jan@acme.pl", company_name="Acme", offer_number="LTO/1/2025-10",
+                                            departments=["DEPARTMENT_1"],
+                                            verification_status=Oferta.Verification.APPROVED)
         self.oferta.assigned_to.add(self.user)
         self.url = reverse("admin:zetom_oferta_change", args=[self.oferta.pk])
 
@@ -138,10 +142,17 @@ class DocumentSourceAndSendTests(TestCase):
         self.assertIn("cid:zetom-logo", html)
         self.assertNotIn("de-paper", html)
         self.assertIn("Anna Nowak", sent.body)
-        # attachment: the document as a self-contained .html file + the inline logo
-        name, sheet, sheet_type = next(a for a in sent.attachments if isinstance(a, tuple))
-        self.assertTrue(name.endswith(".html"))
-        self.assertEqual(sheet_type, "text/html")
+        # claude — attachment: the document as a PDF (was an .html file) + the inline logo
+        name, pdf, pdf_type = next(a for a in sent.attachments if isinstance(a, tuple))
+        self.assertTrue(name.endswith(".pdf"))
+        self.assertEqual(pdf_type, "application/pdf")
+        self.assertTrue(pdf.startswith(b"%PDF"))
+        # the PDF is rendered from this self-contained sheet: nothing external
+        from crm.zetom.admin.document_window import (
+            document_context, standalone_sheet,
+        )
+
+        sheet = standalone_sheet(document_context(self.oferta, self.user))
         self.assertIn("LTO/1/2025-10", sheet)
         self.assertIn("de-paper", sheet)
         self.assertIn("data:image/png;base64,", sheet)
@@ -151,8 +162,33 @@ class DocumentSourceAndSendTests(TestCase):
         self.assertEqual(logo["Content-ID"], "<zetom-logo>")
         self.oferta.refresh_from_db()
         self.assertEqual(self.oferta.status, Status.waiting)
-        self.assertTrue(RequestAttachment.objects.filter(oferta=self.oferta, file__contains="wyslane").exists())
+        saved = RequestAttachment.objects.get(oferta=self.oferta, file__contains="wyslane")
+        self.assertTrue(saved.display_name.endswith(".pdf"))
         self.assertEqual(StepNote.objects.get().channel, "email")
+
+    # claude — PDF generation failing must not send a half-done mail
+    def test_send_stops_when_the_pdf_fails(self):
+        from unittest.mock import patch
+
+        from crm.zetom.admin.document_window import DocumentPdfError
+
+        with patch("crm.zetom.admin.document_window.document_pdf", side_effect=DocumentPdfError("boom")):
+            self.client.post(reverse("admin:zetom_oferta_send_to_client", args=[self.oferta.pk]),
+                             {"to": "jan@acme.pl", "subject": "Oferta", "message": "x"})
+        self.assertEqual(len(mail.outbox), 0)
+        self.oferta.refresh_from_db()
+        self.assertEqual(self.oferta.status, Status.new)
+        self.assertFalse(RequestAttachment.objects.exists())
+
+    def test_pdf_renderer_never_fetches_urls(self):
+        from crm.zetom.admin.document_window import pdf_url_fetcher
+
+        fetcher = pdf_url_fetcher()
+        with self.assertRaises(ValueError):
+            fetcher.fetch("http://169.254.169.254/latest/meta-data/")
+        with self.assertRaises(ValueError):
+            fetcher.fetch("file:///etc/passwd")
+        self.assertEqual(fetcher.fetch("data:text/plain,ok").read(), b"ok")
 
     def test_default_message_has_no_signature_twice(self):
         message = self.client.get(self.url).context["doc_window"]["send_message"]
@@ -180,3 +216,17 @@ class DocumentSourceAndSendTests(TestCase):
         html = self.client.get(self.url).content.decode()
         self.assertIn('list="de-send-emails"', html)
         self.assertIn('<option value="jan@acme.pl">', html)
+
+    # claude — a second click on "Send" (or a double submit) mails the client once
+    def test_double_send_mails_once(self):
+        url = reverse("admin:zetom_oferta_send_to_client", args=[self.oferta.pk])
+        data = {"to": "jan@acme.pl", "subject": "Oferta", "message": "x"}
+        self.client.post(url, data)
+        self.client.post(url, data)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(RequestAttachment.objects.filter(file__contains="wyslane").count(), 1)
+
+    def test_send_button_locks_after_click(self):
+        html = self.client.get(self.url).content.decode()
+        self.assertIn("data-de-send-submit", html)
+        self.assertIn("b.disabled = true", html)

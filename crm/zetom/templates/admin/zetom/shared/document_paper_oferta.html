@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static oferta_format %}
 {% comment %}
 claude — offer sheet, laid out after the company's own sample offer
 (LTO/987/2025-10, wzorcowanie przyrządów pomiarowych). Included from
@@ -11,25 +11,91 @@ language the document is issued in — not interface strings). Fields that
 change while typing carry data-de-field (document_editor.js); the items
 table is rebuilt from the inline rows by the same script.
 
-Not reproduced: the sample's right-hand table columns and left margin text
-were cut off in the picture we have — "Cena jedn. netto" / "Wartość netto"
-are our guess, the margin is left out.
+Laid out after form OF-01: services column on the left, 4-column items
+table (unit price stays in the form, only line totals are printed), contact
+line, signature, accreditation line and the company footer. Bank line,
+PCA marks and the form code are not printed (waiting for Zetom): their
+places in the footer are empty and hold the width.
+
+The footer (.of-foot) sticks to the bottom of the A4 sheet: on screen it is
+absolutely placed in the sheet (min-height 297mm); in the PDF / print it is
+a running element drawn in the bottom page margin of every page (see
+document_editor.css).
 {% endcomment %}
 <article class="de-paper de-paper--oferta">
-  <div class="of-side" aria-hidden="true">ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM</div>
+  <div class="of-side" aria-hidden="true">ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM</div>
+
+  {% comment %}The footer comes first in the source on purpose: a running element shows on the pages from the one where it appears in the flow, so at the end of the sheet it would miss page 1.{% endcomment %}
+  <div class="of-foot">
+    <div class="of-foot__strip" aria-hidden="true">ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM ZETOM</div>
+    <div class="of-foot__cols">
+      {# left: round "PRODUKT SPRAWDZONY" mark — insert the image here when Zetom sends it #}
+      <div class="of-foot__mark"></div>
+      <div class="of-foot__info">
+        <b>{{ company.company }}</b>
+        <div>{{ company.address_doc }}, tel. {{ company.office_phone }}, fax: {{ company.fax }}</div>
+        <div>{{ company.www }}, e-mail: {{ company.company_email }}{% if company.facebook %}, facebook: {{ company.facebook }}{% endif %}</div>
+        <div>REGON {{ company.regon }}, NIP {{ company.nip }}, {{ company.court }} KRS {{ company.krs }}, Kapitał Zakładowy: {{ company.capital }}</div>
+      </div>
+      {# right: three PCA accreditation marks (AC 005, AP 001, AB 024) — insert the images here when Zetom sends them #}
+      <div class="of-foot__pca"></div>
+    </div>
+    <div class="of-foot__form">
+      {# left: form number (OF-01 …) — insert the text here when Zetom confirms it #}
+      <span class="of-foot__formno"></span>
+      {# right: "Załącznik do Procedury …" — insert the text here when Zetom confirms it #}
+      <span class="of-foot__attach"></span>
+    </div>
+  </div>
+
+  <aside class="of-services">
+    <h4>BADANIA</h4>
+    <h4>CERTYFIKACJA WYROBÓW</h4>
+    <ul>
+      <li>znak CE według dyrektyw: niskonapięciowej 2014/35/UE; kompatybilności elektromagnetycznej 2014/30/UE; maszynowej 2006/42/WE; wyrobów budowlanych – Rozporządzenie 305/2011 (CPR)</li>
+      <li>Znak budowlany</li>
+      <li>Znak bezpieczeństwa B</li>
+      <li>Zgodność z wymaganiami</li>
+      <li>Deklaracja oraz weryfikacja zgodności z dyrektywami</li>
+      <li>Ocena jakości dostaw</li>
+    </ul>
+    <h4>CERTYFIKACJA ZAKŁADOWEJ KONTROLI PRODUKCJI</h4>
+    <ul>
+      <li>Znak CE według Rozporządzenia 305/2011 dla wyrobów budowlanych</li>
+      <li>Znak budowlany</li>
+    </ul>
+    <h4>WZORCOWANIE PRZYRZĄDÓW</h4>
+    <ul>
+      <li>Twardości i siły</li>
+      <li>Długości i kąta</li>
+      <li>Wielkości elektrycznych: napięcia, prądu i rezystancji</li>
+    </ul>
+    <h4 class="of-services__iso">SYSTEMY ZARZĄDZANIA</h4>
+    <p class="of-services__iso">ISO 9000, ISO 14000, PN-ISO 45001, IATF 16949, ISO/IEC 27001, ISO 28000, ISO 50001</p>
+    <ul>
+      <li>Szkolenia i seminaria w tym dot. Bezpieczeństwa produktów oraz Systemu Oceny Zgodności CE, dyrektyw, znaku budowlanego</li>
+      <li>Audity</li>
+      <li>Kursy Auditora</li>
+      <li>kursy Pełnomocnika</li>
+      <li>konferencje, seminaria</li>
+      <li>warsztaty doskonalące</li>
+      <li>szkolenia dofinansowane</li>
+    </ul>
+  </aside>
 
   <header class="of-head">
     <div class="of-squares" aria-hidden="true">
-      <i class="g"></i><i></i><i class="l"></i><i class="s"></i><i class="l"></i>
-      <i class="l"></i><i class="g"></i><i></i><i class="s"></i><i></i>
-      <i class="s"></i><i></i><i></i><i></i><i></i>
+      <i class="g"></i><i></i><i class="l"></i><i class="g"></i><i class="s"></i><i class="l"></i>
+      <i class="l"></i><i class="g"></i><i></i><i class="s"></i><i></i><i></i>
+      <i class="s"></i><i></i><i></i><i></i><i></i><i></i>
     </div>
     <img class="of-logo" src="{% if logo_url %}{{ logo_url }}{% else %}{% static 'img/logo.avif' %}{% endif %}" alt="ZETOM">
+    <div class="of-squares of-squares--edge" aria-hidden="true"><i class="g"></i><i class="s"></i><i class="l"></i></div>
   </header>
 
   <div class="of-meta">
     <span>Oferta numer: <span data-de-field="offer_number" data-de-empty="—">{{ doc.offer_number|default:"—" }}</span></span>
-    <span>Data sporządzenia oferty: <span data-de-field="offer_date" data-de-empty="—">{{ doc.offer_date|date:"d.m.Y"|default:"—" }}</span></span>
+    <span>Data sporządzenia oferty: <span data-de-field="offer_date" data-de-empty="—">{{ doc.offer_date|date:"d.m.Y"|default:"—" }}</span> r.</span>
   </div>
 
   <p class="of-subject">dotyczy : <u data-de-field="subject" data-de-empty="—">{{ doc.subject|default:"—" }}</u></p>
@@ -46,8 +112,7 @@ are our guess, the margin is left out.
         <th class="c-lp">L.p.</th>
         <th>Nazwa wzorcowanego przyrządu pomiarowego</th>
         <th class="c-num">Ilość wg zapytania</th>
-        <th class="c-num">Cena jedn. netto [zł]</th>
-        <th class="c-num">Wartość netto [zł]</th>
+        <th class="c-sum">RAZEM<br>Cena netto<br>wraz ze Świadectwem<br>zł</th>
       </tr>
     </thead>
     <tbody data-de-items-body>
@@ -60,34 +125,33 @@ are our guess, the margin is left out.
             {% if item.norm %}<div class="of-item-norm">{{ item.norm }}</div>{% endif %}
           </td>
           <td class="c-num">{{ item.quantity }}</td>
-          <td class="c-num">{{ item.unit_price|floatformat:"2g"|default:"—" }}</td>
-          <td class="c-num">{{ item.line_total|floatformat:"2g" }}</td>
+          <td class="c-num">{{ item.line_total|pl_amount }}</td>
         </tr>
       {% empty %}
-        <tr class="of-empty"><td class="c-lp">1.</td><td colspan="4">Pozycje oferty — dodaj je w formularzu.</td></tr>
+        <tr class="of-empty"><td class="c-lp">1.</td><td colspan="3">Pozycje oferty — dodaj je w formularzu.</td></tr>
       {% endfor %}
       <tr class="of-extra">
         <td class="c-lp" data-de-extra-lp>{{ doc.items.count|add:1 }}.</td>
-        <td colspan="3">Koszty dodatkowe:</td>
-        <td class="c-num"><span data-de-field="extra_costs" data-de-empty="—">{{ doc.extra_costs|floatformat:"2g"|default:"—" }}</span></td>
+        <td colspan="2">Koszty dodatkowe:</td>
+        <td class="c-num"><span data-de-field="extra_costs" data-de-empty="—">{{ doc.extra_costs|pl_amount|default:"—" }}</span></td>
       </tr>
     </tbody>
     <tfoot>
       <tr>
-        <td colspan="4" class="of-total-label">Razem :</td>
-        <td class="c-num of-total" data-de-total>{{ doc.net_total|floatformat:"2g" }}</td>
+        <td colspan="3" class="of-total-label">Razem :</td>
+        <td class="c-num of-total" data-de-total>{{ doc.net_total|pl_amount }}</td>
       </tr>
     </tfoot>
   </table>
 
-  <p class="of-note">Na życzenie Klienta Laboratorium deklaruje dokonanie stwierdzenia zgodności z wymaganiami (100 zł netto).</p>
+  <p class="of-note">Na życzenie Klienta Laboratorium deklaruje dokonanie stwierdzenia zgodności z wymaganiami (100 zł netto/szt.)</p>
   <p class="of-note">W ramach oceny zgodności w oparciu o dokument ILAC G-8 do oceny wyników przyjmuje się metodę prostej akceptacji lub inną metodę uzgodnioną z Klientem.</p>
-  <p class="of-note of-note--green">W przypadku złożenia zamówienia prosimy o podanie czasookresu pomiędzy wzorcowaniami (datę kolejnego wzorcowania) w celu poprawnego naniesienia etykiet po wzorcowaniu.</p>
+  <p class="of-note of-note--green">W przypadku złożenia zamówienia prosimy o podanie czasookresu pomiędzy wzorcowaniami. (datę kolejnego wzorcowania) w celu poprawnego naniesienia etykiet po wzorcowaniu.</p>
 
   <div class="of-costs">
     <b>Koszty dodatkowe :</b>
     <div>
-      Za czynność wzorcowania poza siedzibą Laboratorium „ZETOM” do opłat cennikowych dolicza się:
+      Za czynność wzorcowania poza siedzibą Laboratorium „ZETOM” do opłat cennikowych dolicza się dodatkowo koszty:
       <ul>
         <li>delegacji pracowników „ZETOM-u”,</li>
         <li>transportu przyrządów kontrolnych do miejsca wykonywania czynności wzorcowania,</li>
@@ -98,15 +162,21 @@ are our guess, the margin is left out.
   </div>
 
   <dl class="of-terms">
-    <div><dt>Cena netto łącznie :</dt><dd><span data-de-total>{{ doc.net_total|floatformat:"2g" }}</span> zł; <b>Stawka VAT - <span data-de-field="vat_rate">{{ doc.vat_rate }}</span>%</b></dd></div>
+    <div><dt>Cena netto łącznie :</dt><dd><span data-de-total>{{ doc.net_total|pl_amount }}</span> zł; <b>Stawka VAT - <span data-de-field="vat_rate">{{ doc.vat_rate }}</span>%</b></dd></div>
     <div><dt>Miejsce wykonania :</dt><dd data-de-field="place_of_work" data-de-empty="—">{{ doc.place_of_work|default:"—" }}</dd></div>
     <div><dt>Termin realizacji :</dt><dd class="of-red" data-de-field="completion_term" data-de-empty="—">{{ doc.completion_term|default:"—" }}</dd></div>
     <div><dt>Dokument potwierdzający wykonanie wzorcowania :</dt><dd data-de-field="confirmation_document" data-de-empty="—">{{ doc.confirmation_document|default:"—" }}</dd></div>
     <div><dt>Warunki płatności :</dt><dd data-de-field="payment_terms" data-de-empty="—">{{ doc.payment_terms|default:"—" }}</dd></div>
+    <div><dt>Sprawę prowadzi :</dt><dd>{{ signer.name }}{% if signer.department %} – {{ signer.department }}{% endif %}{% if signer.phone %} tel. {{ signer.phone }}{% endif %}</dd></div>
+    <div><dt>Ważność oferty :</dt><dd>3 miesiące</dd></div>
+    <div class="of-red"><b>W zamówieniu prosimy o podanie numeru naszej oferty.</b></div>
   </dl>
 
-  <footer class="de-paper__sign">
-    <div></div>
-    <div class="de-paper__sigbox">Z poważaniem,<br><strong>{{ signer_name }}</strong></div>
+  <footer class="of-sign">
+    <p class="of-sign__invite">Zapraszamy do współpracy.</p>
+    <p class="of-sign__regards">Z poważaniem</p>
+    <p class="of-sign__who"><strong>{{ signer.name }}</strong>{% if signer.department %}<br>{{ signer.department }}{% endif %}{% if signer.phone %}<br>tel. {{ signer.phone }}{% endif %}</p>
   </footer>
+
+  <p class="of-accred">ZAKRES AKREDYTACJI "ZETOM" KATOWICE ZNAJDUJE SIĘ NA STRONIE <a href="https://www.pca.gov.pl">WWW.PCA.GOV.PL</a></p>
 </article>

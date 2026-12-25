@@ -12,15 +12,6 @@ UNFOLD = {
     # authenticated admin page regardless of active language.
     "SITE_SUBHEADER": _("Control Panel"),
 
-# дропдаун сверху
-    "SITE_DROPDOWN": [
-        {
-            "icon": "mail",
-            "title": _("Email Form"),
-            "link": reverse_lazy("zetom:index"),
-        },
-    ],
-
 # дропдаун снизу
     # claude — Fix-round: was reverse("admin:auth_user_change", args=[pk]),
     # the raw Django admin User page — that requires view_users/edit_users,
@@ -39,7 +30,12 @@ UNFOLD = {
             # claude — own NotificationPreference switches + scheduled messages.
             {
                 "title": _("Notification settings"),
-                "link": lambda request: reverse("notification:settings"),
+                "link": lambda request: reverse("user_profile_edit") + "#notifications",
+            },
+            # claude — own links replace Unfold's menu, its password link included
+            {
+                "title": _("Change password"),
+                "link": lambda request: reverse("admin:password_change"),
             },
         ],
     },
@@ -61,13 +57,13 @@ UNFOLD = {
     # sidebar/account-dropdown + префикс "(N) " в title вкладки.
     "STYLES": [
         lambda request: static("admin/css/clickable_rows.css"),
-        lambda request: static("admin/css/notification_badge.css"),
+        lambda request: static("notification/css/notification_badge.css"),
         # claude — searchable dropdowns (client picker, <select data-combobox>)
         lambda request: static("admin/css/combobox.css"),
     ],
     "SCRIPTS": [
         lambda request: static("admin/js/clickable_rows.js"),
-        lambda request: static("admin/js/notification_badge.js"),
+        lambda request: static("notification/js/notification_badge.js"),
         lambda request: static("admin/js/combobox.js"),
     ],
 
@@ -115,20 +111,8 @@ UNFOLD = {
         },
     },
 
-    "EXTENSIONS": {
-        "modeltranslation": {
-            "flags": {
-                "en": "",
-                "ru": "",
-                "pl": "",
-                "ua": "",
-            },
-        },
-    },
-
     "SIDEBAR": {
         "show_search": True,
-        "filter": "dcrm.unfold_sidebar.filter_sidebar_items",
         "navigation": [
 
             # claude — Inbox without a group, on top. No permission gate —
@@ -141,6 +125,12 @@ UNFOLD = {
                         "title": _("Inbox"),
                         "icon": "inbox",
                         "link": reverse_lazy("notification:inbox"),
+                    },
+                    # claude — item 13: everyone sees their own tasks
+                    {
+                        "title": _("Tasks"),
+                        "icon": "checklist",
+                        "link": reverse_lazy("admin:users_task_changelist"),
                     },
                 ],
             },

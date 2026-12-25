@@ -402,7 +402,9 @@ def person_save(request, pk):
     person.last_name = request.POST.get("last_name", "").strip()
     person.email = email
     person.phone = phone or None
-    person.save()
+    # claude — only the fields this modal edits; notes/address saved from
+    # another tab in the meantime are not written back.
+    person.save(update_fields=["first_name", "last_name", "email", "phone"])
 
     return JsonResponse({
         "ok": True,
@@ -711,6 +713,9 @@ def client_create(request):
     )
     if error:
         return JsonResponse({"ok": False, "error": error}, status=400)
+    # claude — attaching to a request also needs the right to edit requests.
+    if pick is not None and not user_has_perm(request.user, "edit_requests"):
+        return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
 
     if kind == "firma":
         values = {}

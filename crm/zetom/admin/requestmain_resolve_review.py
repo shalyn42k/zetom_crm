@@ -17,9 +17,9 @@ from django.utils.translation import gettext_lazy as _
 # Local imports
 from crm.notification.models import Notification, NotificationKind
 from crm.notification.services import inapp_service
+from crm.zetom.admin.card_requests import card_requests_for
 from crm.zetom.models import RequestMain
 from crm.zetom.services.per_req_perms import can_resolve_review
-from crm.zetom.services.visibility import visible_requests_for
 
 REVIEW_RESOLVED_TEMPLATE = "notification/inapp/staff/review_resolved.txt"
 
@@ -106,7 +106,7 @@ class RequestResolveReviewMixin:
         # one specialist via extra_permissions — for that case this was the
         # one action that could resolve a review outside the user's own
         # department/visibility scope.
-        obj = visible_requests_for(request.user, RequestMain.objects.all()).filter(pk=object_id).first()
+        obj = card_requests_for(request.user).filter(pk=object_id).first()
         if obj is None:
             messages.error(request, _("Request not found."))
             return redirect("admin:zetom_requestmain_changelist")

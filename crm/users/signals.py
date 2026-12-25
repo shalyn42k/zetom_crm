@@ -3,11 +3,11 @@ import logging
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Permission as DjangoPermission
 from django.contrib.contenttypes.models import ContentType
-from django.db.models.signals import post_migrate
+from django.db.models.signals import m2m_changed, post_migrate
 from django.dispatch import receiver
 from django.utils.translation import gettext_lazy as _
 
-from crm.users.models import Permission, Role
+from crm.users.models import Permission, Role, UserProfile
 
 User = get_user_model()
 logger = logging.getLogger(__name__)
@@ -28,7 +28,7 @@ def create_rbac_defaults(sender, **kwargs):
         return
 
     # claude — permission-каталог. Каждый код должен иметь гейт в коде;
-    # «мёртвые» коды помечены * рядом со статусом в DOCS/rbac.md.
+    # код без гейта — кандидат на удаление; смысл прав — docs/architecture.md, раздел 7.
     # Расширения (manage_owners / view_inbox / view_*_log) — для notification
     # и per-Req owner-флоу; их гейты см. в crm/notification/views.py,
     # crm/notification/admin.py, crm/zetom/services/per_req_perms.py.
@@ -40,6 +40,10 @@ def create_rbac_defaults(sender, **kwargs):
         ("edit_users", _("Edit users (profile fields)")),
         ("view_roles", _("View roles")),
         ("edit_roles", _("Assign role and individual permissions to users")),
+        # claude — item 9: create / edit / delete roles made in the admin
+        ("manage_roles", _("Create and edit roles")),
+        # claude — item 13: give tasks to people on your step of the ladder or below
+        ("assign_tasks", _("Give tasks to employees")),
         ("view_requests", _("View requests")),
         ("edit_requests", _("Edit requests")),
         ("delete_requests", _("Delete requests")),
@@ -101,7 +105,7 @@ def create_rbac_defaults(sender, **kwargs):
     valid_codes = {code for code, _name in permissions_data}
     Permission.objects.exclude(code__in=valid_codes).delete()
 
-    # claude — наборы по матрице DOCS/rbac.md §5.
+    # claude — наборы ролей; смысл — docs/architecture.md, раздел 7.
     # all_seeing по дизайну пустая роль-шаблон, права раздаются индивидуально
     # через extra_permissions.
     # claude — имена ролей обёрнуты в _() для makemessages;
@@ -115,6 +119,7 @@ def create_rbac_defaults(sender, **kwargs):
             "name": _("Department Head"),
             "perms": [
                 "view_users",
+                "assign_tasks",
                 "view_requests",
                 "edit_requests",
                 "delete_requests",
@@ -176,10 +181,19 @@ def create_rbac_defaults(sender, **kwargs):
     # Создание ролей
     # claude — update_or_create, same reasoning as permissions above: a role
     # renamed in roles_data must actually reach rows already in the DB.
+    # claude — the ladder (item 12): who sees whom. Superusers are above all.
+    ladder = {
+        "admin": (100, Role.RequestScope.ALL),
+        "all_seeing": (100, Role.RequestScope.ALL),
+        "auditor": (50, Role.RequestScope.ALL),
+        "department_head": (50, Role.RequestScope.DEPARTMENTS),
+        "specialist": (10, Role.RequestScope.DEPARTMENTS),
+    }
     for code, data in roles_data.items():
+        level, scope = ladder[code]
         role, _created = Role.objects.update_or_create(
             code=code,
-            defaults={"name": data["name"]}
+            defaults={"name": data["name"], "level": level, "request_scope": scope, "is_system": True},
         )
         role.permissions.set([perm_objects[p] for p in data["perms"]])
 
@@ -200,6 +214,7 @@ def create_rbac_defaults(sender, **kwargs):
 
         "view_roles": ("users", "role"),
         "edit_roles": ("users", "role"),
+        "manage_roles": ("users", "role"),
     }
 
     # 4. Assign Django permissions to users based on roles
@@ -229,3 +244,12 @@ def create_rbac_defaults(sender, **kwargs):
 
             perms = DjangoPermission.objects.filter(content_type=ct)
             user.user_permissions.add(*perms)
+
+
+# claude — сброс кэша UserProfile.permission_codes() при изменении
+# extra_permissions на этом же объекте профиля (например, админ выдал себе
+# право и в том же запросе идёт следующая проверка).
+@receiver(m2m_changed, sender=UserProfile.extra_permissions.through)
+def _reset_perm_cache(sender, instance, **kwargs):
+    if isinstance(instance, UserProfile):
+        instance.__dict__.pop("_perm_codes_cache", None)

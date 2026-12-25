@@ -20,8 +20,9 @@ from django.utils.translation import gettext_lazy as _
 from crm.notification.services import request_mail
 from crm.status_manager.services.statuses import Status
 from crm.users.utils import user_has_perm
-from crm.zetom.models import Oferta, RequestMain, Wniosek, Zlecenie
-from crm.zetom.services.visibility import visible_requests_for
+from crm.zetom.admin.card_requests import card_requests_for
+from crm.zetom.models import Oferta, Wniosek, Zlecenie
+from crm.zetom.services.per_req_perms import can_change_document
 
 # claude
 KIND_TO_MODEL = {
@@ -63,8 +64,7 @@ class RequestMailMixin:
             return None, HttpResponseForbidden(
                 _("You don't have permission for this action.")
             )
-        qs = visible_requests_for(request.user, RequestMain.objects.all())
-        obj = qs.filter(pk=object_id).first()
+        obj = card_requests_for(request.user).filter(pk=object_id).first()
         if obj is None:
             return None, HttpResponseForbidden(_("Request not found."))
         return obj, None
@@ -88,6 +88,11 @@ class RequestMailMixin:
             messages.error(request, _("Document not found for this request."))
             return redirect("admin:zetom_requestmain_change", object_id)
 
+        # claude — sending moves the document to "waiting", so it takes the
+        # same people as any other change to it
+        if not can_change_document(request.user, document):
+            return HttpResponseForbidden(_("You don't have permission for this action."))
+
         # Defence-in-depth: request_mail.send_document_to_staff also checks this,
         # but we surface a user-facing error here so the form doesn't silently
         # do nothing.
@@ -95,8 +100,10 @@ class RequestMailMixin:
             messages.error(request, _("Document must be in progress to send."))
             return redirect("admin:zetom_requestmain_change", object_id)
 
-        request_mail.send_document_to_staff(document, actor=request.user)
-        messages.success(request, _("Mail sent. Document moved to waiting."))
+        if request_mail.send_document_to_staff(document, actor=request.user):
+            messages.success(request, _("Mail sent. Document moved to waiting."))
+        else:
+            messages.error(request, _("The email could not be sent. See the email log."))
         return redirect("admin:zetom_requestmain_change", object_id)
 
     def mail_freeform_action(self, request, object_id):
@@ -111,11 +118,14 @@ class RequestMailMixin:
             messages.error(request, _("Subject and body are required."))
             return redirect("admin:zetom_requestmain_change", object_id)
 
-        request_mail.send_freeform_to_client(
+        sent = request_mail.send_freeform_to_client(
             request_main=obj,
             subject=form.cleaned_data["subject"],
             body=form.cleaned_data["body"],
             from_user=request.user,
         )
-        messages.success(request, _("Mail sent to client."))
+        if sent:
+            messages.success(request, _("Mail sent to client."))
+        else:
+            messages.error(request, _("The email could not be sent. See the email log."))
         return redirect("admin:zetom_requestmain_change", object_id)

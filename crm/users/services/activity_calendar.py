@@ -137,6 +137,16 @@ def calendar_activity(user, month, selected):
         add(entry.from_main_id, entry.deleted_at, _("Document deleted"),
             " · ".join(filter(None, (entry.document_repr, entry.reason))))
 
+    # claude — item 13/14: the user's open tasks on their due date
+    from crm.users.models import Task
+
+    tasks = defaultdict(list)
+    for task in (
+        Task.objects.filter(assigned_to=user, status=Task.Status.OPEN, due_date__range=(first, last))
+        .select_related("created_by", "request")
+    ):
+        tasks[task.due_date].append(task)
+
     weeks = []
     today = timezone.localdate()
     for week in calendar.Calendar(firstweekday=0).monthdatescalendar(first.year, first.month):
@@ -146,6 +156,7 @@ def calendar_activity(user, month, selected):
                 "in_month": day.month == first.month,
                 "count": len(events.get(day, {})),
                 "reminder_count": len(reminders.get(day, [])),
+                "task_count": len(tasks.get(day, [])),
                 "selected": day == selected,
                 "today": day == today,
             }
@@ -188,6 +199,7 @@ def calendar_activity(user, month, selected):
         "weeks": weeks,
         "rows": rows,
         "reminders": reminder_rows,
+        "tasks": tasks.get(selected, []),
         "day_count": len(rows),
         "month_count": len({pk for day in events.values() for pk in day}),
         "event_count": sum(len(items) for day in events.values() for items in day.values()),

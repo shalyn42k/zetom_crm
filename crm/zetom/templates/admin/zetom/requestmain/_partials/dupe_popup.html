@@ -40,7 +40,7 @@ popup_departments / popup_owners) and submits the real add form.
      data-t-clients="{% trans 'Clients' %}"
      data-t-plus-new="{% trans '+ new' %}"
      data-t-confirm-delete-all="{% trans 'Move all duplicates to trash / cancel them? This can be undone.' %}"
-     data-t-network-error="{% trans 'Network error — could not check for duplicates. Check connection and try again.' %}"></div>
+     data-t-network-error="{% trans 'Network error: could not check for duplicates. Check connection and try again.' %}"></div>
 
 <div class="rm-scrim" id="rm-dupe-modal" role="dialog" aria-modal="true" aria-labelledby="rm-dupe-title">
   <div class="rm-modal">
@@ -69,7 +69,7 @@ popup_departments / popup_owners) and submits the real add form.
         </div>
         <p class="rm-sec-desc">{% trans "Existing records that share a phone, email or company with this request. Pull data in, soft-delete a stale record, or dismiss a row." %}</p>
         <ul class="rm-dupe-list" id="rm-dupe-list"></ul>
-        <p class="rm-empty" id="rm-dupe-empty" hidden><svg viewBox="0 0 24 24"><use href="#rmi-check"/></svg> {% trans "No duplicates — safe to save." %}</p>
+        <p class="rm-empty" id="rm-dupe-empty" hidden><svg viewBox="0 0 24 24"><use href="#rmi-check"/></svg> {% trans "No duplicates. Safe to save." %}</p>
       </div>
 
       {# ── SECTION 2: CLIENTS ── #}
@@ -87,7 +87,7 @@ popup_departments / popup_owners) and submits the real add form.
             <input type="checkbox" name="popup_create_new" id="popup_create_new">
             <span class="cbx"><svg viewBox="0 0 24 24"><use href="#rmi-check"/></svg></span>
           </label>
-          <p class="rm-note"><strong>{% trans "Link nothing" %}</strong> {% trans "and the request is saved unlinked — you can attach a client later." %}</p>
+          <p class="rm-note"><strong>{% trans "Link nothing" %}</strong> {% trans "and the request is saved unlinked. You can attach a client later." %}</p>
         </div>
       </div>
 

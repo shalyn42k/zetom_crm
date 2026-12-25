@@ -6,7 +6,9 @@ from django.urls import reverse
 from crm.clients.models import Client, Company, CompanyPersonLink
 from crm.clients.validators import normalize_nip, validate_nip
 from crm.status_manager.services.statuses import RequestStatus
+from crm.users.utils import user_has_perm
 from crm.zetom.models import department_choices
+from crm.zetom.services.visibility import visible_requests_for
 
 # claude — avatar background palette (CSS class suffix). Stable per user so the
 # same person keeps the same colour across requests/tabs.
@@ -46,7 +48,7 @@ def build_request_rows(requests, request_type: str, owners_attr: str = "assigned
 
     `request_type` is one of main/oferta/zlecenie/wniosek (drives the id prefix
     and the open-link). `owners_attr` is the M2M holding the people to show as
-    the owner avatar stack (owners for RequestMain, assigned_to otherwise).
+    the owner avatar stack (owners for RequestMain, current_assignees for documents).
     """
     meta = _TYPE_META[request_type]
     rows = []
@@ -67,17 +69,28 @@ def build_request_rows(requests, request_type: str, owners_attr: str = "assigned
     return rows
 
 
+# claude — requests and documents shown on the client side (cards, counters,
+# notes): the user needs the right to view requests, and then sees the same
+# ones as in the request lists.
+def readable_requests_for(user, qs):
+    if not user_has_perm(user, "view_requests"):
+        return qs.none()
+    return visible_requests_for(user, qs)
+
+
 # claude
-def get_client_request_summary(client: Client) -> dict:
-    """Return counts of linked documents for a given Client."""
-    request_main_count = (
-        client.requests
-        .exclude(status__in=[RequestStatus.cancelled, RequestStatus.deleted])
-        .count()
-    )
-    oferta_count = client.ofertas.count()
-    zlecenie_count = client.zlecenia.count()
-    wniosek_count = client.wnioski.count()
+def get_client_request_summary(client: Client, user) -> dict:
+    """Return counts of linked documents for a given Client, only those
+    the given user may see."""
+    request_main_count = readable_requests_for(
+        user,
+        client.requests.exclude(
+            status__in=[RequestStatus.cancelled, RequestStatus.deleted]
+        ),
+    ).count()
+    oferta_count = readable_requests_for(user, client.ofertas.all()).count()
+    zlecenie_count = readable_requests_for(user, client.zlecenia.all()).count()
+    wniosek_count = readable_requests_for(user, client.wnioski.all()).count()
 
     return {
         "request_main": request_main_count,

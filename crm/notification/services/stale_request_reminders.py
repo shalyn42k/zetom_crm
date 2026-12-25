@@ -11,8 +11,10 @@ RequestMain has no such column and doesn't need a migration for this).
 """
 from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
+from django.db import transaction
 from django.utils import timezone
 
+from crm.clients.services import readable_requests_for
 from crm.notification.models import Notification, NotificationKind
 from crm.notification.services import inapp_service
 from crm.status_manager.services.statuses import RequestStatus
@@ -46,7 +48,7 @@ def process_stale_requests(now=None):
         ).values_list("target_object_id", flat=True)
     )
 
-    candidates = (
+    candidates = list(
         RequestMain.objects.filter(created_at__lte=threshold, created_at__gte=epoch)
         .exclude(status__in=_TERMINAL_STATUSES)
         .exclude(pk__in=already_reminded)
@@ -54,12 +56,45 @@ def process_stale_requests(now=None):
         .filter(owners__isnull=True)
     )
 
-    recipients = _resolve_recipients()
-    if not recipients:
+    staff = _resolve_recipients()
+    if not staff or not candidates:
         return 0
+
+    # claude — a person is reminded only about requests visible to them:
+    # one query per person over the candidate ids, not one per request.
+    candidate_ids = [r.pk for r in candidates]
+    seen_by = {
+        u.pk: set(
+            readable_requests_for(
+                u, RequestMain.objects.filter(pk__in=candidate_ids)
+            ).values_list("pk", flat=True)
+        )
+        for u in staff
+    }
 
     created_reminders = 0
     for request in candidates:
+        recipients = [u for u in staff if request.pk in seen_by[u.pk]]
+        if not recipients:
+            continue
+        if _remind_once(request, recipients, now, request_ct):
+            created_reminders += 1
+
+    return created_reminders
+
+
+# claude — to-do line 48: two scheduler runs can pick the same candidate.
+# Lock the request row and re-check under the lock, as
+# followup_reminders._create_for_note does with the StepNote row.
+def _remind_once(request, recipients, now, request_ct):
+    with transaction.atomic():
+        list(RequestMain.objects.select_for_update().filter(pk=request.pk).values_list("pk", flat=True))
+        if Notification.objects.filter(
+            target_content_type=request_ct,
+            target_object_id=request.pk,
+            template_name=TEMPLATE_NAME,
+        ).exists():
+            return False
         notifications = inapp_service.create_inapp(
             kind=NotificationKind.REMINDER,
             template_name=TEMPLATE_NAME,
@@ -71,10 +106,7 @@ def process_stale_requests(now=None):
             recipients=recipients,
             target=request,
         )
-        if notifications:
-            created_reminders += 1
-
-    return created_reminders
+    return bool(notifications)
 
 
 # claude — no owner is assigned yet (that's the whole point), so there's no

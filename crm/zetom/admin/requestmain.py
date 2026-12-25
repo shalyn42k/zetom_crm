@@ -9,6 +9,7 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Column, Field, Layout, Row
 from django.contrib import admin, messages
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import redirect, render
@@ -16,6 +17,7 @@ from django.urls import path, reverse
 from django.utils.translation import gettext, gettext_lazy as _, gettext_noop
 from unfold.decorators import display
 
+from crm.users.services.hierarchy import pickable_users_for
 from crm.clients.models import Client
 from crm.clients.services import create_person_with_company
 from crm.notification.services.inapp_service import (
@@ -24,29 +26,33 @@ from crm.notification.services.inapp_service import (
 from crm.status_manager.models import StatusHistory
 from crm.status_manager.services.statuses import RequestStatus
 from crm.users.utils import user_has_perm
+from crm.zetom.admin.card_requests import card_requests_for
+from crm.zetom.admin.filters import AssigneeFilter
 from crm.zetom.forms import AddRequestFormMain
 from crm.zetom.models import (
-    Department, RequestAttachment, RequestClientLink, RequestMain,
-    RequestSource, department_choices,
+    Department, Oferta, RequestAttachment, RequestClientLink, RequestMain,
+    RequestSource, Wniosek, Zlecenie, department_choices,
 )
 from crm.zetom.services.duplicate_matcher import find_candidates
 from crm.zetom.services.history_labels import (
     history_field_label, history_value_label,
 )
 from crm.zetom.services.per_req_perms import (
-    can_assign_anyone, can_assign_target, can_manage_owners,
-    can_resolve_review, can_unassign_target, is_owner_of_req,
+    can_assign_anyone, can_assign_target, can_change_documents_of,
+    can_manage_owners, can_resolve_review, can_unassign_target, is_owner_of_req,
 )
 from crm.zetom.services.request_duplicate_finder import find_request_duplicates
 from crm.zetom.services.request_service import (
     approve_oferta_action, approve_wniosek_action, approve_zlecenie_action,
 )
 from crm.zetom.services.status_orchestration import (
-    ReasonRequired, apply_status_change,
+    apply_status_change,
 )
+from crm.zetom.services.uploads import upload_errors
 from crm.zetom.services.visibility import visible_requests_for
 
 from .base import BaseRequestAdmin, ReasonForm
+from .concurrency import OptimisticLockMixin
 from .requestmain_mail import RequestMailMixin
 from .requestmain_resolve_review import (
     RequestResolveReviewMixin, latest_open_review,
@@ -58,8 +64,27 @@ from .requestmain_review import RequestReviewMixin
 _NO_PERMISSION = _("You do not have permission to perform this action.")
 
 
+# claude — fields of the "Client information" card on an existing request.
+_CLIENT_CARD_FIELDS = (
+    "first_name", "last_name", "company_name", "company_nip",
+    "email", "phone", "address", "message",
+)
+
+
+def _show_client_data_read_only(form, obj):
+    """View-only user: Django drops the model fields from the admin form and
+    leaves the declared ones unfilled, so the card lost the name and showed
+    empty inputs. Put every card field back, filled from obj and disabled."""
+    for name in _CLIENT_CARD_FIELDS:
+        if name not in form.fields:
+            form.fields[name] = RequestMain._meta.get_field(name).formfield()
+        form.fields[name].disabled = True
+        form.initial[name] = getattr(obj, name)
+
+
 @admin.register(RequestMain)
 class RequestMainAdmin(
+    OptimisticLockMixin,
     RequestMailMixin,
     RequestReviewMixin,
     RequestResolveReviewMixin,
@@ -79,7 +104,7 @@ class RequestMainAdmin(
       "company_nip",
       "email",
     )
-    list_filter = ("source", "status")
+    list_filter = ("source", "status", AssigneeFilter)
     fields = (
         "first_name",
         "last_name",
@@ -103,12 +128,12 @@ class RequestMainAdmin(
             "all": ("clients/css/company_card.css",),
         }
         js = [
-            "client/client_autofill.js",
-            "client/client_search.js",
+            "clients/js/client_autofill.js",
+            "clients/js/client_search.js",
             # claude — drives the #id_client picker (see crm/clients/fields.py);
             # replaced the select-change branch that used to live in
             # client_autofill.js.
-            "client/client_picker.js",
+            "clients/js/client_picker.js",
             "zetom/js/requestmain_dupe_check.js",
             "zetom/js/requestmain_client_link.js",
         ]
@@ -184,7 +209,17 @@ class RequestMainAdmin(
     def response_add(self, request, obj, post_url_continue=None):
         # claude — popup mini-VW choices: link several existing clients and/or
         # create a new one, then assign. Empty selection = leave unlinked.
-        for raw_pk in request.POST.getlist("popup_client_ids"):
+        # claude — client steps need the clients permissions; without them the
+        # step is skipped with a message and the request itself is still created.
+        can_view_clients = user_has_perm(request.user, "view_clients")
+        can_edit_clients = user_has_perm(request.user, "edit_clients")
+        client_ids = request.POST.getlist("popup_client_ids")
+        if client_ids and not can_view_clients:
+            messages.warning(
+                request, _("Clients were not linked: you don't have permission to view clients.")
+            )
+            client_ids = []
+        for raw_pk in client_ids:
             try:
                 client_pk = int(raw_pk)
             except (TypeError, ValueError):
@@ -194,7 +229,13 @@ class RequestMainAdmin(
                 RequestClientLink.objects.get_or_create(
                     request=obj, client=cl, defaults={"linked_by": request.user}
                 )
-        if request.POST.get("popup_create_new"):
+        create_new = request.POST.get("popup_create_new")
+        if create_new and not can_edit_clients:
+            messages.warning(
+                request, _("A new client was not created: you don't have permission to edit clients.")
+            )
+            create_new = False
+        if create_new:
             # claude — человек + (опц.) нормализованная Company вместо company_* на Client.
             cl, company = create_person_with_company(
                 first_name=request.POST.get("first_name") or obj.first_name,
@@ -211,18 +252,34 @@ class RequestMainAdmin(
             if company is not None and obj.company_id is None:
                 obj.company = company
                 obj.save(update_fields=["company"])
-        departments = request.POST.getlist("popup_departments")
+        # claude — only codes from the department list
+        known = set(Department.objects.values_list("code", flat=True))
+        departments = [
+            code for code in request.POST.getlist("popup_departments") if code in known
+        ]
         owners_raw = request.POST.getlist("popup_owners")
         if departments:
             obj.departments = list(departments)
             obj.save(update_fields=["departments"])
         if owners_raw:
-            owner_users = list(User.objects.filter(pk__in=owners_raw, is_active=True))
+            # claude — only people the page offers (the ladder)
+            from crm.zetom.admin.requestnull_validate import _eligible_users
+            owner_users = list(
+                _eligible_users(request.user).filter(pk__in=[pk for pk in owners_raw if pk.isdecimal()])
+            )
             obj._actor = request.user  # claude — skip self in the assignment notification
             obj.assigned_to.set(owner_users)
             obj.owners.set(owner_users)
-        for f in request.FILES.getlist("attachments"):
-            RequestAttachment.objects.create(request_main=obj, file=f, uploaded_by=request.user)
+        # claude — the request itself is already saved here; files over the
+        # limit are skipped with a message instead of failing the whole add.
+        files = request.FILES.getlist("attachments")
+        errors = upload_errors(files)
+        if errors:
+            for error in errors:
+                messages.error(request, error)
+        else:
+            for f in files:
+                RequestAttachment.objects.create(request_main=obj, file=f, uploaded_by=request.user)
         return redirect("admin:zetom_requestmain_change", obj.pk)
 
     # ---------- Delete (status flip + safedelete) ----------
@@ -250,11 +307,22 @@ class RequestMainAdmin(
         self._flip_to_deleted(request, obj)
         super().delete_model(request, obj)
 
+    # claude — deleting a request follows the rights on the request, and its
+    # documents go to the trash with it. Django also asks each document's own
+    # rule here, so the bulk action would refuse what the button allows.
+    def get_deleted_objects(self, objs, request):
+        to_delete, counts, perms_needed, protected = super().get_deleted_objects(objs, request)
+        if self.has_delete_permission(request):
+            perms_needed -= {m._meta.verbose_name for m in (Oferta, Zlecenie, Wniosek)}
+        return to_delete, counts, perms_needed, protected
+
     @transaction.atomic
     def delete_queryset(self, request, queryset):
+        # claude — one by one, like the button: the list hides requests with
+        # the "deleted" status, so a queryset delete after the flip found
+        # nothing and left the request and its documents half-deleted.
         for obj in queryset:
-            self._flip_to_deleted(request, obj)
-        super().delete_queryset(request, queryset)
+            self.delete_model(request, obj)
 
     # claude — bottom "Delete" button on the change form now goes through
     # the same reason-form flow as the right-side Status → Delete action,
@@ -308,6 +376,8 @@ class RequestMainAdmin(
             # this request (never written back to the client base), and
             # copied into Oferta / Zlecenie / Wniosek when one is created.
             if obj is not None and obj.pk:
+                if not self.has_change_permission(request, obj):
+                    _show_client_data_read_only(form, obj)
                 helper.layout = Layout(
                     Row(
                         Column("first_name", css_class="rm-col-6"),
@@ -348,6 +418,8 @@ class RequestMainAdmin(
         context["ofertas"] = obj.oferta_set.order_by("-created_at") if has_obj else []
         context["zlecenia"] = obj.zlecenie_set.order_by("-created_at") if has_obj else []
         context["wnioski"] = obj.wniosek_set.order_by("-created_at") if has_obj else []
+        # claude — whether "Send email → Document" may be used here
+        context["can_change_documents"] = has_obj and can_change_documents_of(request.user, obj)
         # claude — total for the Documents card header.
         context["docs_count"] = (
             len(context["ofertas"]) + len(context["zlecenia"]) + len(context["wnioski"])
@@ -370,10 +442,13 @@ class RequestMainAdmin(
             records = list(
                 obj.history.select_related("history_user").order_by("-history_date")[:50]
             )
-            for record in records:
+            for i, record in enumerate(records):
                 changes = []
-                if record.prev_record:
-                    delta = record.diff_against(record.prev_record)
+                # claude — records are newest-first, so the previous version
+                # is the next item; record.prev_record was one query per row.
+                prev = records[i + 1] if i + 1 < len(records) else record.prev_record
+                if prev:
+                    delta = record.diff_against(prev)
                     changes = [
                         {
                             "field": history_field_label(c.field),
@@ -394,7 +469,7 @@ class RequestMainAdmin(
         if has_obj:
             assigned_ids = obj.assigned_to.values_list("id", flat=True)
             context["available_users"] = (
-                User.objects.filter(is_active=True)
+                pickable_users_for(request.user, User.objects.filter(is_active=True))
                 .exclude(id__in=assigned_ids)
                 .order_by("username")
             )
@@ -426,7 +501,8 @@ class RequestMainAdmin(
                 review_candidates_for,
             )
             review_default, review_extras = review_candidates_for(obj, request.user)
-            owner_ids_in_default = {u.pk for u in review_default if u.pk in obj.owners.values_list("id", flat=True)}
+            req_owner_ids = set(obj.owners.values_list("id", flat=True))
+            owner_ids_in_default = {u.pk for u in review_default if u.pk in req_owner_ids}
             context["review_default_locked"] = [u for u in review_default if u.pk in owner_ids_in_default]
             context["review_default_optional"] = [u for u in review_default if u.pk not in owner_ids_in_default]
             context["review_extras"] = review_extras
@@ -498,7 +574,7 @@ class RequestMainAdmin(
             context["suggested_clients"] = []
             # Add-form popup step 04 needs users + departments.
             from crm.zetom.admin.requestnull_validate import _eligible_users
-            context["eligible_users_popup"] = _eligible_users()
+            context["eligible_users_popup"] = _eligible_users(request.user)
             context["departments_choices"] = department_choices()
 
         return super().render_change_form(request, context, *args, **kwargs)
@@ -515,11 +591,6 @@ class RequestMainAdmin(
                 "activity-calendar/",
                 view(activity_calendar),
                 name="zetom_requestmain_activity_calendar",
-            ),
-            path(
-                "<path:object_id>/apply-status/",
-                view(self.apply_status_action),
-                name="zetom_requestmain_apply_status",
             ),
             path(
                 "<path:object_id>/cancel/",
@@ -567,24 +638,9 @@ class RequestMainAdmin(
                 name="zetom_requestmain_add_department",
             ),
             path(
-                "<path:object_id>/remove-department/<str:dept_code>/",
+                "<path:object_id>/remove-department/<path:dept_code>/",
                 view(self.remove_department_action),
                 name="zetom_requestmain_remove_department",
-            ),
-            path(
-                "<path:object_id>/link-client/",
-                view(self.link_client_action),
-                name="zetom_requestmain_link_client",
-            ),
-            path(
-                "<path:object_id>/create-client/",
-                view(self.create_client_action),
-                name="zetom_requestmain_create_client",
-            ),
-            path(
-                "<path:object_id>/unlink-client/<int:client_id>/",
-                view(self.unlink_client_action),
-                name="zetom_requestmain_unlink_client",
             ),
             path(
                 "check-duplicates/",
@@ -643,11 +699,21 @@ class RequestMainAdmin(
         link = cl.company_links.select_related("company").first()
         return link.company if link else None
 
+    # claude — a client is editable from a request only while linked to it.
+    @staticmethod
+    def _linked_client(obj, client_id):
+        link = (
+            RequestClientLink.objects.filter(request=obj, client_id=client_id)
+            .select_related("client")
+            .first()
+        )
+        return link.client if link else None
+
     def link_client_json(self, request, object_id, client_id):
         if request.method != "POST":
             return JsonResponse({"ok": False}, status=405)
         obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied:
+        if denied or not user_has_perm(request.user, "view_clients"):
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
         cl = Client.objects.filter(pk=client_id).first()
         if not cl:
@@ -682,7 +748,7 @@ class RequestMainAdmin(
         if request.method != "POST":
             return JsonResponse({"ok": False}, status=405)
         obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied:
+        if denied or not user_has_perm(request.user, "edit_clients"):
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
         # claude — phase 3c: person + deduped Company + link (Client.company_*
         # dropped). Company data comes from the request's own snapshot.
@@ -708,9 +774,9 @@ class RequestMainAdmin(
         if request.method != "GET":
             return JsonResponse({"ok": False}, status=405)
         obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied:
+        if denied or not user_has_perm(request.user, "view_clients"):
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
-        cl = Client.objects.filter(pk=client_id).first()
+        cl = self._linked_client(obj, client_id)
         if not cl:
             return JsonResponse({"ok": False, "error": _("not found")}, status=404)
         # claude — phase 3c: person fields are editable; company_name/company_nip
@@ -734,12 +800,12 @@ class RequestMainAdmin(
         if request.method != "POST":
             return JsonResponse({"ok": False}, status=405)
         obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied:
+        if denied or not user_has_perm(request.user, "edit_clients"):
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
-        cl = Client.objects.filter(pk=client_id).first()
+        cl = self._linked_client(obj, client_id)
         if not cl:
             return JsonResponse({"ok": False, "error": _("not found")}, status=404)
-        
+
         # claude — phase 3c: person-only save. Company (name/NIP) belongs to the
         # linked Company and is not edited here.
         cl.first_name = (request.POST.get("first_name") or "").strip() or None
@@ -749,8 +815,12 @@ class RequestMainAdmin(
         cl.email = (request.POST.get("email") or "").strip() or None
         cl.address = (request.POST.get("address") or "").strip() or None
 
+        # claude — validate only the five fields this form edits.
+        edited = {"first_name", "last_name", "phone", "email", "address"}
         try:
-            cl.clean()
+            cl.full_clean(
+                exclude=[f.name for f in cl._meta.fields if f.name not in edited]
+            )
             cl.save(update_fields=[
                 "first_name", "last_name", "phone", "email", "address",
             ])
@@ -768,10 +838,10 @@ class RequestMainAdmin(
                 "email": cl.email or "",
                 "address": cl.address or "",
             })
-        except Exception as e:
+        except ValidationError as exc:
             return JsonResponse({
                 "ok": False,
-                "error": str(e)
+                "error": "; ".join(exc.messages),
             }, status=400)
 
     # ---------- Pre-save duplicate check (JSON, for the add-form popup) ----------
@@ -819,6 +889,10 @@ class RequestMainAdmin(
                 "highlights": {k: True for k in c.highlights},
                 "url": reverse("admin:clients_client_change", args=[cl.pk]),
             })
+        # claude — people from other departments see the name and contacts of a
+        # similar request on purpose: they have to agree who deals with the
+        # client. The request itself, its documents and prices stay closed.
+        may_cancel = user_has_perm(request.user, "change_request_status")
         for d in find_request_duplicates(probe):
             name = d.obj.full_name or "—"
             if d.obj.company_name:
@@ -835,6 +909,7 @@ class RequestMainAdmin(
                 "score": d.score,
                 "badges": [[b.kind, str(b.label)] for b in d.badges],
                 "strong": d.is_strong,
+                "can_remove": d.kind != "main" or may_cancel,
                 "url": (
                     reverse("admin:zetom_requestmain_change", args=[d.obj.pk])
                     if d.kind == "main" else None
@@ -865,6 +940,10 @@ class RequestMainAdmin(
         from crm.zetom.models import RequestNull as RN
         from crm.zetom.services.request_duplicate_finder import KIND_NULL
 
+        # claude — cancelling a request needs the same permission here as on
+        # its own page; a duplicate lead goes to the trash as before.
+        may_cancel = user_has_perm(request.user, "change_request_status")
+
         # claude — soft-delete one existing duplicate, type-aware:
         # RequestMain → soft-cancel (auditable); RequestNull → safedelete soft
         # (SOFT_DELETE_CASCADE → trash). Both recoverable. Returns error string
@@ -875,11 +954,14 @@ class RequestMainAdmin(
                 if obj:
                     obj.delete()  # default policy = SOFT_DELETE_CASCADE → trash
             else:
+                if not may_cancel:
+                    return str(_NO_PERMISSION)
                 obj = visible_requests_for(request.user, RequestMain.objects.all()).filter(pk=pk).first()
                 if obj:
                     try:
                         _cancel(obj, request.user,
                                 reason=gettext_noop("Cancelled as duplicate from the add form."))
+                        dismiss_pending_review_requests(obj.pk)
                     except ValueError as exc:
                         return str(exc)
             return None
@@ -889,16 +971,16 @@ class RequestMainAdmin(
         # Bulk: soft-delete every rendered duplicate. The popup JS posts the
         # "<kind>:<pk>" identifiers it already has as repeated `targets` values.
         if action == "delete_all_dupes":
-            count = 0
+            done = []
             for raw in request.POST.getlist("targets"):
                 kind, _sep, raw_pk = raw.partition(":")
                 try:
                     pk = int(raw_pk)
                 except ValueError:
                     continue
-                _soft_delete_existing(kind, pk)
-                count += 1
-            return JsonResponse({"ok": True, "count": count})
+                if _soft_delete_existing(kind, pk) is None:
+                    done.append(raw)
+            return JsonResponse({"ok": True, "count": len(done), "done": done})
 
         if ":" not in action:
             return JsonResponse({"ok": False, "error": _("bad action")}, status=400)
@@ -932,8 +1014,7 @@ class RequestMainAdmin(
         if not user_has_perm(request.user, perm):
             messages.error(request, _("You don't have permission for this action."))
             return None, redirect("admin:zetom_requestmain_change", object_id)
-        qs = visible_requests_for(request.user, RequestMain.objects.all())
-        obj = qs.filter(pk=object_id).first()
+        obj = card_requests_for(request.user).filter(pk=object_id).first()
         if obj is None:
             messages.error(request, _("Request not found."))
             return None, redirect("admin:zetom_requestmain_changelist")
@@ -947,8 +1028,7 @@ class RequestMainAdmin(
         set/unset owner. Право решает уже сам action через
         `services.per_req_perms.*`.
         """
-        qs = visible_requests_for(request.user, RequestMain.objects.all())
-        obj = qs.filter(pk=object_id).first()
+        obj = card_requests_for(request.user).filter(pk=object_id).first()
         if obj is None:
             messages.error(request, _("Request not found."))
             return None, redirect("admin:zetom_requestmain_changelist")
@@ -967,12 +1047,15 @@ class RequestMainAdmin(
         if not Department.objects.filter(code=code).exists():
             messages.error(request, _("Invalid department."))
             return redirect("admin:zetom_requestmain_change", object_id)
-        if code in (obj.departments or []):
-            messages.info(request, _("Already assigned."))
-            return redirect("admin:zetom_requestmain_change", object_id)
-
-        obj.departments = list(obj.departments or []) + [code]
-        obj.save(update_fields=["departments"])
+        # claude — read-modify-write of the array under a row lock: two people
+        # adding different departments at once both end up on the request.
+        with transaction.atomic():
+            obj = RequestMain.objects.select_for_update().get(pk=obj.pk)
+            if code in (obj.departments or []):
+                messages.info(request, _("Already assigned."))
+                return redirect("admin:zetom_requestmain_change", object_id)
+            obj.departments = list(obj.departments or []) + [code]
+            obj.save(update_fields=["departments"])
         label = dict(department_choices()).get(code, code)
         messages.success(request, _("Added %(label)s.") % {"label": label})
         return redirect("admin:zetom_requestmain_change", object_id)
@@ -984,78 +1067,15 @@ class RequestMainAdmin(
         if denied is not None:
             return denied
 
-        if dept_code in (obj.departments or []):
-            obj.departments = [c for c in obj.departments if c != dept_code]
-            obj.save(update_fields=["departments"])
+        with transaction.atomic():
+            obj = RequestMain.objects.select_for_update().get(pk=obj.pk)
+            removed = dept_code in (obj.departments or [])
+            if removed:
+                obj.departments = [c for c in obj.departments if c != dept_code]
+                obj.save(update_fields=["departments"])
+        if removed:
             label = dict(department_choices()).get(dept_code, dept_code)
             messages.success(request, _("Removed %(label)s.") % {"label": label})
-        return redirect("admin:zetom_requestmain_change", object_id)
-
-    # ---------- Client link actions ----------
-
-    # claude — привязка существующего Client к заявке (M2M через
-    # RequestClientLink). Идемпотентно: повторный линк не дублируется.
-    def link_client_action(self, request, object_id):
-        if request.method != "POST":
-            return redirect("admin:zetom_requestmain_change", object_id)
-        obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied is not None:
-            return denied
-
-        client_id = request.POST.get("client_id")
-        client = Client.objects.filter(pk=client_id).first()
-        if client is None:
-            messages.error(request, _("Client not found."))
-            return redirect("admin:zetom_requestmain_change", object_id)
-
-        _link, created = RequestClientLink.objects.get_or_create(
-            request=obj, client=client, defaults={"linked_by": request.user},
-        )
-        if created:
-            messages.success(request, _("Linked client %(c)s.") % {"c": client})
-        else:
-            messages.info(request, _("Client already linked."))
-        return redirect("admin:zetom_requestmain_change", object_id)
-
-    # claude — создать нового Client из данных заявки и сразу привязать.
-    def create_client_action(self, request, object_id):
-        if request.method != "POST":
-            return redirect("admin:zetom_requestmain_change", object_id)
-        obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied is not None:
-            return denied
-
-        # claude — phase 2c: person + Company + link (Client.company_* dropped).
-        # create_person_with_company dedups the firm by NIP/name and wires the
-        # CompanyPersonLink; the request's company data comes from its snapshot.
-        client, _company = create_person_with_company(
-            first_name=obj.first_name,
-            last_name=obj.last_name,
-            phone=obj.phone,
-            email=obj.email,
-            company_name=obj.company_name or "",
-            company_nip=obj.company_nip or None,
-            address=obj.address or "",
-            linked_by=request.user,
-        )
-        RequestClientLink.objects.create(
-            request=obj, client=client, linked_by=request.user,
-        )
-        messages.success(request, _("Created and linked client %(c)s.") % {"c": client})
-        return redirect("admin:zetom_requestmain_change", object_id)
-
-    def unlink_client_action(self, request, object_id, client_id):
-        if request.method != "POST":
-            return redirect("admin:zetom_requestmain_change", object_id)
-        obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied is not None:
-            return denied
-
-        deleted, _n = RequestClientLink.objects.filter(
-            request=obj, client_id=client_id
-        ).delete()
-        if deleted:
-            messages.success(request, _("Client unlinked."))
         return redirect("admin:zetom_requestmain_change", object_id)
 
     # ---------- User actions ----------
@@ -1070,12 +1090,12 @@ class RequestMainAdmin(
         if denied is not None:
             return denied
 
-        user_id = request.POST.get("user_id")
-        if not user_id:
+        user_id = (request.POST.get("user_id") or "").strip()
+        if not (user_id.isascii() and user_id.isdigit()):  # empty or not a number: no 500
             messages.error(request, _("No user selected."))
             return redirect("admin:zetom_requestmain_change", object_id)
         try:
-            user = User.objects.get(pk=user_id, is_active=True)
+            user = pickable_users_for(request.user, User.objects.filter(is_active=True)).get(pk=user_id)
         except User.DoesNotExist:
             messages.error(request, _("User not found."))
             return redirect("admin:zetom_requestmain_change", object_id)
@@ -1167,43 +1187,6 @@ class RequestMainAdmin(
 
     # ---------- Status flow ----------
 
-    def apply_status_action(self, request, object_id):
-        if request.method != "POST":
-            return redirect("admin:zetom_requestmain_change", object_id)
-        obj, denied = self._get_req_for_action(
-            request, object_id, "change_request_status"
-        )
-        if denied is not None:
-            return denied
-
-        new_status = request.POST.get("new_status")
-        reason = request.POST.get("reason") or None
-
-        try:
-            apply_status_change(obj, request.user, new_status, reason=reason)
-        except ReasonRequired:
-            form = ReasonForm()
-            return render(request, "admin/zetom/requestmain/reason_form.html", {
-                "form": form,
-                "obj": obj,
-                "new_status": new_status,
-                "opts": self.model._meta,
-                "original": obj,
-                "title": _("Reason required"),
-                **self.admin_site.each_context(request),
-            })
-        except ValueError as e:
-            messages.error(request, str(e))
-            return redirect("admin:zetom_requestmain_change", object_id)
-
-        messages.success(
-            request,
-            _("Status changed to %(status)s.") % {"status": new_status},
-        )
-        if new_status == RequestStatus.deleted:
-            return redirect("admin:zetom_requestmain_changelist")
-        return redirect("admin:zetom_requestmain_change", object_id)
-
     # claude — "Cancel request" button lives next to Delete in the submit
     # row (submit_line.html override). Same shape as delete_view: GET shows
     # the reason form, POST processes it and lands on the Cancelled archive.
@@ -1222,6 +1205,7 @@ class RequestMainAdmin(
             reason = (request.POST.get("reason") or "").strip()
             if reason:
                 apply_status_change(obj, request.user, RequestStatus.cancelled, reason=reason)
+                dismiss_pending_review_requests(obj.pk)
                 messages.success(request, _("Request cancelled."))
                 return redirect("admin:zetom_cancelledrequest_changelist")
             messages.error(request, _("Reason is required."))
@@ -1287,6 +1271,12 @@ class RequestMainAdmin(
         files = request.FILES.getlist("attachments")
         if not files:
             messages.error(request, _("No files selected."))
+            return redirect("admin:zetom_requestmain_change", object_id)
+        # claude — same size limit as the document window.
+        errors = upload_errors(files)
+        if errors:
+            for error in errors:
+                messages.error(request, error)
             return redirect("admin:zetom_requestmain_change", object_id)
         for f in files:
             RequestAttachment.objects.create(

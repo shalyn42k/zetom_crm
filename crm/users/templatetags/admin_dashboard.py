@@ -199,6 +199,8 @@ def dashboard_weekly_stats(user):
     days = [
         {
             "label": day_names[index],
+            # claude — the bar links to that day in the activity calendar
+            "date": week_start + timedelta(days=index),
             "count": count,
             "percent": round(count / max_count * 100) if max_count else 0,
             "is_today": index == today.weekday(),
@@ -226,4 +228,40 @@ def dashboard_weekly_stats(user):
         "reminders": reminders,
         "days": days,
         "best": best,
+    }
+
+
+@register.simple_tag
+def dashboard_month_calendar(user):
+    """claude — item 14: this month on the dashboard, the same numbers as the
+    activity calendar page (activity + open reminders per day); a day links
+    to that day on the calendar page."""
+    if not user.is_authenticated or not user_has_perm(user, "view_requests"):
+        return None
+    from crm.users.services.activity_calendar import calendar_activity
+
+    today = timezone.localdate()
+    data = calendar_activity(user, today, today)
+    return {
+        "month": data["month"],
+        "weeks": data["weeks"],
+        "event_count": data["event_count"],
+        "reminder_total": sum(day["reminder_count"] for week in data["weeks"] for day in week if day["in_month"]),
+        "url": reverse("admin:zetom_requestmain_activity_calendar"),
+    }
+
+
+@register.simple_tag
+def dashboard_my_tasks(user):
+    """claude — item 13: open tasks given to this person, soonest first."""
+    if not user.is_authenticated:
+        return None
+    from crm.users.services import tasks as task_service
+
+    open_tasks = task_service.open_tasks_of(user)
+    return {
+        "items": list(open_tasks[:8]),
+        "count": open_tasks.count(),
+        "list_url": reverse("admin:users_task_changelist"),
+        "add_url": reverse("admin:users_task_add") if task_service.can_give_tasks(user) else None,
     }

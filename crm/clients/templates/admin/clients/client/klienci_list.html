@@ -294,7 +294,7 @@ function addClientModal() {
         this.total = 0;
         this.shown = 0;
       } catch (e) {
-        this.errors = ["{% trans 'Błąd sieci — spróbuj ponownie.' %}"];
+        this.errors = ["{% trans 'Błąd sieci. Spróbuj ponownie.' %}"];
       }
     },
 
@@ -314,7 +314,7 @@ function addClientModal() {
         this.total = j.total || 0;
         this.shown = this.recent.length;
       } catch (e) {
-        this.errors = ["{% trans 'Błąd sieci — spróbuj ponownie.' %}"];
+        this.errors = ["{% trans 'Błąd sieci. Spróbuj ponownie.' %}"];
       }
     },
 
@@ -343,7 +343,7 @@ function addClientModal() {
         }
         window.location = j.url;
       } catch (e) {
-        this.errors = ["{% trans 'Błąd sieci — spróbuj ponownie.' %}"];
+        this.errors = ["{% trans 'Błąd sieci. Spróbuj ponownie.' %}"];
       } finally {
         this.saving = false;
       }

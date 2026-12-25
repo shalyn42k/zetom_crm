@@ -7,7 +7,6 @@ brings the lead back into the Validation Window (not the RequestMain change page
 from django.contrib import admin
 from django.shortcuts import redirect
 from django.urls import path
-from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin
 
 from crm.status_manager.services.statuses import RequestStatus
@@ -38,7 +37,12 @@ class CancelledValidationRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
     def has_add_permission(self, request):
         return False
 
+    # claude — read-only archive: the page opens with view_requests, the
+    # change form cannot be saved; restoring has its own action and right.
     def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_view_permission(self, request, obj=None):
         return user_has_perm(request.user, "view_requests")
 
     def has_delete_permission(self, request, obj=None):

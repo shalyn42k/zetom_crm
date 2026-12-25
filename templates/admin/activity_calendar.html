@@ -66,6 +66,7 @@
                             <span>{{ day.date.day }}</span>
                             <span class="activity-calendar__day-counts">
                                 {% if day.count %}<strong><span class="activity-calendar__count-icon" aria-hidden="true">●</span> {{ day.count }} <span class="activity-calendar__count-label">{% blocktranslate count count=day.count %}request{% plural %}requests{% endblocktranslate %}</span></strong>{% endif %}
+                                {% if day.task_count %}<strong class="activity-calendar__day-tasks"><span class="activity-calendar__count-icon" aria-hidden="true">✓</span> {{ day.task_count }} <span class="activity-calendar__count-label">{% blocktranslate count count=day.task_count %}task{% plural %}tasks{% endblocktranslate %}</span></strong>{% endif %}
                                 {% if day.reminder_count %}<strong class="activity-calendar__day-reminders"><span class="activity-calendar__count-icon" aria-hidden="true">◷</span> {{ day.reminder_count }} <span class="activity-calendar__count-label">{% blocktranslate count count=day.reminder_count %}reminder{% plural %}reminders{% endblocktranslate %}</span></strong>{% endif %}
                             </span>
                         </a>
@@ -73,11 +74,24 @@
                 {% endfor %}{% endfor %}
             </div>
             <p class="activity-calendar__hint">{% translate "Each number counts distinct requests with recorded activity that day." %}</p>
-            <p class="activity-calendar__hint">● {% translate "Requests with recorded activity" %} · ◷ {% translate "Open reminders due on this date" %}</p>
+            <p class="activity-calendar__hint">● {% translate "Requests with recorded activity" %} · ◷ {% translate "Open reminders due on this date" %} · ✓ {% translate "Tasks due" %}</p>
         </section>
         <section class="activity-calendar__panel activity-calendar__details" aria-live="polite">
             <p class="activity-calendar__eyebrow">{% translate "Selected day" %}</p>
             <h2>{{ selected|date:"j F Y" }}</h2>
+            {% if tasks %}
+                <h3 class="activity-calendar__section-title">{% translate "Tasks due" %}</h3>
+                {% for task in tasks %}
+                    <article class="activity-calendar__reminder">
+                        <time>✓</time>
+                        <div>
+                            <a href="{% url 'admin:users_task_change' task.pk %}"><strong>{{ task.title }}</strong> ↗</a>
+                            <p class="activity-calendar__status">{% translate "from" %} {{ task.created_by.get_full_name|default:task.created_by.username|default:"—" }}{% if task.request %} · #{{ task.request_id }}{% endif %}</p>
+                            {% if task.description %}<p>{{ task.description|linebreaksbr }}</p>{% endif %}
+                        </div>
+                    </article>
+                {% endfor %}
+            {% endif %}
             <h3 class="activity-calendar__section-title">{% translate "Planned reminders" %}</h3>
             {% for item in reminders %}
                 <article class="activity-calendar__reminder">

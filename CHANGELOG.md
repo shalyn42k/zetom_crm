@@ -1,0 +1,131 @@
+# Changelog
+
+## 0.2 "Security", 2026-12-25
+
+To-do lines 2, 4, 21, 22, 35, 36, 43, 47, 48, 51, 53, 79, 97, 101, 111, 123. PRs #193, #196, #197, #198, approved by Litivan1.
+**Before deploying:** set `EMAIL_ALLOWED_RECIPIENTS` in `.env`, otherwise no mail is sent.
+
+### Security
+- The website intake `/zetom/api/site-request/` has limits: body up to 32 KB (413), a rate limit after repeated wrong tokens from one address (429, only when the Cloudflare address header is trusted), and at most 60 site requests per hour (429). Wrong tokens are written to the log.
+- The anonymous request form `/zetom/email/` is removed: leads come from the website intake (token) and manual entry. Its per-IP limit and the `PUBLIC_FORM_*` settings went with it.
+- Opening, linking, creating and editing a client record from the request card needs client rights (`view_clients` to read and link, `edit_clients` to create and edit); reading and editing work only for clients linked to that request; client and company cards, their counters and the unowned-request reminder show only requests the user can see, and none without the right to view requests.
+- Offers, orders and applications follow their request: whoever sees the request sees them, and only the people assigned to it, the head of its department and the roles that see every request can change, send or delete them (within the rights of the role). The list of people copied onto a document when it is created no longer gives access. Deleting a request still follows the rights on the request and takes its documents to the trash. Downloading a PDF needs only the right to view. The lists and the signature on the sheet use the people assigned to the request now, reminders and the calendar its owners first. Without the right to change a document its work log is read-only.
+- Trash and cancelled archives are read-only; restoring keeps its own right. Request card actions (creating documents, people, review, mail, departments) no longer apply to cancelled or deleted requests; cancelling a request closes its open review request.
+- A request accepts department codes only from the department list; a stored code the list does not know can still be removed from the request card.
+- Approving or rejecting an offer applies to the version the reviewer had open; after an edit and a new request the old page is refused. Sending reads the offer again and checks the approval once more right before the mail.
+- People are changed only from a higher step, and only if they hold no right the editor lacks: the account, password, 2FA, role, permissions, departments and status of someone on the same step are read-only, so an administrator's account is changed by a superuser or on the server. Permissions, roles and departments can be given only out of one's own; nobody lifts the 2FA requirement from themselves or adds themselves to a department (administrators still can do the latter). The separate profile page of the admin is gone: the user card covers it, except the photo, which everyone changes in their own profile.
+- Logging in: a limit of failed attempts per login from all addresses, the password again after 12 hours, and a separate 2FA secret for every setup session. A 2FA reset is written to the log.
+- `manage.py admin_access restore|retire`: gives an administrator access back on the server and switches the setup superuser off.
+- Cancelling a request as a duplicate needs the right to change its status.
+- Mail leaves only to addresses and domains listed in `EMAIL_ALLOWED_RECIPIENTS` (`*` is everyone); without the setting nothing is sent, so a test installation can't write to strangers.
+- Small hardening of links, the intake token, staff mail texts and logs.
+- The request card scripts insert client data as text. Avatar uploads are limited to 2 MB on the profile page and in the admin.
+
+### Fixes
+- An administrator can save their own card again, and saving a card no longer fails when the person has a role the editor can't give.
+- A user card opened only for viewing shows its values instead of empty fields.
+- A letter sent from the request card says when it could not be sent, and the document keeps its status.
+- An offer that isn't for the calibration team asks to confirm that its text was checked before it is sent.
+- A document can be sent to the client right after its first save: the automatic "in progress" mail no longer counts as sending the document.
+- Order and application windows: the notes and the price stay inside their column instead of sliding under the sheet.
+- Deleting several requests at once from the list now moves them and their documents to the trash completely, the same as deleting one.
+- The Polish note on the request trash no longer mentions permanent deletion.
+- Assigning a user with a non-numeric id shows a message instead of a server error.
+- The "nobody picked this request up" reminder is not sent twice when two scheduler runs overlap.
+- Reminder e-mails go out after the reminder is saved, not inside its transaction.
+- Failed notifications on restore and approve, and a broken link target in the inbox, are written to the log instead of being swallowed.
+- The reminder scheduler waits for migrations before its first run and logs a failed run instead of hiding it.
+- Requests and leads in the trash can no longer be deleted permanently by hand; the trash screens offer only "Restore". Automatic clean-up comes later (to-do 112).
+
+- Polish texts call a request "zgłoszenie" everywhere; in 21 places it was "zlecenie", which means an order.
+
+### Structure
+- Styles, scripts and translations of a module live in the module (`crm/<module>/static`, `crm/<module>/locale`); the pages look and work as before. A branch started earlier: merge `develop`, take the new `.po` files, run `makemessages` from the project root and enter your strings again.
+- Tests: no Polish text is missing, and a string used in two modules reads the same in both.
+
+### Tests
+- Passwords in the new tests are random for every run, so secret scanners have nothing to report.
+- Tests of the client card addresses of a request (`*_json`): refusal without the right or on a request the user cannot see; unlinking removes only that link.
+- Permission tests for 91 of 110 service URLs and 13 admin screens: with the permission code the action runs, without it it is refused (88 URLs both ways, 3 only the refusal); request actions decided by owner and department rules; the 2FA backup codes page.
+- Tests that a reminder can be addressed to a colleague or a client only with the matching permission.
+
+### Dependencies
+- 20 packages updated (minor and patch versions), among them `django-otp` 1.8.1 with security fixes; `actions/checkout` and `actions/setup-python` v7 in CI.
+
+### Documentation
+- `docs/architecture.md` and both READMEs were read against the code in full: 24 statements corrected.
+- `docs/to-do.md`: done items leave their version section for a "Done" table at the top (number, what, who, when, PR); a version with nothing open is removed. CI no longer runs on the old `django/test` branch.
+
+## 0.1 "Order", 2026-12-25
+
+To-do lines 3, 34, 55, 56, 59, 73-76, 80-88, 96, 102, 107. PRs #173, #174, #176-#178, #190-#193, approved by Litivan1 and bildd11. Went to `test` together with 0.2, without a tag of its own.
+
+### Offer sheet
+- The offer sheet follows the customer's form OF-01 (services column, items table, terms, signature), with a "Download PDF" button in the document window.
+- The sheet fills a full A4 page and its footer sits at the bottom of every PDF page; a long offer continues on the next page without cutting or tearing a position row.
+- Amounts are written as `1.250,00` (dot between thousands, comma before grosze), the same in the live preview and in the PDF.
+- The company details in the footer include the Facebook address (`COMPANY_FACEBOOK`, default `www.facebook.com/zetomkatowice`; empty hides it).
+- The "www.pca.gov.pl" link on the sheet is underlined.
+- Places for the round mark, the three PCA marks and the form number line are left empty until the customer sends them.
+
+### Cleanup
+- Removed unused code in the users and status modules: the old `/users/` screens (list, create, edit, deactivate, detail) with their templates, the `/users/activity-calendar/` redirect and the unused `delete_request` service; users are managed in the admin, and requests are deleted through the admin delete view (to-do 56).
+- Removed dead code: the unused `client_pages.css`; four request admin URLs nothing called (`link-client`, `create-client`, `unlink-client`, `apply-status`; the client card uses the `*-json` URLs, cancelling uses `cancel/`); `config/unfold_sidebar.py` with the `SIDEBAR["filter"]` and `EXTENSIONS["modeltranslation"]` keys; the unused `python-stdnum` dependency.
+
+### Tests
+- `crm/zetom/tests/test_docs.py` checks the docs against the code: environment names vs `.env.example`, system roles, levels and permission count vs the architecture, the modules table, the `manage.py` commands and the "checked on code" mark in every doc.
+
+### Configuration
+- `.env.example` lists every setting the code reads: added the reminder settings (`FOLLOWUP_REMINDERS_AUTOSTART`, `FOLLOWUP_REMINDERS_INTERVAL_SECONDS`, `STALE_REQUEST_REMINDER_DAYS`, `STALE_REQUEST_REMINDER_EPOCH`, `CLIENT_EMAIL_LANGUAGE`) and the e-mail signature (`COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_WWW`), commented out with their defaults.
+
+### Build
+- `.dockerignore` excluded `DOCS`, but the folder is `docs`: the documentation no longer goes into the image.
+- Dependabot: weekly PRs into `develop`, at most one per ecosystem (pip minor and patch, GitHub Actions, Dockerfile, compose images), security updates grouped per ecosystem. By hand: pip major versions until 1.0, `django-unfold`, the Python minor version and Postgres.
+- `cloudflared` is pinned to `2026.12.2` instead of `latest`; new versions come through Dependabot PRs.
+
+### Dependencies
+- Pillow 13.0.0 (was 12.3.0). New end-to-end test of avatar upload on the profile page: PNG and JPEG are stored, a non-image or cut-off file is refused.
+- Django 5.2.19 → 5.2.20, certifi 2026.2.25 → 2026.10.18, sqlparse 0.6.0 → 0.6.1 (security releases).
+
+### Documentation
+- One source of truth: `docs/architecture.md` (design, permissions, release rules, how to write code), `docs/to-do.md` (to-do by version), `docs/README.md` and `docs/README.ru.md`; short `CLAUDE.md`. Old module READMEs, `CONTRIBUTING.md`, `rbac.md`, the WordPress guide, business requirements and diagrams are absorbed and removed.
+
+> Versions up to 0.8.0 were beta builds. Numbering started again from 0.1 with the plan for release 1.0, so 0.1 and 0.2 are newer than 0.8.0.
+
+## 0.8.0 (beta), 2026-11-27
+
+First version prepared for `main`.
+
+### Documents as PDF
+- "Create document" saves the sheet as a PDF, and "Send to client" attaches a PDF (both used to be `.html` files the client had to open in a browser). The copy of what was sent is a PDF too.
+- Rendered server-side with WeasyPrint from the same self-contained HTML as the print view, so screen, print and PDF match. The renderer may load only inline `data:` resources, never URLs or local files.
+- If the PDF can't be built, nothing is sent and the status doesn't change; the user sees an error.
+- The Docker image installs pango and fonts with Polish characters (Liberation Sans for the offer's Arial, Inter, DejaVu).
+
+### Security
+- 2FA is required on every page after login, not only under the admin path (before, `/users/`, `/clients/`, `/notifications/` and file downloads opened with just a password).
+- django-axes locks the username+IP pair. The previous setting locked by IP alone, and behind Cloudflare every visitor shares one IP, so five wrong passwords from anyone locked everybody out. The real visitor IP is now taken from `CF-Connecting-IP`.
+- Uploaded files are served in a CSP sandbox, so an uploaded HTML/SVG file can't run scripts in the CRM.
+- One upload size limit for every place files are accepted.
+- SMTP timeout, so a hanging mail server can't block a request.
+- Django 5.2.15 → 5.2.19 (security releases), plus django-otp, requests, urllib3, idna and whitenoise patch updates.
+
+### Data safety
+- Two people editing the same request or document: a save no longer silently overwrites changes made after the page was opened. The user sees who changed what, and pressing Save again overwrites on purpose.
+- Approving the same lead twice at once no longer overwrites the first approval.
+- Concurrent department edits on one request are all kept (row lock).
+- Uploaded files are kept in a Docker volume. Before, they lived inside the container and were lost on every redeploy.
+
+### Performance
+- Permission checks are cached per request: 60–125 fewer SQL queries per page for non-superusers (request card 171 → 50 queries).
+- Request history, owner checks and department labels no longer run one query per row.
+- Client list counts rewritten with subqueries: 300 ms → ~1 ms on the dev data, and the cost no longer multiplies as links grow.
+- Persistent DB connections; gunicorn serves 12 requests at once (3 processes × 4 threads) instead of 3.
+
+### Mobile
+- Fixed horizontal overflow on phone screens (client list filters, company card header, text areas).
+
+### Housekeeping
+- `requirements.txt` holds runtime dependencies only; tools moved to `requirements-dev.txt`. Removed the unused `localflavor` package, which conflicted with `django-localflavor`, and the stale `poetry.lock`.
+- Documentation consolidated into `docs/`. Internal notes, TODO lists and agent plans removed from the main branch; they remain in git history.
+- Fixed Polish plural forms that made `msgfmt --check` fail.

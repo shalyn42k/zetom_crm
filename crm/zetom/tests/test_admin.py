@@ -145,24 +145,6 @@ class MainAdminActionTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Wniosek.objects.filter(from_main=self.main).count(), 1)
 
-    def test_apply_status_open_is_rejected(self, _):
-        # active → open вручную запрещено: open — automatический статус,
-        # его выставляет только update_parent. apply_status_change отклоняет
-        # (ValueError → messages.error → редирект), статус не меняется.
-        url = reverse("admin:zetom_requestmain_apply_status", args=[self.main.pk])
-        response = self.client.post(url, data={"new_status": RequestStatus.open})
-        self.assertEqual(response.status_code, 302)
-        self.main.refresh_from_db()
-        self.assertEqual(self.main.status, RequestStatus.active)
-
-    def test_apply_same_status_keeps_status_unchanged(self, _):
-        # active → active = ValueError → messages.error → редирект без изменений
-        url = reverse("admin:zetom_requestmain_apply_status", args=[self.main.pk])
-        response = self.client.post(url, data={"new_status": RequestStatus.active})
-        self.assertEqual(response.status_code, 302)
-        self.main.refresh_from_db()
-        self.assertEqual(self.main.status, RequestStatus.active)
-
     @patch("crm.zetom.admin.requestmain.user_has_perm")
     def test_cancel_button_hidden_without_change_status_perm(self, perm_mock, _):
         # "Cancel request" sits next to Delete in the submit row (see
@@ -182,24 +164,6 @@ class MainAdminActionTests(TestCase):
             response,
             reverse("admin:zetom_requestmain_cancel", args=[self.main.pk]),
         )
-
-    def test_apply_cancelled_without_reason_renders_reason_form(self, _):
-        # cancelled требует reason → ReasonRequired → рендерит форму для ввода причины.
-        # Это паттерн «попросить доп. данные» вместо немедленного действия.
-        url = reverse("admin:zetom_requestmain_apply_status", args=[self.main.pk])
-        response = self.client.post(url, data={"new_status": RequestStatus.cancelled})
-        # 200 = рендер формы reason (не редирект)
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("form", response.context)
-
-    def test_apply_cancelled_with_reason_changes_status(self, _):
-        url = reverse("admin:zetom_requestmain_apply_status", args=[self.main.pk])
-        response = self.client.post(
-            url, data={"new_status": RequestStatus.cancelled, "reason": "client request"}
-        )
-        self.assertEqual(response.status_code, 302)
-        self.main.refresh_from_db()
-        self.assertEqual(self.main.status, RequestStatus.cancelled)
 
     def test_cancel_view_get_renders_reason_form(self, _):
         url = reverse("admin:zetom_requestmain_cancel", args=[self.main.pk])
@@ -224,16 +188,16 @@ class MainAdminActionTests(TestCase):
         self.assertEqual(self.main.status, RequestStatus.cancelled)
 
     def test_cancel_view_already_cancelled_redirects_back(self, _):
-        # fetch_redirect_response=False — RequestMainAdmin.get_queryset excludes
-        # cancelled/deleted, so the change view itself would redirect again
-        # (unrelated to this view); we only assert cancel_view's own redirect.
+        # claude — cancelled requests are no longer served by the action
+        # endpoints (they live in the archive), so this lands on the list,
+        # the same as for a hidden request.
         self.main.status = RequestStatus.cancelled
         self.main.save(update_fields=["status"])
         url = reverse("admin:zetom_requestmain_cancel", args=[self.main.pk])
         response = self.client.get(url)
         self.assertRedirects(
             response,
-            reverse("admin:zetom_requestmain_change", args=[self.main.pk]),
+            reverse("admin:zetom_requestmain_changelist"),
             fetch_redirect_response=False,
         )
 

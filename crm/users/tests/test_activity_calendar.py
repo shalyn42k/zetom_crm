@@ -118,8 +118,9 @@ class ActivityCalendarTests(TestCase):
         self.assertEqual(counts["2026-10-09"], 1)
 
     def test_inaccessible_document_is_excluded_and_deletion_is_recorded(self):
+        # claude — a document is hidden when its request is
         hidden_doc = Oferta.objects.create(
-            from_main=self.visible, company_name="Hidden offer", phone="+48501600300",
+            from_main=self.hidden, company_name="Hidden offer", phone="+48501600300",
             email="test@example.com", departments=["DEPARTMENT_1"],
         )
         self.note(hidden_doc, self.user, "Hidden document note")
@@ -212,11 +213,9 @@ class ActivityCalendarTests(TestCase):
         response = self.client.get(reverse("admin:index"))
         self.assertContains(response, reverse("admin:zetom_requestmain_activity_calendar"))
 
-    def test_calendar_url_and_legacy_redirect_preserve_query(self):
+    def test_calendar_url_needs_login(self):
         url = reverse("admin:zetom_requestmain_activity_calendar")
         self.assertIn("/zetom/requestmain/activity-calendar/", url)
-        response = self.client.get(reverse("activity_calendar"), {"date": "2026-10-08"})
-        self.assertRedirects(response, url + "?date=2026-10-08", fetch_redirect_response=False)
         self.client.logout()
         self.assertEqual(self.client.get(url).status_code, 302)
 
@@ -377,8 +376,9 @@ class ActivityCalendarTests(TestCase):
         other.notify_users.add(self.other)
         self.reminder(self.visible, self.other, "For my role", notify=StepNote.Notify.ROLES, notify_roles=["specialist"])
         self.reminder(self.hidden, self.user, "Hidden request reminder", notify=StepNote.Notify.SELF)
+        # claude — a document is hidden when its request is
         hidden_doc = Oferta.objects.create(
-            from_main=self.visible, company_name="Hidden offer", phone="+48501600300",
+            from_main=self.hidden, company_name="Hidden offer", phone="+48501600300",
             email="test@example.com", departments=["DEPARTMENT_1"],
         )
         self.reminder(hidden_doc, self.user, "Hidden document reminder", notify=StepNote.Notify.SELF)
@@ -413,3 +413,25 @@ class ActivityCalendarTests(TestCase):
         response = self.client.get(reverse("admin:zetom_requestmain_activity_calendar"), {"date": "2026-10-08"})
         self.assertEqual(response.context["reminders"], [])
         self.assertContains(response, "Done later")
+
+    # claude — item 15: a weekday on the dashboard opens that day in the calendar
+    def test_dashboard_weekdays_link_to_that_day_in_the_calendar(self):
+        today = timezone.localdate()
+        monday = today - timedelta(days=today.weekday())
+        html = self.client.get(reverse("admin:index")).content.decode()
+        calendar_url = reverse("admin:zetom_requestmain_activity_calendar")
+        for offset in range(7):
+            day = monday + timedelta(days=offset)
+            self.assertIn(f'{calendar_url}?date={day.isoformat()}', html)
+
+    # claude — item 14: this month on the dashboard, same counts as the calendar page
+    def test_dashboard_shows_this_month_with_activity_and_reminders(self):
+        today = timezone.localdate()
+        when = timezone.make_aware(datetime(today.year, today.month, today.day, 12, 0))
+        self.note(self.visible, self.user, "Called", when=when)
+        html = self.client.get(reverse("admin:index")).content.decode()
+        url = reverse("admin:zetom_requestmain_activity_calendar")
+        start = html.rindex(f'href="{url}?date={today.isoformat()}"\n')
+        cell = html[start:html.index("</a>", start)]
+        self.assertIn("crm-dashboard__cal-day--today", cell)
+        self.assertIn('class="crm-dashboard__cal-dot"', cell)

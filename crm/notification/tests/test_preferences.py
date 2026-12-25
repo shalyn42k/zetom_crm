@@ -137,11 +137,26 @@ class SettingsViewTests(TestCase):
 
     def test_own_settings_page_saves(self):
         url = reverse("notification:settings")
-        self.assertEqual(self.client.get(url).status_code, 200)
-        self.client.post(url, {"inapp_reminders": "on", "email_reminders": "on"})
+        profile_block = reverse("user_profile_edit") + "#notifications"
+        response = self.client.post(url, {"inapp_reminders": "on", "email_reminders": "on"})
+        self.assertRedirects(response, profile_block, fetch_redirect_response=False)
         pref = NotificationPreference.objects.get(user=self.user)
         self.assertTrue(pref.email_reminders)
         self.assertFalse(pref.inapp_assignment)
+
+    # claude — the old standalone page now lives as a block on /users/me/.
+    def test_old_settings_url_redirects_to_profile_block(self):
+        response = self.client.get(reverse("notification:settings"))
+        self.assertRedirects(
+            response, reverse("user_profile_edit") + "#notifications", fetch_redirect_response=False
+        )
+
+    def test_profile_page_shows_own_switches(self):
+        response = self.client.get(reverse("user_profile_edit"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="notifications"')
+        self.assertContains(response, 'name="inapp_reminders"')
+        self.assertContains(response, f'action="{reverse("notification:settings")}"')
 
     def test_cannot_change_someone_else_without_permission(self):
         other = make_user("other")

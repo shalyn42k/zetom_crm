@@ -28,6 +28,8 @@ lets the validator hard-delete an obvious copy before it pollutes the DB.
 """
 from __future__ import annotations
 
+import logging
+
 from django import forms
 from django.contrib import messages
 from django.contrib.auth.models import User
@@ -37,8 +39,10 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import path, reverse
 from django.utils.translation import gettext_lazy as _, gettext_noop
 
+from crm.users.services.hierarchy import pickable_users_for
 from crm.clients.models import Client
 from crm.clients.services import create_person_with_company
+from crm.notification.services.inapp_service import dismiss_pending_review_requests
 from crm.notification.services.notification_service import (
     send_notification_approve_null,
 )
@@ -52,6 +56,8 @@ from crm.zetom.services.duplicate_matcher import find_candidates
 from crm.zetom.services.request_duplicate_finder import find_request_duplicates
 from crm.zetom.services.request_service import approve_null_action
 from crm.zetom.services.visibility import visible_requests_for
+
+logger = logging.getLogger(__name__)  # claude
 
 # ---------------------------------------------------------------------------
 # Form
@@ -86,7 +92,7 @@ class ValidationWindowForm(forms.Form):
         required=True,
     )
 
-    def __init__(self, *args, candidate_ids=None, **kwargs):
+    def __init__(self, *args, candidate_ids=None, viewer=None, **kwargs):
         super().__init__(*args, **kwargs)
         # Only the matcher-proposed candidates are linkable (the ad-hoc search
         # box is decorative). Restricting the queryset here also validates that
@@ -97,7 +103,9 @@ class ValidationWindowForm(forms.Form):
         # All active users — the eligibility-by-department check happens in
         # clean(). We can't restrict the queryset here because we don't know
         # which departments the validator picks until cleaning.
-        self.fields["owners"].queryset = User.objects.filter(is_active=True)
+        # claude — item 12: only people on the viewer's step of the ladder or below
+        owners = User.objects.filter(is_active=True)
+        self.fields["owners"].queryset = pickable_users_for(viewer, owners) if viewer is not None else owners
 
     def clean(self):
         cleaned = super().clean()
@@ -179,7 +187,7 @@ def _banner_state(rn: RequestNull, candidates) -> dict:
     if not required_ok:
         return {
             "kind": "warn",
-            "title": _("Required fields missing — review before approving"),
+            "title": _("Required fields missing. Review before approving"),
             "sub": _("Approve is disabled until the snapshot has all required fields."),
         }
     if not candidates:
@@ -197,13 +205,13 @@ def _banner_state(rn: RequestNull, candidates) -> dict:
     return {
         "kind": "warn",
         "title": _("%(n)d possible duplicates · pick the closest match") % {"n": len(candidates)},
-        "sub": _("Several candidates match — review the badges before linking."),
+        "sub": _("Several candidates match. Review the badges before linking."),
     }
 
 
-def _eligible_users():
+def _eligible_users(viewer):
     return (
-        User.objects
+        pickable_users_for(viewer, User.objects.all())
         .filter(is_active=True)
         .select_related("profile")
         .order_by("first_name", "last_name", "username")
@@ -288,6 +296,13 @@ def _resolve_dupe_target(kind: str, raw_pk: str, user):
     return qs.filter(pk=pk).first()
 
 
+# claude
+def _may_remove_dupe(user, kind):
+    """Removing a duplicate request cancels it, so it needs the permission to
+    change the status; a duplicate lead only goes to the trash."""
+    return kind != "main" or user_has_perm(user, "change_request_status")
+
+
 def _soft_delete_request_dupe(target, user) -> None:
     """Soft-delete an existing duplicate request, type-aware.
 
@@ -302,6 +317,7 @@ def _soft_delete_request_dupe(target, user) -> None:
                 target, user,
                 reason=gettext_noop("Cancelled as duplicate from the Validation Window."),
             )
+            dismiss_pending_review_requests(target.pk)
         except ValueError:
             pass  # already cancelled/deleted
     else:
@@ -335,7 +351,8 @@ def _dispatch_dupe_op(request, rn: RequestNull, action: str):
             # hidden duplicate gets cancelled/trashed just by showing up here.
             dupes = [
                 d for d in find_request_duplicates(rn)
-                if _resolve_dupe_target(d.kind, str(d.obj.pk), request.user) is not None
+                if _may_remove_dupe(request.user, d.kind)
+                and _resolve_dupe_target(d.kind, str(d.obj.pk), request.user) is not None
             ]
             for d in dupes:
                 _soft_delete_request_dupe(d.obj, request.user)
@@ -359,6 +376,9 @@ def _dispatch_dupe_op(request, rn: RequestNull, action: str):
 
     # Soft-delete the EXISTING duplicate → trash / cancelled, both recoverable.
     if op == "delete_existing":
+        if not _may_remove_dupe(request.user, kind):
+            messages.error(request, _("You don't have permission for this action."))
+            return redirect("admin:zetom_requestnull_validate", rn.pk)
         pk = target.pk
         _soft_delete_request_dupe(target, request.user)
         if kind == "main":
@@ -464,16 +484,33 @@ class ValidationWindowMixin:
         candidate_ids = [c.client.pk for c in candidates]
         snapshot = _snapshot_fields(rn)
         banner = _banner_state(rn, candidates)
-        eligible_users = _eligible_users()
+        eligible_users = _eligible_users(request.user)
 
         if request.method == "POST":
-            form = ValidationWindowForm(request.POST, candidate_ids=candidate_ids)
+            form = ValidationWindowForm(request.POST, candidate_ids=candidate_ids, viewer=request.user)
             if form.is_valid():
-                new_main = _do_approve(rn, form.cleaned_data, user=request.user)
+                # claude — two people approving the same lead at once: the
+                # row lock makes the second wait for the first to commit,
+                # then finds the lead already promoted instead of silently
+                # overwriting the first one's departments/owners.
+                with transaction.atomic():
+                    locked = (
+                        RequestNull.all_objects.select_for_update()
+                        .filter(pk=rn.pk).first()
+                    )
+                    if locked is None or locked.deleted:
+                        existing = RequestMain.objects.filter(from_null_id=rn.pk).first()
+                        messages.warning(
+                            request, _("This request has already been approved by someone else."),
+                        )
+                        if existing is not None:
+                            return redirect("admin:zetom_requestmain_change", existing.pk)
+                        return redirect("admin:zetom_requestnull_changelist")
+                    new_main = _do_approve(rn, form.cleaned_data, user=request.user)
                 try:
                     send_notification_approve_null(new_main)
                 except Exception:  # noqa: BLE001 — notification must not block approve
-                    pass
+                    logger.exception("approve notification failed for RequestMain %s", new_main.pk)
                 messages.success(request, _("Request approved and promoted."))
                 return redirect("admin:zetom_requestmain_change", new_main.pk)
         else:
@@ -499,12 +536,13 @@ class ValidationWindowMixin:
 
         context = {
             **self.admin_site.each_context(request),
-            "title": _("Validation Window — RequestNull #%(id)d") % {"id": rn.pk},
+            "title": _("Validation Window: RequestNull #%(id)d") % {"id": rn.pk},
             "request_null": rn,
             "snapshot": snapshot,
             "banner": banner,
             "candidates": candidates,
             "request_dupes": request_dupes,
+            "can_cancel_requests": _may_remove_dupe(request.user, "main"),
             "has_strong_dupe": any(c.is_strong for c in request_dupes),
             "departments_choices": department_choices(),
             "eligible_users": eligible_users,

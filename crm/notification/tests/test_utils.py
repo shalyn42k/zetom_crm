@@ -207,13 +207,13 @@ class StaleRequestTemplateTranslationTests(TestCase):
     def test_renders_in_english_by_default(self):
         rendered = render_to_string(self.TEMPLATE, self.CONTEXT)
         self.assertIn("Unhandled request: REQ-2026-0042 — Acme", rendered)
-        self.assertIn("no one has picked it up yet", rendered)
+        self.assertIn("No one has picked it up yet", rendered)
 
     def test_renders_in_polish_when_active(self):
         with translation.override("pl"):
             rendered = render_to_string(self.TEMPLATE, self.CONTEXT)
         self.assertNotIn("Unhandled request", rendered)
-        self.assertNotIn("no one has picked it up yet", rendered)
+        self.assertNotIn("No one has picked it up yet", rendered)
 
 
 class FollowupDueTemplateTranslationTests(TestCase):

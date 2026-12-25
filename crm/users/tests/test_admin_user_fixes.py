@@ -4,8 +4,7 @@
 #
 #   • has_change_permission не проверял, что редактируемый obj — суперюзер:
 #     любой юзер с одним лишь edit_users мог открыть /admin/auth/user/<id>/
-#     для настоящего суперюзера (see also crm/users/views.py — тот же класс
-#     дыр в UserEditView, закрыт отдельно в test_views.py).
+#     для настоящего суперюзера.
 #   • save_model никогда не применял поле "departments" из add_fieldsets —
 #     выбор отделов при создании юзера через Django admin молча терялся,
 #     потому что тот же код-путь (специально для смены существующего
@@ -20,9 +19,17 @@ from crm.users.models import Permission, Role
 from crm.zetom.models import DepartmentsVariants
 
 
+
+def _ladder_top():
+    # claude — the ladder (crm.users.services.hierarchy): someone without a
+    # role is at the bottom and sees nobody above. These tests are about the
+    # individual permissions, so the editor gets a top-level role with no
+    # permissions of its own.
+    return Role.objects.get_or_create(code="test_top", defaults={"name": "Test top", "level": 100})[0]
+
 def _grant(user, *codes):
     profile = user.profile
-    profile.role = None
+    profile.role = _ladder_top()
     profile.otp_exempt = True
     profile.save()
     profile.extra_permissions.set(Permission.objects.filter(code__in=codes))
@@ -44,10 +51,11 @@ class SuperuserTargetChangePermissionTests(TestCase):
         response = self.client.get(
             reverse("admin:auth_user_change", args=[self.root.pk])
         )
-        self.assertIn(response.status_code, (200, 403))
+        # claude — superusers (CEO) are now hidden from everyone else: 302 / 404
+        self.assertIn(response.status_code, (200, 302, 403, 404))
 
     def test_post_cannot_change_superuser_target(self):
-        response = self.client.post(
+        self.client.post(
             reverse("admin:auth_user_change", args=[self.root.pk]),
             data={
                 "username": "root",
@@ -58,7 +66,6 @@ class SuperuserTargetChangePermissionTests(TestCase):
                 "new_password2": "TakenOver1!",
             },
         )
-        self.assertNotEqual(response.status_code, 302)
         self.root.refresh_from_db()
         self.assertEqual(self.root.email, "root@zetom.pl")
         self.assertTrue(self.root.check_password("pass12345"))
@@ -82,9 +89,11 @@ class ExtraPermissionsSelfEscalationTests(TestCase):
             "plain", "plain@zetom.pl", "pass12345", is_staff=True,
         )
         _grant(self.plain, "edit_roles", "edit_users", "view_users")
+        # an editor changes only people with no rights the editor lacks
+        self.plain.profile.extra_permissions.add(*Role.objects.get(code="specialist").permissions.all())
         self.client.force_login(self.plain)
         self.target_perm = Permission.objects.exclude(
-            code__in=["edit_roles", "edit_users", "view_users"],
+            code__in=self.plain.profile.permission_codes(),
         ).first()
 
     def _post_permissions_tab(self, user, extra_permission_ids):
@@ -122,9 +131,11 @@ class ExtraPermissionsSelfEscalationTests(TestCase):
         other = User.objects.create_user(
             "other", "other@zetom.pl", "pass12345", is_staff=True,
         )
-        self._post_permissions_tab(other, [self.target_perm.pk])
+        # claude — one of the editor's own permissions; others can't be given
+        own = Permission.objects.get(code="view_users")
+        self._post_permissions_tab(other, [own.pk, self.target_perm.pk])
         other.profile.refresh_from_db()
-        self.assertIn(self.target_perm, other.profile.extra_permissions.all())
+        self.assertEqual(list(other.profile.extra_permissions.all()), [own])
 
 
 class AddFormDepartmentsAppliedTests(TestCase):
@@ -137,7 +148,7 @@ class AddFormDepartmentsAppliedTests(TestCase):
 
     def test_departments_selected_at_creation_are_saved(self):
         dept = DepartmentsVariants.values[0]
-        response = self.client.post(reverse("admin:auth_user_add"), data={
+        self.client.post(reverse("admin:auth_user_add"), data={
             "username": "newhire",
             "email": "newhire@zetom.pl",
             "first_name": "New",

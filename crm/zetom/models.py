@@ -1,3 +1,4 @@
+import contextvars
 from decimal import Decimal
 
 # Django imports
@@ -57,9 +58,29 @@ class Department(models.Model):
         return gettext(self.name)
 
 
+# claude — department_choices() is called per row in changelists
+# (display_departments) and several times per request card: 5–10 identical
+# queries per page. RequestCacheMiddleware opens a dict for the duration of
+# one request; rows are read once into it. Outside a request (scheduler,
+# shell, tests without a client) nothing is cached. Labels are translated on
+# every call, so the active language is respected.
+_request_cache = contextvars.ContextVar("zetom_request_cache", default=None)
+
+
 def department_choices():
-    departs = Department.objects.all().order_by("id")
-    return [(depart.code, str(depart)) for depart in departs]
+    cache = _request_cache.get()
+    rows = cache.get("departments") if cache is not None else None
+    if rows is None:
+        rows = list(Department.objects.order_by("id").values_list("code", "name"))
+        if cache is not None:
+            cache["departments"] = rows
+    return [(code, gettext(name)) for code, name in rows]
+
+
+def reset_department_cache():
+    cache = _request_cache.get()
+    if cache is not None:
+        cache.pop("departments", None)
 
 
 class RequestSource(models.TextChoices):
@@ -122,6 +143,12 @@ class RequestTemplate(SafeDeleteModel):
         super().clean()
         if self.company_nip:
             self.company_nip = normalize_nip(self.company_nip)
+
+    # claude — who works on it now. A document follows its request: its own
+    # `assigned_to` is only a copy made when it was created.
+    @property
+    def current_assignees(self):
+        return (getattr(self, "from_main", None) or self).assigned_to
 
     @property
     def full_name(self):
@@ -253,6 +280,31 @@ class Oferta(RequestTemplate):
     payment_terms = models.CharField(
         max_length=255, blank=True, default="przelew płatny do 14 dni", verbose_name=_("Payment terms"),
     )
+
+    # claude — mandatory second-person verification before the offer may be
+    # sent to the client (crm/zetom/services/oferta_verification.py). Any
+    # change to the offer after approval puts it back to NONE.
+    class Verification(models.TextChoices):
+        NONE = "none", _("Not verified")
+        PENDING = "pending", _("Waiting for verification")
+        APPROVED = "approved", _("Verified")
+        REJECTED = "rejected", _("Verification rejected")
+
+    verification_status = models.CharField(
+        max_length=10, choices=Verification.choices, default=Verification.NONE,
+        verbose_name=_("Verification"),
+    )
+    verification_requested_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+        verbose_name=_("Verification requested by"),
+    )
+    verification_requested_at = models.DateTimeField(null=True, blank=True, verbose_name=_("Verification requested at"))
+    verified_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="+",
+        verbose_name=_("Verified by"),
+    )
+    verified_at = models.DateTimeField(null=True, blank=True, verbose_name=_("Verified at"))
+    verification_note = models.TextField(blank=True, verbose_name=_("Verification note"))
 
     class Meta:
         verbose_name = _("Offer")

@@ -31,7 +31,7 @@
       {% if original.is_active %}
         <button type="submit"
                 class="font-medium inline-flex group items-center gap-1 relative rounded-default justify-center whitespace-nowrap cursor-pointer px-3 py-2 border border-red-600 text-red-600 hover:bg-red-600/10 w-full lg:w-auto dark:border-red-500 dark:text-red-400"
-                onclick="return confirm('{% trans "Deactivate this user? They will be signed out everywhere immediately and will not be able to log in. Role, departments and history are kept — you can reactivate them at any time." %}');">
+                onclick="return confirm('{% trans "Deactivate this user? They will be signed out everywhere immediately and will not be able to log in. Role, departments and history are kept. You can reactivate them at any time." %}');">
           <span class="material-symbols-outlined -ml-0.5">person_off</span>
           {% trans "Deactivate user" %}
         </button>

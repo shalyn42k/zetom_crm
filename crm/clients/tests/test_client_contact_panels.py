@@ -28,6 +28,14 @@ from crm.zetom.models import (
 )
 from crm.zetom.services.step_notes import create_step_note
 
+def _admin():
+    # claude — the row builders take the viewing user; a superuser sees all.
+    user, _created = User.objects.get_or_create(
+        username="panels_admin", defaults={"is_superuser": True, "is_staff": True},
+    )
+    return user
+
+
 BASE_REQ = {
     "phone": "+48501600300",
     "email": "jan@zetom.pl",
@@ -51,7 +59,7 @@ class PersonHistoryTest(TestCase):
             target=request_main,
         )
 
-        rows = contact_rows_for_person(self.person)
+        rows = contact_rows_for_person(self.person, _admin())
 
         self.assertEqual(len(rows), 1)
         row = rows[0]
@@ -67,7 +75,7 @@ class PersonHistoryTest(TestCase):
             next_contact_at=timezone.now() + timedelta(days=1),
         )
 
-        rows = contact_rows_for_person(self.person)
+        rows = contact_rows_for_person(self.person, _admin())
 
         self.assertEqual(rows, [])
 
@@ -82,7 +90,7 @@ class PersonHistoryTest(TestCase):
         note.done_at = timezone.now()
         note.save(update_fields=["done_at"])
 
-        rows = contact_rows_for_person(self.person)
+        rows = contact_rows_for_person(self.person, _admin())
 
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["summary"], "Oddzwonić w sprawie kalibracji")
@@ -97,7 +105,7 @@ class PersonHistoryTest(TestCase):
             person=self.person, contacted_at=timezone.now(),
         )
 
-        rows = contact_rows_for_person(self.person)
+        rows = contact_rows_for_person(self.person, _admin())
 
         self.assertEqual(rows[0]["action"], "Ustalono termin")
         self.assertEqual(rows[0]["summary"], "Klient prosi o kontakt jutro")
@@ -124,7 +132,7 @@ class CompanyHistoryTest(TestCase):
             person=second_person, contacted_at=timezone.now(),
         )
 
-        rows = contact_rows_for_company(self.company)
+        rows = contact_rows_for_company(self.company, _admin())
 
         self.assertEqual(
             {row["summary"] for row in rows},
@@ -140,7 +148,7 @@ class CompanyHistoryTest(TestCase):
             person=self.other_person, contacted_at=timezone.now(),
         )
 
-        rows = contact_rows_for_company(self.company)
+        rows = contact_rows_for_company(self.company, _admin())
 
         self.assertEqual(rows, [])
 
@@ -154,7 +162,7 @@ class CompanyHistoryTest(TestCase):
             person=self.other_person, next_contact_at=timezone.now() + timedelta(days=1),
         )
 
-        rows = reminder_rows_for_company(self.company)
+        rows = reminder_rows_for_company(self.company, _admin())
 
         self.assertEqual([row["summary"] for row in rows], ["Oddzwonić"])
 
@@ -177,7 +185,7 @@ class CompanyHistoryTest(TestCase):
             person=second_person, next_contact_at=timezone.now() + timedelta(days=1),
         )
 
-        rows = reminder_rows_for_company(self.company)
+        rows = reminder_rows_for_company(self.company, _admin())
 
         by_summary = {row["summary"]: row["person_pk"] for row in rows}
         self.assertEqual(by_summary["Oddzwonić do Jana"], self.person.pk)
@@ -192,7 +200,7 @@ class CompanyHistoryTest(TestCase):
             person=self.person, next_contact_at=timezone.now() + timedelta(days=1),
         )
 
-        rows = reminder_rows_for_company(self.company)
+        rows = reminder_rows_for_company(self.company, _admin())
 
         self.assertEqual(rows[0]["action"], "Zadzwonić do klienta")
         self.assertEqual(rows[0]["summary"], "")
@@ -214,7 +222,7 @@ class ReminderPanelTest(TestCase):
         closed_note.done_at = timezone.now()
         closed_note.save(update_fields=["done_at"])
 
-        rows = reminder_rows_for_person(self.person)
+        rows = reminder_rows_for_person(self.person, _admin())
 
         self.assertEqual(len(rows), 1)
         self.assertEqual(rows[0]["note_pk"], open_note.pk)
@@ -230,7 +238,7 @@ class ReminderPanelTest(TestCase):
             person=self.person, next_contact_at=timezone.now() + timedelta(days=1),
         )
 
-        rows = reminder_rows_for_person(self.person)
+        rows = reminder_rows_for_person(self.person, _admin())
         by_summary = {row["summary"]: row for row in rows}
 
         self.assertTrue(by_summary["Przeterminowane"]["is_overdue"])
@@ -246,7 +254,7 @@ class ReminderPanelTest(TestCase):
             person=self.person, next_contact_at=timezone.now() + timedelta(days=1),
         )
 
-        rows = reminder_rows_for_person(self.person)
+        rows = reminder_rows_for_person(self.person, _admin())
 
         self.assertEqual(rows[0]["action"], "Zadzwonić do klienta")
         self.assertEqual(rows[0]["summary"], "")
@@ -275,8 +283,9 @@ class TargetLabelResolutionTest(TestCase):
                 person=person, contacted_at=timezone.now(), target=target,
             )
 
+        viewer = _admin()
         with self.assertNumQueries(5):
-            rows = contact_rows_for_company(self.company)
+            rows = contact_rows_for_company(self.company, viewer)
 
         self.assertEqual(len(rows), 5)
         labels = {row["summary"]: row["zaglowek"] for row in rows}
@@ -355,10 +364,10 @@ class ClientStepNoteEndpointsTest(TestCase):
             HTTP_HOST="127.0.0.1",
         )
 
-        rows = reminder_rows_for_person(self.person)
+        rows = reminder_rows_for_person(self.person, _admin())
         self.assertEqual([row["note_pk"] for row in rows], [StepNote.objects.get().pk])
         # ...and not in the contact history, which is for conversations only
-        self.assertEqual(contact_rows_for_person(self.person), [])
+        self.assertEqual(contact_rows_for_person(self.person, _admin()), [])
 
     # claude — the reminder invariant (kind=reminder => next_contact_at) is
     # enforced by StepNote.clean()/CheckConstraint via create_step_note(); the
@@ -452,7 +461,7 @@ class ClientStepNoteEndpointsTest(TestCase):
         self.assertEqual(resp.status_code, 302)
         note.refresh_from_db()
         self.assertIsNotNone(note.done_at)
-        self.assertEqual(reminder_rows_for_person(self.person), [])
+        self.assertEqual(reminder_rows_for_person(self.person, _admin()), [])
 
     # claude — Fix-round: `done` exercises a different view function than
     # `create` (step_note_done_action vs step_note_create_action) and had no

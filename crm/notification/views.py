@@ -16,6 +16,7 @@ from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext, gettext_lazy as _
 from django.views.decorators.http import require_POST
 
@@ -224,7 +225,10 @@ def mark_read(request, pk):
     inapp_service.mark_read(notification, by_user=request.user)
 
     back = request.GET.get("back")
-    if back and back.startswith("/"):
+    # claude — "//host" also starts with a slash
+    if back and url_has_allowed_host_and_scheme(
+        back, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+    ):
         return redirect(back)
     tgt = target_url(notification)
     if tgt:

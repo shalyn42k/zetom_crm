@@ -57,7 +57,7 @@ def _dep_heads_for(departments):
 def _owners(request_main):
     """Active users marked as owners of this RequestMain.
 
-    `send_notification_to_staff` (called from the public site form on a
+    `send_notification_to_staff` (called from the website intake on a
     fresh RequestNull) routes through here too — RequestNull has no
     `owners` M2M, so we short-circuit to an empty list and let the
     caller fall back to dep_heads / admins.
@@ -159,13 +159,3 @@ def review_candidates_for(request_main, sender):
         key=lambda u: (u.username or "").lower(),
     )
     return default, extras
-
-
-# claude — backward-compat aliases. Старые имена остаются, но просто
-# делегируют в новые. Удалить можно после прохода по всему коду.
-def dep_heads_or_admins(request_main):
-    return default_recipients(request_main)
-
-
-def dep_heads_or_admins_emails(request_main):
-    return default_recipients_emails(request_main)

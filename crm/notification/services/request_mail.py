@@ -65,13 +65,14 @@ def _split_subject_body(rendered):
 
 # claude
 def send_document_to_staff(document, actor=None):
+    """True — sent, and the document waits now. Unsent, it keeps its status."""
     if document.status != Status.in_progress:
-        return
+        return False
 
     kind = _document_kind(document)
     template_name = _STAFF_TEMPLATE.get(kind)
     if template_name is None:
-        return
+        return False
 
     parent = document.from_main
     rendered = render_to_string(template_name, {
@@ -82,7 +83,7 @@ def send_document_to_staff(document, actor=None):
     subject, body = _split_subject_body(rendered)
 
     recipients = default_recipients_emails(parent) if parent else []
-    mail_service.send_to_staff(
+    records = mail_service.send_to_staff(
         subject=subject,
         body=body,
         recipients=recipients,
@@ -95,8 +96,11 @@ def send_document_to_staff(document, actor=None):
         actor=actor,
     )
 
+    if not mail_service.was_sent(records):
+        return False
     document.status = Status.waiting
     document.save(update_fields=["status"])
+    return True
 
 
 # claude
@@ -141,9 +145,10 @@ def send_document_to_client(document):
 
 # claude
 def send_freeform_to_client(*, request_main, subject, body, from_user):
+    """True — sent."""
     if not request_main.email:
-        return
-    mail_service.send_to_client(
+        return False
+    records = mail_service.send_to_client(
         to=request_main.email,
         subject=subject,
         body=body,
@@ -151,3 +156,4 @@ def send_freeform_to_client(*, request_main, subject, body, from_user):
         payload={"request_id": request_main.pk},
         actor=from_user,
     )
+    return mail_service.was_sent(records)

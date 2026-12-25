@@ -65,7 +65,7 @@ html:not(.dark) .activity-calendar {
 .activity-calendar__summary > div, .activity-calendar__panel {
     background: var(--cal-surface);
     border: 1px solid var(--cal-border);
-    border-radius: 18px;
+    border-radius: var(--r-lg);
     padding: 20px;
 }
 .activity-calendar__summary strong { display: block; font-size: 1.7rem; color: var(--cal-title); }
@@ -96,7 +96,7 @@ html:not(.dark) .activity-calendar {
 .activity-calendar__month-picker {
     position: absolute; z-index: 20; top: calc(100% + 8px); left: 50%;
     transform: translateX(-50%); width: min(320px, calc(100vw - 64px)); padding: 16px;
-    border: 1px solid var(--cal-control-border); border-radius: 16px; background: var(--cal-surface);
+    border: 1px solid var(--cal-control-border); border-radius: var(--r-lg); background: var(--cal-surface);
     box-shadow: var(--cal-shadow);
 }
 .activity-calendar__picker-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; color: var(--cal-muted); font-size: .75rem; }
@@ -132,6 +132,7 @@ html:not(.dark) .activity-calendar {
 .activity-calendar__day strong { color: var(--cal-link); font-size: .8rem; }
 .activity-calendar__day-counts { display: flex; flex-direction: column; gap: 2px; }
 .activity-calendar__day .activity-calendar__day-reminders { color: var(--cal-reminder); }
+.activity-calendar__day .activity-calendar__day-tasks { color: #3b82f6; } /* claude — item 13 */
 .activity-calendar__day.is-selected { border-color: var(--cal-selected-border); background: var(--cal-selected); }
 .activity-calendar__day.is-today > span:first-child { color: var(--cal-link); font-weight: 700; }
 .activity-calendar__day.is-outside { opacity: .35; }

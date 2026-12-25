@@ -1,11 +1,9 @@
 # ──────────────────────────────────────────────────────────────────────────────
-# ТЕСТЫ ВЬЮШЕК
+# ТЕСТЫ УВЕДОМЛЕНИЯ О НОВОМ ЛИДЕ
 #
 # Что тут тестируется:
-#   • GET /email/ — отдаёт страницу с формой (200)
-#   • POST с валидными данными — создаёт RequestNull, отправляет уведомление, редирект (302)
-#   • POST когда уведомление падает — RequestNull создаётся, страница ре-рендерится (200)
-#   • POST с невалидными данными — RequestNull не создаётся, форма с ошибками (200)
+#   • send_notification_to_staff — письмо сотрудникам о новом лиде (приём с сайта)
+#   (анонимная форма /zetom/email/ удалена)
 #
 # @patch — подменяет функцию на MagicMock на время одного теста.
 #   Почему нужен: send_notification_to_staff реально отправляет email через SMTP.
@@ -16,17 +14,14 @@
 #   файлов (collectstatic). В тестах их нет → переключаем на простое хранилище.
 # ──────────────────────────────────────────────────────────────────────────────
 
-from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core import mail
 from django.test import TestCase, override_settings
-from django.urls import reverse
 
 from crm.notification.services.notification_service import (
     send_notification_to_staff,
 )
-from crm.notification.services.notification_service import send_notification_to_staff
 from crm.zetom.models import RequestNull
 
 # Валидные данные для AddRequestFormNull:
@@ -48,82 +43,6 @@ VALID_POST = {
         "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
     }
 )
-class EmailTemplateViewTests(TestCase):
-    url = reverse("zetom:index")
-
-    @classmethod
-    def setUpTestData(cls):
-        # setUpTestData(): запускается ОДИН РАЗ для всего класса.
-        # Создаёт суперюзера один раз и кэширует в cls.user — быстрее, чем setUp().
-        # Нельзя изменять cls.user в тестах — он шарится между всеми методами.
-        User = get_user_model()
-        cls.user = User.objects.create_superuser(
-            username="admin", email="a@a.com", password="x"
-        )
-
-    def setUp(self):
-        # setUp(): запускается перед КАЖДЫМ тестом.
-        # force_login() — авторизует пользователя без проверки пароля.
-        # Шаблон расширяет Unfold admin base → требует аутентифицированной сессии.
-        self.client.force_login(self.user)
-
-    def test_get_returns_200_with_form_in_context(self):
-        response = self.client.get(self.url)
-        self.assertEqual(response.status_code, 200)
-        self.assertContains(response, "Submit your request")
-        # response.context — словарь контекста шаблона.
-        # Проверяем что вьюшка передала форму в шаблон.
-        self.assertIn("form", response.context)
-
-    @patch("crm.zetom.views.send_notification_to_staff")
-    def test_valid_post_saves_record_sends_notification_and_redirects(self, send_mock):
-        # Вью рендерит ту же страницу с submitted=True (не делает redirect,
-        # чтобы анонимный юзер не улетал в /admin/login/).
-        response = self.client.post(self.url, data=VALID_POST)
-
-        self.assertEqual(response.status_code, 200)
-        self.assertTrue(response.context.get("submitted"))
-        self.assertEqual(RequestNull.objects.count(), 1)
-        new_obj = RequestNull.objects.first()
-
-        # Уведомление должно быть отправлено с новым объектом
-        send_mock.assert_called_once_with(new_obj)
-
-    @patch(
-        "crm.zetom.views.send_notification_to_staff",
-        side_effect=Exception("SMTP down"),  # мок бросает исключение
-    )
-    def test_notification_failure_still_saves_record_and_rerenders(self, _):
-        # side_effect заставляет мок бросать Exception при вызове.
-        # Вьюшка перехватывает его (except Exception) и делает re-render (200).
-        # Запись при этом УЖЕ сохранена — commit=False был только до save().
-        response = self.client.post(self.url, data=VALID_POST)
-        self.assertEqual(response.status_code, 200)
-        # Несмотря на падение уведомления — запись сохранена
-        self.assertEqual(RequestNull.objects.count(), 1)
-
-    def test_invalid_post_does_not_save_and_returns_errors(self):
-        response = self.client.post(
-            self.url,
-            data={
-                "first_name": "",   # обязательное
-                "last_name": "",    # обязательное
-                "phone": "abc",     # невалидный формат
-                "email": "bad",     # невалидный email
-            },
-        )
-        self.assertEqual(response.status_code, 200)
-        self.assertEqual(RequestNull.objects.count(), 0)
-
-        # response.context["form"] содержит форму с ошибками
-        form = response.context["form"]
-        self.assertFalse(form.is_valid())
-        self.assertIn("phone", form.errors)
-        self.assertIn("email", form.errors)
-
-
-# ─────────────────── Интеграционный тест: реальная отправка email ──────────────
-
 class NotificationServiceIntegrationTests(TestCase):
     """Тестируем сам сервис уведомлений — что email реально отправляется.
 
@@ -132,7 +51,7 @@ class NotificationServiceIntegrationTests(TestCase):
         складываются в список mail.outbox. Это стандартный способ
         тестировать email в Django.
 
-    Получателей резолвит services/recipients.dep_heads_or_admins_emails:
+    Получателей резолвит services/recipients.default_recipients_emails:
     он ищет активных юзеров с role.code == "department_head", иначе fallback
     на role.code == "admin". Поэтому в setUpTestData мы заводим одного
     admin'а с валидным email — иначе письмо никому не уйдёт.

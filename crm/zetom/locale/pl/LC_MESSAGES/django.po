@@ -1,0 +1,2626 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 04:09+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && "
+"(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
+"n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
+
+#: crm/zetom/admin/base.py
+msgid "Reason"
+msgstr "Powód"
+
+#: crm/zetom/admin/base.py crm/zetom/models.py
+msgid "Kind"
+msgstr "Rodzaj"
+
+#: crm/zetom/admin/base.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Note"
+msgstr "Notatka"
+
+#: crm/zetom/admin/base.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Channel"
+msgstr "Kanał"
+
+#: crm/zetom/admin/base.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Contacted at"
+msgstr "Data rozmowy"
+
+#: crm/zetom/admin/base.py crm/zetom/models.py
+msgid "Next client contact at"
+msgstr "Następny kontakt z klientem o"
+
+#: crm/zetom/admin/base.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Person"
+msgstr "Osoba"
+
+#: crm/zetom/admin/base.py crm/zetom/models.py
+msgid "Contact person"
+msgstr "Osoba kontaktowa"
+
+#: crm/zetom/admin/base.py crm/zetom/admin/requestnull_validate.py
+#: crm/zetom/forms.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Departments"
+msgstr "Działy"
+
+#: crm/zetom/admin/base.py crm/zetom/admin/deletedrequest.py
+#: crm/zetom/admin/deletedvalidationrequest.py crm/zetom/admin/requestmain.py
+#: crm/zetom/admin/requestmain_mail.py
+#: crm/zetom/admin/requestmain_resolve_review.py
+#: crm/zetom/admin/requestmain_review.py
+msgid "Request not found."
+msgstr "Zgłoszenie nie znalezione."
+
+#: crm/zetom/admin/base.py crm/zetom/admin/children.py
+#: crm/zetom/admin/deletedrequest.py
+#: crm/zetom/admin/deletedvalidationrequest.py
+#: crm/zetom/admin/document_window.py crm/zetom/admin/oferta_verification.py
+#: crm/zetom/admin/requestmain.py crm/zetom/admin/requestmain_mail.py
+#: crm/zetom/admin/requestmain_resolve_review.py
+#: crm/zetom/admin/requestmain_review.py
+#: crm/zetom/admin/requestnull_validate.py
+msgid "You don't have permission for this action."
+msgstr "Nie masz uprawnień do tej akcji."
+
+#: crm/zetom/admin/base.py
+msgid "Could not add note. Check note text/date format."
+msgstr "Nie udało się dodać notatki. Sprawdź treść notatki/format daty."
+
+#: crm/zetom/admin/base.py
+msgid "Enter the client's email address."
+msgstr "Wpisz adres e-mail klienta."
+
+#: crm/zetom/admin/base.py
+#, python-format
+msgid "Could not add note: %(error)s"
+msgstr "Nie udało się dodać wpisu: %(error)s"
+
+#: crm/zetom/admin/base.py
+msgid "Step note added."
+msgstr "Dodano notatkę do etapu."
+
+#: crm/zetom/admin/base.py
+msgid "Note not found."
+msgstr "Nie znaleziono wpisu."
+
+#: crm/zetom/admin/base.py
+#, python-format
+msgid "Could not close reminder: %(error)s"
+msgstr "Nie udało się zamknąć przypomnienia: %(error)s"
+
+#: crm/zetom/admin/base.py
+msgid "Reminder closed."
+msgstr "Przypomnienie zamknięte."
+
+#: crm/zetom/admin/base.py
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+msgid "Request"
+msgstr "Zgłoszenie"
+
+#: crm/zetom/admin/base.py crm/zetom/admin/children.py
+#: crm/zetom/admin/document_window.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/documents.html
+msgid "Offer"
+msgstr "Oferta"
+
+#: crm/zetom/admin/base.py crm/zetom/admin/children.py
+#: crm/zetom/admin/document_window.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/documents.html
+msgid "Order"
+msgstr "Zlecenie"
+
+#: crm/zetom/admin/base.py crm/zetom/admin/children.py
+#: crm/zetom/admin/document_window.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/documents.html
+msgid "Application"
+msgstr "Wniosek"
+
+#: crm/zetom/admin/base.py
+#, python-format
+msgid "Request no. %(pk)s thread"
+msgstr "Wątek zgłoszenia nr %(pk)s"
+
+#: crm/zetom/admin/base.py
+msgid "Assigned"
+msgstr "Przypisani"
+
+#: crm/zetom/admin/base.py crm/zetom/admin/requestmain.py
+msgid "Status"
+msgstr "Status"
+
+#: crm/zetom/admin/cancelledrequest.py
+msgid "Restored from cancelled"
+msgstr "Przywrócono z anulowanych"
+
+#: crm/zetom/admin/children.py
+msgid "Client data on the document"
+msgstr "Dane klienta na dokumencie"
+
+#: crm/zetom/admin/children.py
+msgid "Not found."
+msgstr "Nie znaleziono."
+
+#: crm/zetom/admin/children.py
+msgid "Document deleted."
+msgstr "Dokument usunięty."
+
+#: crm/zetom/admin/children.py crm/zetom/admin/requestmain.py
+msgid "Reason is required."
+msgstr "Powód jest wymagany."
+
+#: crm/zetom/admin/children.py
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Delete document"
+msgstr "Usuń dokument"
+
+#: crm/zetom/admin/children.py
+msgid "Deleted via admin (bulk)"
+msgstr "Usunięte przez administratora (zbiorczo)"
+
+#: crm/zetom/admin/children.py
+msgid "Marked as done."
+msgstr "Oznaczono jako wykonane."
+
+#: crm/zetom/admin/children.py crm/zetom/models.py
+msgid "Offer item"
+msgstr "Pozycja oferty"
+
+#: crm/zetom/admin/children.py crm/zetom/models.py
+msgid "Offer items"
+msgstr "Pozycje oferty"
+
+#: crm/zetom/admin/children.py
+msgid "Price and deadline"
+msgstr "Cena i termin"
+
+#: crm/zetom/admin/children.py
+msgid "More options"
+msgstr "Więcej opcji"
+
+#: crm/zetom/admin/children.py
+msgid "Internal note"
+msgstr "Notatka wewnętrzna"
+
+#: crm/zetom/admin/children.py
+msgid ""
+"The offer sheet is worded for calibration, and this offer isn't for the "
+"calibration team."
+msgstr ""
+"Treść oferty dotyczy wzorcowania, a ta oferta nie jest przypisana do zespołu "
+"wzorcowania."
+
+#: crm/zetom/admin/children.py
+msgid "set automatically when empty"
+msgstr "nadawany automatycznie, gdy puste"
+
+#: crm/zetom/admin/concurrency.py
+msgid "another user"
+msgstr "inny użytkownik"
+
+#: crm/zetom/admin/concurrency.py
+#, python-format
+msgid ""
+"%(who)s saved this record at %(when)s, after you opened it. Your changes "
+"were not saved."
+msgstr ""
+"%(who)s zapisał(a) ten rekord o %(when)s, już po tym, jak go otworzyłeś/aś. "
+"Twoje zmiany nie zostały zapisane."
+
+#: crm/zetom/admin/concurrency.py
+#, python-format
+msgid "Changed meanwhile: %(fields)s."
+msgstr "W międzyczasie zmieniono: %(fields)s."
+
+#: crm/zetom/admin/concurrency.py
+msgid ""
+"Reload the page to see the current data, or press Save again to overwrite it."
+msgstr ""
+"Odśwież stronę, aby zobaczyć aktualne dane, albo kliknij Zapisz ponownie, "
+"aby je nadpisać."
+
+#: crm/zetom/admin/deletedrequest.py
+msgid "Restored from trash"
+msgstr "Przywrócono z kosza"
+
+#: crm/zetom/admin/deletedrequest.py
+msgid "Request restored."
+msgstr "Zgłoszenie przywrócone."
+
+#: crm/zetom/admin/deletedvalidationrequest.py
+msgid "Request restored to the Validation Window."
+msgstr "Zgłoszenie przywrócono do okna walidacji."
+
+#: crm/zetom/admin/department.py
+msgid "People"
+msgstr "Osoby"
+
+#: crm/zetom/admin/department.py crm/zetom/forms.py
+msgid "Users"
+msgstr "Użytkownicy"
+
+#: crm/zetom/admin/department.py
+msgid ""
+"You can add people only to departments whose requests you see; nobody new "
+"was added."
+msgstr ""
+"Możesz dodawać osoby tylko do działów, których zgłoszenia widzisz; nikogo "
+"nie dodano."
+
+#: crm/zetom/admin/document_window.py
+msgid "Client data changed. Say where the new data came from (contact log)."
+msgstr ""
+"Zmieniono dane klienta. Podaj, skąd pochodzą nowe dane (dziennik kontaktów)."
+
+#: crm/zetom/admin/document_window.py
+#, python-format
+msgid "Client data changed: %(fields)s"
+msgstr "Zmiana danych klienta: %(fields)s"
+
+#: crm/zetom/admin/document_window.py
+msgid "The PDF could not be created. Try again or contact the administrator."
+msgstr ""
+"Nie udało się utworzyć pliku PDF. Spróbuj ponownie lub skontaktuj się z "
+"administratorem."
+
+#: crm/zetom/admin/document_window.py crm/zetom/admin/requestmain.py
+msgid "No files selected."
+msgstr "Nie wybrano plików."
+
+#: crm/zetom/admin/document_window.py crm/zetom/admin/requestmain.py
+#, python-format
+msgid "%(n)d file(s) uploaded."
+msgstr "Przesłano %(n)d plik(ów)."
+
+#: crm/zetom/admin/document_window.py crm/zetom/admin/requestmain.py
+msgid "Attachment deleted."
+msgstr "Załącznik usunięty."
+
+#: crm/zetom/admin/document_window.py
+#, python-format
+msgid "Document saved to files: %(name)s"
+msgstr "Dokument zapisany w plikach: %(name)s"
+
+#: crm/zetom/admin/document_window.py
+msgid "Enter a valid email address."
+msgstr "Wprowadź poprawny adres e-mail."
+
+#: crm/zetom/admin/document_window.py
+msgid "Subject is required."
+msgstr "Temat jest wymagany."
+
+#: crm/zetom/admin/document_window.py
+msgid "This document was just sent. Wait a moment before sending it again."
+msgstr ""
+"Ten dokument został przed chwilą wysłany. Odczekaj chwilę przed ponownym "
+"wysłaniem."
+
+#: crm/zetom/admin/document_window.py crm/zetom/admin/requestmain_mail.py
+msgid "The email could not be sent. See the email log."
+msgstr "Nie udało się wysłać e-maila. Sprawdź dziennik e-maili."
+
+#: crm/zetom/admin/document_window.py
+#, python-format
+msgid "Document sent to the client: %(subject)s"
+msgstr "Wysłano dokument do klienta: %(subject)s"
+
+#: crm/zetom/admin/document_window.py
+#, python-format
+msgid "Sent to %(email)s. Status: waiting for the client."
+msgstr "Wysłano do %(email)s. Status: oczekuje na klienta."
+
+#: crm/zetom/admin/filters.py crm/zetom/models.py
+msgid "Assigned to"
+msgstr "Przypisani"
+
+#: crm/zetom/admin/filters.py crm/zetom/models.py
+msgid "Me"
+msgstr "Mnie"
+
+#: crm/zetom/admin/filters.py
+msgid "Unassigned"
+msgstr "Nieprzypisane"
+
+#: crm/zetom/admin/log.py
+msgid "Change message"
+msgstr "Treść zmiany"
+
+#: crm/zetom/admin/oferta_verification.py
+#, python-format
+msgid "Verification requested from: %(names)s"
+msgstr "Poproszono o weryfikację: %(names)s"
+
+#: crm/zetom/admin/oferta_verification.py
+msgid "Offer verified. It can now be sent to the client."
+msgstr "Oferta zweryfikowana. Można ją teraz wysłać do klienta."
+
+#: crm/zetom/admin/oferta_verification.py
+msgid "Offer rejected at verification. The author has been notified."
+msgstr "Oferta odrzucona w weryfikacji. Autor otrzymał powiadomienie."
+
+#: crm/zetom/admin/oferta_verification.py
+msgid "The offer changed after verification. It needs to be verified again."
+msgstr "Oferta zmieniła się po weryfikacji. Wymaga ponownej weryfikacji."
+
+#: crm/zetom/admin/requestmain.py
+msgid "You do not have permission to perform this action."
+msgstr "Nie masz uprawnień do wykonania tej akcji."
+
+#: crm/zetom/admin/requestmain.py
+msgid "Clients were not linked: you don't have permission to view clients."
+msgstr "Nie powiązano klientów: brak uprawnień do przeglądania klientów."
+
+#: crm/zetom/admin/requestmain.py
+msgid ""
+"A new client was not created: you don't have permission to edit clients."
+msgstr "Nie utworzono nowego klienta: brak uprawnień do edycji klientów."
+
+#: crm/zetom/admin/requestmain.py
+msgid "Deleted via admin"
+msgstr "Usunięte przez administratora"
+
+#: crm/zetom/admin/requestmain.py
+msgid "Request deleted."
+msgstr "Zgłoszenie usunięte."
+
+#: crm/zetom/admin/requestmain.py
+msgid "Delete request"
+msgstr "Usuń zgłoszenie"
+
+#: crm/zetom/admin/requestmain.py
+msgid "not found"
+msgstr "Nie znaleziono"
+
+#: crm/zetom/admin/requestmain.py
+msgid "POST required"
+msgstr "Wymagane żądanie POST"
+
+#: crm/zetom/admin/requestmain.py
+msgid "Cancelled as duplicate from the add form."
+msgstr "Anulowano jako duplikat z formularza dodawania."
+
+#: crm/zetom/admin/requestmain.py
+msgid "bad action"
+msgstr "Nieprawidłowa akcja"
+
+#: crm/zetom/admin/requestmain.py
+msgid "bad pk"
+msgstr "Nieprawidłowy identyfikator"
+
+#: crm/zetom/admin/requestmain.py
+msgid "unknown op"
+msgstr "Nieznana operacja"
+
+#: crm/zetom/admin/requestmain.py
+msgid "Invalid department."
+msgstr "Nieprawidłowy dział."
+
+#: crm/zetom/admin/requestmain.py
+msgid "Already assigned."
+msgstr "Już przypisany."
+
+#: crm/zetom/admin/requestmain.py
+#, python-format
+msgid "Added %(label)s."
+msgstr "Dodano %(label)s."
+
+#: crm/zetom/admin/requestmain.py
+#, python-format
+msgid "Removed %(label)s."
+msgstr "Usunięto %(label)s."
+
+#: crm/zetom/admin/requestmain.py
+msgid "No user selected."
+msgstr "Nie wybrano użytkownika."
+
+#: crm/zetom/admin/requestmain.py
+msgid "User not found."
+msgstr "Użytkownik nie znaleziony."
+
+#: crm/zetom/admin/requestmain.py
+msgid "You can't assign this user."
+msgstr "Nie możesz przypisać tego użytkownika."
+
+#: crm/zetom/admin/requestmain.py
+#, python-format
+msgid "Assigned %(name)s."
+msgstr "Przypisano %(name)s."
+
+#: crm/zetom/admin/requestmain.py
+msgid "You can't unassign this user."
+msgstr "Nie możesz odpiąć tego użytkownika."
+
+#: crm/zetom/admin/requestmain.py
+#, python-format
+msgid "Removed %(name)s."
+msgstr "Usunięto %(name)s."
+
+#: crm/zetom/admin/requestmain.py
+msgid "User must be assigned before becoming owner."
+msgstr "Użytkownik musi być przypisany, zanim zostanie właścicielem."
+
+#: crm/zetom/admin/requestmain.py
+#, python-format
+msgid "%(name)s is now an owner."
+msgstr "%(name)s jest teraz właścicielem."
+
+#: crm/zetom/admin/requestmain.py
+#, python-format
+msgid "%(name)s is no longer an owner."
+msgstr "%(name)s nie jest już właścicielem."
+
+#: crm/zetom/admin/requestmain.py
+msgid "This request is already cancelled."
+msgstr "To zgłoszenie jest już anulowane."
+
+#: crm/zetom/admin/requestmain.py
+msgid "Request cancelled."
+msgstr "Zgłoszenie anulowane."
+
+#: crm/zetom/admin/requestmain.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
+msgid "Cancel request"
+msgstr "Anuluj zgłoszenie"
+
+#: crm/zetom/admin/requestmain.py
+msgid "Offer created."
+msgstr "Oferta utworzona."
+
+#: crm/zetom/admin/requestmain.py
+msgid "Order created."
+msgstr "Zlecenie utworzone."
+
+#: crm/zetom/admin/requestmain.py
+msgid "Application created."
+msgstr "Wniosek utworzony."
+
+#: crm/zetom/admin/requestmain_mail.py
+msgid "Invalid document kind."
+msgstr "Nieprawidłowy typ dokumentu."
+
+#: crm/zetom/admin/requestmain_mail.py
+msgid "Document not found for this request."
+msgstr "Nie znaleziono dokumentu dla tego zgłoszenia."
+
+#: crm/zetom/admin/requestmain_mail.py
+msgid "Document must be in progress to send."
+msgstr "Dokument musi być w realizacji, aby go wysłać."
+
+#: crm/zetom/admin/requestmain_mail.py
+msgid "Mail sent. Document moved to waiting."
+msgstr "Wiadomość wysłana. Dokument przeniesiony do oczekujących."
+
+#: crm/zetom/admin/requestmain_mail.py
+msgid "Subject and body are required."
+msgstr "Temat i treść są wymagane."
+
+#: crm/zetom/admin/requestmain_mail.py
+msgid "Mail sent to client."
+msgstr "Wiadomość wysłana do klienta."
+
+#: crm/zetom/admin/requestmain_resolve_review.py
+msgid "Approved"
+msgstr "Zatwierdzone"
+
+#: crm/zetom/admin/requestmain_resolve_review.py
+msgid "Rejected"
+msgstr "Odrzucone"
+
+#: crm/zetom/admin/requestmain_resolve_review.py
+msgid "Could not resolve review."
+msgstr "Nie udało się rozwiązać weryfikacji."
+
+#: crm/zetom/admin/requestmain_resolve_review.py
+msgid "No open review to resolve."
+msgstr "Brak otwartej weryfikacji do rozwiązania."
+
+#: crm/zetom/admin/requestmain_resolve_review.py
+msgid "Original review requester is no longer available."
+msgstr "Pierwotny wnioskodawca weryfikacji nie jest już dostępny."
+
+#: crm/zetom/admin/requestmain_resolve_review.py
+msgid "Review resolved."
+msgstr "Weryfikacja rozwiązana."
+
+#: crm/zetom/admin/requestmain_review.py
+msgid "Could not submit review request."
+msgstr "Nie udało się wysłać prośby o weryfikację."
+
+#: crm/zetom/admin/requestmain_review.py
+msgid "Invalid recipient selection."
+msgstr "Nieprawidłowy wybór odbiorcy."
+
+#: crm/zetom/admin/requestmain_review.py
+msgid "Pick at least one recipient."
+msgstr "Wybierz co najmniej jednego odbiorcę."
+
+#: crm/zetom/admin/requestmain_review.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "No reviewers available to notify."
+msgstr "Brak dostępnych weryfikatorów do powiadomienia."
+
+#: crm/zetom/admin/requestmain_review.py
+msgid "Review request sent."
+msgstr "Prośba o weryfikację wysłana."
+
+#: crm/zetom/admin/requestnull_validate.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Owners"
+msgstr "Właściciele"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "Provide at least a phone or email for the new client."
+msgstr "Podaj co najmniej telefon lub e-mail dla nowego klienta."
+
+#: crm/zetom/admin/requestnull_validate.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "First name"
+msgstr "Imię"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "present"
+msgstr "obecny"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "required, missing"
+msgstr "wymagane, brakuje"
+
+#: crm/zetom/admin/requestnull_validate.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Last name"
+msgstr "Nazwisko"
+
+#: crm/zetom/admin/requestnull_validate.py crm/zetom/forms.py
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Phone"
+msgstr "Telefon"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "E.164 format"
+msgstr "Format E.164"
+
+#: crm/zetom/admin/requestnull_validate.py crm/zetom/forms.py
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Email"
+msgstr "E-mail"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "valid"
+msgstr "poprawny"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "required, invalid"
+msgstr "wymagane, nieprawidłowe"
+
+#: crm/zetom/admin/requestnull_validate.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Company"
+msgstr "Firma"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "optional · acceptable empty"
+msgstr "opcjonalne · dopuszczalnie puste"
+
+#: crm/zetom/admin/requestnull_validate.py crm/zetom/forms.py
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Message"
+msgstr "Wiadomość"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "free text from the website form"
+msgstr "tekst z formularza strony"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "no message provided"
+msgstr "brak wiadomości"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "Required fields missing. Review before approving"
+msgstr "Brakuje wymaganych pól. Sprawdź przed zatwierdzeniem"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "Approve is disabled until the snapshot has all required fields."
+msgstr ""
+"Zatwierdzenie jest zablokowane, dopóki migawka nie ma wszystkich wymaganych "
+"pól."
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "No duplicate clients found · email domain looks fine"
+msgstr "Nie znaleziono duplikatów · domena e-mail wygląda poprawnie"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "Proceed by creating a new client from the snapshot data."
+msgstr "Utwórz nowego klienta na podstawie danych ze migawki."
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "One strong duplicate found · all required fields valid"
+msgstr "Znaleziono jeden silny duplikat · wszystkie wymagane pola poprawne"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "Recommended action: link to the proposed client."
+msgstr "Zalecana akcja: powiąż z proponowanym klientem."
+
+#: crm/zetom/admin/requestnull_validate.py
+#, python-format
+msgid "%(n)d possible duplicates · pick the closest match"
+msgstr "%(n)d możliwych duplikatów · wybierz najbliższe dopasowanie"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "Several candidates match. Review the badges before linking."
+msgstr "Kilku kandydatów pasuje. Sprawdź odznaki przed powiązaniem."
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "Cancelled as duplicate from the Validation Window."
+msgstr "Anulowano jako duplikat z Okna walidacji."
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "Request discarded as spam (moved to Cancelled)."
+msgstr "Zgłoszenie odrzucone jako spam (przeniesione do Anulowanych)."
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "This request was moved to trash as a duplicate."
+msgstr "To zgłoszenie przeniesiono do kosza jako duplikat."
+
+#: crm/zetom/admin/requestnull_validate.py
+#, python-format
+msgid "%(n)d duplicate(s) moved to trash / cancelled."
+msgstr "Przeniesiono do kosza / anulowano duplikatów: %(n)d."
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "Duplicate target not found."
+msgstr "Nie znaleziono wskazanego duplikatu."
+
+#: crm/zetom/admin/requestnull_validate.py
+#, python-format
+msgid "Existing request #%(id)d cancelled as duplicate."
+msgstr "Istniejące zgłoszenie #%(id)d anulowano jako duplikat."
+
+#: crm/zetom/admin/requestnull_validate.py
+#, python-format
+msgid "Existing validation request #%(id)d moved to trash."
+msgstr "Istniejące zgłoszenie walidacji #%(id)d przeniesiono do kosza."
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "Existing request updated with this data; this request was removed."
+msgstr ""
+"Istniejące zgłoszenie zaktualizowano tymi danymi; to zgłoszenie zostało "
+"usunięte."
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "This request was updated from the existing duplicate."
+msgstr "To zgłoszenie zaktualizowano z istniejącego duplikatu."
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "This request has already been approved by someone else."
+msgstr "To zgłoszenie zostało już zatwierdzone przez kogoś innego."
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "Request approved and promoted."
+msgstr "Zgłoszenie zatwierdzone i przyjęte."
+
+#: crm/zetom/admin/requestnull_validate.py
+#, python-format
+msgid "Validation Window: RequestNull #%(id)d"
+msgstr "Okno walidacji: RequestNull #%(id)d"
+
+#: crm/zetom/apps.py
+msgid "Zetom CRM"
+msgstr "Zetom CRM"
+
+#: crm/zetom/forms.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Company name"
+msgstr "Nazwa firmy"
+
+#: crm/zetom/forms.py crm/zetom/models.py
+msgid "Company NIP"
+msgstr "NIP firmy"
+
+#: crm/zetom/forms.py
+msgid "Additional information or notes about the request"
+msgstr "Dodatkowe informacje lub uwagi dotyczące zgłoszenia"
+
+#: crm/zetom/forms.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Address"
+msgstr "Adres"
+
+#: crm/zetom/forms.py
+#, python-format
+msgid "Unknown department: %(codes)s"
+msgstr "Nieznany dział: %(codes)s"
+
+#: crm/zetom/forms.py crm/zetom/models.py
+msgid "Price"
+msgstr "Cena"
+
+#: crm/zetom/forms.py crm/zetom/models.py
+msgid "Notes"
+msgstr "Uwagi"
+
+#: crm/zetom/models.py
+msgid "Research Team"
+msgstr "Zespół badawczy"
+
+#: crm/zetom/models.py
+msgid "Calibration Team"
+msgstr "Zespół kalibracji"
+
+#: crm/zetom/models.py
+msgid "Length and Angle Lab"
+msgstr "Laboratorium długości i kąta"
+
+#: crm/zetom/models.py
+msgid "Electrical Lab"
+msgstr "Laboratorium elektryczne"
+
+#: crm/zetom/models.py
+msgid "Mechanical Lab"
+msgstr "Laboratorium mechaniczne"
+
+#: crm/zetom/models.py
+msgid "Heating Equipment Lab"
+msgstr "Laboratorium sprzętu grzewczego"
+
+#: crm/zetom/models.py
+msgid "Technical Office"
+msgstr "Biuro techniczne"
+
+#: crm/zetom/models.py
+msgid "Training"
+msgstr "Dział szkoleń"
+
+#: crm/zetom/models.py
+msgid "Certification"
+msgstr "Dział certyfikacji"
+
+#: crm/zetom/models.py
+msgid "Economic"
+msgstr "Dział ekonomiczny"
+
+#: crm/zetom/models.py
+msgid "Department code"
+msgstr "Kod działu"
+
+#: crm/zetom/models.py
+msgid "Department name"
+msgstr "Nazwa działu"
+
+#: crm/zetom/models.py
+msgid "Department"
+msgstr "Dział"
+
+#: crm/zetom/models.py
+msgid "Site"
+msgstr "Strona WWW"
+
+#: crm/zetom/models.py
+msgid "Parent"
+msgstr "Nadrzędne"
+
+#: crm/zetom/models.py
+msgid "Manual"
+msgstr "Ręczne"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Other"
+msgstr "Inne"
+
+#: crm/zetom/models.py
+msgid "Source"
+msgstr "Źródło"
+
+#: crm/zetom/models.py
+msgid "Created at"
+msgstr "Utworzono"
+
+#: crm/zetom/models.py
+msgid "Updated at"
+msgstr "Zaktualizowano"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Validation Window"
+msgstr "Okno walidacji"
+
+#: crm/zetom/models.py
+msgid "Information"
+msgstr "Informacje"
+
+#: crm/zetom/models.py
+msgid "From main"
+msgstr "Zgłoszenie główne"
+
+#: crm/zetom/models.py
+msgid "Offer number"
+msgstr "Numer oferty"
+
+#: crm/zetom/models.py
+msgid "Offer date"
+msgstr "Data sporządzenia oferty"
+
+#: crm/zetom/models.py
+msgid "Regarding"
+msgstr "Dotyczy"
+
+#: crm/zetom/models.py
+msgid "e-mail"
+msgstr "e-mail"
+
+#: crm/zetom/models.py
+msgid "phone call"
+msgstr "telefon"
+
+#: crm/zetom/models.py
+msgid "letter"
+msgstr "pismo"
+
+#: crm/zetom/models.py
+msgid "website form"
+msgstr "formularz na stronie"
+
+#: crm/zetom/models.py
+msgid "Inquiry received by"
+msgstr "Zapytanie otrzymane przez"
+
+#: crm/zetom/models.py
+msgid "Inquiry date"
+msgstr "Data zapytania"
+
+#: crm/zetom/models.py
+msgid "Additional costs (net)"
+msgstr "Koszty dodatkowe (netto)"
+
+#: crm/zetom/models.py
+msgid "VAT rate (%)"
+msgstr "Stawka VAT (%)"
+
+#: crm/zetom/models.py
+msgid "Place of work"
+msgstr "Miejsce wykonania"
+
+#: crm/zetom/models.py
+msgid "Completion date"
+msgstr "Termin realizacji"
+
+#: crm/zetom/models.py
+msgid "Confirming document"
+msgstr "Dokument potwierdzający wykonanie"
+
+#: crm/zetom/models.py
+msgid "Payment terms"
+msgstr "Warunki płatności"
+
+#: crm/zetom/models.py
+msgid "Not verified"
+msgstr "Niezweryfikowana"
+
+#: crm/zetom/models.py
+msgid "Waiting for verification"
+msgstr "Czeka na weryfikację"
+
+#: crm/zetom/models.py
+msgid "Verified"
+msgstr "Zweryfikowana"
+
+#: crm/zetom/models.py
+msgid "Verification rejected"
+msgstr "Odrzucona w weryfikacji"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+msgid "Verification"
+msgstr "Weryfikacja"
+
+#: crm/zetom/models.py
+msgid "Verification requested by"
+msgstr "Prośba o weryfikację od"
+
+#: crm/zetom/models.py
+msgid "Verification requested at"
+msgstr "Data prośby o weryfikację"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+msgid "Verified by"
+msgstr "Zweryfikowana przez"
+
+#: crm/zetom/models.py
+msgid "Verified at"
+msgstr "Data weryfikacji"
+
+#: crm/zetom/models.py
+msgid "Verification note"
+msgstr "Uwagi z weryfikacji"
+
+#: crm/zetom/models.py
+msgid "Offers"
+msgstr "Oferty"
+
+#: crm/zetom/models.py
+msgid "Sort order"
+msgstr "Kolejność"
+
+#: crm/zetom/models.py
+msgid "Instrument name"
+msgstr "Nazwa przyrządu"
+
+#: crm/zetom/models.py
+msgid "Details"
+msgstr "Szczegóły"
+
+#: crm/zetom/models.py
+msgid "Standard"
+msgstr "Norma"
+
+#: crm/zetom/models.py
+msgid "Quantity"
+msgstr "Ilość"
+
+#: crm/zetom/models.py
+msgid "Unit price (net)"
+msgstr "Cena jedn. netto"
+
+#: crm/zetom/models.py
+msgid "From offer"
+msgstr "Z oferty"
+
+#: crm/zetom/models.py
+msgid "Deadline"
+msgstr "Termin"
+
+#: crm/zetom/models.py
+msgid "Orders"
+msgstr "Zlecenia"
+
+#: crm/zetom/models.py
+msgid "From order"
+msgstr "Ze zlecenia"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "Application number"
+msgstr "Numer wniosku"
+
+#: crm/zetom/models.py
+msgid "Applications"
+msgstr "Wnioski"
+
+#: crm/zetom/models.py
+msgid "Client link"
+msgstr "Powiązanie klienta"
+
+#: crm/zetom/models.py
+msgid "Client links"
+msgstr "Powiązania klientów"
+
+#: crm/zetom/models.py
+msgid "Attachment"
+msgstr "Załącznik"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+msgid "Attachments"
+msgstr "Załączniki"
+
+#: crm/zetom/models.py
+msgid "Oferta client link"
+msgstr "Powiązanie klienta z ofertą"
+
+#: crm/zetom/models.py
+msgid "Oferta client links"
+msgstr "Powiązania klientów z ofertami"
+
+#: crm/zetom/models.py
+msgid "Zlecenie client link"
+msgstr "Powiązanie klienta ze zleceniem"
+
+#: crm/zetom/models.py
+msgid "Zlecenie client links"
+msgstr "Powiązania klientów ze zleceniami"
+
+#: crm/zetom/models.py
+msgid "Wniosek client link"
+msgstr "Powiązanie klienta z wnioskiem"
+
+#: crm/zetom/models.py
+msgid "Wniosek client links"
+msgstr "Powiązania klientów z wnioskami"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Contact"
+msgstr "Kontakt"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Reminder"
+msgstr "Przypomnienie"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Call"
+msgstr "Rozmowa telefoniczna"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Meeting"
+msgstr "Spotkanie"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Chat"
+msgstr "Czat"
+
+#: crm/zetom/models.py
+msgid "Author"
+msgstr "Autor"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "What was done"
+msgstr "Co zrobiono"
+
+#: crm/zetom/models.py
+msgid "Reminder sent at"
+msgstr "Wysłano przypomnienie"
+
+#: crm/zetom/models.py
+msgid "Done at"
+msgstr "Wykonano"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Colleagues"
+msgstr "Współpracownikom"
+
+#: crm/zetom/models.py
+msgid "Role"
+msgstr "Rola"
+
+#: crm/zetom/models.py
+msgid "Client by email"
+msgstr "Klientowi e-mailem"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Remind whom"
+msgstr "Komu przypomnieć"
+
+#: crm/zetom/models.py
+msgid "Colleagues to remind"
+msgstr "Współpracownicy do przypomnienia"
+
+#: crm/zetom/models.py
+msgid "Roles to remind"
+msgstr "Role do przypomnienia"
+
+#: crm/zetom/models.py
+msgid "Client email"
+msgstr "E-mail klienta"
+
+#: crm/zetom/models.py
+msgid "Target content type"
+msgstr "Typ obiektu docelowego"
+
+#: crm/zetom/models.py
+msgid "Target object id"
+msgstr "ID obiektu docelowego"
+
+#: crm/zetom/models.py
+msgid "Step note"
+msgstr "Notatka etapu"
+
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Step notes"
+msgstr "Dziennik kontaktów"
+
+#: crm/zetom/models.py
+msgid "me"
+msgstr "mnie"
+
+#: crm/zetom/models.py
+#, python-format
+msgid "client · %(email)s"
+msgstr "klient · %(email)s"
+
+#: crm/zetom/models.py
+#, python-format
+msgid "role: %(roles)s"
+msgstr "rola: %(roles)s"
+
+#: crm/zetom/models.py
+msgid "Contact notes require a contacted-at date."
+msgstr "Kontakt wymaga podania daty rozmowy."
+
+#: crm/zetom/models.py
+msgid "Reminders require a next-contact date."
+msgstr "Przypomnienie wymaga daty następnego kontaktu."
+
+#: crm/zetom/models.py
+msgid "Deleted Request"
+msgstr "Usunięte zgłoszenie"
+
+#: crm/zetom/models.py
+msgid "Deleted Requests"
+msgstr "Usunięte zgłoszenia"
+
+#: crm/zetom/models.py
+msgid "Cancelled Request"
+msgstr "Anulowane zgłoszenie"
+
+#: crm/zetom/models.py
+msgid "Cancelled Requests"
+msgstr "Anulowane zgłoszenia"
+
+#: crm/zetom/models.py
+msgid "Deleted Validation Request"
+msgstr "Usunięte zgłoszenie walidacji"
+
+#: crm/zetom/models.py
+msgid "Deleted Validation Requests"
+msgstr "Usunięte zgłoszenia walidacji"
+
+#: crm/zetom/models.py
+msgid "Cancelled Validation Request"
+msgstr "Anulowane zgłoszenie walidacji"
+
+#: crm/zetom/models.py
+msgid "Cancelled Validation Requests"
+msgstr "Anulowane zgłoszenia walidacji"
+
+#: crm/zetom/services/duplicate_matcher.py
+msgid "exact phone"
+msgstr "dokładny telefon"
+
+#: crm/zetom/services/duplicate_matcher.py
+msgid "exact email"
+msgstr "dokładny e-mail"
+
+#: crm/zetom/services/duplicate_matcher.py
+msgid "same NIP"
+msgstr "ten sam NIP"
+
+#: crm/zetom/services/duplicate_matcher.py
+msgid "same company"
+msgstr "ta sama firma"
+
+#: crm/zetom/services/duplicate_matcher.py
+msgid "similar name"
+msgstr "podobna nazwa"
+
+#: crm/zetom/services/duplicate_matcher.py
+msgid "same email domain"
+msgstr "ta sama domena e-mail"
+
+#: crm/zetom/services/duplicate_matcher.py
+msgid "no other signals"
+msgstr "brak innych sygnałów"
+
+#: crm/zetom/services/oferta_verification.py
+msgid ""
+"The offer is waiting for verification. It can be sent once another person "
+"approves it."
+msgstr ""
+"Oferta czeka na weryfikację. Można ją wysłać, gdy zatwierdzi ją inna osoba."
+
+#: crm/zetom/services/oferta_verification.py
+msgid ""
+"The offer was rejected at verification. Fix it and request verification "
+"again."
+msgstr ""
+"Oferta została odrzucona w weryfikacji. Popraw ją i ponownie poproś o "
+"weryfikację."
+
+#: crm/zetom/services/oferta_verification.py
+msgid "The offer must be verified by another person before it can be sent."
+msgstr "Przed wysłaniem oferta musi zostać zweryfikowana przez inną osobę."
+
+#: crm/zetom/services/oferta_verification.py
+#, python-format
+msgid "Offer %(number)s"
+msgstr "Oferta %(number)s"
+
+#: crm/zetom/services/oferta_verification.py
+msgid "This offer is already waiting for verification or verified."
+msgstr "Ta oferta czeka już na weryfikację lub jest zweryfikowana."
+
+#: crm/zetom/services/oferta_verification.py
+msgid "Pick at least one person who can verify the offer."
+msgstr "Wybierz co najmniej jedną osobę, która może zweryfikować ofertę."
+
+#: crm/zetom/services/oferta_verification.py
+msgid "Unknown decision."
+msgstr "Nieznana decyzja."
+
+#: crm/zetom/services/oferta_verification.py
+msgid "You can't verify this offer."
+msgstr "Nie możesz zweryfikować tej oferty."
+
+#: crm/zetom/services/oferta_verification.py
+msgid ""
+"The offer changed after you opened this page. Check the current version and "
+"decide again."
+msgstr ""
+"Oferta zmieniła się po otwarciu tej strony. Sprawdź aktualną wersję i "
+"podejmij decyzję ponownie."
+
+#: crm/zetom/services/reminder_targets.py
+#, python-format
+msgid ""
+"Hello,\n"
+"\n"
+"we would like to remind you about our offer %(code)s. Please let us know if "
+"you have any questions or if we can proceed."
+msgstr ""
+"Dzień dobry,\n"
+"\n"
+"uprzejmie przypominamy o naszej ofercie %(code)s. Prosimy o informację, czy "
+"mają Państwo pytania lub czy możemy przystąpić do realizacji."
+
+#: crm/zetom/services/reminder_targets.py
+#, python-format
+msgid ""
+"Hello,\n"
+"\n"
+"we would like to remind you about your order %(code)s. Please contact us if "
+"anything needs to be clarified."
+msgstr ""
+"Dzień dobry,\n"
+"\n"
+"uprzejmie przypominamy o Państwa zleceniu %(code)s. Prosimy o kontakt, jeśli "
+"coś wymaga wyjaśnienia."
+
+#: crm/zetom/services/reminder_targets.py
+#, python-format
+msgid ""
+"Hello,\n"
+"\n"
+"we would like to remind you about your application %(code)s. Please send us "
+"any missing documents or information."
+msgstr ""
+"Dzień dobry,\n"
+"\n"
+"uprzejmie przypominamy o Państwa wniosku %(code)s. Prosimy o przesłanie "
+"brakujących dokumentów lub informacji."
+
+#: crm/zetom/services/reminder_targets.py
+#, python-format
+msgid ""
+"Hello,\n"
+"\n"
+"we would like to remind you about %(code)s."
+msgstr ""
+"Dzień dobry,\n"
+"\n"
+"uprzejmie przypominamy o %(code)s."
+
+#: crm/zetom/services/step_notes.py
+msgid "Unknown recipient type."
+msgstr "Nieznany rodzaj odbiorcy."
+
+#: crm/zetom/services/step_notes.py
+msgid "Choose at least one colleague."
+msgstr "Wybierz co najmniej jednego współpracownika."
+
+#: crm/zetom/services/step_notes.py
+msgid "Choose at least one role."
+msgstr "Wybierz co najmniej jedną rolę."
+
+#: crm/zetom/services/step_notes.py
+msgid "Choose the client's email address."
+msgstr "Wybierz adres e-mail klienta."
+
+#: crm/zetom/services/step_notes.py
+msgid "Only reminders can be marked done."
+msgstr "Tylko przypomnienia można oznaczyć jako wykonane."
+
+#: crm/zetom/services/uploads.py
+#, python-format
+msgid "Too many files (max %(n)d)."
+msgstr "Za dużo plików (maks. %(n)d)."
+
+#: crm/zetom/services/uploads.py
+#, python-format
+msgid "Too large (max %(mb)d MB): %(names)s"
+msgstr "Za duże (maks. %(mb)d MB): %(names)s"
+
+#: crm/zetom/templates/admin/zetom/cancelledrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+msgid "Restore"
+msgstr "Przywróć"
+
+#: crm/zetom/templates/admin/zetom/cancelledvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+msgid "Restore to Validation Window"
+msgstr "Przywróć do okna walidacji"
+
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+msgid "This request is in the trash. Use Restore to bring it back."
+msgstr "To zgłoszenie jest w koszu. Użyj Przywróć, aby je odzyskać."
+
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Client"
+msgstr "Klient"
+
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "NIP"
+msgstr "NIP"
+
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_information.html
+msgid "Client information"
+msgstr "Informacje o kliencie"
+
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+msgid "Assigned users"
+msgstr "Przypisani użytkownicy"
+
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+msgid "No users assigned."
+msgstr "Brak przypisanych użytkowników."
+
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+msgid "No departments."
+msgstr "Brak działów."
+
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/documents.html
+msgid "Documents"
+msgstr "Dokumenty"
+
+#: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
+msgid "—"
+msgstr "—"
+
+#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+msgid ""
+"This lead is in the trash. Restore brings it back into the Validation Window."
+msgstr "Ten lead jest w koszu. Przywróć sprawia, że wraca do Okna Walidacji."
+
+#: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+msgid "Validation Window lead"
+msgstr "Zgłoszenie okna walidacji"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
+msgid "Add"
+msgstr "Dodaj"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html
+msgid "Not created"
+msgstr "Nie utworzono"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
+msgid "History"
+msgstr "Historia"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Review"
+msgstr "Weryfikacja"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Resolve review"
+msgstr "Rozwiąż weryfikację"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Request review"
+msgstr "Poproś o weryfikację"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Send email"
+msgstr "Wyślij e-mail"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "More actions"
+msgstr "Więcej działań"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
+#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Delete"
+msgstr "Usuń"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Save"
+msgstr "Zapisz"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
+#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Close"
+msgstr "Zamknij"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Send mail"
+msgstr "Wyślij e-mail"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Document"
+msgstr "Dokument"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Free message"
+msgstr "Wiadomość swobodna"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid ""
+"Documents of this request are sent by the people assigned to it or the head "
+"of its department."
+msgstr ""
+"Dokumenty tego zgłoszenia wysyłają przypisane do niego osoby lub kierownik "
+"jego działu."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid ""
+"The selected document will be e-mailed to staff. Its status will flip from "
+"In progress → Waiting."
+msgstr ""
+"Wybrany dokument zostanie wysłany e-mailem do pracowników. Status zmieni się "
+"z W realizacji → Oczekujące."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Document type"
+msgstr "Typ dokumentu"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Order (Zlecenie)"
+msgstr "Zlecenie"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "none yet"
+msgstr "brak"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Offer (Oferta)"
+msgstr "Oferta"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Application (Wniosek)"
+msgstr "Wniosek"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Pick order"
+msgstr "Wybierz zlecenie"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Pick offer"
+msgstr "Wybierz ofertę"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Pick application"
+msgstr "Wybierz wniosek"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/reason_form.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/reason_form.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Send to staff"
+msgstr "Wyślij do pracowników"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#, python-format
+msgid ""
+"\n"
+"              Message will be sent to client: <strong>%(email)s</strong>\n"
+"            "
+msgstr ""
+"\n"
+"              Wiadomość zostanie wysłana do klienta: <strong>%(email)s</"
+"strong>\n"
+"            "
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Subject"
+msgstr "Temat"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Send to client"
+msgstr "Wyślij do klienta"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Unknown specialist"
+msgstr "Nieznany specjalista"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#, python-format
+msgid "Document: %(doc)s"
+msgstr "Dokument: %(doc)s"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "(no comment provided)"
+msgstr "(brak komentarza)"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid ""
+"Notification will be sent in-app to the specialist who requested this review."
+msgstr ""
+"Powiadomienie zostanie wysłane w aplikacji do specjalisty, który poprosił o "
+"weryfikację."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Decision"
+msgstr "Decyzja"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+msgid "Approve"
+msgstr "Zatwierdź"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+msgid "Reject"
+msgstr "Odrzuć"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+msgid "Comment (optional)"
+msgstr "Komentarz (opcjonalnie)"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Anything the requester should know?"
+msgstr "Czy wnioskodawca powinien wiedzieć coś szczególnego?"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Submit decision"
+msgstr "Zatwierdź decyzję"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid ""
+"Owners are notified automatically. You can also add or remove other "
+"recipients below."
+msgstr ""
+"Właściciele są powiadamiani automatycznie. Możesz też dodać lub usunąć "
+"innych odbiorców poniżej."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Always notified (owners)"
+msgstr "Zawsze powiadamiani (właściciele)"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
+msgid "Owner"
+msgstr "Właściciel"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Default recipients"
+msgstr "Domyślni odbiorcy"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Additional recipients"
+msgstr "Dodatkowi odbiorcy"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "What needs reviewing?"
+msgstr "Co wymaga weryfikacji?"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid "Send request"
+msgstr "Wyślij prośbę"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
+msgid "Team"
+msgstr "Zespół"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
+msgid "Remove owner status"
+msgstr "Usuń status właściciela"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
+msgid "Make owner"
+msgstr "Ustaw jako właściciela"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
+msgid "Remove user"
+msgstr "Usuń użytkownika"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
+msgid "No users assigned yet."
+msgstr "Brak przypisanych użytkowników."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Search for a person…"
+msgstr "Szukaj osoby…"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
+msgid "Nobody matches"
+msgstr "Brak pasujących osób"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Linked."
+msgstr "Powiązano."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Unlinked."
+msgstr "Odłączono."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Already linked."
+msgstr "Już powiązany."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Created and linked."
+msgstr "Utworzono i powiązano."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Client updated."
+msgstr "Klient zaktualizowany."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Error."
+msgstr "Błąd."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Error loading client data"
+msgstr "Błąd wczytywania danych klienta"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Error saving client:"
+msgstr "Błąd zapisu klienta:"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Unknown error"
+msgstr "Nieznany błąd"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Edit"
+msgstr "Edytuj"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Unlink"
+msgstr "Odłącz"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Unlink this client from the request?"
+msgstr "Odłączyć tego klienta od zgłoszenia?"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Link a client"
+msgstr "Powiąż klienta"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Linked clients"
+msgstr "Powiązani klienci"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "No clients linked yet."
+msgstr "Brak powiązanych klientów."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Suggested matches"
+msgstr "Sugerowane dopasowania"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Link"
+msgstr "Powiąż"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Find a client"
+msgstr "Znajdź klienta"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Type a surname, company or NIP and pick a person from the list."
+msgstr "Wpisz nazwisko, firmę lub NIP i wybierz osobę z listy."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "or"
+msgstr "lub"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Create a new client from this request"
+msgstr "Utwórz nowego klienta z tego zgłoszenia"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Edit Client"
+msgstr "Edytuj klienta"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
+msgid "Remove department"
+msgstr "Usuń dział"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
+msgid "No departments assigned yet."
+msgstr "Brak przypisanych działów."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
+msgid "Search for a department…"
+msgstr "Szukaj działu…"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
+msgid "No matching departments"
+msgstr "Brak pasujących działów"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Open in new tab"
+msgstr "Otwórz w nowej karcie"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Copy this record's fields into the form"
+msgstr "Skopiuj pola tego rekordu do formularza"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "pull"
+msgstr "pobierz"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Cancel this existing request"
+msgstr "Anuluj to istniejące zgłoszenie"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Soft-delete this record"
+msgstr "Przenieś ten rekord do kosza"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "del"
+msgstr "usuń"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Dismiss row (keep record)"
+msgstr "Ukryj wiersz (rekord pozostaje)"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "phone"
+msgstr "telefon"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "email"
+msgstr "e-mail"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Duplicates"
+msgstr "Duplikaty"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Clients"
+msgstr "Klienci"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "+ new"
+msgstr "+ nowy"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Move all duplicates to trash / cancel them? This can be undone."
+msgstr "Przenieść wszystkie duplikaty do kosza / anulować je? Można to cofnąć."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid ""
+"Network error: could not check for duplicates. Check connection and try "
+"again."
+msgstr ""
+"Błąd sieci: nie udało się sprawdzić duplikatów. Sprawdź połączenie i spróbuj "
+"ponownie."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Possible duplicates found"
+msgstr "Znaleziono możliwe duplikaty"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Resolve duplicates and choose a client before this request is saved."
+msgstr "Rozwiąż duplikaty i wybierz klienta przed zapisaniem tego zgłoszenia."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Duplicate Check"
+msgstr "Sprawdzanie duplikatów"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Link to Client"
+msgstr "Powiąż z klientem"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Assignment"
+msgstr "Przypisanie"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Possible duplicates"
+msgstr "Możliwe duplikaty"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Delete all duplicates"
+msgstr "Usuń wszystkie duplikaty"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid ""
+"Existing records that share a phone, email or company with this request. "
+"Pull data in, soft-delete a stale record, or dismiss a row."
+msgstr ""
+"Istniejące rekordy, które mają ten sam telefon, e-mail lub firmę co to "
+"zgłoszenie. Pobierz dane, przenieś nieaktualny rekord do kosza lub odrzuć "
+"wiersz."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "No duplicates. Safe to save."
+msgstr "Brak duplikatów. Można bezpiecznie zapisać."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Link to client"
+msgstr "Powiąż z klientem"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid ""
+"Select one or more clients to attach to this request. Matches are proposed "
+"by the same detector."
+msgstr ""
+"Wybierz jednego lub kilku klientów do powiązania z tym zgłoszeniem. "
+"Dopasowania proponuje ten sam detektor."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Uses the first/last name, phone, email and company above."
+msgstr "Używa imienia/nazwiska, telefonu, e-maila i firmy powyżej."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Link nothing"
+msgstr "Nie wiąż nic"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "and the request is saved unlinked. You can attach a client later."
+msgstr ""
+"a zgłoszenie zostaje zapisane bez powiązania. Klienta możesz dopisać później."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "You can change these later."
+msgstr "Możesz to później zmienić."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Eligible users"
+msgstr "Uprawnieni użytkownicy"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "No active users."
+msgstr "Brak aktywnych użytkowników."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Go back and edit"
+msgstr "Wróć i edytuj"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Back"
+msgstr "Wstecz"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Next"
+msgstr "Dalej"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Save request"
+msgstr "Zapisz zgłoszenie"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
+msgid "Files"
+msgstr "Pliki"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
+msgid "All / add"
+msgstr "Wszystkie / dodaj"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
+#, python-format
+msgid "+ %(n)s more"
+msgid_plural "+ %(n)s more"
+msgstr[0] "+ %(n)s plik więcej"
+msgstr[1] "+ %(n)s pliki więcej"
+msgstr[2] "+ %(n)s plików więcej"
+msgstr[3] "+ %(n)s pliku więcej"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
+msgid "No files yet."
+msgstr "Brak plików."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Delete this attachment?"
+msgstr "Usunąć ten załącznik?"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Choose files"
+msgstr "Wybierz pliki"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Upload"
+msgstr "Prześlij"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
+msgid "Status changes"
+msgstr "Zmiany statusu"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
+msgid "Status changed to"
+msgstr "Status zmieniony na"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
+msgid "No status changes yet."
+msgstr "Brak zmian statusu."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
+msgid "Field changes"
+msgstr "Zmiany pól"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
+msgid "Created"
+msgstr "Utworzono"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
+msgid "Changed"
+msgstr "Zmieniono"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
+msgid "Deleted"
+msgstr "Usunięte"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/source_picker.html
+msgid "How was this request received?"
+msgstr "Jak wpłynęło to zgłoszenie?"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+msgid "New request"
+msgstr "Nowe zgłoszenie"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+#, python-format
+msgid ""
+"\n"
+"        Originated from validation window: <strong>%(ref)s</strong>\n"
+"      "
+msgstr ""
+"\n"
+"        Pochodzi z okna walidacji: <strong>%(ref)s</strong>\n"
+"      "
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+msgid "This request is soft-deleted. Restore it before editing."
+msgstr "To zgłoszenie jest oznaczone jako usunięte. Przywróć je przed edycją."
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+msgid "Drop files here or click to browse"
+msgstr "Upuść pliki tutaj lub kliknij, aby wybrać"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+msgid "Clear"
+msgstr "Wyczyść"
+
+#: crm/zetom/templates/admin/zetom/requestmain/reason_form.html
+#: crm/zetom/templates/admin/zetom/shared/reason_form.html
+msgid "Confirm"
+msgstr "Potwierdź"
+
+#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
+msgid "Save and continue editing"
+msgstr "Zapisz i kontynuuj edycję"
+
+#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
+msgid "Save and view"
+msgstr "Zapisz i wyświetl"
+
+#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
+msgid "Save and add another"
+msgstr "Zapisz i dodaj nowy"
+
+#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
+msgid "Save as new"
+msgstr "Zapisz jako nowy"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Please fix the following:"
+msgstr "Proszę poprawić następujące błędy:"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "clients"
+msgstr "klientów"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "dupes"
+msgstr "duplikaty"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Snapshot"
+msgstr "Migawka"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "read-only"
+msgstr "tylko do odczytu"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "source"
+msgstr "źródło"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "empty"
+msgstr "puste"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Validation"
+msgstr "Walidacja"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "resolve before approve"
+msgstr "rozwiąż przed zatwierdzeniem"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "possible duplicates. Review before approving."
+msgstr "możliwych duplikatów. Sprawdź przed zatwierdzeniem."
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "No duplicate requests found."
+msgstr "Nie znaleziono zduplikowanych zgłoszeń."
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Review all"
+msgstr "Pokaż wszystkie"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "selected"
+msgstr "wybrano"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "link one or more, create new, or leave unlinked."
+msgstr "powiąż jednego lub więcej, utwórz nowego albo zostaw bez powiązania."
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "future RequestMain"
+msgstr "przyszłe zgłoszenie główne"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "All active users"
+msgstr "Wszyscy aktywni użytkownicy"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Per-Req role ladder"
+msgstr "Drabina ról w zgłoszeniu"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "admin"
+msgstr "admin"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "dep. head"
+msgstr "kier. działu"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "owner"
+msgstr "właściciel"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "specialist"
+msgstr "specjalista"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#, python-format
+msgid "Duplicate review: %(n)s found"
+msgid_plural "Duplicate review: %(n)s found"
+msgstr[0] "Przegląd duplikatów: znaleziono %(n)s"
+msgstr[1] "Przegląd duplikatów: znaleziono %(n)s"
+msgstr[2] "Przegląd duplikatów: znaleziono %(n)s"
+msgstr[3] "Przegląd duplikatów: znaleziono %(n)s"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Pull / push / delete actions submit immediately."
+msgstr "Akcje pobierz / scal / usuń wykonują się natychmiast."
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "These records share signals with this lead."
+msgstr "Te rekordy mają wspólne sygnały z tym zgłoszeniem."
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid ""
+"Move all duplicates to trash / cancel them? This is a soft delete and can be "
+"undone."
+msgstr ""
+"Przenieść wszystkie duplikaty do kosza / anulować je? To usunięcie miękkie, "
+"które można cofnąć."
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#, python-format
+msgid "Delete all %(n)s duplicate"
+msgid_plural "Delete all %(n)s duplicates"
+msgstr[0] "Usuń %(n)s duplikat"
+msgstr[1] "Usuń %(n)s duplikaty"
+msgstr[2] "Usuń %(n)s duplikatów"
+msgstr[3] "Usuń %(n)s duplikatu"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Overwrite THIS lead with the duplicate data"
+msgstr "Nadpisz TO zgłoszenie danymi duplikatu"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Merge THIS lead into the duplicate, remove this lead"
+msgstr "Scal TO zgłoszenie z duplikatem, usuń to zgłoszenie"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Overwrite the existing record with THIS data and remove this lead?"
+msgstr "Nadpisać istniejący rekord TYMI danymi i usunąć to zgłoszenie?"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "push"
+msgstr "scal"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Soft-delete this duplicate"
+msgstr "Miękko usuń ten duplikat"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Move this duplicate to trash / cancel it?"
+msgstr "Przenieść ten duplikat do kosza / anulować go?"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "No duplicate requests found. Safe to approve."
+msgstr "Nie znaleziono duplikatów zgłoszeń. Można bezpiecznie zatwierdzić."
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Move THIS lead to trash as a duplicate? It can be restored later."
+msgstr ""
+"Przenieść TO zgłoszenie do kosza jako duplikat? Będzie je można później "
+"przywrócić."
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Delete THIS request as duplicate"
+msgstr "Usuń TO zgłoszenie jako duplikat"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#, python-format
+msgid "Link to client: %(n)s candidate"
+msgid_plural "Link to client: %(n)s candidates"
+msgstr[0] "Powiąż z klientem: %(n)s kandydat"
+msgstr[1] "Powiąż z klientem: %(n)s kandydaci"
+msgstr[2] "Powiąż z klientem: %(n)s kandydatów"
+msgstr[3] "Powiąż z klientem: %(n)s kandydata"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Multi-select. Selection is saved only when you Approve."
+msgstr "Wielokrotny wybór. Wybór zapisuje się dopiero po zatwierdzeniu."
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "nip"
+msgstr "nip"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "No matching clients found. Create a new one below or leave unlinked."
+msgstr ""
+"Nie znaleziono pasujących klientów. Utwórz nowego poniżej albo zostaw bez "
+"powiązania."
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Create new client"
+msgstr "Utwórz nowego klienta"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Prefilled from the snapshot. Can be combined with links above."
+msgstr "Wypełnione z migawki. Można łączyć z powiązaniami powyżej."
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Leave unlinked:"
+msgstr "Bez powiązania:"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid ""
+"select nothing and don't create. The RequestMain is created without a client."
+msgstr ""
+"nie wybieraj nic i nie twórz. Zgłoszenie główne zostanie utworzone bez "
+"klienta."
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Done"
+msgstr "Gotowe"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "no dupes"
+msgstr "brak duplikatów"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "clients linked"
+msgstr "powiązanych klientów"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Discard this request as spam? This cannot be undone."
+msgstr "Odrzucić to zgłoszenie jako spam? Tej operacji nie można cofnąć."
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Discard as spam"
+msgstr "Odrzuć jako spam"
+
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "Approve & create RequestMain"
+msgstr "Zatwierdź i utwórz zgłoszenie główne"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Print / PDF"
+msgstr "Drukuj / PDF"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Download PDF"
+msgstr "Pobierz PDF"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Mark as done"
+msgstr "Oznacz jako wykonane"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Create document"
+msgstr "Utwórz dokument"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Files and team notes"
+msgstr "Pliki i notatki zespołu"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "No files yet. Attach drafts, scans or internal notes for the team."
+msgstr "Brak plików. Dołącz szkice, skany lub notatki wewnętrzne dla zespołu."
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Where is the new client data from?"
+msgstr "Skąd pochodzą nowe dane klienta?"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid ""
+"You changed the client data on this document. Note the source: it goes to "
+"the work log."
+msgstr ""
+"Zmieniono dane klienta na tym dokumencie. Podaj źródło: trafi do dziennika "
+"kontaktów."
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Who gave the data"
+msgstr "Kto przekazał dane"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "e.g. Anna from accounting"
+msgstr "np. Anna z księgowości"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Sending…"
+msgstr "Wysyłanie…"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid ""
+"The message goes with your signature, the document as an attached file. "
+"Afterwards the status is “waiting”: sent, waiting for the client."
+msgstr ""
+"Wiadomość idzie z Twoim podpisem, dokument jako załączony plik. Potem status "
+"to „oczekuje”: wysłane, czekamy na klienta."
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "To"
+msgstr "Do"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "I have checked the text of the offer and of the message."
+msgstr "Treść oferty i wiadomości została sprawdzona."
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Send"
+msgstr "Wyślij"
+
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "Prepared for"
+msgstr "Dla"
+
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "Ordering party"
+msgstr "Zleceniodawca"
+
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "Applicant"
+msgstr "Wnioskodawca"
+
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "Dear Sir or Madam,"
+msgstr "Szanowni Państwo,"
+
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "In response to your inquiry, we are pleased to present our offer:"
+msgstr "w odpowiedzi na Państwa zapytanie przedstawiamy naszą ofertę:"
+
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "We hereby confirm the order with the following scope:"
+msgstr "niniejszym potwierdzamy zlecenie w następującym zakresie:"
+
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "We submit the application with the following content:"
+msgstr "składamy wniosek o następującej treści:"
+
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "Content of the document. Fill in the field on the left."
+msgstr "Treść dokumentu. Uzupełnij pole po lewej."
+
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "Offer price (net)"
+msgstr "Cena oferty (netto)"
+
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "Remuneration (net)"
+msgstr "Wynagrodzenie (netto)"
+
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "Completion deadline"
+msgstr "Termin realizacji"
+
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "Contractor"
+msgstr "Wykonawca"
+
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "Kind regards,"
+msgstr "Z poważaniem,"
+
+#: crm/zetom/templates/admin/zetom/shared/document_paper.html
+msgid "Zetom team"
+msgstr "Zespół Zetom"
+
+#: crm/zetom/templates/admin/zetom/shared/document_print.html
+#: crm/zetom/templates/admin/zetom/shared/document_standalone.html
+msgid "Print / Save as PDF"
+msgstr "Drukuj / Zapisz jako PDF"
+
+#: crm/zetom/templates/admin/zetom/shared/document_print.html
+msgid "In the print dialog choose “Save as PDF” to get a file."
+msgstr "W oknie drukowania wybierz „Zapisz jako PDF”, aby otrzymać plik."
+
+#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+msgid ""
+"Every offer must be checked by another person before it is sent to the "
+"client."
+msgstr ""
+"Każda oferta musi zostać sprawdzona przez inną osobę przed wysłaniem do "
+"klienta."
+
+#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+msgid "Requested by"
+msgstr "Prośba od"
+
+#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+msgid "Rejected by"
+msgstr "Odrzucona przez"
+
+#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+msgid ""
+"Waiting for another person to verify. You can't verify your own request."
+msgstr ""
+"Czeka na weryfikację przez inną osobę. Nie możesz zweryfikować własnej "
+"prośby."
+
+#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+msgid "Who should verify"
+msgstr "Kto ma zweryfikować"
+
+#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+msgid "Superuser"
+msgstr "Superużytkownik"
+
+#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+msgid "Request verification"
+msgstr "Poproś o weryfikację"
+
+#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+msgid ""
+"Nobody can verify this offer yet. Ask an administrator to grant the review "
+"permission."
+msgstr ""
+"Nikt nie może jeszcze zweryfikować tej oferty. Poproś administratora o "
+"nadanie uprawnienia do weryfikacji."
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Work log"
+msgstr "Dziennik pracy"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#, python-format
+msgid ""
+"\n"
+"              Timeline for: <strong>%(target)s</strong>\n"
+"            "
+msgstr ""
+"\n"
+"              Historia dla: <strong>%(target)s</strong>\n"
+"            "
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Entry type"
+msgstr "Typ wpisu"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Log a conversation that already happened"
+msgstr "Zapisz rozmowę, która już się odbyła"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Plan a future contact"
+msgstr "Zaplanuj przyszły kontakt"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "— not in the client base —"
+msgstr "— brak w bazie klientów —"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Or type a name"
+msgstr "Lub wpisz nazwisko"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Not in the list?"
+msgstr "Nie ma na liście?"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Open the client list"
+msgstr "Otwórz listę klientów"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "e.g. Called client, clarified deadline"
+msgstr "np. Zadzwoniono do klienta, doprecyzowano termin"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Note for colleagues"
+msgstr "Notatka dla współpracowników"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Add context for the next employee working on this case"
+msgstr "Dodaj kontekst dla następnego pracownika zajmującego się tą sprawą"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Next client contact at (optional)"
+msgstr "Następny kontakt (opcjonalnie)"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Remind at"
+msgstr "Przypomnij o"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Assigned to this request"
+msgstr "Przypisany do zgłoszenia"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "★ = assigned to this request."
+msgstr "★ = przypisani do zgłoszenia."
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Roles"
+msgstr "Role"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Client address"
+msgstr "Adres klienta"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Pick a suggested address or type another one."
+msgstr "Wybierz podpowiadany adres albo wpisz inny."
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "What to remind"
+msgstr "O czym przypomnieć"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Email subject"
+msgstr "Temat e-maila"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "e.g. Follow up on the offer"
+msgstr "np. Przypomnieć o ofercie"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Email text"
+msgstr "Treść e-maila"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid ""
+"Ready-made text, edit as needed. The email goes out at the reminder time."
+msgstr ""
+"Gotowy tekst, popraw w razie potrzeby. E-mail zostanie wysłany w terminie "
+"przypomnienia."
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Scheduled"
+msgstr "Zaplanowane"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "sent"
+msgstr "wysłane"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Next client contact at:"
+msgstr "Następny kontakt:"
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "No notes yet."
+msgstr "Brak wpisów."
+
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Add note"
+msgstr "Dodaj notatkę"

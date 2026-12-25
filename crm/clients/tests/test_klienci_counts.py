@@ -35,7 +35,7 @@ class ZgloszeniaCountTest(TestCase):
         return resp.context["rows"][0]
 
     def test_list_column_matches_card_summary(self):
-        summary_total = sum(get_client_request_summary(self.person).values())
+        summary_total = sum(get_client_request_summary(self.person, self.user).values())
         self.assertEqual(summary_total, 4)
         self.assertEqual(self._row()["zgloszenia_count"], summary_total)
 

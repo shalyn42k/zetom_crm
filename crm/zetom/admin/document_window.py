@@ -11,11 +11,12 @@ created document versions list who and when, reminders go to the work log
 (Dziennik kontaktów), mark-done/delete to the request history.
 
 The document text itself is a placeholder until the real templates arrive;
-"Create document" saves the current sheet as an HTML file (open it and
-print → "Save as PDF").
+"Create document" saves the current sheet as a PDF in the files list.
 """
 import base64
 import json
+import logging
+from datetime import timedelta
 from email.mime.image import MIMEImage
 
 from django import forms
@@ -25,7 +26,8 @@ from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.core.validators import validate_email
-from django.http import Http404, HttpResponseForbidden
+from django.db import transaction
+from django.http import Http404, HttpResponse, HttpResponseForbidden
 from django.shortcuts import redirect, render
 from django.template.loader import render_to_string
 from django.urls import path, reverse
@@ -37,6 +39,9 @@ from crm.notification.services.request_mail import document_code
 from crm.users.utils import user_has_perm
 from crm.zetom.models import RequestAttachment, StepNote
 from crm.zetom.services.reminder_targets import client_email_choices
+from crm.zetom.services.uploads import upload_errors
+
+logger = logging.getLogger(__name__)
 
 DOCUMENT_TITLES = {
     "Oferta": _("Offer"),
@@ -44,9 +49,21 @@ DOCUMENT_TITLES = {
     "Wniosek": _("Application"),
 }
 
-# max size of one uploaded file (bytes); the same limit applies to every
-# document kind.
-MAX_UPLOAD_BYTES = 20 * 1024 * 1024
+# claude — signer's name / department / phone, one place for the sheet's
+# "Sprawę prowadzi" line, its signature and the mail signature.
+def signer_lines(user):
+    from crm.zetom.models import department_choices
+
+    if not user:
+        return {"name": "", "department": "", "phone": settings.COMPANY_SIGNATURE.get("phone", "")}
+    profile = getattr(user, "profile", None)
+    codes = (profile.main_departments or profile.departments) if profile else []
+    labels = dict(department_choices())
+    return {
+        "name": user.get_full_name() or user.get_username(),
+        "department": ", ".join(str(labels.get(c, c)) for c in codes),
+        "phone": settings.COMPANY_SIGNATURE.get("phone", ""),
+    }
 
 
 def document_context(obj, user):
@@ -54,7 +71,7 @@ def document_context(obj, user):
     free of request state so all three can never disagree."""
     kind = type(obj).__name__
     parent = getattr(obj, "from_main", None)
-    signer = obj.assigned_to.first() if obj.pk else None
+    signer = obj.current_assignees.first() if obj.pk else None
     signer = signer or user
     return {
         "doc": obj,
@@ -64,6 +81,9 @@ def document_context(obj, user):
         "doc_date": timezone.localtime(obj.created_at) if obj.created_at else timezone.localtime(),
         "parent": parent,
         "signer_name": (signer.get_full_name() or signer.get_username()) if signer else "",
+        # claude — signer lines and company details for the offer sheet (OF-01)
+        "signer": signer_lines(signer),
+        "company": settings.COMPANY_SIGNATURE,
         # claude — channel code -> Polish phrase, for the live preview of the offer
         "inquiry_phrases_json": json.dumps(getattr(type(obj), "INQUIRY_PHRASES_PL", {}), ensure_ascii=False),
     }
@@ -102,16 +122,13 @@ def _send_message(obj, paper):
 def signature(user):
     """The sender's mail signature: their own lines from the user profile,
     the company's from settings.COMPANY_SIGNATURE."""
-    from crm.zetom.models import department_choices
-
     profile = getattr(user, "profile", None)
-    codes = (profile.main_departments or profile.departments) if profile else []
-    labels = dict(department_choices())
+    lines = signer_lines(user)
     return {
         **settings.COMPANY_SIGNATURE,
-        "name": user.get_full_name() or user.get_username(),
+        "name": lines["name"],
         "job_title": (profile.job_title or "") if profile else "",
-        "department": ", ".join(str(labels.get(c, c)) for c in codes),
+        "department": lines["department"],
         "email": user.email,
     }
 
@@ -146,6 +163,37 @@ def standalone_sheet(paper):
             "email_css": email_css(),
             "logo_url": f"data:image/png;base64,{base64.b64encode(logo).decode()}" if logo else "",
         })
+
+
+# claude — the document as a PDF: what "Create document" saves to the files
+# and what "Send to client" attaches (was an .html file the client had to
+# open in a browser and print). Rendered by WeasyPrint from the same
+# self-contained HTML as standalone_sheet(), so screen, print and PDF can
+# never disagree; @page / @media print in document_editor.css apply.
+class DocumentPdfError(Exception):
+    pass
+
+
+def pdf_url_fetcher():
+    # The sheet carries everything inline (CSS, logo as data: URI). Allow
+    # only data: URIs, so no value on the sheet can make the server fetch a
+    # URL or read a local file.
+    from weasyprint.urls import URLFetcher
+
+    return URLFetcher(allowed_protocols={"data"})
+
+
+def document_pdf(paper):
+    from weasyprint import HTML
+
+    try:
+        return HTML(string=standalone_sheet(paper), url_fetcher=pdf_url_fetcher()).write_pdf()
+    except Exception as exc:  # noqa: BLE001 — shown to the user, logged by caller
+        raise DocumentPdfError(str(exc)) from exc
+
+
+def pdf_name(paper, suffix=""):
+    return f"{slugify(paper['doc_code'])}{suffix}.pdf"
 
 
 _EMAIL_CSS = None
@@ -195,7 +243,7 @@ class DocumentWindowMixin:
                 self.client_changes = [f for f in CLIENT_FIELDS if f in self.changed_data]
                 if self.client_changes and not (self.data.get("source_channel") or "").strip():
                     raise forms.ValidationError(
-                        _("Client data changed — say where the new data came from (contact log)."),
+                        _("Client data changed. Say where the new data came from (contact log)."),
                         code="source_required",
                     )
                 return cleaned
@@ -223,6 +271,19 @@ class DocumentWindowMixin:
     # Oferta / Wniosek can be closed by hand; Zlecenie only through the chain.
     can_mark_done = False
 
+    # claude — hooks a document type can override (OfertaVerificationMixin does)
+    def send_blocked_reason(self, obj):
+        """Why "Send to client" is not allowed yet, or None."""
+        return None
+
+    # claude
+    def send_warning(self, obj):
+        """What the sender must confirm by a tick before sending, or None."""
+        return None
+
+    def extra_doc_window_context(self, request, obj):
+        return {}
+
     def get_urls(self):
         urls = super().get_urls()
         opts = self.model._meta
@@ -230,6 +291,7 @@ class DocumentWindowMixin:
         wrap = self.admin_site.admin_view
         return [
             path("<path:object_id>/print/", wrap(self.print_view), name=f"{prefix}_print"),
+            path("<path:object_id>/download-pdf/", wrap(self.download_pdf_action), name=f"{prefix}_download_pdf"),
             path("<path:object_id>/files/upload/", wrap(self.upload_files_action), name=f"{prefix}_upload_files"),
             path(
                 "<path:object_id>/files/<int:attachment_id>/delete/",
@@ -278,6 +340,24 @@ class DocumentWindowMixin:
             raise Http404
         return render(request, "admin/zetom/shared/document_print.html", document_context(obj, request.user))
 
+    # claude — "Pobierz PDF": the saved state of the document as a download;
+    # nothing is stored in the request's files, so the right to view is enough,
+    # the same as for printing.
+    def download_pdf_action(self, request, object_id):
+        obj, allowed = self._get_doc(request, object_id)
+        if not allowed:
+            return HttpResponseForbidden(_("You don't have permission for this action."))
+        paper = document_context(obj, request.user)
+        try:
+            pdf = document_pdf(paper)
+        except DocumentPdfError:
+            logger.exception("document PDF failed for %s %s", type(obj).__name__, obj.pk)
+            messages.error(request, _("The PDF could not be created. Try again or contact the administrator."))
+            return redirect(self._change_url(obj))
+        response = HttpResponse(pdf, content_type="application/pdf")
+        response["Content-Disposition"] = f'attachment; filename="{pdf_name(paper)}"'
+        return response
+
     def upload_files_action(self, request, object_id):
         if request.method != "POST":
             return redirect(self._change_url(object_id))
@@ -288,9 +368,10 @@ class DocumentWindowMixin:
         if not files:
             messages.error(request, _("No files selected."))
             return redirect(self._change_url(obj) + "#files")
-        too_big = [f.name for f in files if f.size > MAX_UPLOAD_BYTES]
-        if too_big:
-            messages.error(request, _("Too large (max 20 MB): %(names)s") % {"names": ", ".join(too_big)})
+        errors = upload_errors(files)
+        if errors:
+            for error in errors:
+                messages.error(request, error)
             return redirect(self._change_url(obj) + "#files")
         for f in files:
             RequestAttachment.objects.create(**{self._fk_name(): obj}, file=f, uploaded_by=request.user)
@@ -318,35 +399,39 @@ class DocumentWindowMixin:
         if not allowed:
             return HttpResponseForbidden(_("You don't have permission for this action."))
         paper = document_context(obj, request.user)
-        html = standalone_sheet(paper)
+        try:
+            pdf = document_pdf(paper)
+        except DocumentPdfError:
+            logger.exception("document PDF failed for %s %s", type(obj).__name__, obj.pk)
+            messages.error(request, _("The PDF could not be created. Try again or contact the administrator."))
+            return redirect(self._change_url(obj) + "#files")
         version = sum(
             1 for a in self._files(obj) if a.file.name.rsplit("/", 1)[-1].startswith(slugify(paper["doc_code"]))
         ) + 1
-        name = f"{slugify(paper['doc_code'])}-v{version}.html"
+        name = pdf_name(paper, f"-v{version}")
         RequestAttachment.objects.create(
-            **{self._fk_name(): obj}, file=ContentFile(html.encode("utf-8"), name=name), uploaded_by=request.user,
+            **{self._fk_name(): obj}, file=ContentFile(pdf, name=name), uploaded_by=request.user,
         )
         messages.success(request, _("Document saved to files: %(name)s") % {"name": name})
         return redirect(self._change_url(obj) + "#files")
 
     def send_to_client_action(self, request, object_id):
-        """Email the finished document to the client: the sheet in the mail
-        body + the same sheet as an .html file. Then: status -> waiting
+        """Email the finished document to the client: a short message in the
+        mail body + the document as a PDF attachment. Then: status -> waiting
         (sent, waiting for the client), a copy of what was sent in the files,
         an entry in the work log."""
-        from crm.notification.services import mail_service
-        from crm.status_manager.services.status_service import (
-            handle_child_change,
-        )
-        from crm.status_manager.services.statuses import Status
         from crm.users.utils import user_has_perm
-        from crm.zetom.services.reminder_targets import client_email_choices
 
         if request.method != "POST":
             return redirect(self._change_url(object_id))
         obj, allowed = self._get_doc(request, object_id, change=True)
         if not allowed or not user_has_perm(request.user, "send_documents"):
             return HttpResponseForbidden(_("You don't have permission for this action."))
+        # claude — e.g. an offer that no second person has verified yet
+        blocked = self.send_blocked_reason(obj)
+        if blocked:
+            messages.error(request, blocked)
+            return redirect(self._change_url(obj))
 
         to = (request.POST.get("to") or "").strip()
         subject = (request.POST.get("subject") or "").strip()
@@ -360,29 +445,81 @@ class DocumentWindowMixin:
         if not subject:
             messages.error(request, _("Subject is required."))
             return redirect(self._change_url(obj))
+        warning = self.send_warning(obj)
+        if warning and not request.POST.get("text_checked"):
+            messages.error(request, warning)
+            return redirect(self._change_url(obj))
+
+        # claude — sending takes seconds (PDF + SMTP) and every extra click on
+        # "Send" used to mail the client again. Lock the document row for the
+        # whole send: a parallel click waits here, then sees the fresh send
+        # and stops. The document is read again under the lock, and the block
+        # is checked again: an edit saved a moment ago takes the approval back,
+        # and the client must get the current text.
+        with transaction.atomic():
+            obj = type(obj).objects.select_for_update().filter(pk=obj.pk).first()
+            if obj is None:
+                raise Http404
+            blocked = self.send_blocked_reason(obj)
+            if blocked:
+                messages.error(request, blocked)
+                return redirect(self._change_url(obj))
+            if self._sent_recently(obj):
+                messages.warning(request, _("This document was just sent. Wait a moment before sending it again."))
+                return redirect(self._change_url(obj))
+            return self._send_document(request, obj, to, subject, message)
+
+    SEND_AGAIN_AFTER_SECONDS = 120
+    SEND_TEMPLATE = "admin/zetom/shared/document_email.html"
+
+    def _sent_recently(self, obj):
+        from crm.notification.models import EmailNotification, EmailStatus
+
+        since = timezone.now() - timedelta(seconds=self.SEND_AGAIN_AFTER_SECONDS)
+        # only the document itself: the automatic "in progress" mail about it
+        # goes out on the first save and must not hold the sending back
+        return EmailNotification.objects.filter(
+            template_name=self.SEND_TEMPLATE,
+            payload__document_id=obj.pk,
+            payload__document_kind=type(obj).__name__,
+            status__in=[EmailStatus.SENT, EmailStatus.PENDING],
+            created_at__gte=since,
+        ).exists()
+
+    def _send_document(self, request, obj, to, subject, message):
+        from crm.notification.services import mail_service
+        from crm.status_manager.services.status_service import (
+            handle_child_change,
+        )
+        from crm.status_manager.services.statuses import Status
 
         paper = document_context(obj, request.user)
-        sheet_file = standalone_sheet(paper)
+        try:
+            pdf = document_pdf(paper)
+        except DocumentPdfError:
+            logger.exception("document PDF failed for %s %s", type(obj).__name__, obj.pk)
+            messages.error(request, _("The PDF could not be created. Try again or contact the administrator."))
+            return redirect(self._change_url(obj))
         sig = signature(request.user)
         logo = _logo_png()
-        attachments = [(f"{slugify(paper['doc_code'])}.html", sheet_file, "text/html")]
+        attachments = [(pdf_name(paper), pdf, "application/pdf")]
         if logo:
             image = MIMEImage(logo, "png")
             image.add_header("Content-ID", "<zetom-logo>")
             image.add_header("Content-Disposition", "inline", filename="zetom.png")
             attachments.append((image,))
-        html_body = render_to_string("admin/zetom/shared/document_email.html", {
+        html_body = render_to_string(self.SEND_TEMPLATE, {
             "subject": subject, "message": message, "signature": sig, "logo_cid": "zetom-logo" if logo else "",
         })
         records = mail_service.send_to_client(
             to=to, subject=subject, body=f"{message}\n\n--\n{signature_text(sig)}", html_body=html_body,
             attachments=attachments,
-            template_name="admin/zetom/shared/document_email.html",
+            template_name=self.SEND_TEMPLATE,
             payload={"document_id": obj.pk, "document_kind": type(obj).__name__},
             actor=request.user,
         )
         if not any(r.status == "SENT" for r in records):
-            messages.error(request, _("The email could not be sent — see the email log."))
+            messages.error(request, _("The email could not be sent. See the email log."))
             return redirect(self._change_url(obj))
 
         # status: sent to the client, waiting for an answer (the FSM only
@@ -397,7 +534,7 @@ class DocumentWindowMixin:
         stamp = timezone.localtime().strftime("%Y%m%d-%H%M")
         RequestAttachment.objects.create(
             **{self._fk_name(): obj},
-            file=ContentFile(sheet_file.encode("utf-8"), name=f"{slugify(paper['doc_code'])}-wyslane-{stamp}.html"),
+            file=ContentFile(pdf, name=pdf_name(paper, f"-wyslane-{stamp}")),
             uploaded_by=request.user,
         )
         StepNote.objects.create(
@@ -449,6 +586,7 @@ class DocumentWindowMixin:
             "can_change": can_change,
             "files": self._files_with_urls(obj, prefix),
             "upload_url": reverse(f"{prefix}_upload_files", args=[obj.pk]),
+            "download_pdf_url": reverse(f"{prefix}_download_pdf", args=[obj.pk]),
             "create_document_url": reverse(f"{prefix}_create_document", args=[obj.pk]),
             "notes_count": obj.step_notes.count(),
             "client_fields": CLIENT_FIELDS,
@@ -457,5 +595,8 @@ class DocumentWindowMixin:
             "send_subject": _send_subject(obj, paper),
             "send_message": _send_message(obj, paper),
             "can_send": can_change and user_has_perm(request.user, "send_documents"),
+            "send_blocked": self.send_blocked_reason(obj),
+            "send_warning": self.send_warning(obj),
             "source_channels": StepNote.Channel.choices,
+            **self.extra_doc_window_context(request, obj),
         }

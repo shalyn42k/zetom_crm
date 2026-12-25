@@ -62,7 +62,14 @@ def is_dep_head_of_req(user, req):
 def is_owner_of_req(user, req):
     if not getattr(user, "is_authenticated", False):
         return False
-    return req.owners.filter(pk=user.pk).exists()
+    # claude — the request card asks this ~a dozen times per render (once per
+    # assignee row and per helper below); one query per req instance instead.
+    # Reset by the m2m_changed handler in crm/zetom/signals.py.
+    owner_ids = req.__dict__.get("_owner_ids_cache")
+    if owner_ids is None:
+        owner_ids = frozenset(req.owners.values_list("pk", flat=True))
+        req.__dict__["_owner_ids_cache"] = owner_ids
+    return user.pk in owner_ids
 
 
 # claude
@@ -148,3 +155,34 @@ def request_review_eligible(sender, target, req):
         return target_is_admin
     # specialist (and anything else) — escalates up
     return target_is_owner or target_is_dep_head or target_is_admin
+
+
+# claude
+def can_change_documents_of(user, holder):
+    """Whether `user` may change, send or delete the documents of a request
+    (`holder`; the document itself when it has no request).
+
+    Narrower than seeing them: the people on the request, the head of one of
+    its departments, the roles that see every request. This comes on top of
+    the right of the role (`edit_requests`, `delete_requests`, ...), it never
+    replaces it.
+    """
+    if not getattr(user, "is_authenticated", False):
+        return False
+    if is_admin(user):
+        return True
+    role = getattr(getattr(user, "profile", None), "role", None)
+    if role is None:
+        return False
+    if role.request_scope == role.RequestScope.ALL:
+        return True
+    return is_dep_head_of_req(user, holder) or holder.assigned_to.filter(pk=user.pk).exists()
+
+
+# claude — a document page asks this about ten times; the answer is kept on
+# the instance, which lives as long as the page request.
+def can_change_document(user, document):
+    answers = document.__dict__.setdefault("_can_change_by_user", {})
+    if user.pk not in answers:
+        answers[user.pk] = can_change_documents_of(user, document.from_main or document)
+    return answers[user.pk]

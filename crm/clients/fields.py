@@ -34,7 +34,7 @@ class ClientPickerWidget(forms.Widget):
             id="id_%s" % name,
             name=name,
             pk=pk,
-            placeholder=_("Szukaj klienta — nazwisko, firma lub NIP…"),
+            placeholder=_("Szukaj klienta: nazwisko, firma lub NIP…"),
             # claude — shown by client_picker.js when the search finds nobody
             empty=_("No matching clients"),
         )

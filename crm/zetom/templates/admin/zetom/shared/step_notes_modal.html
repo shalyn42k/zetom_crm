@@ -1,7 +1,7 @@
 {% load i18n humanize static %}
 {% comment %}
 Shared "Work log" modal — Task 12 moved this off the old sn-* stylesheet
-onto the clients app's design system (static/clients/css/company_card.css,
+onto the clients app's design system (crm/clients/static/clients/css/company_card.css,
 loaded via BaseRequestAdmin.Media). Every rule in that file is scoped
 under .cc-stage, hence the wrapper below; the wrapper carries
 style="padding:0" because .cc-stage also sets page-level padding meant for
@@ -23,7 +23,7 @@ user actually filled in on submit.
   {% comment %}
   claude — reproduces the old .sn-trigger-wrap rule (display:flex;
   justify-content:flex-end; margin:0 0 .75rem), which lived in the now-
-  deleted static/zetom/css/step_notes.css. Inline rather than a new
+  deleted crm/zetom/static/zetom/css/step_notes.css. Inline rather than a new
   company_card.css class: company_card.css is scoped under .cc-stage and
   this wrapper sits outside it (it isn't part of the cc-* modal markup),
   so a class here would need its own unscoped rule anyway.
@@ -31,7 +31,7 @@ user actually filled in on submit.
   <div style="display:flex;justify-content:flex-end;margin:0 0 .75rem">
     {% comment %}
     claude — Fix-round: rm-btn/rm-btn--primary/rm-btn--sm are only styled
-    by static/zetom/css/requestmain_detail.css, loaded solely on the
+    by crm/zetom/static/zetom/css/requestmain_detail.css, loaded solely on the
     RequestMain page's own change_form.html (extrastyle block) — not via
     BaseRequestAdmin.Media, which is what Oferta/Zlecenie/Wniosek/
     RequestNull actually share. On those pages this button had no border
@@ -64,6 +64,7 @@ user actually filled in on submit.
           <button type="button" class="modal-x" @click="open = false" aria-label="{% trans 'Close' %}">×</button>
         </div>
 
+        {% if step_notes_can_add %}
         <form id="step-note-form" method="post" action="{{ step_notes_create_url }}" class="modal-b">
           {% csrf_token %}
           <input type="hidden" name="kind" x-model="kind">
@@ -227,11 +228,12 @@ user actually filled in on submit.
             <div class="field" x-show="notify === 'client'" x-cloak>
               <label for="sn-text-client">{% trans "Email text" %}</label>
               <textarea id="sn-text-client" name="text" rows="6" :disabled="kind !== 'reminder' || notify !== 'client'">{{ step_notes_notify.client_body }}</textarea>
-              <p class="sn-hint">{% trans "Ready-made text — edit as needed. The email goes out at the reminder time." %}</p>
+              <p class="sn-hint">{% trans "Ready-made text, edit as needed. The email goes out at the reminder time." %}</p>
             </div>
             {% endif %}
           </div>
         </form>
+        {% endif %}
 
         {% comment %}
         claude — Fix-round: "Zaplanowane" above "Historia", the same split the
@@ -263,10 +265,12 @@ user actually filled in on submit.
                   modal is also included from the zetom change_form templates,
                   which have no sprite at all.
                   {% endcomment %}
+                  {% if step_notes_can_add %}
                   <form method="post" action="{{ entry.done_url }}" class="hdone">
                     {% csrf_token %}
                     <button type="submit" class="opbtn" title="{% trans 'Mark as done' %}">✓</button>
                   </form>
+                  {% endif %}
                 </div>
                 {% if entry.action %}<div class="htext"><strong>{{ entry.action }}</strong></div>{% endif %}
                 {% if entry.text %}<div class="htext">{{ entry.text|linebreaksbr }}</div>{% endif %}
@@ -309,8 +313,10 @@ user actually filled in on submit.
         </div>
 
         <div class="modal-f">
-          <button type="button" class="btn" @click="open = false">{% trans "Cancel" %}</button>
+          <button type="button" class="btn" @click="open = false">{% if step_notes_can_add %}{% trans "Cancel" %}{% else %}{% trans "Close" %}{% endif %}</button>
+          {% if step_notes_can_add %}
           <button type="submit" form="step-note-form" class="btn primary">{% trans "Add note" %}</button>
+          {% endif %}
         </div>
       </div>
     </div>

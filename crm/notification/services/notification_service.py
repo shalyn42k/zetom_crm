@@ -7,6 +7,7 @@
 """
 # Django imports
 from django.template.loader import render_to_string
+from django.utils.text import Truncator
 
 # Local imports
 from crm.notification.services import mail_service
@@ -19,15 +20,26 @@ REQUEST_VALIDATED_TEMPLATE = "notification/mail/staff/request_validated.txt"
 
 
 # claude
+def _one_line(text, limit=80):
+    return Truncator(" ".join((text or "").split())).chars(limit)
+
+
+# claude
 def send_notification_to_staff(request_object: RequestNull):
-    """Triggered by the public site form (`views.email_template`).
+    """Triggered by the website intake (`views.site_request`).
 
     RequestNull has no departments resolution path yet — until the staff
     validates it, we have no way to pick a dep_head. Fallback to admins
     via `default_recipients_emails` (which on empty owners + empty
     departments already falls back to admins).
     """
-    rendered = render_to_string(REQUEST_NEW_TEMPLATE, {"request": request_object})
+    # claude — typed by a stranger on the site: one short line each, so the
+    # text can't pose as a part of our own mail.
+    rendered = render_to_string(REQUEST_NEW_TEMPLATE, {
+        "request": request_object,
+        "company": _one_line(request_object.company_name),
+        "contact": _one_line(request_object.full_name),
+    })
     subject, body = _split_subject_body(rendered)
     mail_service.send_to_staff(
         subject=subject,
