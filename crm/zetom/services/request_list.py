@@ -49,7 +49,8 @@ class Entry:
 
     @property
     def nobody(self):
-        return not self.main
+        """Neither a main person nor anybody in the team."""
+        return not self.main and not self.team
 
     @property
     def net(self):
@@ -61,7 +62,7 @@ class Entry:
             user.pk in self.main
             or user.pk in self.team
             or bool(self.rights.asked)
-            or (self.nobody and self.rights.choose_main)
+            or (not self.main and self.rights.choose_main)
         )
 
 
@@ -125,6 +126,8 @@ def _group(entry, state):
         return CLOSED
     if entry.late or entry.today or entry.nobody or entry.rights.asked:
         return URGENT
+    if entry.way.nobody:  # the step of the card: choose the main person
+        return OURS
     return WAITING if state in (State.CHECKING, State.CLIENT) else OURS
 
 

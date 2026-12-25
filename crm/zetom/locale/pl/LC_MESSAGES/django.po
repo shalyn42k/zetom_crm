@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 16:59+0100\n"
+"POT-Creation-Date: 2026-12-25 17:03+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1279,7 +1279,8 @@ msgstr "Tych zgłoszeń nie ma już na liście."
 #: crm/zetom/admin/requestmain.py
 #, python-format
 msgid "Moved to trash, requests: %(n)s. You can restore them from the archive."
-msgstr "Przeniesiono do kosza, zgłoszenia: %(n)s. Można je przywrócić z archiwum."
+msgstr ""
+"Przeniesiono do kosza, zgłoszenia: %(n)s. Można je przywrócić z archiwum."
 
 #: crm/zetom/admin/requestmain.py
 msgid "Clients were not linked: you don't have permission to view clients."
@@ -3322,6 +3323,11 @@ msgstr "Osoba główna"
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
 msgid "you"
 msgstr "Ty"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+#, python-format
+msgid "no main person, %(n)s in the team"
+msgstr "brak głównej, %(n)s w zespole"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
 msgid "nobody"

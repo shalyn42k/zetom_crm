@@ -368,7 +368,7 @@ class _Words:
         return (names[0], names[1:]) if main else ("", names)
 
     def _next(self, entry, chain, state):
-        if entry.nobody and not entry.rights.asked:
+        if (entry.nobody or entry.way.nobody) and not entry.rights.asked:
             return _("Nobody leads it yet")
         if entry.way.missing:
             return " ".join(str(MISSING[part]) for part in entry.way.missing)

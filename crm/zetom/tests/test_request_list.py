@@ -16,7 +16,7 @@ from crm.status_manager.models import StatusHistory
 from crm.status_manager.services.statuses import RequestStatus, Status
 from crm.users.models import Role
 from crm.zetom.models import Oferta, RequestMain, StepNote, Wniosek, Zlecenie
-from crm.zetom.services import request_list
+from crm.zetom.services import dashboard, request_list
 from crm.zetom.services.per_req_perms import is_on_documents_team
 from crm.zetom.services.request_list import CLOSED, OURS, URGENT, WAITING
 
@@ -101,6 +101,32 @@ class RequestListTests(TestCase):
         self.assertEqual(shown[-1], (CLOSED, ["Done"]))
         self.assertEqual(self.names(czyje="wszystkie", grupa=WAITING), ["Sent"])
         self.assertEqual(self.names(czyje="wszystkie", grupa=CLOSED), ["Done"])
+
+    def test_urgent_is_the_one_nobody_works_on(self):
+        self.make("Nobody")
+        self.make("Main only", self.worker)
+        for name, status in (("Team", Status.new), ("Team, sent", Status.waiting)):
+            request = self.make(name)
+            request.assigned_to.add(self.worker)
+            Oferta.objects.create(from_main=request, status=status, **DOC)
+        rows = self.rows(czyje="wszystkie")
+        self.assertEqual(rows[0], (URGENT, ["Nobody"]))
+        # the boss still has to choose the main person, the worker only waits
+        self.assertEqual(len(rows[1][1]), 3)
+        self.assertContains(self.page(), "no main person, 1 in the team")
+        rows = dict(self.rows(self.worker, czyje="wszystkie"))
+        self.assertEqual(rows[WAITING], ["Team, sent"])
+
+    def test_the_dashboard_says_the_same_about_nobody(self):
+        self.make("Nobody")
+        self.make("Closed", status=RequestStatus.closed)
+        self.make("Main only", self.worker)
+        self.make("Team").assigned_to.add(self.worker)
+        for user in (self.boss, make_user("head", "department_head", head_of=[OWN])):
+            items = dashboard.waiting_for(user).items
+            asked = [i.request.company_name for i in items if i.kind == "nobody"]
+            self.assertEqual(asked, ["Nobody"])
+            self.assertEqual(dict(self.rows(user, czyje="wszystkie"))[URGENT], asked)
 
     def test_a_check_is_urgent_only_for_the_one_who_was_asked(self):
         request = self.make("Checked", self.worker)

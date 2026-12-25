@@ -164,7 +164,7 @@ def waiting_for(user, offset=0, limit=PORTION):
     if leads_people(user):
         nobody = (
             open_requests(user)
-            .filter(assigned_to__isnull=True)
+            .filter(assigned_to__isnull=True, owners__isnull=True)
             .order_by("created_at", "pk")
         )
         sources.append((nobody, lambda r: Item("nobody", None, r, r.created_at)))
