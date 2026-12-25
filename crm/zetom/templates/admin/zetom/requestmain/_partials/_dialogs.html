@@ -23,7 +23,7 @@
   {% trans "Send a document to staff" as staff_title %}{% trans "Send to staff" as staff_main %}{% trans "Sending…" as sending %}
   {% if staff_documents %}
     {% dialog "rm-to-staff" staff_title action=staff_url main=staff_main about=request_about busy=sending mark="data-pick-document" %}
-      <p>{% trans "The document goes by e-mail to the owners of the request, or to the head of its department. The client gets nothing and the status of the document does not change." %}</p>
+      <p>{% trans "The document goes by e-mail to the owners of the request. Without owners it goes to the heads of its departments, without them to the administrators. The client gets nothing and the status of the document does not change." %}</p>
       <input type="hidden" name="kind">
       <fieldset data-required="{% trans "Pick a document" %}"><legend class="z-label">{% trans "Which document" %}</legend>
         <div class="z-pick-list">
@@ -129,7 +129,7 @@
 
 {% if can_link_clients and can_edit_clients %}
   {% trans "Edit client" as edit_title %}{% trans "Save" as edit_main %}
-  {% dialog "rm-edit" edit_title action="#" main=edit_main %}
+  {% dialog "rm-edit" edit_title action="#" main=edit_main about=request_about %}
     <div class="z-fact"><p>{% trans "This changes the client in the client base, for every request." %}</p><p>{% trans "Company" %}: <b data-company></b></p></div>
     <div class="z-fields">
       <div class="z-field"><label for="rm-edit-first">{% trans "First name" %}</label><input id="rm-edit-first" name="first_name" type="text" maxlength="100"></div>

@@ -100,7 +100,7 @@ Bottom row = child documents. See handoff/CLAUDE.md for the full spec.
   files (right). The add page keeps the original two-column layout.
   {% endcomment %}
   <form method="post" enctype="multipart/form-data" class="rm-grid{% if original.pk %} rm-grid--3{% endif %}"
-        id="{{ opts.model_name }}_form" novalidate>
+        id="{{ opts.model_name }}_form" data-page-form novalidate>
     {% csrf_token %}
     {% include "admin/zetom/shared/_concurrency_token.html" %}
 

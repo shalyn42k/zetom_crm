@@ -66,9 +66,9 @@ right here: there is nothing to link yet.
             {% with pc=cl.primary_company %}<span class="rm-linked-nip mono">{% if pc and pc.nip %}NIP {{ pc.nip }}{% endif %}</span>{% endwith %}
           </div>
         </div>
-        {% if can_link_clients %}
+        {% if can_unlink_clients %}
           <div class="rm-linked-actions">
-            {% if can_edit_clients %}<button type="button" class="rm-tbtn js-edit-client" data-client="{{ cl.pk }}">{% trans "Edit" %}</button>{% endif %}
+            {% if can_link_clients and can_edit_clients %}<button type="button" class="rm-tbtn js-edit-client" data-client="{{ cl.pk }}">{% trans "Edit" %}</button>{% endif %}
             <button type="button" class="rm-tbtn rm-tbtn--danger js-unlink-client" data-client="{{ cl.pk }}">{% trans "Unlink" %}</button>
           </div>
         {% endif %}

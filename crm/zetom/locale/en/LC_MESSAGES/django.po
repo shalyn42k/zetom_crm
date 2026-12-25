@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:12+0100\n"
+"POT-Creation-Date: 2026-12-25 13:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1566,9 +1566,9 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid ""
-"The document goes by e-mail to the owners of the request, or to the head of "
-"its department. The client gets nothing and the status of the document does "
-"not change."
+"The document goes by e-mail to the owners of the request. Without owners it "
+"goes to the heads of its departments, without them to the administrators. "
+"The client gets nothing and the status of the document does not change."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html

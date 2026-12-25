@@ -46,16 +46,20 @@
     if (dirty(d)) askToDrop(d); else d.close();
   }
 
-  function askToDrop(d) {
-    var foot = $(".z-dialog__foot", d), ask = $(".z-dialog__drop", d);
-    if (!foot || !ask) { d.close(); return; }
-    foot.hidden = true;
+  // a question in place of the buttons: "drop" what is written here, or
+  // "leave" the page with its own form unsaved
+  function strip(d, name) {
+    var ask = $("[data-strip=" + name + "]", d);
+    if (!ask) return false;
+    $(".z-dialog__foot", d).hidden = true;
     ask.hidden = false;
     $("[data-keep]", ask).focus();
+    return true;
   }
+  function askToDrop(d) { if (!strip(d, "drop")) d.close(); }
   function keepWriting(d, quiet) {
-    var foot = $(".z-dialog__foot", d), ask = $(".z-dialog__drop", d);
-    if (!ask || ask.hidden) return;
+    var foot = $(".z-dialog__foot", d), ask = $(".z-dialog__drop:not([hidden])", d);
+    if (!ask) return;
     ask.hidden = true;
     foot.hidden = false;
     if (!quiet) (d.zLast && shown(d.zLast) ? d.zLast : $("h2", d)).focus();
@@ -73,11 +77,13 @@
     d.addEventListener("cancel", function (e) {
       if (e.target !== d) return;
       e.preventDefault();
-      var ask = $(".z-dialog__drop", d);
-      if (ask && !ask.hidden) keepWriting(d); else close(d);
+      if ($(".z-dialog__drop:not([hidden])", d)) keepWriting(d); else close(d);
     });
     d.addEventListener("focusin", function (e) { if (e.target.matches("input, select, textarea")) d.zLast = e.target; });
-    d.addEventListener("close", function () { d.zStart = undefined; });
+    d.addEventListener("close", function () {
+      d.zStart = undefined;
+      $$("[aria-invalid=true]", d).forEach(function (i) { mark(i, ""); });
+    });
   }
 
   // ---- fields ------------------------------------------------------------------
@@ -152,14 +158,25 @@
     var d = e.target.closest("dialog.z-dialog");
     if (d) {
       if (!navigator.onLine) { e.preventDefault(); say(d, d.dataset.offline); return; }
+      if (changedForm() && !leaving) { e.preventDefault(); strip(d, "leave"); return; }
       busy(d, true);
     } else if (e.target.dataset.ask && !e.target.zAsked) {
       e.preventDefault();
       question(e.target);
     }
   });
+  // The admin form of the page. Its unsaved changes are asked about here, before
+  // the window locks: after "stay" in the browser's own question no event comes,
+  // and the window would say "Saving…" for ever.
+  var leaving = false, PAGE_FORM = "form.warn-unsaved-form, form[data-page-form]";
+  function changedForm() { return $$(PAGE_FORM).some(function (f) { return f.zChanged; }); }
+  document.addEventListener("input", function (e) {
+    var f = e.target.form;
+    if (f && f.matches(PAGE_FORM)) f.zChanged = true;
+  });
+  addEventListener("beforeunload", function (e) { if (leaving) e.stopImmediatePropagation(); }, true);
   // "back" in the browser shows the page as it was left
-  addEventListener("pageshow", function (e) { if (e.persisted) $$("dialog.z-dialog[aria-busy=true]").forEach(function (d) { busy(d, false); }); });
+  addEventListener("pageshow", function (e) { leaving = false; if (e.persisted) $$("dialog.z-dialog[aria-busy=true]").forEach(function (d) { busy(d, false); }); });
   addEventListener("beforeunload", function (e) { if ($$("dialog.z-dialog[open]").some(dirty)) e.preventDefault(); });
 
   // ---- a question before a form is sent --------------------------------------------
@@ -188,7 +205,9 @@
       if (isWindow(wanted) && !(e.ctrlKey || e.metaKey || e.shiftKey)) {
         e.preventDefault();
         var menu = opener.closest("details");
-        if (menu && !menu.contains(wanted)) menu.open = false;
+        // the window gives the focus back to what had it: the menu closes, so its name
+        if (menu && !menu.contains(wanted)) { menu.open = false; $("summary", menu).focus(); }
+        else opener.focus();
         open(wanted);
       }
       return;
@@ -196,7 +215,12 @@
     if (!isWindow(d)) return;
     if (e.target.closest("[data-close]")) close(d);
     else if (e.target.closest("[data-keep]")) keepWriting(d);
-    else if (e.target.closest("[data-drop]")) {
+    else if (e.target.closest("[data-leave]")) {
+      if (e.detail > 1) return;  // the second press of a double click on the main button, which stood here
+      keepWriting(d, true);
+      leaving = true;
+      $("form", d).requestSubmit();
+    } else if (e.target.closest("[data-drop]")) {
       var form = $("form", d);
       if (form) form.reset();
       d.zStart = undefined;

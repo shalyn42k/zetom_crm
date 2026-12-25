@@ -1,6 +1,6 @@
 {% load i18n shell %}
 {% comment %}claude — the windows of the document screen, after the admin form: each posts its own.{% endcomment %}
-{% with v=doc_window.verification about=shell_heading.title %}
+{% with v=doc_window.verification about=dialog_about %}
 {% if v.can_request %}
   {% trans "Verification by a second person" as ask_title %}{% trans "Save and ask" as ask_main %}
   {% if v.candidates %}

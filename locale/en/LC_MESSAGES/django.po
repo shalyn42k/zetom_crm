@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 12:51+0100\n"
+"POT-Creation-Date: 2026-12-25 13:20+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -152,6 +152,23 @@ msgstr ""
 
 #: templates/admin/_dialog.html
 msgid "Close without saving"
+msgstr ""
+
+#: templates/admin/_dialog.html
+msgid "The page has unsaved changes."
+msgstr ""
+
+#: templates/admin/_dialog.html
+msgid ""
+"This window sends only what is in it. The changes on the page will be lost."
+msgstr ""
+
+#: templates/admin/_dialog.html
+msgid "Go back"
+msgstr ""
+
+#: templates/admin/_dialog.html
+msgid "Send without them"
 msgstr ""
 
 #: templates/admin/_question.html

@@ -8,10 +8,11 @@ from django.template import Context, Template
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 
+from crm.clients.models import Client
 from crm.notification.models import Notification, NotificationKind
 from crm.status_manager.services.statuses import Status
 from crm.users.models import Permission, Role
-from crm.zetom.models import Oferta, RequestMain
+from crm.zetom.models import Oferta, RequestClientLink, RequestMain
 
 _SIMPLE_STATIC = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
@@ -98,6 +99,35 @@ class RequestWindowsTests(TestCase):
         self.assertNotIn('id="rm-edit"', less)
         full = self._page({"edit_requests", "view_clients", "edit_clients"})
         self.assertIn('id="rm-edit"', full)
+
+    def test_unlinking_does_not_need_the_client_base(self):
+        client = Client.objects.create(
+            first_name="Ewa", last_name="Bąk", phone="+48501600301"
+        )
+        RequestClientLink.objects.create(request=self.main, client=client)
+        html = self._page({"edit_requests"})
+        self.assertIn(f'js-unlink-client" data-client="{client.pk}"', html)
+        self.assertNotIn(f'js-edit-client" data-client="{client.pk}"', html)
+        url = reverse(
+            "admin:zetom_requestmain_unlink_client_json", args=[self.main.pk, client.pk]
+        )
+        self.assertEqual(self.client.post(url).status_code, 200)
+        self.assertFalse(RequestClientLink.objects.exists())
+        self.assertNotIn("js-unlink-client", self._page(set()))
+
+    def test_a_document_window_names_the_number_and_the_company(self):
+        offer = Oferta.objects.create(
+            from_main=self.main, phone="+48501600300", company_name="Acme"
+        )
+        self.client.force_login(
+            get_user_model().objects.create_superuser("root", "r@zetom.pl", "x")
+        )
+        html = self.client.get(
+            reverse("admin:zetom_oferta_change", args=[offer.pk])
+        ).content.decode()
+        about = html.split('id="doc-ask-about">')[1].split("</p>")[0]
+        self.assertIn(f"{offer.pk:04d}", about)
+        self.assertTrue(about.endswith(" · Acme"), about)
 
     def test_resolve_window_needs_an_open_review_and_the_right(self):
         self.assertNotIn('id="rm-resolve"', self._page({"resolve_review"}))

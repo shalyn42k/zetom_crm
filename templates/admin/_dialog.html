@@ -18,9 +18,13 @@ sight, one main button. Behaviour: static/js/dialog.js, look: static/css/ui.css.
     <button type="button" class="z-btn" data-close>{% if not main %}{% trans "Close" %}{% else %}{{ cancel }}{% endif %}</button>
     {% if main %}<button type="submit" class="z-btn {% if danger %}z-btn--danger{% else %}z-btn--main{% endif %}" data-busy="{{ busy }}">{{ main }}</button>{% endif %}
   </div>
-  <div class="z-dialog__drop" role="alert" hidden>
+  <div class="z-dialog__drop" data-strip="drop" role="alert" hidden>
     <p><b>{% trans "Close without saving?" %}</b> {% trans "What you wrote here will be lost." %}</p>
     <div><button type="button" class="z-btn" data-keep>{% trans "Keep writing" %}</button><button type="button" class="z-btn z-btn--danger" data-drop>{% trans "Close without saving" %}</button></div>
   </div>
+  {% if main %}<div class="z-dialog__drop" data-strip="leave" role="alert" hidden>
+    <p><b>{% trans "The page has unsaved changes." %}</b> {% trans "This window sends only what is in it. The changes on the page will be lost." %}</p>
+    <div><button type="button" class="z-btn" data-keep>{% trans "Go back" %}</button><button type="button" class="z-btn z-btn--danger" data-leave>{% trans "Send without them" %}</button></div>
+  </div>{% endif %}
   {% if action %}</form>{% endif %}
 </dialog>

@@ -435,6 +435,8 @@ class RequestMainAdmin(
         context["can_link_clients"] = (
             has_obj and self.has_change_permission(request, obj) and user_has_perm(request.user, "view_clients")
         )
+        # unlinking does not open the client base: the server asks for edit_requests only
+        context["can_unlink_clients"] = has_obj and self.has_change_permission(request, obj)
         context["can_edit_clients"] = user_has_perm(request.user, "edit_clients")
         context["request_about"] = (
             " · ".join(filter(None, [f"REQ-{obj.created_at.year}-{obj.pk:04d}", obj.company_name or client_name(obj)]))

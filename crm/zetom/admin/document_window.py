@@ -654,6 +654,8 @@ class DocumentWindowMixin:
             window["facts"] = self._facts(obj)
             to_verify = (window.get("verification") or {}).get("can_resolve")
             context["shell_heading"] = self._heading(obj, window, to_verify)
+            heading = context["shell_heading"]
+            context["dialog_about"] = " · ".join(filter(None, [heading["title"], heading["note"]]))
         return super().render_change_form(request, context, *args, **kwargs)
 
     # claude
