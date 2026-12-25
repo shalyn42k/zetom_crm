@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:04+0100\n"
+"POT-Creation-Date: 2026-12-25 15:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -603,7 +603,9 @@ msgstr "Ten list został przed chwilą wysłany."
 msgid ""
 "This letter is being sent, or the sending was cut off. Check the email log "
 "before sending it again."
-msgstr "Ten list jest wysyłany albo wysyłka została przerwana. Sprawdź dziennik e-maili, zanim wyślesz go ponownie."
+msgstr ""
+"Ten list jest wysyłany albo wysyłka została przerwana. Sprawdź dziennik e-"
+"maili, zanim wyślesz go ponownie."
 
 #: crm/zetom/admin/requestmain_mail.py
 #, python-format
@@ -613,7 +615,9 @@ msgstr "List do klienta: %(subject)s"
 #: crm/zetom/admin/requestmain_mail.py
 msgid ""
 "The letter was sent, but it is not in the contact log. Add the entry by hand."
-msgstr "List został wysłany, ale nie zapisał się w dzienniku kontaktów. Dodaj wpis ręcznie."
+msgstr ""
+"List został wysłany, ale nie zapisał się w dzienniku kontaktów. Dodaj wpis "
+"ręcznie."
 
 #: crm/zetom/admin/requestmain_mail.py
 msgid "Mail sent to client."
@@ -2717,6 +2721,14 @@ msgstr "Treść oferty i wiadomości została sprawdzona."
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "What the client gets"
 msgstr "Co dostanie klient"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Enlarge the sheet"
+msgstr "Powiększ arkusz"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "The PDF opens in a new tab"
+msgstr "PDF otworzy się w nowej karcie"
 
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid ""

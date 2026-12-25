@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:04+0100\n"
+"POT-Creation-Date: 2026-12-25 15:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2628,6 +2628,14 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "What the client gets"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Enlarge the sheet"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "The PDF opens in a new tab"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
