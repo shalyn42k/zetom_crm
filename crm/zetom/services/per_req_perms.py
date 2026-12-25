@@ -12,7 +12,6 @@ owners это per-Req флаг (M2M `RequestMain.owners`), который даё
 """
 # Django imports
 from django.contrib.auth import get_user_model
-
 from django.utils.translation import gettext_lazy as _
 
 # Local imports

@@ -183,7 +183,7 @@ def send_request_started(document):
 # claude
 def _letter_mark(to, subject, body):
     """Tells one letter from another without keeping its text in the mail log."""
-    return hashlib.sha256("\n".join((to, subject, body)).encode()).hexdigest()
+    return hashlib.sha256(f"{to}\n{subject}\n{body}".encode()).hexdigest()
 
 
 # claude

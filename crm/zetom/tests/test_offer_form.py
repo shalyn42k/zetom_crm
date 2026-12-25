@@ -9,8 +9,14 @@ from django.urls import reverse
 
 from crm.notification.models import Notification, NotificationKind
 from crm.users.models import Role
-from crm.zetom.models import (Oferta, OfertaItem, RequestAttachment,
-                              RequestMain, StepNote, Zlecenie)
+from crm.zetom.models import (
+    Oferta,
+    OfertaItem,
+    RequestAttachment,
+    RequestMain,
+    StepNote,
+    Zlecenie,
+)
 from crm.zetom.services.oferta_verification import CHANGED_TEMPLATE
 from crm.zetom.templatetags.oferta_format import parse_amount
 

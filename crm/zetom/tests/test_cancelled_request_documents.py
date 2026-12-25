@@ -15,12 +15,13 @@ from django.utils import timezone
 from crm.notification.models import EmailNotification
 from crm.status_manager.services.status_service import cancel_request
 from crm.status_manager.services.statuses import RequestStatus, Status
-from crm.zetom.models import (Oferta, RequestAttachment, RequestMain, StepNote,
-                              Zlecenie)
+from crm.zetom.models import Oferta, RequestAttachment, RequestMain, StepNote, Zlecenie
 from crm.zetom.services import oferta_verification as verification
-from crm.zetom.services.request_service import (approve_oferta_action,
-                                                approve_wniosek_action,
-                                                approve_zlecenie_action)
+from crm.zetom.services.request_service import (
+    approve_oferta_action,
+    approve_wniosek_action,
+    approve_zlecenie_action,
+)
 
 from .test_document_access import DATA, OWN, make_user
 

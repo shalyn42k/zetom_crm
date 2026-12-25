@@ -37,14 +37,17 @@ from django.utils.translation import gettext_lazy as _
 
 from crm.notification.services import mail_service
 from crm.notification.services.request_mail import (
-    DOCUMENT_TO_CLIENT_TEMPLATE, document_code, on_its_way,
+    DOCUMENT_TO_CLIENT_TEMPLATE,
+    document_code,
+    on_its_way,
 )
 from crm.status_manager.services.status_service import handle_child_change
 from crm.status_manager.services.statuses import RequestStatus, Status
 from crm.users.utils import user_has_perm
 from crm.zetom.models import RequestAttachment, StepNote
 from crm.zetom.services.per_req_perms import (
-    DOCUMENTS_CLOSED_TEXT, documents_closed,
+    DOCUMENTS_CLOSED_TEXT,
+    documents_closed,
 )
 from crm.zetom.services.reminder_targets import client_email_choices
 from crm.zetom.services.status_orchestration import lock_request_of

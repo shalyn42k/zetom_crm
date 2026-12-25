@@ -173,7 +173,7 @@ class RequestMailMixin:
                         action=str(_("Letter to the client: %(subject)s") % {"subject": subject})[:255], text=body,
                         target=obj,
                     )
-            except Exception:  # noqa: BLE001
+            except Exception:
                 logger.exception("letter %s is sent, but not in the contact log", letter.pk)
                 messages.warning(
                     request, _("The letter was sent, but it is not in the contact log. Add the entry by hand."),

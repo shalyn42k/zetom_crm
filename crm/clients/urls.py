@@ -1,7 +1,10 @@
 from django.urls import path
 
 from .views import (
-    ClientSearchView, client_autofill, client_lookup, nip_lookup,
+    ClientSearchView,
+    client_autofill,
+    client_lookup,
+    nip_lookup,
 )
 
 app_name = "clients"

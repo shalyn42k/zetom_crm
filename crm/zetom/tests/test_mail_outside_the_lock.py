@@ -11,7 +11,10 @@ from django.urls import reverse
 
 from crm.notification.models import EmailNotification, EmailStatus
 from crm.notification.services.request_mail import CLIENT_IN_PROGRESS_TEMPLATE
-from crm.status_manager.services.status_service import cancel_request, handle_child_change
+from crm.status_manager.services.status_service import (
+    cancel_request,
+    handle_child_change,
+)
 from crm.status_manager.services.statuses import RequestStatus, Status
 from crm.zetom.models import RequestAttachment, RequestMain, StepNote, Wniosek
 

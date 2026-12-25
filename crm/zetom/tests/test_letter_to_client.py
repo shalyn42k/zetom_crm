@@ -97,11 +97,10 @@ class LetterToClientTests(DocumentAccessBase):
         with mock.patch(
             "crm.zetom.admin.requestmain_mail.StepNote.objects.create",
             side_effect=OSError("db"),
-        ):
-            with self.assertLogs("crm.zetom.admin.requestmain_mail", "ERROR"):
-                answer = self.client.post(
-                    self.url, LETTER, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
-                ).json()
+        ), self.assertLogs("crm.zetom.admin.requestmain_mail", "ERROR"):
+            answer = self.client.post(
+                self.url, LETTER, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
+            ).json()
         self.assertEqual((answer["ok"], len(mail.outbox)), (True, 1))
         self.assertContains(self.client.get(self.card), "it is not in the contact log")
 

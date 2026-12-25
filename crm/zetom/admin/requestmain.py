@@ -599,9 +599,8 @@ class RequestMainAdmin(
         filled = fill_empty_from_client(obj, cl)
         text = (_("Linked: %(name)s.") if created else _("Already linked: %(name)s.")) % {"name": cl.short_label()}
         if filled:
-            text = "%s %s" % (text, _("Filled in from the client base: %(fields)s.") % {
-                "fields": ", ".join(history_field_label(name).lower() for name in filled),
-            })
+            fields = ", ".join(history_field_label(name).lower() for name in filled)
+            text += " " + _("Filled in from the client base: %(fields)s.") % {"fields": fields}
         messages.success(request, text)
         return JsonResponse({
             "ok": True, "created": created, "label": str(cl), "pk": cl.pk, "nip": company.nip if company else "",

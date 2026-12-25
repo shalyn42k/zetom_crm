@@ -14,7 +14,11 @@ from crm.notification.services.request_mail import DOCUMENT_TO_CLIENT_TEMPLATE
 from crm.status_manager.services.status_service import handle_child_change
 from crm.status_manager.services.statuses import Status
 from crm.zetom.models import (
-    Oferta, RequestClientLink, RequestMain, Wniosek, Zlecenie,
+    Oferta,
+    RequestClientLink,
+    RequestMain,
+    Wniosek,
+    Zlecenie,
 )
 
 BASE = {"phone": "+48501600300", "email": "jan@client.pl", "first_name": "Jan"}

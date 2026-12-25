@@ -38,7 +38,7 @@ def company_address(company) -> str:
 # claude — what was typed is a NIP or a phone number, however it is spaced
 def _digits(q):
     bare = re.sub(r"[\s().+-]", "", q)
-    bare = re.sub(r"^(PL(?=\d)|00)", "", bare, flags=re.I)
+    bare = re.sub(r"^(PL(?=\d)|00)", "", bare, flags=re.IGNORECASE)
     return bare if bare.isascii() and bare.isdigit() else ""
 
 

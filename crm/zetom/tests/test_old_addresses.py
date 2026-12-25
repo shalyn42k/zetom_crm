@@ -9,8 +9,7 @@ from django.urls import reverse
 
 from crm.clients.models import Client, Company
 from crm.notification.models import Notification
-from crm.zetom.models import (Oferta, RequestMain, RequestNull, Wniosek,
-                              Zlecenie)
+from crm.zetom.models import Oferta, RequestMain, RequestNull, Wniosek, Zlecenie
 
 User = get_user_model()
 PERSON = {

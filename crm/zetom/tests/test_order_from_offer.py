@@ -11,7 +11,10 @@ from crm.notification.models import Notification
 from crm.status_manager.services.statuses import RequestStatus, Status
 from crm.zetom.models import Oferta, RequestMain, Zlecenie
 from crm.zetom.services import oferta_verification as verification
-from crm.zetom.services.request_service import approve_oferta_action, approve_zlecenie_action
+from crm.zetom.services.request_service import (
+    approve_oferta_action,
+    approve_zlecenie_action,
+)
 from crm.zetom.services.status_orchestration import mark_child_done
 
 V = Oferta.Verification
