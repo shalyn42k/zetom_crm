@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 12:16+0100\n"
+"POT-Creation-Date: 2026-12-25 12:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -645,6 +645,7 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Phone"
 msgstr ""
 
@@ -1334,6 +1335,12 @@ msgstr ""
 msgid ""
 "The offer changed after you opened this page. Check the current version and "
 "decide again."
+msgstr ""
+
+#: crm/zetom/services/per_req_perms.py
+msgid ""
+"The request is cancelled, so its documents are read-only. Restore the "
+"request to change them."
 msgstr ""
 
 #: crm/zetom/services/reminder_targets.py
@@ -2370,7 +2377,7 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid ""
 "The people you tick get a notification. The first answer counts: approved, "
-"or returned to you with a remark. The client gets nothing yet."
+"or returned to you with a remark. The offer does not go to the client yet."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html

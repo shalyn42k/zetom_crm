@@ -15,6 +15,10 @@
 - Dates of offers and orders are typed and shown as on the sheet (04.01.2027), with a calendar button. Files are added in one step.
 - A document waits for the client only after a letter to the client; mailing it to staff no longer changes its status.
 - A contact or a reminder can be added from the client and company cards again: the window opened without its form.
+- Documents of a cancelled request are read-only for everybody: they open, print and download; a restored request gives them back. An open verification waits. Reminders to the client are not mailed while the request is cancelled; one missed in that time goes to its author.
+- The client gets one letter for a request, "we are working on your request", in Polish; it no longer says that an offer was accepted.
+- A new order closes only the offer it grew out of, not every offer of the request.
+- The client's phone is in the summary of an offer and on the page of the person who verifies it.
 - VAT of an offer is rounded half up; half a grosz could be rounded down.
 
 ## 0.2 "Security", 2026-12-25

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 05:21+0100\n"
+"POT-Creation-Date: 2026-12-25 12:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -320,6 +320,13 @@ msgstr ""
 
 #: crm/notification/templates/notification/inapp/staff/followup_due.txt
 #: crm/notification/templates/notification/mail/staff/followup_due.txt
+msgid ""
+"This reminder was not sent to the client: the request was cancelled at that "
+"time."
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/followup_due.txt
+#: crm/notification/templates/notification/mail/staff/followup_due.txt
 #, python-format
 msgid "Action: %(note_action)s"
 msgstr ""
@@ -534,17 +541,7 @@ msgstr ""
 
 #: crm/notification/templates/notification/mail/client_in_progress.txt
 #, python-format
-msgid "%(document_code)s: your offer is now in progress"
-msgstr ""
-
-#: crm/notification/templates/notification/mail/client_in_progress.txt
-#, python-format
-msgid "%(document_code)s: your order is now in progress"
-msgstr ""
-
-#: crm/notification/templates/notification/mail/client_in_progress.txt
-#, python-format
-msgid "%(document_code)s: your application is now in progress"
+msgid "%(code)s: we are working on your request"
 msgstr ""
 
 #: crm/notification/templates/notification/mail/client_in_progress.txt
@@ -552,34 +549,15 @@ msgid "Hello"
 msgstr ""
 
 #: crm/notification/templates/notification/mail/client_in_progress.txt
-#, python-format
-msgid ""
-"We're letting you know that your offer %(document_code)s has been accepted "
-"and is now in progress."
+msgid "We're letting you know that we are now working on your request."
 msgstr ""
 
 #: crm/notification/templates/notification/mail/client_in_progress.txt
-#, python-format
-msgid ""
-"We're letting you know that your order %(document_code)s has been accepted "
-"and is now in progress."
+msgid "Received on:"
 msgstr ""
 
 #: crm/notification/templates/notification/mail/client_in_progress.txt
-#, python-format
-msgid ""
-"We're letting you know that your application %(document_code)s has been "
-"accepted and is now in progress."
-msgstr ""
-
-#: crm/notification/templates/notification/mail/client_in_progress.txt
-msgid "Linked to request from"
-msgstr ""
-
-#: crm/notification/templates/notification/mail/client_in_progress.txt
-msgid ""
-"We'll get back to you when the status changes or if any details need to be "
-"clarified."
+msgid "We'll get back to you if any details need to be clarified."
 msgstr ""
 
 #: crm/notification/templates/notification/mail/client_in_progress.txt

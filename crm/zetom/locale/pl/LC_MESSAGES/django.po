@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 12:16+0100\n"
+"POT-Creation-Date: 2026-12-25 12:25+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -660,6 +660,7 @@ msgstr "Nazwisko"
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Phone"
 msgstr "Telefon"
 
@@ -1359,6 +1360,12 @@ msgid ""
 msgstr ""
 "Oferta zmieniła się po otwarciu tej strony. Sprawdź aktualną wersję i "
 "podejmij decyzję ponownie."
+
+#: crm/zetom/services/per_req_perms.py
+msgid ""
+"The request is cancelled, so its documents are read-only. Restore the "
+"request to change them."
+msgstr "Zgłoszenie jest anulowane, dlatego jego dokumenty są tylko do odczytu. Aby je zmienić, przywróć zgłoszenie."
 
 #: crm/zetom/services/reminder_targets.py
 #, python-format
@@ -2448,10 +2455,8 @@ msgstr "Weryfikacja przez drugą osobę"
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid ""
 "The people you tick get a notification. The first answer counts: approved, "
-"or returned to you with a remark. The client gets nothing yet."
-msgstr ""
-"Zaznaczone osoby dostaną powiadomienie. Liczy się pierwsza odpowiedź: "
-"zatwierdzenie albo zwrot z uwagą. Klient jeszcze nic nie dostaje."
+"or returned to you with a remark. The offer does not go to the client yet."
+msgstr "Zaznaczone osoby dostaną powiadomienie. Liczy się pierwsza odpowiedź: zatwierdzenie albo zwrot z uwagą. Oferta nie trafia jeszcze do klienta."
 
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Who should verify"
