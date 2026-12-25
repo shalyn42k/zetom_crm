@@ -627,7 +627,6 @@ def day_context(request, day, activity):
         note = _("days ago: %(n)s") % {"n": -distance}
     add = None
     if distance >= 0 and (may_edit or gives_tasks):
-        soon = timezone.localtime() + timedelta(hours=1)
         add = {
             "url": reverse("admin:zetom_day_add"),
             "requests_url": reverse("admin:zetom_day_requests"),
