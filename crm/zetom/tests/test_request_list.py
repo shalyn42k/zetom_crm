@@ -2,7 +2,7 @@
 """The list of requests: groups, whose they are, order, search, filters and
 the trash. The rule of the next step itself is in test_request_way.py."""
 
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 
 from django.contrib.auth import get_user_model
 from django.db import connection
@@ -220,6 +220,16 @@ class RequestListTests(TestCase):
         address = page.context["list"]["elsewhere_url"]
         self.assertContains(self.client.get(URL + address), "Theirs")
 
+    def test_closed_ones_wait_for_a_press_in_every_order(self):
+        self.make("Open", self.boss)
+        self.make("Done", self.boss, status=RequestStatus.closed)
+        page = {"czyje": "wszystkie", "kolej": "nowe"}
+        self.assertEqual(self.rows(**page), [(None, ["Open"]), (CLOSED, [])])
+        self.assertContains(self.page(**page), "koniec=1")
+        self.assertEqual(
+            self.rows(**page, koniec="1"), [(None, ["Done", "Open"]), (CLOSED, [])]
+        )
+
     def test_the_team_of_documents_is_the_same_rule(self):
         requests = [self.make("A"), self.make("B", departments=[FOREIGN])]
         requests[0].assigned_to.add(self.worker)
@@ -386,6 +396,19 @@ class RequestListTests(TestCase):
         self.assertNotContains(page, 'id="rl-trash"')
         self.assertNotContains(page, reverse("admin:zetom_requestmain_add"))
 
+    def test_the_year_of_a_number(self):
+        request = self.make("New Year")
+        # 00:30 on the 1st of January in Warsaw, the number still says 2025
+        moment = datetime(2025, 12, 31, 23, 30, tzinfo=UTC)
+        RequestMain.objects.filter(pk=request.pk).update(created_at=moment)
+        code = f"-{request.pk:04d}"
+        self.assertEqual(self.names(q="REQ-2025" + code), ["New Year"])
+        self.assertEqual(self.names(q="2025" + code), ["New Year"])
+        self.assertEqual(self.names(q="REQ-2026" + code), [])
+        for year in ("0000", "0001", "1999", "9999"):
+            with self.subTest(year=year):
+                self.assertEqual(self.names(q=f"{year}{code}"), [])
+
     def test_several_go_to_the_trash_with_one_reason(self):
         first, second, third = (self.make(name) for name in "ABC")
         data = {
@@ -406,6 +429,21 @@ class RequestListTests(TestCase):
         self.assertEqual(list(RequestMain.objects.all()), [third])
         history = StatusHistory.objects.filter(new_status=RequestStatus.deleted)
         self.assertEqual({row.reason for row in history}, {"Spam"})
+
+    def test_there_is_no_way_to_the_trash_without_a_reason(self):
+        request = self.make("One")
+        data = {"post": "yes", "index": "0", "_selected_action": [request.pk]}
+        for actions in (
+            ["delete_selected", "x"],
+            ["x", "delete_selected"],
+            ["delete_selected"],
+        ):
+            for index in ("0", "1"):
+                with self.subTest(actions=actions, index=index):
+                    self.client.post(URL, {**data, "action": actions, "index": index})
+                    self.assertTrue(RequestMain.objects.filter(pk=request.pk).exists())
+        self.client.post(URL, {"action": "delete_selected", **data, "post": ""})
+        self.assertTrue(RequestMain.objects.filter(pk=request.pk).exists())
 
     def test_the_trash_needs_the_right(self):
         request = self.make("One")

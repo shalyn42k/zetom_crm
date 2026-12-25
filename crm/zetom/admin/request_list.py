@@ -279,15 +279,20 @@ class RequestList(ChangeList):
     def _bodies(self, user):
         """The groups that have a row on this page; without groups one body."""
         words = _Words(user, self.page_entries)
+        made = []
         if self.sort:
             rows = [words.row(entry) for entry in self.page_entries]
-            return [{"rows": rows}] if rows else []
-        made = []
-        for name in GROUPS:
+            if rows:
+                made.append({"rows": rows})
+        for name in (CLOSED,) if self.sort else GROUPS:
             rows = [words.row(e) for e in self.page_entries if e.group == name]
             number = self.overview.found[name]
             folds = name == CLOSED and not (self.query or self.group)
             hidden = folds and not self.closed_shown and number
+            opened = folds and bool(self.params.get(SHOW_CLOSED))
+            if self.sort:  # the closed ones stand among the others
+                rows = []
+                hidden = hidden or (opened and number)
             if not rows and not (hidden and self.page_num == self.pages):
                 continue
             made.append(
@@ -297,12 +302,10 @@ class RequestList(ChangeList):
                     "text": GROUP_TEXT[name][1],
                     "number": number,
                     "rows": rows,
-                    "show_url": self.link(**{SHOW_CLOSED: "1"}) if hidden else "",
-                    "hide_url": (
-                        self.link(**{SHOW_CLOSED: None})
-                        if folds and self.params.get(SHOW_CLOSED)
-                        else ""
+                    "show_url": (
+                        self.link(**{SHOW_CLOSED: "1"}) if hidden and not opened else ""
                     ),
+                    "hide_url": self.link(**{SHOW_CLOSED: None}) if opened else "",
                 }
             )
         return made

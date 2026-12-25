@@ -45,7 +45,8 @@ Filters are a plain GET form, so the list works without a script too.
 
   {% if has_delete_permission %}
     <div class="z-note rl-picked" data-picked hidden><b role="status">{% trans "Selected:" %} <span data-count>0</span></b>
-      <span><button type="button" class="z-btn" data-open="rl-trash" data-trash disabled>{% trans "Move to trash" %}</button>
+      <span><button type="button" class="z-btn" data-all>{% trans "Select all on this page" %}</button>
+      <button type="button" class="z-btn" data-open="rl-trash" data-trash disabled>{% trans "Move to trash" %}</button>
       <button type="button" class="z-quiet" data-stop>{% trans "Stop selecting" %}</button></span></div>
   {% endif %}
 
@@ -88,7 +89,7 @@ Filters are a plain GET form, so the list works without a script too.
 {% if has_delete_permission %}
   {% trans "Move to trash" as trash %}
   {% dialog "rl-trash" trash action=request.get_full_path main=trash danger=True mark="data-json" %}
-    <input type="hidden" name="action" value="delete_selected"><input type="hidden" name="post" value="yes">
+    <input type="hidden" name="action" value="delete_selected">
     <p>{% trans "The requests and their documents move to the trash. You can restore them there." %}</p>
     <ul class="z-list rl-names" data-names></ul>
     <div class="z-field"><label for="rl-reason">{% trans "Reason, one for all of them" %}<span class="z-need">{% trans "required" %}</span></label>

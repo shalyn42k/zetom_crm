@@ -176,6 +176,12 @@ class RequestMainAdmin(
         same = Q(pk__in=found.order_by().values("pk"))
         return queryset.filter(same | by_number(search_term)), repeats
 
+    # claude — the action of Django asks for no reason; ours is _trash_picked
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions.pop("delete_selected", None)
+        return actions
+
     # claude — several requests go to the trash with one reason for all of them
     @transaction.atomic
     def _trash_picked(self, request, picked):
@@ -202,10 +208,8 @@ class RequestMainAdmin(
     # claude
     @window_answer
     def changelist_view(self, request, extra_context=None):
-        data = request.POST
-        trash = data.get("action") == "delete_selected" and data.get("post")
-        if trash:
-            return self._trash_picked(request, data.getlist("_selected_action"))
+        if "delete_selected" in request.POST.getlist("action"):
+            return self._trash_picked(request, request.POST.getlist("_selected_action"))
         response = super().changelist_view(request, extra_context)
         cl = getattr(response, "context_data", None) and response.context_data.get("cl")
         if cl:

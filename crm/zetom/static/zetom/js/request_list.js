@@ -37,6 +37,10 @@
     pick(false);
     select.addEventListener("click", function () { pick(true); bar.querySelector("[data-stop]").focus(); });
     bar.querySelector("[data-stop]").addEventListener("click", function () { pick(false); select.focus(); });
+    bar.querySelector("[data-all]").addEventListener("click", function () {
+      all(".rl-pick input").forEach(function (box) { box.checked = true; });
+      count();
+    });
     page.addEventListener("change", function (e) { if (e.target.closest(".rl-pick")) count(); });
     // before the window opens: what it is about
     bar.querySelector("[data-trash]").addEventListener("click", function () {

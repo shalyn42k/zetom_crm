@@ -7,6 +7,7 @@ are no words for the screen here."""
 import re
 from collections import defaultdict
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 
 from django.contrib.auth.models import User
 from django.contrib.contenttypes.models import ContentType
@@ -258,8 +259,9 @@ def overview(user, visible, matching, *, scope=None, group="", order="", closed=
         return sorted(pks, key=lambda pk: (dates[pk][which], pk), reverse=True)
 
     if order:
+        shown = GROUPS if closed else (URGENT, OURS, WAITING)
         pks = newest(
-            [pk for name in GROUPS for pk in rows.get(name, ())], order == CHANGED
+            [pk for name in shown for pk in rows.get(name, ())], order == CHANGED
         )
         view.order = pks[::-1] if order == OLDEST else pks
         return view
@@ -291,7 +293,7 @@ def users_of(entries):
 # ---- search -------------------------------------------------------------------
 
 _CODE = re.compile(
-    r"(?:(REQ|OFR|ZLC|WNI)-)?(?:(\d{4})-)?0*(\d{1,9})", re.ASCII | re.IGNORECASE
+    r"(?:(REQ|OFR|ZLC|WNI)-)?(?:([2-9]\d{3})-)?0*(\d{1,9})", re.ASCII | re.IGNORECASE
 )
 _DOCUMENTS = {"OFR": Oferta, "ZLC": Zlecenie, "WNI": Wniosek}
 
@@ -315,7 +317,11 @@ def by_number(text):
         kind, year, number = code.groups()
         same = {"pk": int(number)}
         if year:
-            same["created_at__year"] = int(year)
+            # the number is made of the year in UTC (reminder_targets.request_code)
+            same["created_at__gte"] = datetime(int(year), 1, 1, tzinfo=UTC)
+            same["created_at__lte"] = datetime(
+                int(year), 12, 31, 23, 59, 59, 999999, tzinfo=UTC
+            )
         kind = (kind or "").upper()
         if kind in ("", "REQ"):
             found |= Q(**same)
