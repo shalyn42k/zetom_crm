@@ -421,3 +421,20 @@ class SignerOnTheSheetTests(DocumentAccessBase):
         self.assertEqual(document_context(self.order, viewer)["signer_name"], "anna")
         self.main.assigned_to.set([piotr])
         self.assertEqual(document_context(self.order, viewer)["signer_name"], "piotr")
+
+
+# claude
+class SendRightAfterSavingTests(DocumentAccessBase):
+    def test_automatic_status_mail_does_not_block_sending_the_document(self):
+        self.client.force_login(self.anna)
+        response = self.client.post(self._url("change"), {
+            "source": "main", "email": "jan@client.pl", "phone": "+48501600300", "company_name": "Acme",
+            "first_name": "Jan", "last_name": "Kowalski", "notes": "x", "price": "1", "_continue": "1",
+        })
+        self.assertEqual(response.status_code, 302)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, "in_progress")  # the automatic mail went out
+        mail.outbox.clear()
+        for _attempt in range(2):  # the second click must not mail the client again
+            self.client.post(self._url("send_to_client"), {"to": "x@client.pl", "subject": "s", "message": "m"})
+        self.assertEqual([m.to for m in mail.outbox], [["x@client.pl"]])

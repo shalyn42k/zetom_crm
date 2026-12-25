@@ -330,7 +330,7 @@ class ZlecenieAdmin(
     list_filter = ("source",)
     readonly_fields = ("from_main",)
     fieldsets = (
-        (_("Order"), {"fields": (("deadline", "price"), "notes")}),
+        (_("Order"), {"fields": ("deadline", "price", "notes")}),
         CLIENT_FIELDSET,
     )
     warn_unsaved_form = True

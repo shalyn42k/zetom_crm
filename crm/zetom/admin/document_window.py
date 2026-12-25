@@ -461,12 +461,16 @@ class DocumentWindowMixin:
             return self._send_document(request, obj, to, subject, message)
 
     SEND_AGAIN_AFTER_SECONDS = 120
+    SEND_TEMPLATE = "admin/zetom/shared/document_email.html"
 
     def _sent_recently(self, obj):
         from crm.notification.models import EmailNotification, EmailStatus
 
         since = timezone.now() - timedelta(seconds=self.SEND_AGAIN_AFTER_SECONDS)
+        # only the document itself: the automatic "in progress" mail about it
+        # goes out on the first save and must not hold the sending back
         return EmailNotification.objects.filter(
+            template_name=self.SEND_TEMPLATE,
             payload__document_id=obj.pk,
             payload__document_kind=type(obj).__name__,
             status__in=[EmailStatus.SENT, EmailStatus.PENDING],
@@ -495,13 +499,13 @@ class DocumentWindowMixin:
             image.add_header("Content-ID", "<zetom-logo>")
             image.add_header("Content-Disposition", "inline", filename="zetom.png")
             attachments.append((image,))
-        html_body = render_to_string("admin/zetom/shared/document_email.html", {
+        html_body = render_to_string(self.SEND_TEMPLATE, {
             "subject": subject, "message": message, "signature": sig, "logo_cid": "zetom-logo" if logo else "",
         })
         records = mail_service.send_to_client(
             to=to, subject=subject, body=f"{message}\n\n--\n{signature_text(sig)}", html_body=html_body,
             attachments=attachments,
-            template_name="admin/zetom/shared/document_email.html",
+            template_name=self.SEND_TEMPLATE,
             payload={"document_id": obj.pk, "document_kind": type(obj).__name__},
             actor=request.user,
         )

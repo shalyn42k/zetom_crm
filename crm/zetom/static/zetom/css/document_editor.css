@@ -90,6 +90,9 @@
 /* ---- two columns ------------------------------------------------------ */
 .de-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
 .de-main { min-width: 0; }
+/* a wide textarea must shrink with the column, not slide under the sheet */
+.de-main :is(fieldset, .grow) { min-width: 0; }
+.de-main textarea { width: 100%; max-width: 100%; }
 .de-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; position: sticky; top: 16px; }
 @media (max-width: 1180px) {
   .de-layout { grid-template-columns: minmax(0, 1fr); }

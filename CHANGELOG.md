@@ -32,6 +32,8 @@
 - 20 packages updated (minor and patch versions), among them `django-otp` 1.8.1 with security fixes; `actions/checkout` and `actions/setup-python` v7 in CI.
 
 ### Fixes
+- A document can be sent to the client right after its first save: the automatic "in progress" mail no longer counts as sending the document.
+- Order and application windows: the notes and the price stay inside their column instead of sliding under the sheet.
 - Deleting several requests at once from the list now moves them and their documents to the trash completely, the same as deleting one.
 - The Polish note on the request trash no longer mentions permanent deletion.
 - Assigning a user with a non-numeric id shows a message instead of a server error.
