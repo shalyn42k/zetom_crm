@@ -11,7 +11,7 @@
 - Offers waiting for your verification are on top of the inbox. When someone else changes an offer you asked to verify, you are told.
 - Orders and applications use the same screen.
 - Every screen, the older ones too, has the same buttons, fields, text sizes and links. On a wide monitor the header and the page share the same edges, and the offer sheet gets the extra width.
-- Clients and contact persons read as cards on a phone; no screen scrolls sideways on a tablet. The list of all changes of a request moved to its "⋯" menu.
+- Clients and contact persons read as cards on a phone; no screen scrolls sideways on a tablet. The list of all changes of a request is a link on its card.
 - Dates of offers and orders are typed and shown as on the sheet (04.01.2027), with a calendar button. Files are added in one step.
 - A document waits for the client only after a letter to the client; mailing it to staff no longer changes its status.
 - A contact or a reminder can be added from the client and company cards again: the window opened without its form.
@@ -30,7 +30,7 @@
 - The access log of the server keeps addresses without the search words.
 - The window that sends a document to the client shows the sheet next to the letter, and the letter from the request card leads to it.
 - A letter to the client is signed with the lines of its author's profile and kept in the contact log of the request. The same letter pressed twice goes once.
-- A letter to the client shows what the client wrote next to it. Sending a document to staff has a window of its own ("⋯" menu), with only the documents that can be sent. Linking a client: pick from the list, then confirm. Cancelling and deleting a request ask for the reason on the spot.
+- A letter to the client shows what the client wrote next to it. Sending a document to staff has a window of its own, with only the documents that can be sent. Linking a client: pick from the list, then confirm. Cancelling and deleting a request ask for the reason on the spot.
 - Orders and applications are added by the people working on the request, the head of its department and the roles that see every request. Others read on the card who can add them to the team.
 - An offer mailed to an address other than the client's no longer stops the letter "we are working on your request".
 - A closed offer no longer waits for verification: the open question is taken back.
@@ -41,6 +41,7 @@
 - A reminder that was moved while the reminders were being sent does not go out at the old time.
 - New dashboard: what waits for you, what is late and what is for today, each with one button that does it; it fits a screen of 1440 by 900 without scrolling. Below it the requests in charts, each opening the list it counts, and the month. Those who lead people see the requests received and closed by week, the stages and the people; the others see the stages of their own requests.
 - New page of a day: everything to do on it, moving a reminder, adding a reminder or a task, and one's own entries of that day. A task marked as done can be taken back at once.
+- New request card: one line says how things are and what comes next, with one main button for it; offers, orders and applications stand as chains with the amount; contacts, statuses, questions, checks of offers and changes of the data are one history on the page; files of the request and of its documents are one list. The client's phone, e-mail and message are in sight at once. The main person is chosen in a window, also from outside the team. Clients of the base that look the same are offered with one button. On a phone the main button stays at the bottom of the screen.
 - A reminder that mails the client asks before it is called off; when the letter has already left, the CRM says so.
 
 ### Requests from the site

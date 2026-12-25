@@ -1,0 +1,26 @@
+{% load i18n shell %}
+{% comment %}claude — the people on the request and its departments, which decide who sees it.{% endcomment %}
+<section class="z-card" id="team" aria-labelledby="rq-team">
+  <div class="z-card__head"><h2 id="rq-team">{% trans "Team" %}</h2>
+    {% if people_to_add %}<button type="button" class="z-quiet" data-open="rm-person">{% trans "Add a person" %}</button>{% endif %}</div>
+  <ul class="rq-rows">
+    {% for row in team %}
+      <li><div><b>{{ row.user|person }}</b><small>{% if row.main %}{% trans "main person" %}{% if row.role %}, {% endif %}{% endif %}{{ row.role }}</small></div>
+        <div class="rq-do">
+          {% if row.make_main %}<form method="post" action="{{ row.make_main }}">{% csrf_token %}<button type="submit" class="z-quiet" aria-label="{% trans "Make main" %}: {{ row.user|person }}">{% trans "Make main" %}</button></form>{% endif %}
+          {% if row.unmake_main %}<form method="post" action="{{ row.unmake_main }}">{% csrf_token %}<button type="submit" class="z-quiet" aria-label="{% trans "Remove main role" %}: {{ row.user|person }}">{% trans "Remove main role" %}</button></form>{% endif %}
+          {% if row.remove %}<form method="post" action="{{ row.remove }}">{% csrf_token %}<button type="submit" class="z-quiet" aria-label="{% trans "Remove from the team" %}: {{ row.user|person }}">{% trans "Remove" %}</button></form>{% endif %}
+        </div></li>
+    {% empty %}<li class="rq-none">{% trans "Nobody yet." %}</li>{% endfor %}
+  </ul>
+  <div class="rq-part">
+    <div class="rq-part__head"><h3>{% trans "Departments" %}</h3>
+      {% if has_change_permission and departments_to_add %}<button type="button" class="z-quiet" data-open="rm-department">{% trans "Add a department" %}</button>{% endif %}</div>
+    <ul class="rq-rows rq-rows--plain">
+      {% for row in departments %}
+        <li><div>{{ row.name }}</div>{% if has_change_permission %}<form method="post" action="{{ row.remove }}">{% csrf_token %}<button type="submit" class="z-quiet" aria-label="{% trans "Remove" %}: {{ row.name }}">{% trans "Remove" %}</button></form>{% endif %}</li>
+      {% empty %}<li class="rq-none">{% trans "No departments assigned yet." %}</li>{% endfor %}
+    </ul>
+    {% if can_request_review %}<button type="button" class="z-quiet" data-open="rm-review">{% trans "Ask a question" %}</button>{% endif %}
+  </div>
+</section>

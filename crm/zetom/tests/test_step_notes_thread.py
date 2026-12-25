@@ -168,10 +168,6 @@ class StepNoteModalTest(TestCase):
 
         self.assertEqual(resp.status_code, 200)
 
-        # claude — every cc-* rule in company_card.css is scoped under
-        # .cc-stage; without the wrapper the whole modal renders unstyled.
-        self.assertContains(resp, 'class="cc-stage sn-log"')
-
         # claude — StepNoteCreateForm's eight fields must all reach the DOM
         # under their exact names, or create_step_note() silently never
         # sees the submitted value for that field.
@@ -186,7 +182,7 @@ class StepNoteModalTest(TestCase):
 
         # claude — overdue modifier: present once (the past reminder),
         # absent for the future one.
-        self.assertContains(resp, "hev overdue", count=1)
+        self.assertContains(resp, "rq-mark--late", count=1)
 
         # claude — no inline "add person" control (explicit brief
         # requirement): the only clients-app link in the modal must be the
@@ -246,7 +242,7 @@ class StepNoteTimelineTimestampTest(TestCase):
 
         self.assertEqual(resp.status_code, 200)
         self.assertContains(
-            resp, timezone.localtime(contacted).strftime("%Y-%m-%d %H:%M"),
+            resp, timezone.localtime(contacted).strftime("%d.%m.%Y %H:%M"),
         )
 
     def test_timeline_falls_back_to_created_at(self):

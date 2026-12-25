@@ -1,0 +1,51 @@
+{% load i18n %}
+{% comment %}claude — the client as this request knows them, and the people of the client base it is linked with.{% endcomment %}
+<section class="z-card" id="client-card" aria-labelledby="rq-client"
+         {% if can_link_clients or can_unlink_clients %}
+         data-link-url="{% url 'admin:zetom_requestmain_link_client_json' card.pk 0 %}"
+         data-create-url="{% url 'admin:zetom_requestmain_create_client_json' card.pk %}"
+         data-edit-url="{% url 'admin:zetom_requestmain_edit_client_json' card.pk 0 %}"
+         data-save-url="{% url 'admin:zetom_requestmain_save_client_json' card.pk 0 %}"
+         {% endif %}
+         data-t-error="{% trans 'This did not work. Reload the page and try again.' %}"
+         data-t-no-answer="{% trans 'This did not work. Everything you wrote is still here, try again.' %}">
+  <div class="z-card__head"><h2 id="rq-client">{% trans "Client" %}</h2>
+    {% if has_change_permission %}<button type="button" class="z-quiet" data-open="rm-data">{% trans "Edit in this request" %}</button>{% endif %}</div>
+  <div class="z-card__body">
+    <dl class="z-facts">
+      <dt>{% trans "Person" %}</dt><dd>{% if card.first_name or card.last_name %}{{ card.first_name|default:"" }} {{ card.last_name|default:"" }}{% else %}{% trans "none" %}{% endif %}</dd>
+      <dt>{% trans "Phone" %}</dt><dd>{% if card.phone %}<a class="z-link" href="{{ card.phone.as_rfc3966|default:card.phone }}">{{ card.phone }}</a>{% else %}{% trans "none" %}{% endif %}</dd>
+      <dt>{% trans "Email" %}</dt><dd>{% if card.email %}<a class="z-link" href="mailto:{{ card.email }}">{{ card.email }}</a>{% else %}{% trans "none" %}{% endif %}</dd>
+      <dt>{% trans "Company" %}</dt><dd>{{ card.company_name|default:_("none") }}</dd>
+      <dt>{% trans "NIP" %}</dt><dd>{{ card.company_nip|default:_("none") }}</dd>
+      {% if card.address %}<dt>{% trans "Address" %}</dt><dd>{{ card.address }}</dd>{% endif %}
+    </dl>
+    <p class="rq-from">{% trans "Client message" %}, {{ card.created_at|date:"d.m.Y H:i" }}, {% trans "source:" %} {{ card.get_source_display }}</p>
+    <div class="rq-message">{{ card.message|default:_("There is no message in this request.") }}</div>
+    {% if lead_url %}<a class="z-link" href="{{ lead_url }}">{% trans "The message as it came" %}</a>{% endif %}
+  </div>
+  <div class="rq-part">
+    <div class="rq-part__head"><h3>{% trans "In the client base" %}</h3>
+      {% if can_link_clients %}<button type="button" class="z-quiet" data-open="rm-link">{% trans "Link a client" %}</button>{% endif %}</div>
+    <ul class="rq-rows rq-rows--plain">
+      {% for client in linked_clients %}
+        <li><div>{% if can_open_clients %}<a class="z-link" href="{% url 'admin:clients_client_change' client.pk %}">{{ client.short_label }}</a>{% else %}{{ client.short_label }}{% endif %}
+            <small>{{ client.primary_company.name|default:"" }}</small></div>
+          {% if can_unlink_clients %}<div class="rq-do">
+            {% if can_link_clients and can_edit_clients %}<button type="button" class="z-quiet js-edit-client" data-client="{{ client.pk }}" aria-label="{% trans "Edit" %}: {{ client.short_label }}">{% trans "Edit" %}</button>{% endif %}
+            <form method="post" action="{% url 'admin:zetom_requestmain_unlink_client_json' card.pk client.pk %}" data-json
+                  data-ask="{% trans "Unlink this client from the request?" %}" data-ask-note="{% trans "The client stays in the client base, and the data of the request does not change." %}" data-ask-main="{% trans "Unlink" %}">{% csrf_token %}
+              <button type="submit" class="z-quiet" aria-label="{% trans "Unlink" %}: {{ client.short_label }}">{% trans "Unlink" %}</button></form>
+          </div>{% endif %}</li>
+      {% empty %}
+        <li class="rq-none">{% if similar_clients %}{% trans "Not linked yet. Similar clients:" %}{% else %}{% trans "Not linked yet." %}{% endif %}</li>
+        {% for c in similar_clients %}
+          <li><div>{{ c.client.short_label }}<small>{% trans "match" %} {{ c.score }}%: {% for b in c.badges %}{{ b.label }}{% if not forloop.last %}, {% endif %}{% endfor %}</small></div>
+            <form method="post" action="{% url 'admin:zetom_requestmain_link_client_json' card.pk c.client.pk %}" data-json
+                  data-ask="{% trans "Link this client with the request?" %}" data-ask-note="{% trans "Empty fields of the request are filled in from the client." %}" data-ask-main="{% trans "Link" %}">{% csrf_token %}
+              <button type="submit" class="z-quiet" aria-label="{% trans "Link" %}: {{ c.client.short_label }}">{% trans "Link" %}</button></form></li>
+        {% endfor %}
+      {% endfor %}
+    </ul>
+  </div>
+</section>

@@ -1,6 +1,6 @@
-// claude — the linked clients of a request: link, create, edit, unlink by fetch,
-// without a reload. The windows are ordinary ones (_dialogs.html, dialog.js);
-// here their forms are caught and the answer is put on the card.
+// claude — the client base on the card of a request: search and link, create,
+// edit. The windows are ordinary ones (_dialogs.html, dialog.js); here their
+// forms are sent, and after success the page is loaded again with a message.
 // Addresses and words come from data- attributes of #client-card.
 (function () {
   "use strict";
@@ -17,66 +17,10 @@
     return fetch(url, { method: "POST", body: fd });
   }
 
-  // claude — translated UI strings come from data-t-* on #client-card
-  // (rendered with {% trans %} in client_card.html); the English literal is
-  // only a fallback for a card rendered without them.
+  // translated words come from data-t-* on #client-card (_client.html)
   function t(key, fallback) {
     var card = document.getElementById("client-card");
     return (card && card.dataset[key]) || fallback;
-  }
-
-  function showStatus(el, msg, ok) {
-    if (!el) return;
-    el.textContent = msg;
-    el.className = "rm-link-status " + (ok ? "ok" : "err");
-    el.hidden = false;
-    setTimeout(function () { el.hidden = true; }, 3000);
-  }
-
-  // claude — same markup as the server-rendered rows in client_card.html.
-  function initials(label) {
-    return (label || "").split(/\s+/).filter(Boolean).slice(0, 2)
-      .map(function (w) { return w.charAt(0).toUpperCase(); }).join("");
-  }
-
-  function contactLine(email, phone) {
-    return [email, phone].filter(Boolean).join(" \u00b7 ");
-  }
-
-  // claude — the server filled the request's empty "Client information"
-  // fields from the linked client; mirror that in the open form (only where
-  // the input is still empty, so nothing typed gets overwritten).
-  function applyFilled(filled) {
-    Object.keys(filled || {}).forEach(function (name) {
-      var input = document.getElementById("id_" + name);
-      if (input && !input.value) {
-        input.value = filled[name];
-        input.dispatchEvent(new Event("change", { bubbles: true }));
-      }
-    });
-  }
-
-  function buildLinkedRow(cl, card) {
-    // claude — was a hard-coded "/admin/clients/client/…": a 404 whenever
-    // ADMIN_URL is set to anything but the default (as it must be in prod).
-    var clientUrl = card.dataset.clientChangeUrl.replace("/0/", "/" + cl.pk + "/");
-    var row = document.createElement("div");
-    row.className = "rm-linked-row";
-    row.dataset.clientPk = cl.pk;
-    row.innerHTML =
-      '<span class="rm-linked-ava" aria-hidden="true">' + escapeHtml(initials(cl.label)) + "</span>" +
-      '<div class="rm-linked-body">' +
-        '<a class="rm-linked-name" href="' + escapeHtml(clientUrl) + '" target="_blank" rel="noopener">' + escapeHtml(cl.label) + "</a>" +
-        '<div class="rm-linked-sub">' +
-          '<span class="rm-linked-contact">' + escapeHtml(contactLine(cl.email, cl.phone)) + "</span>" +
-          '<span class="rm-linked-nip mono">' + (cl.nip ? "NIP " + escapeHtml(cl.nip) : "") + "</span>" +
-        "</div>" +
-      "</div>" +
-      '<div class="rm-linked-actions">' +
-        ("canEdit" in card.dataset ? '<button type="button" class="rm-tbtn js-edit-client" data-client="' + escapeHtml(cl.pk) + '">' + escapeHtml(t("tEdit", "Edit")) + "</button>" : "") +
-        '<button type="button" class="rm-tbtn rm-tbtn--danger js-unlink-client" data-client="' + escapeHtml(cl.pk) + '">' + escapeHtml(t("tUnlink", "Unlink")) + "</button>" +
-      "</div>";
-    return row;
   }
 
   // claude — escapes quotes too: the result also goes inside attribute
@@ -91,23 +35,20 @@
 
   document.addEventListener("DOMContentLoaded", function () {
     var card = document.getElementById("client-card");
-    if (!card || !card.dataset.pk) return;
-    var list = document.getElementById("rm-linked-list"), empty = document.getElementById("rm-linked-empty");
-    var status = document.getElementById("rm-link-status");
+    if (!card) return;
     var linkDialog = document.getElementById("rm-link"), editDialog = document.getElementById("rm-edit");
 
     function address(kind, pk) { return card.dataset[kind + "Url"].replace("/0/", "/" + pk + "/"); }
 
     // the form of a window goes by fetch; a refusal leaves the window and the text
-    function send(dialog, url, data, done) {
+    function send(dialog, url, data) {
       zDialog.busy(dialog, true);
       postJson(url, data)
         .then(function (r) { return r.json(); })
         .then(function (d) {
+          if (d.ok) { location.reload(); return; }
           zDialog.busy(dialog, false);
-          if (!d.ok) { zDialog.say(dialog, d.error || t("tError", "Error.")); return; }
-          dialog.close();
-          done(d);
+          zDialog.say(dialog, d.error || t("tError", "Error."));
         })
         .catch(function () { zDialog.busy(dialog, false); zDialog.say(dialog, t("tNoAnswer", "Error.")); });
     }
@@ -122,16 +63,7 @@
         e.preventDefault();
         var pk = form.querySelector("[name=client]:checked").value, company = pk.indexOf("company-") ? "" : pk.slice(8);
         if (company) pk = "new";
-        send(linkDialog, pk === "new" ? card.dataset.createUrl : address("link", pk), company ? { company_id: company } : {}, function (d) {
-          applyFilled(d.filled);
-          var old = list.querySelector('[data-client-pk="' + d.pk + '"]');
-          if (!old) list.insertBefore(buildLinkedRow(d, card), empty);
-          empty.hidden = true;
-          form.reset();  // "new client" left picked would create the person twice
-          asked++;
-          show(suggested, suggestedName);
-          showStatus(status, pk === "new" ? t("tCreatedLinked", "Created and linked.") : old ? t("tAlreadyLinked", "Already linked.") : t("tLinked", "Linked."), true);
-        });
+        send(linkDialog, pk === "new" ? card.dataset.createUrl : address("link", pk), company ? { company_id: company } : {});
       });
 
       var more = form.querySelector("[data-more]"), narrow = form.querySelector("[data-narrow]");
@@ -203,59 +135,30 @@
       });
     }
 
-    list.addEventListener("click", function (e) {
-      var edit = e.target.closest(".js-edit-client"), unlink = e.target.closest(".js-unlink-client");
-
-      // ---- edit ---------------------------------------------------------------
-      if (edit && editDialog) {
-        var pk = edit.dataset.client;
-        fetch(address("edit", pk))
-          .then(function (r) { return r.json(); })
-          .then(function (d) {
-            if (!d.ok) { showStatus(status, d.error || t("tErrorLoading", "Error."), false); return; }
-            editDialog.querySelectorAll(".z-field input").forEach(function (i) { i.value = d[i.name]; });
-            var company = editDialog.querySelector("[data-company]");
-            company.textContent = [d.company_name, d.company_nip && "NIP " + d.company_nip].filter(Boolean).join(" · ");
-            company.parentElement.hidden = !company.textContent;
-            editDialog.dataset.client = pk;
-            zDialog.open(editDialog);
-          })
-          .catch(function () { showStatus(status, t("tErrorLoading", "Error."), false); });
-      }
-
-      // ---- unlink --------------------------------------------------------------
-      if (unlink) {
-        var gone = unlink.closest(".rm-linked-row");
-        zDialog.ask({ dataset: { ask: t("tUnlinkConfirm", "Unlink?"), askNote: t("tUnlinkNote", ""), askMain: t("tUnlink", "Unlink") } }, function () {
-          postJson(address("unlink", unlink.dataset.client))
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-              if (!d.ok) { showStatus(status, d.error || t("tError", "Error."), false); return; }
-              gone.remove();
-              empty.hidden = !!list.querySelector(".rm-linked-row");
-              showStatus(status, t("tUnlinked", "Unlinked."), true);
-            })
-            .catch(function () { showStatus(status, t("tError", "Error."), false); });
-        });
-      }
+    // ---- edit ------------------------------------------------------------------
+    if (!editDialog) return;
+    card.addEventListener("click", function (e) {
+      var edit = e.target.closest(".js-edit-client");
+      if (!edit) return;
+      var refused = function (d) { zDialog.open(editDialog); zDialog.say(editDialog, (d && d.error) || t("tError", "Error.")); };
+      fetch(address("edit", edit.dataset.client))
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d.ok) { refused(d); return; }
+          editDialog.querySelectorAll(".z-field input").forEach(function (i) { i.value = d[i.name]; });
+          var company = editDialog.querySelector("[data-company]");
+          company.textContent = [d.company_name, d.company_nip && "NIP " + d.company_nip].filter(Boolean).join(" · ");
+          company.parentElement.hidden = !company.textContent;
+          editDialog.dataset.client = d.pk;
+          zDialog.open(editDialog);
+        })
+        .catch(function () { refused(); });
     });
-
-    if (editDialog) editDialog.querySelector("form").addEventListener("submit", function (e) {
+    editDialog.querySelector("form").addEventListener("submit", function (e) {
       e.preventDefault();
-      var data = {}, pk = editDialog.dataset.client;
+      var data = {};
       editDialog.querySelectorAll(".z-field input").forEach(function (i) { data[i.name] = i.value; });
-      send(editDialog, address("save", pk), data, function (d) {
-        var row = list.querySelector('[data-client-pk="' + pk + '"]');
-        row.querySelector(".rm-linked-name").textContent = d.label;
-        row.querySelector(".rm-linked-nip").textContent = d.nip ? "NIP " + d.nip : "";
-        row.querySelector(".rm-linked-contact").textContent = contactLine(d.email, d.phone);
-        // the person goes into the open form too; the company of the request is its own
-        ["first_name", "last_name", "email", "phone"].forEach(function (name) {
-          var input = document.getElementById("id_" + name);
-          if (input) input.value = d[name] || "";
-        });
-        showStatus(status, t("tClientUpdated", "Client updated."), true);
-      });
+      send(editDialog, address("save", editDialog.dataset.client), data);
     });
   });
 

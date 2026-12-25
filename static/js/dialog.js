@@ -344,5 +344,9 @@
   // a button whose question lives here waits for this script
   $$("[data-with-script]").forEach(function (b) { b.disabled = false; });
 
+  // Unfold writes the name of a picked file into a text box of its own field,
+  // which a plain "Add files" does not have
+  $$(".z-pick").forEach(function (i) { i.hasChangeListener = true; });
+
   window.zDialog = { open: open, close: close, busy: busy, say: say, ask: question };
 })();

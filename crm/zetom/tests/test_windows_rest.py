@@ -34,7 +34,6 @@ class RestOfWindowsTests(DocumentAccessBase):
         ):
             html = self._html(name, pk)
             with self.subTest(name):
-                self.assertIn('data-open="sn-log"', html)
                 self.assertIn('data-open="sn-new"', html)
                 window = html.split('id="sn-new"', 1)[1].split("</dialog>", 1)[0]
                 self.assertIn('data-when="kind:reminder" hidden disabled', window)

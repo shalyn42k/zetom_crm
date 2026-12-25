@@ -1,0 +1,8 @@
+{% load i18n shell %}
+{% comment %}claude — one person out of many; the search looks at the role and the departments too{% endcomment %}
+<fieldset data-required="{% trans "Pick a person" %}"><legend class="z-label">{% trans "Person" %}</legend>
+  <input type="search" data-filter autocomplete="off" aria-label="{% trans 'Search for a person…' %}" placeholder="{% trans 'Search for a person…' %}">
+  <div class="z-pick-list z-pick-list--long z-pick-list--found">
+    {% for row in people %}<label class="z-row"><input type="radio" name="user_id" value="{{ row.user.pk }}"><span>{{ row.user|person }}<small>{{ row.about }}</small></span></label>{% endfor %}
+    <p class="z-row" data-filter-none hidden>{% trans "Nobody matches" %}</p>
+  </div></fieldset>

@@ -76,7 +76,9 @@ class OrderFromOfferTests(TestCase):
     def test_one_offer_is_not_asked_about(self):
         self.draft.delete()
         page = self.client.get(reverse("admin:zetom_requestmain_change", args=[self.main.pk]))
-        self.assertNotContains(page, 'name="from_oferta"')
+        # the button of the page brings the offer with it and says what it closes
+        self.assertContains(page, f'name="from_oferta" value="{self.taken.pk}"')
+        self.assertContains(page, 'data-ask="Create the order?"')
 
     # ---- a closed offer and its check ------------------------------------
 

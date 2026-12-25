@@ -1,91 +1,12 @@
 {% load i18n %}
-{% comment %}
-claude — the client of a request. An existing request lists its linked client
-records; "Link a client", "Edit" and "Unlink" go by fetch
-(requestmain_client_link.js) so that they do not touch the main form, their
-windows are in _dialogs.html. A new request has the fields of its own client
-right here: there is nothing to link yet.
-{% endcomment %}
-{# claude — data-t-* carry translated UI strings for requestmain_client_link.js (the project has no JS catalog) #}
-<section class="rm-card rm-client-card" aria-labelledby="rm-client-heading" id="client-card"
-         data-link-url="{% if original.pk %}{% url 'admin:zetom_requestmain_link_client_json' original.pk 0 %}{% endif %}"
-         data-unlink-url="{% if original.pk %}{% url 'admin:zetom_requestmain_unlink_client_json' original.pk 0 %}{% endif %}"
-         data-create-url="{% if original.pk %}{% url 'admin:zetom_requestmain_create_client_json' original.pk %}{% endif %}"
-         data-edit-url="{% if original.pk %}{% url 'admin:zetom_requestmain_edit_client_json' original.pk 0 %}{% endif %}"
-         data-save-url="{% if original.pk %}{% url 'admin:zetom_requestmain_save_client_json' original.pk 0 %}{% endif %}"
-         data-client-change-url="{% url 'admin:clients_client_change' 0 %}"
-         data-pk="{{ original.pk|default:'' }}"
-         data-t-linked="{% trans 'Linked.' %}"
-         data-t-unlinked="{% trans 'Unlinked.' %}"
-         data-t-already-linked="{% trans 'Already linked.' %}"
-         data-t-created-linked="{% trans 'Created and linked.' %}"
-         data-t-client-updated="{% trans 'Client updated.' %}"
-         data-t-error="{% trans 'This did not work. Reload the page and try again.' %}"
-         data-t-error-loading="{% trans 'Error loading client data' %}"
-         data-t-no-answer="{% trans 'This did not work. Everything you wrote is still here, try again.' %}"
-         data-t-edit="{% trans 'Edit' %}"
-         data-t-unlink="{% trans 'Unlink' %}"
-         data-t-unlink-confirm="{% trans 'Unlink this client from the request?' %}"
-         data-t-unlink-note="{% trans 'The client stays in the client base, and the data of the request does not change.' %}"
-         {% if can_edit_clients %}data-can-edit{% endif %}>
-
-  {% comment %}
-  claude — redesign: same look as the Klienci cards (panel header with an
-  icon, key/value rows). Every id / js-* hook used by
-  requestmain_client_link.js is kept; "Link a client" moved into the header.
-  {% endcomment %}
+{% comment %}claude — the client of a new request: the fields of its own client data. There is nothing to link yet.{% endcomment %}
+<section class="rm-card rm-client-card" aria-labelledby="rm-client-heading">
   <header class="rm-card__header rm-panel-h">
     <h2 id="rm-client-heading" class="rm-card__title">
       <svg class="rm-panel-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
       {% trans "Client" %}
     </h2>
-    {% if original.pk and can_link_clients %}
-      <button type="button" data-open="rm-link" class="rm-tbtn rm-client-link-trigger">+ {% trans "Link a client" %}</button>
-    {% endif %}
   </header>
-
-  {% comment %}claude — company / NIP / contact person are edited in "Client
-  information" now; this card lists the linked client records.{% endcomment %}
-
-  {# ---- Linked clients (M2M) ---- #}
-  {% comment %}
-  claude — rows in the Klienci contact-list look: initials, name linking to
-  the client card, email · phone · NIP underneath, and two real buttons
-  instead of the tiny ✎ / × glyphs. requestmain_client_link.js builds the
-  same markup (buildLinkedRow) for rows linked without a reload.
-  {% endcomment %}
-  <div class="rm-linked-section" id="rm-linked-list">
-    <div class="rm-linked-label">{% trans "Linked clients" %}</div>
-    {% for cl in linked_clients %}
-      <div class="rm-linked-row" data-client-pk="{{ cl.pk }}">
-        <span class="rm-linked-ava" aria-hidden="true">{{ cl.first_name|slice:":1"|upper }}{{ cl.last_name|slice:":1"|upper }}</span>
-        <div class="rm-linked-body">
-          <a class="rm-linked-name" href="{% url 'admin:clients_client_change' cl.pk %}" target="_blank" rel="noopener">{{ cl.short_label }}</a>
-          <div class="rm-linked-sub">
-            <span class="rm-linked-contact">{{ cl.email|default:"" }}{% if cl.email and cl.phone %} · {% endif %}{{ cl.phone|default:"" }}</span>
-            {% with pc=cl.primary_company %}<span class="rm-linked-nip mono">{% if pc and pc.nip %}NIP {{ pc.nip }}{% endif %}</span>{% endwith %}
-          </div>
-        </div>
-        {% if can_unlink_clients %}
-          <div class="rm-linked-actions">
-            {% if can_link_clients and can_edit_clients %}<button type="button" class="rm-tbtn js-edit-client" data-client="{{ cl.pk }}">{% trans "Edit" %}</button>{% endif %}
-            <button type="button" class="rm-tbtn rm-tbtn--danger js-unlink-client" data-client="{{ cl.pk }}">{% trans "Unlink" %}</button>
-          </div>
-        {% endif %}
-      </div>
-    {% endfor %}
-    <div class="rm-linked-empty" id="rm-linked-empty"{% if linked_clients %} hidden{% endif %}>
-      <span>{% trans "No clients linked yet." %}</span>
-      {% if original.pk and can_link_clients %}
-        <button type="button" class="rm-linked-add" data-open="rm-link">+ {% trans "Link a client" %}</button>
-      {% endif %}
-    </div>
-  </div>
-
-  {% if original.pk %}
-    <div id="rm-link-status" class="rm-link-status" role="status" hidden></div>
-  {% else %}
-    {# ---- New request: these fields ARE the request's own client info, always visible ---- #}
     <dl class="rm-linked-fields">
       <div class="rm-linked-field rm-linked-field--client">
         <dt class="rm-linked-field__label"><label for="{{ form.client.id_for_label }}">{% trans "Client" %}</label></dt>
@@ -110,5 +31,4 @@ right here: there is nothing to link yet.
         <dd class="rm-linked-field__value">{{ form.last_name }}</dd>
       </div>
     </dl>
-  {% endif %}
 </section>

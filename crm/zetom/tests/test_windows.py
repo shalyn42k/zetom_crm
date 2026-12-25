@@ -105,15 +105,15 @@ class RequestWindowsTests(TestCase):
             first_name="Ewa", last_name="Bąk", phone="+48501600301"
         )
         RequestClientLink.objects.create(request=self.main, client=client)
-        html = self._page({"edit_requests"})
-        self.assertIn(f'js-unlink-client" data-client="{client.pk}"', html)
-        self.assertNotIn(f'js-edit-client" data-client="{client.pk}"', html)
         url = reverse(
             "admin:zetom_requestmain_unlink_client_json", args=[self.main.pk, client.pk]
         )
+        html = self._page({"edit_requests"})
+        self.assertIn(f'action="{url}"', html)
+        self.assertNotIn(f'js-edit-client" data-client="{client.pk}"', html)
         self.assertEqual(self.client.post(url).status_code, 200)
         self.assertFalse(RequestClientLink.objects.exists())
-        self.assertNotIn("js-unlink-client", self._page(set()))
+        self.assertNotIn(url, self._page(set()))
 
     def test_a_document_window_names_the_number_and_the_company(self):
         offer = Oferta.objects.create(

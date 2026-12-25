@@ -53,8 +53,8 @@ class ClientFlowTests(TestCase):
 
     def test_client_information_shows_company_fields(self):
         html = self.client.get(reverse("admin:zetom_requestmain_change", args=[self.req.pk])).content.decode()
-        html = html[html.index('id="requestmain_form"'):]
-        html = html[:html.index("</form>")]                      # the windows have forms of their own
+        html = html[html.index('id="rm-data"'):]
+        html = html[:html.index("</form>")]                      # every window has a form of its own
         self.assertEqual(html.count('name="company_nip"'), 1)
         self.assertEqual(html.count('name="first_name"'), 1)
 

@@ -1,12 +1,12 @@
 {% load i18n shell %}
 {% comment %}claude — the windows of a request. They stand after the main form: each posts its own.{% endcomment %}
-{% if can_send_mail and original.email %}
-  {% url 'admin:zetom_requestmain_mail_freeform' original.pk as letter_url %}
+{% if can_send_mail and card.email %}
+  {% url 'admin:zetom_requestmain_mail_freeform' card.pk as letter_url %}
   {% trans "Write to the client" as letter_title %}{% trans "Send to client" as letter_main %}{% trans "Sending…" as sending %}
   {% dialog "rm-letter" letter_title action=letter_url main=letter_main about=request_about size="xl" busy=sending mark="data-json" %}
     <div class="z-two">
       <div>
-        <p class="z-fact">{% blocktrans with email=original.email %}The letter goes to {{ email }}.{% endblocktrans %} {% trans "It will be kept in the contact log." %}</p>
+        <p class="z-fact">{% blocktrans with email=card.email %}The letter goes to {{ email }}.{% endblocktrans %} {% trans "It will be kept in the contact log." %}</p>
         <div class="z-field"><label for="rm-letter-subject">{% trans "Subject" %}<span class="z-need">{% trans "required" %}</span></label>
           <input id="rm-letter-subject" name="subject" type="text" maxlength="200" autocomplete="off" data-required="{% trans "Write the subject of the letter" %}"></div>
         <div class="z-field"><label for="rm-letter-body">{% trans "Message" %}<span class="z-need">{% trans "required" %}</span></label>
@@ -19,17 +19,17 @@
         {% endif %}
       </div>
       <section class="z-words"><h3>{% trans "What the client wrote" %}</h3>
-        {% if original.message %}<blockquote tabindex="0">{{ original.message }}</blockquote>{% else %}<p>{% trans "There is no message in this request." %}</p>{% endif %}</section>
+        {% if card.message %}<blockquote tabindex="0">{{ card.message }}</blockquote>{% else %}<p>{% trans "There is no message in this request." %}</p>{% endif %}</section>
     </div>
   {% enddialog %}
 {% endif %}
 
 {% if can_send_mail and can_change_documents and docs_count %}
-  {% url 'admin:zetom_requestmain_mail_document' original.pk as staff_url %}
-  {% trans "Send a document to staff" as staff_title %}{% trans "Send to staff" as staff_main %}{% trans "Sending…" as sending %}
+  {% url 'admin:zetom_requestmain_mail_document' card.pk as staff_url %}
+  {% trans "Send to staff" as staff_title %}{% trans "Send to staff" as staff_main %}{% trans "Sending…" as sending %}
   {% if staff_documents %}
     {% dialog "rm-to-staff" staff_title action=staff_url main=staff_main about=request_about busy=sending mark="data-pick-document data-json" %}
-      <p>{% trans "The document goes by e-mail to the owners of the request. Without owners it goes to the heads of its departments, without them to the administrators. The client gets nothing and the status of the document does not change." %}</p>
+      <p>{% trans "The document goes by e-mail to the main people of the request. Without them it goes to the heads of its departments, and without those to the administrators. The client gets nothing and the status of the document does not change." %}</p>
       <input type="hidden" name="kind">
       <fieldset data-required="{% trans "Pick a document" %}"><legend class="z-label">{% trans "Which document" %}</legend>
         <div class="z-pick-list">
@@ -47,8 +47,8 @@
 {% endif %}
 
 {% if can_resolve_review and open_review %}
-  {% url 'admin:zetom_requestmain_resolve_review' original.pk as resolve_url %}
-  {% trans "Resolve review" as resolve_title %}{% trans "Submit decision" as resolve_main %}
+  {% url 'admin:zetom_requestmain_resolve_review' card.pk as resolve_url %}
+  {% trans "Answer the question" as resolve_title %}{% trans "Send the answer" as resolve_main %}
   {% dialog "rm-resolve" resolve_title action=resolve_url main=resolve_main about=request_about mark="data-json" %}
     <section class="z-words">
       <h3>{% if open_review.actor %}{{ open_review.actor|person }}{% else %}{% trans "Unknown specialist" %}{% endif %}, {{ open_review.created_at|date:"d.m.Y H:i" }}</h3>
@@ -67,12 +67,12 @@
 {% endif %}
 
 {% if can_request_review %}
-  {% url 'admin:zetom_requestmain_request_review' original.pk as review_url %}
-  {% trans "Request review" as review_title %}{% trans "Send request" as review_main %}{% trans "Sending…" as sending %}
+  {% url 'admin:zetom_requestmain_request_review' card.pk as review_url %}
+  {% trans "Ask a question" as review_title %}{% trans "Send the question" as review_main %}{% trans "Sending…" as sending %}
   {% if review_default_locked or review_default_optional or review_extras %}
     {% dialog "rm-review" review_title action=review_url main=review_main about=request_about busy=sending mark="data-json" %}
       {% if review_default_locked %}
-        <p class="z-fact">{% trans "Always notified (owners)" %}: <b>{% for u in review_default_locked %}{{ u|person }}{% if not forloop.last %}, {% endif %}{% endfor %}</b></p>
+        <p class="z-fact">{% trans "Always notified (main people)" %}: <b>{% for u in review_default_locked %}{{ u|person }}{% if not forloop.last %}, {% endif %}{% endfor %}</b></p>
       {% endif %}
       {% if review_default_optional or review_extras %}
         <fieldset{% if not review_default_locked %} data-required="{% trans "Pick at least one recipient." %}"{% endif %}><legend class="z-label">{% if review_default_locked %}{% trans "Who else gets a notification" %}{% else %}{% trans "Who gets a notification" %}{% endif %}</legend>
@@ -85,7 +85,7 @@
             {% endfor %}
           </div></fieldset>
       {% endif %}
-      <div class="z-field"><label for="rm-review-note">{% trans "Comment (optional)" %}</label>
+      <div class="z-field"><label for="rm-review-note">{% trans "Your question" %}</label>
         <textarea id="rm-review-note" name="note" rows="3" maxlength="1000" placeholder="{% trans "What needs reviewing?" %}"></textarea></div>
     {% enddialog %}
   {% else %}
@@ -93,8 +93,8 @@
   {% endif %}
 {% endif %}
 
-{% if can_change_request_status and original.status != "cancelled" %}
-  {% url "admin:zetom_requestmain_cancel" original.pk as cancel_url %}
+{% if can_change_request_status %}
+  {% url "admin:zetom_requestmain_cancel" card.pk as cancel_url %}
   {% trans "Cancel request" as cancel_title %}{% trans "Do not cancel" as keep_it %}
   {% dialog "rm-cancel" cancel_title action=cancel_url main=cancel_title cancel=keep_it about=request_about danger=True mark="data-json" %}
     <p>{% trans "The request moves to the archive. Its documents can only be read, and reminders to the client are not mailed. You can restore it there." %}</p>
@@ -104,8 +104,8 @@
 {% endif %}
 
 {% if has_delete_permission %}
-  {% url "admin:zetom_requestmain_delete" original.pk as delete_url %}
-  {% trans "Delete request" as delete_title %}
+  {% url "admin:zetom_requestmain_delete" card.pk as delete_url %}
+  {% trans "Move to trash" as delete_title %}
   {% dialog "rm-delete" delete_title action=delete_url main=delete_title about=request_about danger=True mark="data-json" %}
     <p>{% trans "The request and its documents move to the trash. You can restore them there." %}</p>
     <div class="z-field"><label for="rm-delete-reason">{% trans "Reason" %}<span class="z-need">{% trans "required" %}</span></label>
@@ -117,13 +117,13 @@
   {% trans "Link a client" as link_title %}{% trans "Linking…" as linking %}
   {% dialog "rm-link" link_title action="#" main=link_title about=request_about busy=linking %}
     <div class="z-field"><label for="rm-link-q">{% trans "Find a client" %}</label>
-      <input id="rm-link-q" type="search" autocomplete="off" data-search-url="{% url 'clients:lookup' %}?request={{ original.pk }}" aria-describedby="rm-link-hint">
+      <input id="rm-link-q" type="search" autocomplete="off" data-search-url="{% url 'clients:lookup' %}?request={{ card.pk }}" aria-describedby="rm-link-hint">
       <span class="z-hint" id="rm-link-hint" data-short="{% trans "Write at least 2 letters or 3 digits" %}">{% trans "Surname, company, NIP or phone" %}</span></div>
     <fieldset data-required="{% trans "Pick a client" %}"><legend class="z-label" data-found="{% trans "Found: people {p}, companies {c}" %}">{% if suggested_clients %}{% trans "Suggested matches" %}{% else %}{% trans "Client base" %}{% endif %}</legend>
       <div class="z-pick-list z-pick-list--long" data-found-here data-nobody="{% trans "Nobody like that in the client base." %}"
            data-people="{% trans "People" %}" data-companies="{% trans "Companies" %}" data-linked="{% trans "Already linked." %}"
            data-requests="{% trans "Requests: {n}, last one {d}" %}" data-no-requests="{% trans "No requests yet" %}" data-no-people="{% trans "nobody is added yet" %}"
-           {% if can_edit_clients %}data-new-here="{% trans "Add a new person here" %}: {{ original.first_name }} {{ original.last_name }}"{% endif %}>
+           {% if can_edit_clients %}data-new-here="{% trans "Add a new person here" %}: {{ card.first_name }} {{ card.last_name }}"{% endif %}>
         {% for c in suggested_clients %}
           <label class="z-row"><input type="radio" name="client" value="{{ c.client.pk }}"><span>{{ c.client.short_label }}<small>{% if c.client.email %}{{ c.client.email }}{% endif %}{% if c.client.email and c.client.phone %} · {% endif %}{{ c.client.phone|default:"" }}{% for b in c.badges %} · {{ b.label }}{% endfor %}</small></span></label>
         {% empty %}<p class="z-row">{% trans "Type to search the client base." %}</p>{% endfor %}
@@ -148,6 +148,65 @@
       <div class="z-field"><label for="rm-edit-phone">{% trans "Phone" %}</label><input id="rm-edit-phone" name="phone" type="tel"></div>
       <div class="z-field"><label for="rm-edit-email">{% trans "Email" %}</label><input id="rm-edit-email" name="email" type="email"></div>
       <div class="z-field z-field--wide"><label for="rm-edit-address">{% trans "Address" %}</label><input id="rm-edit-address" name="address" type="text"></div>
+    </div>
+  {% enddialog %}
+{% endif %}
+
+{% if new_documents %}
+  {% trans "Add a document" as document_title %}{% trans "Create the document" as document_main %}{% trans "Creating…" as creating %}
+  {% dialog "rm-document" document_title action=new_documents.0.action main=document_main about=request_about busy=creating mark="data-json" %}
+    <fieldset data-required="{% trans "Pick a document" %}"><legend class="z-label">{% trans "Which document" %}</legend>
+      <div class="z-pick-list z-pick-list--box">
+        {% for row in new_documents %}
+          <label class="z-row"><input type="radio" name="from_oferta" value="{{ row.value|default:"" }}" data-action="{{ row.action }}"><span>{{ row.label }}<small>{{ row.note }}</small></span></label>
+        {% endfor %}
+      </div></fieldset>
+  {% enddialog %}
+{% endif %}
+
+{% if people_to_add %}
+  {% url "admin:zetom_requestmain_assign_user" card.pk as assign_url %}
+  {% trans "Add a person" as person_title %}
+  {% dialog "rm-person" person_title action=assign_url main=person_title about=request_about mark="data-json" %}
+    {% include "admin/zetom/requestmain/_partials/_people.html" with people=people_to_add %}
+  {% enddialog %}
+{% endif %}
+
+{% if people_to_lead %}
+  {% url "admin:zetom_requestmain_assign_user" card.pk as assign_url %}
+  {% trans "Choose the main person" as lead_title %}{% trans "Make main" as lead_main %}
+  {% dialog "rm-main" lead_title action=assign_url main=lead_main about=request_about mark="data-json" %}
+    <input type="hidden" name="owner" value="1">
+    {% include "admin/zetom/requestmain/_partials/_people.html" with people=people_to_lead %}
+  {% enddialog %}
+{% endif %}
+
+{% if has_change_permission and departments_to_add %}
+  {% url "admin:zetom_requestmain_add_department" card.pk as department_url %}
+  {% trans "Add a department" as department_title %}
+  {% dialog "rm-department" department_title action=department_url main=department_title about=request_about mark="data-json" %}
+    <p class="z-fact">{% trans "People from this department will see the request." %}</p>
+    <fieldset data-required="{% trans "Pick a department" %}"><legend class="z-label">{% trans "Department" %}</legend>
+      <input type="search" data-filter autocomplete="off" aria-label="{% trans "Search for a department…" %}" placeholder="{% trans "Search for a department…" %}">
+      <div class="z-pick-list z-pick-list--long z-pick-list--found">
+        {% for code, label in departments_to_add %}<label class="z-row"><input type="radio" name="dept_code" value="{{ code }}"><span>{{ label }}</span></label>{% endfor %}
+        <p class="z-row" data-filter-none hidden>{% trans "No matching departments" %}</p>
+      </div></fieldset>
+  {% enddialog %}
+{% endif %}
+
+{% if has_change_permission %}
+  {% url "admin:zetom_requestmain_change" card.pk as data_url %}
+  {% trans "Client details in this request" as data_title %}{% trans "Save" as data_main %}
+  {% dialog "rm-data" data_title action=data_url main=data_main about=request_about size="l" %}
+    <p class="z-fact">{% trans "Changes only this request. Offers already made and the client base stay as they are." %}</p>
+    {% for error in other_errors %}<p class="z-error">{{ error }}</p>{% endfor %}
+    <input type="hidden" name="_continue" value="1">
+    {% if concurrency_token %}<input type="hidden" name="_concurrency_token" value="{{ concurrency_token }}">{% endif %}
+    <div class="z-fields"{% if form_errors or other_errors %} data-open-now{% endif %}>
+      {% for field in client_fields %}
+        {% if field.name == "address" or field.name == "message" %}{% include "admin/zetom/shared/_field.html" with size="wide" %}{% else %}{% include "admin/zetom/shared/_field.html" with size="" %}{% endif %}
+      {% endfor %}
     </div>
   {% enddialog %}
 {% endif %}

@@ -317,9 +317,9 @@ class BaseRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
         targets = []
         if request_main is not None:
             targets.append(request_main)
-            targets.extend(list(request_main.oferta_set.only("pk", "created_at")))
-            targets.extend(list(request_main.zlecenie_set.only("pk", "created_at")))
-            targets.extend(list(request_main.wniosek_set.only("pk", "created_at")))
+            targets.extend(list(request_main.oferta_set.only("pk", "from_main", "created_at")))
+            targets.extend(list(request_main.zlecenie_set.only("pk", "from_main", "created_at")))
+            targets.extend(list(request_main.wniosek_set.only("pk", "from_main", "created_at")))
         else:
             targets.append(obj)
 
@@ -397,7 +397,7 @@ class BaseRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
             StepNote.objects
             .filter(filters)
             .filter(HISTORY_FILTER)
-            .select_related("author")
+            .select_related("author", "person")
             .annotate(sort_at=Coalesce("contacted_at", "created_at"))
             .order_by("-sort_at")[:100]
         )
@@ -513,7 +513,8 @@ class BaseRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
 
     def render_change_form(self, request, context, *args, **kwargs):
         obj = context.get("original")
-        context.update(self._build_step_notes_context(obj, request))
+        if "step_notes" not in context:  # the card of a request has them already
+            context.update(self._build_step_notes_context(obj, request))
         return super().render_change_form(request, context, *args, **kwargs)
 
     # claude — prefills the request's contact snapshot from ?client=<pk>. The

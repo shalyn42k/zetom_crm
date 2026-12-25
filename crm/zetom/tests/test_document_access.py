@@ -391,7 +391,7 @@ class WhoAddsTheDocumentTests(DocumentAccessBase):
             self.client.force_login(user)
             html = self.client.get(card).content.decode()
             for url in urls:
-                self.assertEqual(f'formaction="{url}"' in html, shown, (user.username, url))
+                self.assertEqual(f'data-action="{url}"' in html, shown, (user.username, url))
             self.assertEqual("head of its department" in html, not shown)
 
 

@@ -178,28 +178,28 @@ p.z-row:hover { background: none; }
    They keep their own class names until each is rebuilt from the parts above;
    here those names get the same look. #main outweighs the screens' own files.
    Delete a name when its screen is rebuilt. */
-#main :is(.rm-btn, .rm-tbtn, .rm-dupe-btn, .rm-modal__cancel, .rm-modal__save, .vw-btn, .btn-review, .mbtn, .nb-btn, .up-btn, .ns-btn, .btn, .cc-action-btn):not([hidden]) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px !important; font: 600 16px/1.2 var(--font); color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-md); box-shadow: none; transform: none; white-space: nowrap; text-decoration: none; cursor: pointer; }
-#main :is(.rm-btn, .rm-tbtn, .rm-dupe-btn, .rm-modal__cancel, .vw-btn, .btn-review, .mbtn, .nb-btn, .up-btn, .ns-btn, .btn, .cc-action-btn):hover { background: var(--hover); border-color: var(--border-strong); color: var(--text); transform: none; }
-#main :is(.rm-btn--primary, .rm-tbtn--primary, .rm-dupe-btn.link, .rm-modal__save, .vw-btn.primary, .nb-btn--primary, .up-btn--primary, .ns-btn--primary, .btn.primary):not([hidden]) { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
-#main :is(.rm-btn--primary, .rm-tbtn--primary, .rm-dupe-btn.link, .rm-modal__save, .vw-btn.primary, .nb-btn--primary, .up-btn--primary, .ns-btn--primary, .btn.primary):hover { color: var(--accent-ink); background: var(--accent-hover); border-color: var(--accent-hover); }
-#main :is(.rm-btn--danger, .rm-tbtn--danger, .vw-btn.danger-ghost, .mbtn.del, .btn.danger-ghost):not([hidden]) { color: var(--red); }
+#main :is(.rm-btn, .rm-dupe-btn, .rm-modal__cancel, .rm-modal__save, .vw-btn, .btn-review, .mbtn, .nb-btn, .up-btn, .ns-btn, .btn, .cc-action-btn):not([hidden]) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px !important; font: 600 16px/1.2 var(--font); color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-md); box-shadow: none; transform: none; white-space: nowrap; text-decoration: none; cursor: pointer; }
+#main :is(.rm-btn, .rm-dupe-btn, .rm-modal__cancel, .vw-btn, .btn-review, .mbtn, .nb-btn, .up-btn, .ns-btn, .btn, .cc-action-btn):hover { background: var(--hover); border-color: var(--border-strong); color: var(--text); transform: none; }
+#main :is(.rm-dupe-btn.link, .rm-modal__save, .vw-btn.primary, .nb-btn--primary, .up-btn--primary, .ns-btn--primary, .btn.primary):not([hidden]) { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+#main :is(.rm-dupe-btn.link, .rm-modal__save, .vw-btn.primary, .nb-btn--primary, .up-btn--primary, .ns-btn--primary, .btn.primary):hover { color: var(--accent-ink); background: var(--accent-hover); border-color: var(--accent-hover); }
+#main :is(.rm-btn--danger, .vw-btn.danger-ghost, .mbtn.del, .btn.danger-ghost):not([hidden]) { color: var(--red); }
 #main .vw-btn.danger:not([hidden]) { color: var(--surface); background: var(--red); border-color: var(--red); }
 #main :is(.rm-btn--sm, .mbtn, .nb-btn--sm, .up-btn--sm, .ns-btn--sm):not([hidden]) { min-height: 36px; padding: 0 12px !important; }
 /* the attribute three times: above the main and the red button, hover too */
-#main :is(.rm-btn, .rm-tbtn, .rm-dupe-btn, .rm-modal__save, .vw-btn, .mbtn, .nb-btn, .up-btn, .ns-btn, .btn)[disabled][disabled][disabled] { color: var(--text-muted); background: var(--surface-soft); border-color: var(--border); opacity: 1; cursor: default; }
+#main :is(.rm-btn, .rm-dupe-btn, .rm-modal__save, .vw-btn, .mbtn, .nb-btn, .up-btn, .ns-btn, .btn)[disabled][disabled][disabled] { color: var(--text-muted); background: var(--surface-soft); border-color: var(--border); opacity: 1; cursor: default; }
 /* a sign without a word */
-#main :is(.rm-iconbtn, .up-iconbtn, .nb-act, .rm-linked-x, .rm-linked-edit, .rm-modal__close, .cc-stage .opbtn, .cc-stage .edit-btn, .nb-pager__btn) { min-width: 36px; width: auto; height: 36px; border-radius: var(--r-md); }
-@media (pointer: coarse) { #main :is(.rm-btn, .rm-tbtn, .vw-btn, .mbtn, .nb-btn, .up-btn, .ns-btn, .btn, .rm-iconbtn, .up-iconbtn, .nb-act, .opbtn, .edit-btn):not([hidden]) { min-height: 44px; min-width: 44px; } }
+#main :is(.up-iconbtn, .nb-act, .rm-linked-x, .rm-linked-edit, .cc-stage .opbtn, .cc-stage .edit-btn, .nb-pager__btn) { min-width: 36px; width: auto; height: 36px; border-radius: var(--r-md); }
+@media (pointer: coarse) { #main :is(.rm-btn, .vw-btn, .mbtn, .nb-btn, .up-btn, .ns-btn, .btn, .up-iconbtn, .nb-act, .opbtn, .edit-btn):not([hidden]) { min-height: 44px; min-width: 44px; } }
 
 /* fields: one height, one frame */
 #content-main :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [type="submit"], [type="button"]), select:not([multiple])):not(.zt-search-box *), #main .cc-stage select.dropdown { min-height: 40px; font-size: 16px; }
 
 /* an address of a page is an underlined link, also in a list */
-#main :is(#result_list tbody a, .who-nm .nm a, .req-title, a.rm-linked-name, .rm-linked-client__name, .rm-dupe-open, a.rm-dgroup__code, .rm-files__name, .nb-main__title a, .nb-link, .ns-link) { color: var(--link); border-bottom: 0; text-decoration: underline 1px var(--input-border); text-underline-offset: 4px; }
-#main :is(#result_list tbody a, .who-nm .nm a, .req:hover .req-title, a.rm-linked-name, .rm-linked-client__name, .rm-dupe-open, a.rm-dgroup__code, .rm-files__name, .nb-main__title a, .nb-link, .ns-link):hover { text-decoration: underline 2px currentColor; }
+#main :is(#result_list tbody a, .who-nm .nm a, .req-title, .rm-linked-client__name, .rm-dupe-open, .nb-main__title a, .nb-link, .ns-link) { color: var(--link); border-bottom: 0; text-decoration: underline 1px var(--input-border); text-underline-offset: 4px; }
+#main :is(#result_list tbody a, .who-nm .nm a, .req:hover .req-title, .rm-linked-client__name, .rm-dupe-open, .nb-main__title a, .nb-link, .ns-link):hover { text-decoration: underline 2px currentColor; }
 
 /* people and companies: one quiet square instead of coloured ones */
-#main .cc-stage .ava, #main .rm-linked-ava { color: var(--text); background: var(--surface-inset); }
+#main .cc-stage .ava { color: var(--text); background: var(--surface-inset); }
 
 /* a file field that is only its label: "Add files" opens the choice and sends it */
 .z-pick { position: absolute; width: 1px; height: 1px; opacity: 0; }
@@ -222,10 +222,7 @@ p.z-row:hover { background: none; }
 #main .oav { color: var(--text); background: var(--surface-inset); }
 #main :is(.asteriskField, .text-red-600) { color: var(--red); }
 #main #result_list td span.uppercase { color: var(--text); }
-#main :is(.rm-dgroup__icon) { color: var(--green-bright); }
 #main :is(.bg-primary-600, .bg-white):is(a, button) { font-weight: 600; }
 #main .nb-n { font-size: 14px; }
 /* signs that mean something: 3:1 and more */
 #main .material-symbols-outlined:is(.text-base-400, .text-base-400 *) { color: var(--text-muted); }
-/* the request card has its own way to the list of changes, in the menu */
-body:has(.rm-header .rm-tmore) .zs-head__actions { display: none; }

@@ -34,15 +34,13 @@ class ViewOnlyRequestCardTests(TestCase):
     def test_auditor_sees_client_data_read_only(self):
         response = self.client.get(reverse("admin:zetom_requestmain_change", args=[self.req.pk]))
         self.assertEqual(response.status_code, 200)
-        form = response.context["adminform"].form
-        for name, value in (("first_name", "Jan"), ("last_name", "Kowalski"), ("email", "jan@client.pl")):
-            self.assertIn(name, form.fields)
-            self.assertTrue(form.fields[name].disabled, name)
-            self.assertEqual(form[name].value(), value)
+        self.assertContains(response, "<dd>Jan Kowalski</dd>")
+        self.assertContains(response, 'href="mailto:jan@client.pl"')
+        self.assertNotContains(response, 'name="first_name"')
 
     # claude
-    def test_menu_holds_only_the_list_of_changes(self):
+    def test_the_card_holds_only_the_list_of_changes(self):
         page = self.client.get(reverse("admin:zetom_requestmain_change", args=[self.req.pk]))
         for name, shown in (("history", True), ("cancel", False), ("delete", False)):
             link = f'href="{reverse(f"admin:zetom_requestmain_{name}", args=[self.req.pk])}"'
-            (self.assertContains if shown else self.assertNotContains)(page, f'class="rm-tmore__item" {link}' if shown else link)
+            (self.assertContains if shown else self.assertNotContains)(page, link)

@@ -1,0 +1,3 @@
+{% comment %}claude — a row of the common history: what, then how, who, when and at which document{% endcomment %}
+<li><div>{{ row.title }}{% if row.text %}<p>{{ row.text|linebreaksbr }}</p>{% endif %}
+  <small>{% if row.about %}{{ row.about }}. {% endif %}{% if row.who %}{{ row.who }}, {% endif %}{{ row.when|date:"d.m.Y H:i" }}{% if row.place %}. {{ row.place }}{% endif %}</small></div></li>

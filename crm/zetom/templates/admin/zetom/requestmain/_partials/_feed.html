@@ -1,0 +1,42 @@
+{% load i18n shell %}
+{% comment %}claude — contacts and history in one list (admin/request_feed.py); what waits stands on top.{% endcomment %}
+<section class="z-card" id="history" aria-labelledby="rq-feed">
+  <div class="z-card__head"><h2 id="rq-feed">{% trans "Contacts and history" %}</h2>
+    <div class="rq-do">
+      {% if can_send_mail and card.email %}<button type="button" class="z-quiet" data-open="rm-letter">{% trans "Write to the client" %}</button>{% endif %}
+      {% if step_notes_can_add %}<button type="button" class="z-quiet" data-open="sn-new">{% trans "New entry" %}</button>{% endif %}
+    </div></div>
+  <ul class="rq-rows">
+    {% if open_review %}
+      <li class="rq-waits"><span class="rq-mark rq-mark--wait" aria-hidden="true"></span>
+        <div><b>{{ open_review.payload.note|default:_("Question without a text") }}</b>
+          <small>{% trans "Question from" %} {{ open_review.actor|person }}, {{ open_review.created_at|date:"d.m.Y H:i" }}</small></div>
+        {% if can_resolve_review %}<button type="button" class="z-btn" data-open="rm-resolve">{% trans "Answer" %}</button>{% endif %}</li>
+    {% endif %}
+    {% for entry in step_notes_open_reminders %}
+      <li class="rq-waits"><span class="rq-mark{% if entry.is_overdue %} rq-mark--late{% endif %}" aria-hidden="true"></span>
+        <div><b>{{ entry.action|default:entry.text|default:_("Reminder") }}</b>
+          {% if entry.action and entry.text %}<p>{{ entry.text|linebreaksbr }}</p>{% endif %}
+          <small>{% if entry.is_overdue %}<b class="rq-late">{% trans "overdue" %}</b>, {% endif %}{{ entry.next_contact_at|date:"d.m.Y H:i" }}, {{ entry.author|person }}{% if entry.notify_label %} → {{ entry.notify_label }}{% endif %}{% if entry.place %}. {{ entry.place }}{% endif %}{% if entry.reminder_sent_at %}. {% trans "sent" %} {{ entry.reminder_sent_at|date:"d.m.Y H:i" }}{% endif %}</small></div>
+        {% if step_notes_can_close %}
+          <form method="post" action="{{ entry.done_url }}" data-once{% if entry.notify == "client" and not entry.reminder_sent_at %} data-ask="{% trans "Mark the reminder as done?" %}" data-ask-note="{% trans "This reminder sends an e-mail to the client by itself. If you mark it as done now, the client gets nothing." %}" data-ask-main="{% trans "Mark as done" %}"{% endif %}>{% csrf_token %}
+            <button type="submit" class="z-btn" aria-label="{% trans "Done" context "button" %}: {{ entry.action|default:entry.text }}">{% trans "Done" context "button" %}</button></form>
+        {% endif %}</li>
+    {% endfor %}
+    {% for row in feed %}{% include "admin/zetom/requestmain/_partials/_feed_row.html" %}{% endfor %}
+  </ul>
+  {% if feed_rest or changes %}
+    <details class="z-more rq-rest"><summary>{% if feed_rest %}{% trans "Show all:" %}&nbsp;{{ feed_count }}{% else %}{% trans "Changes in the data" %}{% endif %}</summary>
+      <ul class="rq-rows">{% for row in feed_rest %}{% include "admin/zetom/requestmain/_partials/_feed_row.html" %}{% endfor %}</ul>
+      {% if changes %}
+        <h3>{% trans "Changes in the data" %}</h3>
+        <ul class="rq-rows">
+          {% for row in changes %}
+            <li><div>{{ row.field }}: „{{ row.old|default:_("empty") }}” → „{{ row.new|default:_("empty") }}”
+              <small>{{ row.who }}, {{ row.when|date:"d.m.Y H:i" }}</small></div></li>
+          {% endfor %}
+        </ul>
+      {% endif %}
+    </details>
+  {% endif %}
+</section>

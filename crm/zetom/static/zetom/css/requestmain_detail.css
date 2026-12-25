@@ -83,44 +83,6 @@
 }
 
 /* ---------- History timeline ---------- */
-.rm-history-list {
-  list-style: none; margin: 0; padding: 0;
-  display: grid; gap: 0;
-  max-height: 340px;
-  overflow-y: auto;
-}
-
-.rm-history-row {
-  display: flex; gap: 10px; align-items: flex-start;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--rm-card-border);
-}
-.rm-history-row:last-child { border-bottom: none; }
-
-.rm-history-dot {
-  width: 10px; height: 10px; border-radius: 50%;
-  flex-shrink: 0; margin-top: 6px;
-  background: var(--rm-text-muted);
-}
-
-.rm-history-row__body { flex: 1; min-width: 0; display: grid; gap: 4px; }
-.rm-history-row__title {
-  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-  font-size: 14px;
-}
-.rm-history-row__action { color: var(--rm-text-muted); }
-
-.rm-history-row__reason {
-  font-size: 14px; color: var(--rm-text-muted);
-  font-style: italic;
-  padding-left: 2px;
-}
-
-.rm-history-row__sub {
-  font-size: 14px; color: var(--rm-text-muted);
-}
-.rm-history-row__sub strong { color: var(--rm-text); font-weight: 500; }
-.rm-history-row__sep { margin: 0 4px; opacity: 0.6; }
 
 /* Compact pill variant for inline use (history rows) */
 .rm-status-pill--sm {
@@ -275,17 +237,14 @@
 
 /* ---------- Scrollable list (shared) ---------- */
 .rm-user-list,
-.rm-dept-list,
-.rm-history-list {
+.rm-dept-list {
   scrollbar-width: thin;
   scrollbar-color: var(--rm-card-border) transparent;
 }
 .rm-user-list::-webkit-scrollbar,
-.rm-dept-list::-webkit-scrollbar,
-.rm-history-list::-webkit-scrollbar { width: 6px; }
+.rm-dept-list::-webkit-scrollbar { width: 6px; }
 .rm-user-list::-webkit-scrollbar-thumb,
-.rm-dept-list::-webkit-scrollbar-thumb,
-.rm-history-list::-webkit-scrollbar-thumb {
+.rm-dept-list::-webkit-scrollbar-thumb {
   background: var(--rm-card-border); border-radius: 3px;
 }
 
@@ -296,17 +255,9 @@
 }
 .rm-user { display: flex; align-items: center; gap: 10px; padding: 6px; border-radius: var(--r-md); }
 .rm-user:hover { background: var(--rm-bg-soft); }
-.rm-user-add { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
-.rm-user-add .rm-select { flex: 1; min-width: 0; }
 .rm-user__meta { flex: 1; min-width: 0; display: grid; gap: 1px; }
 .rm-user__name { font-size: 16px; font-weight: 500; color: var(--rm-text); display: inline-flex; align-items: center; gap: 6px; }
 .rm-user__sub  { font-size: 14px; color: var(--rm-text-muted); }
-
-.rm-badge {
-  font-size: 14px; font-weight: 600; padding: 1px 6px; border-radius: var(--r-sm);
-  background: var(--rm-bg-soft); color: var(--rm-text-muted); text-transform: uppercase; letter-spacing: 0.04em;
-}
-.rm-badge--owner { color: var(--rm-st-active); border: 1px solid color-mix(in oklab, var(--rm-st-active) 30%, transparent); }
 
 /* ---------- Buttons ---------- */
 .rm-btn {
@@ -318,27 +269,14 @@
 }
 .rm-btn:hover { background: var(--rm-bg-soft); }
 .rm-btn--ghost { background: transparent; }
-.rm-btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .rm-btn--danger { background: transparent; border-color: color-mix(in oklab, var(--rm-st-deleted) 45%, transparent); color: var(--rm-st-deleted); }
 .rm-btn--danger:hover { background: color-mix(in oklab, var(--rm-st-deleted) 12%, transparent); }
 .rm-btn--sm { padding: 4px 8px; font-size: 14px; }
 .rm-btn--block { width: 100%; justify-content: center; }
 .rm-btn[disabled] { opacity: .5; cursor: not-allowed; }
 
-.rm-iconbtn {
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 28px; height: 28px; border-radius: var(--r-md);
-  background: transparent; border: none; cursor: pointer; color: var(--rm-text-muted);
-}
-.rm-iconbtn:hover { background: var(--rm-bg-soft); color: var(--rm-text); }
-
 /* claude — owner toggle (star). Off-state: muted hollow star. On-state:
    filled star in the same accent that the Owner badge uses. */
-.rm-iconbtn--star { font-size: 16px; line-height: 1; }
-.rm-iconbtn--star-on { color: var(--rm-st-active); }
-.rm-iconbtn--star-on:hover { color: var(--rm-st-active); }
-.rm-user--owner { background: color-mix(in oklab, var(--rm-st-active) 6%, transparent); }
-.rm-user--owner:hover { background: color-mix(in oklab, var(--rm-st-active) 10%, transparent); }
 
 /* claude — Request-review picker (модалка). */
 .rm-recipient-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
@@ -366,19 +304,17 @@
 .rm-field { display: grid; gap: 4px; }
 .rm-field__label { font-size: 14px; color: var(--rm-text-muted); }
 .rm-field__control,
-.rm-select,
 .rm-field input, .rm-field textarea {
   width: 100%; padding: 8px 10px; border-radius: var(--r-md);
   border: 1px solid var(--rm-card-border);
   background: var(--rm-card-bg); color: var(--rm-text);
   font-size: 16px; font-family: inherit;
 }
-.rm-field input:focus, .rm-field textarea:focus, .rm-select:focus {
+.rm-field input:focus, .rm-field textarea:focus {
   outline: 2px solid color-mix(in oklab, var(--rm-st-active) 40%, transparent); outline-offset: 1px;
 }
 
 /* ---------- Files ---------- */
-.rm-files__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .rm-file { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--rm-card-border); border-radius: var(--r-md); }
 .rm-file__icon { width: 30px; height: 30px; border-radius: var(--r-md); display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; background: var(--rm-bg-soft); color: var(--rm-text-muted); }
 .rm-file__meta { flex: 1; min-width: 0; }
@@ -409,11 +345,7 @@
 .rm-dept-row--mine .rm-dept-row__name { color: var(--rm-st-active); font-weight: 600; }
 .rm-dept-row--mine .rm-avatar { background: var(--rm-st-active); color: white; }
 
-.rm-dept-add { display: flex; gap: 6px; align-items: center; margin-top: 4px; }
-.rm-dept-add .rm-select { flex: 1; min-width: 0; }
-
 /* ---------- Documents (now in right column — vertical stack) ---------- */
-.rm-docs { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .rm-doc {
   display: flex; align-items: center; gap: 12px;
   padding: 12px; border-radius: var(--r-lg);
@@ -526,36 +458,6 @@
   display: flex; align-items: center; justify-content: center;
   padding: 20px;
 }
-.rm-modal__backdrop {
-  /* claude — Task 6: was a slate-tinted overlay at 55% alpha; no role
-     covers a full-viewport scrim so this converges onto the same
-     pure-black convention the file's other overlays already use (see
-     .rm-dupe-modal/.rm-modal__overlay/.rm-scrim below), which the project's
-     hex-invariant already exempts as a universal colour, not a palette
-     decision. */
-  position: absolute; inset: 0; background: rgba(0, 0, 0, 0.55);
-}
-.rm-modal__panel {
-  position: relative; z-index: 1;
-  width: 100%; max-width: 560px;
-  max-height: calc(100vh - 40px); overflow-y: auto;
-  background: var(--rm-card-bg);
-  border: 1px solid var(--rm-card-border);
-  border-radius: var(--rm-card-radius);
-  box-shadow: var(--shadow-lg);
-  padding: 16px;
-}
-.rm-modal__header {
-  display: flex; align-items: center; justify-content: space-between;
-  margin-bottom: 12px;
-}
-.rm-modal__title { margin: 0; font-size: 16px; font-weight: 600; color: var(--rm-text); }
-.rm-modal__close {
-  width: 28px; height: 28px; border: 0; background: transparent;
-  font-size: 22px; line-height: 1; color: var(--rm-text-muted); cursor: pointer;
-  border-radius: var(--r-md);
-}
-.rm-modal__close:hover { background: var(--rm-bg-soft); color: var(--rm-text); }
 
 .rm-tabs {
   display: flex; gap: 4px; padding: 4px;
@@ -585,7 +487,7 @@
   background: var(--rm-card-bg); color: var(--rm-text); font: inherit;
 }
 .rm-textarea { resize: vertical; min-height: 120px; }
-.rm-input:focus, .rm-textarea:focus, .rm-select:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+.rm-input:focus, .rm-textarea:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 
 .rm-radio {
   display: flex; align-items: center; gap: 8px;
@@ -713,17 +615,6 @@
 .rm-linked-clients__empty { font-size:14px; color:var(--text-subtle); font-style:italic; }
 
 /* ---- Client card: linked section + suggestions (claude) ---- */
-.rm-client-card .rm-linked-section {
-  margin:10px 0 0; padding:10px 0 0; border-top:1px solid color-mix(in srgb, var(--border) 60%, transparent);
-}
-.rm-linked-label { font-size:14px; color:var(--text-subtle); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
-.rm-linked-row {
-  display:flex; align-items:center; gap:8px; padding:5px 0;
-}
-.rm-linked-row + .rm-linked-row { border-top:1px solid color-mix(in srgb, var(--border) 50%, transparent); }
-.rm-linked-name { font-size:16px; color:var(--text); text-decoration:none; flex:1 1 auto; }
-a.rm-linked-name:hover { text-decoration:underline; }
-.rm-linked-nip { font-size:14px; color:var(--text-subtle); }
 .rm-linked-x {
   background:transparent; border:none; color:var(--red); font-size:16px; line-height:1; cursor:pointer;
   width:22px; height:22px; padding:0; border-radius:var(--r-md); flex-shrink:0;
@@ -731,15 +622,10 @@ a.rm-linked-name:hover { text-decoration:underline; }
   transition:background .12s;
 }
 .rm-linked-x:hover { background:color-mix(in srgb, var(--red) 14%, transparent); }
-.rm-linked-empty { font-size:14px; color:var(--text-subtle); font-style:italic; }
-.rm-link-status { font-size:14px; margin-top:8px; padding:3px 8px; border-radius:var(--r-md); }
-.rm-link-status.ok { background:color-mix(in srgb, var(--green) 15%, transparent); color:var(--green-bright); }
-.rm-link-status.err { background:color-mix(in srgb, var(--red) 15%, transparent); color:var(--red); }
 
 /* claude — Task: single trigger that opens the link/create modal, replacing
    the flat search-and-create form that used to sit directly on the card
    face (see client_card.html's header comment for the full rationale). */
-.rm-client-link-trigger { margin-top: 10px; }
 
 .rm-suggestions { margin:10px 0 0; padding:10px 0 0; border-top:1px dashed color-mix(in srgb, var(--amber) 30%, var(--border)); }
 .rm-suggestions__label { font-size:14px; color:var(--amber); text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px; }
@@ -847,43 +733,6 @@ a.rm-linked-name:hover { text-decoration:underline; }
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   display: flex;
   flex-direction: column;
-}
-
-.rm-modal__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px;
-  border-bottom: 1px solid var(--rm-card-border);
-  flex-shrink: 0;
-}
-
-.rm-modal__title {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--rm-text);
-}
-
-.rm-modal__close {
-  width: 28px;
-  height: 28px;
-  border: 0;
-  background: transparent;
-  font-size: 22px;
-  line-height: 1;
-  color: var(--rm-text-muted);
-  cursor: pointer;
-  border-radius: var(--r-md);
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.rm-modal__close:hover {
-  background: var(--rm-bg-soft);
-  color: var(--rm-text);
 }
 
 .rm-modal__body {

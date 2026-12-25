@@ -462,6 +462,9 @@ class DocumentWindowMixin:
             att.delete()
             transaction.on_commit(lambda: att.file.delete(save=False))
             messages.success(request, _("Attachment deleted."))
+        # claude — deleted from the list of the whole request: back to its card
+        if request.POST.get("back") == "request" and obj.from_main_id:
+            return redirect(_request_url(obj.from_main) + "#files")
         return redirect(self._change_url(obj) + "#files")
 
     @transaction.atomic

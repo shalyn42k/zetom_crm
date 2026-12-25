@@ -153,6 +153,9 @@ class WindowAnswerTests(DocumentAccessBase):
         )
         for part in html.split('<dialog class="z-dialog')[1:]:
             form = part.split("</dialog>", 1)[0].split("<form ", 1)
+            # "rm-data" is the form of the page: refused, the page opens it again
+            if 'id="rm-data"' in part.split(">", 1)[0]:
+                continue
             if len(form) == 2 and 'action="#"' not in form[1].split(">", 1)[0]:
                 with self.subTest(part[:60]):
                     self.assertIn("data-json", form[1].split(">", 1)[0])
