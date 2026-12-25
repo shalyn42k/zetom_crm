@@ -7,6 +7,7 @@ import re
 
 from django.db.models import Count, Exists, Max, OuterRef, Prefetch, Q
 from django.db.models.functions import Lower
+from django.utils import timezone
 
 from crm.clients.models import Client, Company, CompanyPersonLink
 from crm.clients.services import readable_requests_for
@@ -16,6 +17,7 @@ from crm.zetom.models import RequestMain
 MIN_TEXT = 2  # "LG", "3M"
 MIN_DIGITS = 3
 PHONE_FROM = 4
+LONGEST = 100  # of what was typed
 HINTS = 12
 PAGE = 20
 LAST = 60  # further than that the search has to be narrowed
@@ -105,7 +107,11 @@ def _about_requests(clients, request_obj, user):
         pk: {
             "linked": pk in linked,
             "requests": counted[pk]["number"] if pk in counted else 0,
-            "last": counted[pk]["last"].date().isoformat() if pk in counted else "",
+            "last": (
+                timezone.localtime(counted[pk]["last"]).date().isoformat()
+                if pk in counted
+                else ""
+            ),
         }
         for pk in ids
     }
@@ -123,7 +129,7 @@ def lookup(q, user, request_obj=None, offset=0):
         "more": False,
         "capped": False,
     }
-    conditions = _conditions(q.strip(), with_email=request_obj is not None)
+    conditions = _conditions(q.strip()[:LONGEST], with_email=request_obj is not None)
     if conditions is None:
         return {**answer, "short": True}
     by_company, by_person = conditions

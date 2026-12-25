@@ -188,16 +188,18 @@ def _letter_mark(to, subject, body):
 
 # claude
 def reserve_freeform(*, request_main, subject, body, from_user, again_after):
-    """The record of a letter about to go, or None: the very same letter went
-    out, or is going out, within `again_after`. Call it with the request locked."""
+    """(the record of a letter about to go, True), or (the record of the very
+    same letter, False) when that one went out within `again_after` or is still
+    being sent. Call it with the request locked."""
     mark = _letter_mark(request_main.email, subject, body)
     recent = on_its_way(sent_since=timezone.now() - again_after)
-    if recent.filter(payload__request_id=request_main.pk, payload__letter=mark).exists():
-        return None
+    same = recent.filter(payload__request_id=request_main.pk, payload__letter=mark).order_by("-created_at").first()
+    if same is not None:
+        return same, False
     return mail_service.reserve(
         to=request_main.email, subject=subject, actor=from_user,
         payload={"request_id": request_main.pk, "letter": mark},
-    )
+    ), True
 
 
 # claude

@@ -122,7 +122,7 @@
     <fieldset data-required="{% trans "Pick a client" %}"><legend class="z-label" data-found="{% trans "Found: people {p}, companies {c}" %}">{% if suggested_clients %}{% trans "Suggested matches" %}{% else %}{% trans "Client base" %}{% endif %}</legend>
       <div class="z-pick-list z-pick-list--long" data-found-here data-nobody="{% trans "Nobody like that in the client base." %}"
            data-people="{% trans "People" %}" data-companies="{% trans "Companies" %}" data-linked="{% trans "Already linked." %}"
-           data-requests="{% trans "Requests: {n}, last one {d}" %}" data-no-requests="{% trans "No requests yet" %}"
+           data-requests="{% trans "Requests: {n}, last one {d}" %}" data-no-requests="{% trans "No requests yet" %}" data-no-people="{% trans "nobody is added yet" %}"
            {% if can_edit_clients %}data-new-here="{% trans "Add a new person here" %}: {{ original.first_name }} {{ original.last_name }}"{% endif %}>
         {% for c in suggested_clients %}
           <label class="z-row"><input type="radio" name="client" value="{{ c.client.pk }}"><span>{{ c.client.short_label }}<small>{% if c.client.email %}{{ c.client.email }}{% endif %}{% if c.client.email and c.client.phone %} · {% endif %}{{ c.client.phone|default:"" }}{% for b in c.badges %} · {{ b.label }}{% endfor %}</small></span></label>

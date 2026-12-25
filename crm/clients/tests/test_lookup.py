@@ -129,6 +129,22 @@ class LookupTests(DocumentAccessBase):
             "requests", self._ask("Jan Kowalski")["companies"][0]["people"][0]
         )
 
+    def test_the_link_window_needs_the_rights_of_its_search(self):
+        card = reverse("admin:zetom_requestmain_change", args=[self.main.pk])
+        self.assertContains(self.client.get(card), 'id="rm-link"')
+        role = self.anna.profile.role
+        for code in ("view_requests", "view_clients"):
+            role.permissions.set(
+                Permission.objects.filter(
+                    code__in={"edit_requests", "view_requests", "view_clients"} - {code}
+                )
+            )
+            self.anna.profile.extra_permissions.clear()
+            page = self.client.get(card)
+            self.assertNotContains(
+                page, 'id="rm-link"', status_code=page.status_code, msg_prefix=code
+            )
+
     def test_a_request_this_user_does_not_work_with_is_not_found(self):
         hidden = RequestMain.objects.create(departments=[FOREIGN], **DATA)
         url = reverse("clients:lookup")

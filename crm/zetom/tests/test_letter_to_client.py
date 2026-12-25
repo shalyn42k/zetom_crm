@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from crm.notification.models import EmailNotification, EmailStatus
 from crm.status_manager.services.statuses import RequestStatus, Status
-from crm.zetom.models import RequestMain, StepNote
+from crm.zetom.models import Oferta, RequestMain, StepNote
 from crm.zetom.services.request_service import approve_zlecenie_action
 
 from .test_document_access import DocumentAccessBase
@@ -93,6 +93,27 @@ class LetterToClientTests(DocumentAccessBase):
         ).json()
         self.assertEqual((answer["ok"], len(mail.outbox)), (False, 1))
 
+    def test_a_letter_that_went_is_never_reported_as_failed(self):
+        with mock.patch(
+            "crm.zetom.admin.requestmain_mail.StepNote.objects.create",
+            side_effect=OSError("db"),
+        ):
+            with self.assertLogs("crm.zetom.admin.requestmain_mail", "ERROR"):
+                answer = self.client.post(
+                    self.url, LETTER, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
+                ).json()
+        self.assertEqual((answer["ok"], len(mail.outbox)), (True, 1))
+        self.assertContains(self.client.get(self.card), "it is not in the contact log")
+
+    def test_a_letter_cut_off_half_way_is_not_called_sent(self):
+        self.client.post(self.url, LETTER)
+        EmailNotification.objects.update(status=EmailStatus.PENDING)
+        answer = self.client.post(
+            self.url, LETTER, HTTP_X_REQUESTED_WITH="XMLHttpRequest"
+        ).json()
+        self.assertIn("Check the email log", answer["error"])
+        self.assertEqual(len(mail.outbox), 1)
+
     def test_a_letter_that_failed_leaves_no_entry_and_may_be_sent_again(self):
         with mock.patch(
             "django.core.mail.EmailMultiAlternatives.send", side_effect=OSError("smtp")
@@ -125,6 +146,21 @@ class LetterToClientTests(DocumentAccessBase):
         page = self.client.get(self.card)
         self.assertContains(page, self._url("change") + "#send")
         self.assertNotContains(page, self._url("change", doc=done) + "#send")
+        offer = Oferta.objects.create(
+            from_main=self.main,
+            first_name="Jan",
+            phone="+48501600300",
+            email="jan@client.pl",
+        )
+        self.assertNotContains(
+            self.client.get(self.card), self._url("change", doc=offer) + "#send"
+        )  # not verified
+        Oferta.objects.filter(pk=offer.pk).update(
+            verification_status=Oferta.Verification.APPROVED
+        )
+        self.assertContains(
+            self.client.get(self.card), self._url("change", doc=offer) + "#send"
+        )
         page = self.client.get(self._url("change"))
         self.assertContains(page, 'id="doc-send"')
         self.assertContains(page, "data-send-sheet")
