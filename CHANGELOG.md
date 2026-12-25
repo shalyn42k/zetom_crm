@@ -36,7 +36,7 @@
 - A closed offer no longer waits for verification: the open question is taken back.
 - The client's phone is in the summary of an offer and on the page of the person who verifies it.
 - VAT of an offer is rounded half up; half a grosz could be rounded down.
-- Client details of a request: while a NIP or a company is typed, companies and people from the client base stand next to the fields (under the field on a phone), one press fills them in and "Undo" brings the old values back. Nothing is filled in by itself any more. A message that came from the website can only be read.
+- Client details of a request: while a NIP or a company is typed, companies and people from the client base stand next to the fields (under the field on a phone), one press fills them in and "Undo" brings the old values back. Another company or person replaces the one before whole: what the base does not have is emptied, and the window says so. Nothing is filled in by itself any more. A message that came from the website can only be read.
 - The list of requests says what to take up now: urgent, our move, waiting for others, closed, with the next step, the nearest reminder, the main person and the net value in each row. It opens with your own requests. Search also finds a phone, the number of a request and of a document; there is a filter by department. Several requests go to the trash with one reason. On a phone the rows are cards.
 - The list of requests can be filtered by stage, by open or late, and by the week a request came or was closed.
 - A request remembers the lead it came from, and with it the day the client wrote. The link used to be lost on approval; requests approved before keep only the day of approval.

@@ -12,7 +12,7 @@
   var wide = matchMedia("(min-width: 861px)");
   var FIELDS = ["company_nip", "company_name", "first_name", "last_name", "phone", "email", "address"];
   var inputs = [form.elements.company_nip, form.elements.company_name];
-  var MOST = 60, input = null, rows = [], at = -1, timer, asked = 0, pressing = false, before = null;
+  var MOST = 60, input = null, rows = [], at = -1, timer, asked = 0, pressing = false, before = null, known = now(), first = known;
 
   function digitsOf(text) {
     var bare = text.replace(/[\s().+-]/g, "").replace(/^(PL(?=\d)|00)/i, "");
@@ -118,34 +118,49 @@
     field.value = value;
     field.dispatchEvent(new Event("input", { bubbles: true }));  // an error under it goes away
   }
-  // a company or another person comes whole: what the base does not have is
-  // emptied, so that the NIP or the phone of the one before does not stay
-  function whole(values) {
-    var result = Object.assign({}, values), names = ["first_name", "last_name"];
-    var other = names.some(function (key) { return key in values && form.elements[key].value.trim() !== values[key]; });
-    ["phone", "email"].forEach(function (key) { if (!result[key] && !other) delete result[key]; });
-    return result;
+  // Another company or person comes whole: what the base does not have is
+  // emptied, so that the NIP or the phone of the one before does not stay.
+  // `known` is what the request had before the search was typed over it.
+  function now() { var values = {}; FIELDS.forEach(function (key) { values[key] = form.elements[key].value.trim(); }); return values; }
+  function differs(values, keys) {
+    return keys.some(function (key) { return known[key] && values[key] && known[key].toLowerCase() !== values[key].toLowerCase(); });
+  }
+  function whole(picked) {
+    var values = Object.assign({}, picked), sameNip = known.company_nip && picked.company_nip === known.company_nip;
+    var company = !sameNip && differs(picked, ["company_nip", "company_name"]);
+    var person = company || differs(picked, ["first_name", "last_name"]);
+    FIELDS.forEach(function (key) {
+      if (values[key]) return;
+      if (key in values && (/^company|^address/.test(key) ? company : person)) values[key] = "";
+      else if (input === form.elements[key]) values[key] = known[key];  // the search, not a value
+      else delete values[key];
+    });
+    return values;
   }
   function take(picked) {
     var changed = [], emptied = [], values = whole(picked);
     hide();
-    before = {};
+    // "Undo" goes back to what was there before the first pick
+    var again = !done.hidden && !undo.hidden;
+    if (!again) { before = {}; first = known; }
     FIELDS.forEach(function (key) {
       var field = form.elements[key], value = values[key];
-      before[key] = field.value;
+      if (!again) before[key] = field.value;
       if (value === undefined || field.value === value) return;
       set(field, value);
       (value ? changed : emptied).push(form.querySelector('label[for="' + field.id + '"]').textContent.trim());
     });
+    known = now();
     done.hidden = false;
     done.querySelector("span").textContent = [
       changed.length && words.filled + " " + changed.join(", ") + ".",
       emptied.length && words.emptied + " " + emptied.join(", ") + "."
     ].filter(Boolean).join(" ") || words.same;
-    undo.hidden = !changed.length && !emptied.length;
+    undo.hidden = !again && !changed.length && !emptied.length;
   }
   undo.addEventListener("click", function () {
     FIELDS.forEach(function (key) { if (form.elements[key].value !== before[key]) set(form.elements[key], before[key]); });
+    known = first;
     done.hidden = true;
     inputs[0].focus();
   });
