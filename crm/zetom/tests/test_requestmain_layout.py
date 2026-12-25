@@ -24,7 +24,7 @@ class RequestMainLayoutTests(TestCase):
 
     def test_toolbar_in_header(self):
         header = self.html[self.html.index('<header class="rm-header">'):self.html.index("</header>", self.html.index('<header class="rm-header">'))]
-        for label in ("rm-toolbar", "open-step-notes", "historyOpen = true", 'data-open="rm-review"', 'data-open="rm-letter"', "/cancel/"):
+        for label in ("rm-toolbar", 'data-open="sn-log"', "historyOpen = true", 'data-open="rm-review"', 'data-open="rm-letter"', "/cancel/"):
             self.assertIn(label, header)
         self.assertIn('form="requestmain_form" name="_continue"', header)
 

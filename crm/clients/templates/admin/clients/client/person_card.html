@@ -198,7 +198,7 @@ company_card.css.
           <div class="panel-h">
             <h2><svg class="i hico"><use href="#cc-i-clock"/></svg> {% trans "Historia kontaktów" %}</h2>
             {% if can_edit %}
-            <button type="button" class="btn sm" @click="$dispatch('open-step-notes')"><svg class="i i-sm"><use href="#cc-i-plus"/></svg> {% trans "Dodaj kontakt" %}</button>
+            <button type="button" class="btn sm" data-open="sn-new"><svg class="i i-sm"><use href="#cc-i-plus"/></svg> {% trans "Dodaj kontakt" %}</button>
             {% endif %}
           </div>
           {% if historia %}
@@ -222,21 +222,12 @@ company_card.css.
             <p>{% trans "Brak historii kontaktów." %}</p>
           </div>
           {% endif %}
-          {% comment %}
-          claude — Task 13: shared work-log modal (Task 12), seeded by
-          _build_person_context's step_notes_* keys. hide_inline_trigger
-          suppresses the modal's own "Step notes" button — the Historia
-          panel-h button above dispatches the same open-step-notes window
-          event the modal listens for, so trigger placement and DOM
-          ancestry don't need to match.
-          {% endcomment %}
-          {% include "admin/zetom/shared/step_notes_modal.html" with step_notes_hide_inline_trigger=True step_notes_can_add=can_edit %}
         </div>
       </div>
     </div>
   </div>
 </div>
 
-{% if can_edit %}{% include "admin/clients/client/_person_windows.html" %}{% endif %}
+{% if can_edit %}{% include "admin/clients/client/_person_windows.html" %}{% include "admin/zetom/shared/_step_note_new.html" with step_notes_can_add=True step_notes_people=step_notes_persons %}{% endif %}
 <script src="{% static 'clients/js/client_windows.js' %}?v={% now "U" %}" defer></script>
 {% endblock content %}

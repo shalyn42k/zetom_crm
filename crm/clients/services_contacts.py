@@ -205,39 +205,3 @@ def reminder_rows_for_company(company, user) -> list[dict]:
     labels = _target_labels(notes)
     now = timezone.now()
     return [_reminder_row(note, labels, now) for note in notes]
-
-
-# claude — Fix-round: the shared work-log modal's timeline (its `step_notes`
-# loop) wants StepNote *objects*, not the row dicts the panels above render —
-# it reads entry.author / entry.action / entry.text / entry.next_contact_at
-# / entry.sort_at / entry.stage_label. Neither card context passed the key at
-# all, so the modal permanently showed "No notes yet.".
-#
-# Same contents and ordering as contact_rows_for_* (history: contacts plus
-# closed reminders, newest conversation first), so the panel on the card and
-# the timeline inside the modal can never tell two different stories about the
-# same client. `stage_label` is the zetom-side name for what the panels call
-# `zaglowek` — the note's request/document label — and is set here so the one
-# template works unchanged on both surfaces. `is_overdue` is always False:
-# open reminders are excluded from history by definition, and the cards render
-# their own "Zaplanowane" panel for those.
-def _timeline_notes(notes: list[StepNote]) -> list[StepNote]:
-    labels = _target_labels(notes)
-    for note in notes:
-        note.stage_label = labels.get(note.pk, "")
-        note.is_overdue = False
-    return notes
-
-
-def timeline_notes_for_person(client, user) -> list[StepNote]:
-    return _timeline_notes(_history_notes(
-        _visible_notes(StepNote.objects.filter(person=client), user)
-    ))
-
-
-def timeline_notes_for_company(company, user) -> list[StepNote]:
-    return _timeline_notes(_history_notes(
-        _visible_notes(
-            StepNote.objects.filter(person__company_links__company=company), user,
-        ).distinct()
-    ))

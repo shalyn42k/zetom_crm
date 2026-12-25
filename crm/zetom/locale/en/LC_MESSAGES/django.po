@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:20+0100\n"
+"POT-Creation-Date: 2026-12-25 14:09+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -20,6 +20,7 @@ msgstr ""
 
 #: crm/zetom/admin/base.py
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Reason"
 msgstr ""
 
@@ -29,18 +30,17 @@ msgstr "Kind"
 
 #: crm/zetom/admin/base.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/shared/_document_client.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Note"
 msgstr "Note"
 
 #: crm/zetom/admin/base.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/shared/_document_client.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Channel"
 msgstr "Channel"
 
 #: crm/zetom/admin/base.py crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Contacted at"
 msgstr "Contact date"
 
@@ -50,7 +50,7 @@ msgstr "Next contact"
 
 #: crm/zetom/admin/base.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/shared/_document_read.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Person"
 msgstr ""
 
@@ -180,6 +180,7 @@ msgstr ""
 
 #: crm/zetom/admin/children.py
 #: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Delete document"
 msgstr ""
 
@@ -678,7 +679,7 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
 #: crm/zetom/templates/admin/zetom/shared/_document_read.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Email"
 msgstr "Email"
 
@@ -906,7 +907,7 @@ msgid "Manual"
 msgstr ""
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Other"
 msgstr "Other"
 
@@ -1136,28 +1137,28 @@ msgid "Wniosek client links"
 msgstr ""
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Contact"
 msgstr "Contact"
 
 #: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/shared/_document_team.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Reminder"
 msgstr "Reminder"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Call"
 msgstr "Call"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Meeting"
 msgstr "Meeting"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Chat"
 msgstr "Chat"
 
@@ -1166,7 +1167,7 @@ msgid "Author"
 msgstr "Author"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "What was done"
 msgstr "What was done"
 
@@ -1179,7 +1180,7 @@ msgid "Done at"
 msgstr "Done at"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Colleagues"
 msgstr ""
 
@@ -1192,7 +1193,7 @@ msgid "Client by email"
 msgstr ""
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Remind whom"
 msgstr ""
 
@@ -1222,7 +1223,6 @@ msgstr "Step note"
 
 #: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Step notes"
 msgstr "Work log"
 
@@ -1416,10 +1416,12 @@ msgid "Unknown recipient type."
 msgstr ""
 
 #: crm/zetom/services/step_notes.py
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Choose at least one colleague."
 msgstr ""
 
 #: crm/zetom/services/step_notes.py
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Choose at least one role."
 msgstr ""
 
@@ -1507,6 +1509,14 @@ msgstr ""
 msgid "Validation Window lead"
 msgstr ""
 
+#: crm/zetom/templates/admin/zetom/department/submit_line.html
+msgid "Delete this department?"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/department/submit_line.html
+msgid "It cannot be brought back."
+msgstr ""
+
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
 msgid "Write to the client"
@@ -1535,6 +1545,7 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "required"
 msgstr ""
 
@@ -1664,6 +1675,7 @@ msgid ""
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Write why"
 msgstr ""
 
@@ -1794,7 +1806,6 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Close"
 msgstr ""
 
@@ -1823,11 +1834,12 @@ msgid "No users assigned yet."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Search for a person…"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Nobody matches"
 msgstr ""
 
@@ -2165,7 +2177,6 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/requestmain/reason_form.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
 #: crm/zetom/templates/admin/zetom/shared/reason_form.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 #: crm/zetom/templatetags/shell.py
 msgid "Cancel"
 msgstr ""
@@ -2450,7 +2461,7 @@ msgid "Who gave the data"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_document_client.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "e.g. Anna from accounting"
 msgstr "e.g. Anna from accounting"
 
@@ -2527,6 +2538,7 @@ msgid "To"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Write the address"
 msgstr ""
 
@@ -2536,6 +2548,12 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "I have checked the text of the offer and of the message."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid ""
+"The document disappears from its request and from the lists. There is no "
+"button to bring it back."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
@@ -2713,6 +2731,7 @@ msgid "Files of the request:"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_document_team.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Contact log"
 msgstr ""
 
@@ -2721,11 +2740,12 @@ msgid "No entries yet. Write down calls and e-mails with the client."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_document_team.html
-msgid "Whole log, new entry, reminder"
+msgid "Whole log"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_document_team.html
-msgid "Whole log"
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "New entry"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
@@ -2832,6 +2852,99 @@ msgstr ""
 msgid "VAT"
 msgstr ""
 
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "New entry in the contact log"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Add entry"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "What to write down"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "A conversation that already took place"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "What has to be done later"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "not chosen"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "When"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Write when it was"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "not in the client base"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Or type a name"
+msgstr "Or type a name"
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "e.g. Called client, clarified deadline"
+msgstr "e.g. Called client, clarified deadline"
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Note for colleagues"
+msgstr "Note for colleagues"
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Next client contact at (optional)"
+msgstr "Next contact (optional)"
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Remind at"
+msgstr "Remind at"
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Write when to remind"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "On this request"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Roles"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Client address"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Email subject"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Email text"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid ""
+"Ready-made text, edit as needed. The email goes out at the reminder time."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "What to remind"
+msgstr "What to remind"
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "e.g. Follow up on the offer"
+msgstr "e.g. Follow up on the offer"
+
 #: crm/zetom/templates/admin/zetom/shared/document_change_form.html
 msgid "To correct:"
 msgstr ""
@@ -2918,110 +3031,6 @@ msgid "In the print dialog choose “Save as PDF” to get a file."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Work log"
-msgstr "Contact log"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-#, python-format
-msgid ""
-"\n"
-"              Timeline for: <strong>%(target)s</strong>\n"
-"            "
-msgstr ""
-"\n"
-"              Timeline for: <strong>%(target)s</strong>\n"
-"            "
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Entry type"
-msgstr "Entry type"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Log a conversation that already happened"
-msgstr "Log a conversation that already happened"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Plan a future contact"
-msgstr "Plan a future contact"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "— not in the client base —"
-msgstr "— not in the client base —"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Or type a name"
-msgstr "Or type a name"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Not in the list?"
-msgstr "Not in the list?"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Open the client list"
-msgstr "Open the client list"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "e.g. Called client, clarified deadline"
-msgstr "e.g. Called client, clarified deadline"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Note for colleagues"
-msgstr "Note for colleagues"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Add context for the next employee working on this case"
-msgstr "Add context for the next employee working on this case"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Next client contact at (optional)"
-msgstr "Next contact (optional)"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Remind at"
-msgstr "Remind at"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Assigned to this request"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "★ = assigned to this request."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Roles"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Client address"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Pick a suggested address or type another one."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "What to remind"
-msgstr "What to remind"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Email subject"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "e.g. Follow up on the offer"
-msgstr "e.g. Follow up on the offer"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Email text"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid ""
-"Ready-made text, edit as needed. The email goes out at the reminder time."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Scheduled"
 msgstr "Scheduled"
 
@@ -3036,10 +3045,6 @@ msgstr "Next contact:"
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "No notes yet."
 msgstr "No notes yet."
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Add note"
-msgstr "Add note"
 
 #: crm/zetom/templatetags/shell.py
 msgid "Saving…"

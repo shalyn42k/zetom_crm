@@ -66,7 +66,7 @@ plain admin form.
     </div>
     {% include "admin/zetom/shared/_document_dialogs.html" %}
   </div>
-  {% include "admin/zetom/shared/step_notes_modal.html" with step_notes_hide_inline_trigger=True %}
+  {% include "admin/zetom/shared/step_notes_modal.html" %}
   {{ doc_window.words|json_script:"doc-words" }}
   <script src="{% static 'zetom/js/document_form.js' %}?v={% now "U" %}" defer></script>
 {% else %}

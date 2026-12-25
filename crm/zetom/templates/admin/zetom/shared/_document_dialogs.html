@@ -61,6 +61,15 @@
     {% endif %}
   {% enddialog %}
 {% endif %}
+
+{% if doc_window.delete_url %}
+  {% trans "Delete document" as delete_title %}
+  {% dialog "doc-delete" delete_title action=doc_window.delete_url main=delete_title about=about danger=True %}
+    <p>{% trans "The document disappears from its request and from the lists. There is no button to bring it back." %}</p>
+    <div class="z-field"><label for="doc-delete-reason">{% trans "Reason" %}<span class="z-need">{% trans "required" %}</span></label>
+      <textarea id="doc-delete-reason" name="reason" rows="3" data-required="{% trans "Write why" %}"></textarea></div>
+  {% enddialog %}
+{% endif %}
 {% endwith %}
 
 <dialog class="z-dialog doc-enlarged" id="doc-sheet" aria-labelledby="doc-sheet-title">

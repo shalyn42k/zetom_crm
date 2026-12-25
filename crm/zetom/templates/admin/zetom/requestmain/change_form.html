@@ -209,7 +209,7 @@ Bottom row = child documents. See handoff/CLAUDE.md for the full spec.
 </div>
 </div>
 {% if original.pk %}{% include "admin/zetom/requestmain/_partials/_dialogs.html" %}{% endif %}
-{% include "admin/zetom/shared/step_notes_modal.html" with step_notes_hide_inline_trigger=True %}
+{% include "admin/zetom/shared/step_notes_modal.html" %}
 {% endblock content %}
 
 {% comment %}claude — "Save" lives in the header on an existing request; the

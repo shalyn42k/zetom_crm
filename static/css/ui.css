@@ -133,7 +133,10 @@
 .z-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .z-pick-list--box { border: 1px solid var(--border); border-radius: var(--r-md); }
 .z-pick-list--found { margin-top: 12px; }
-.z-dialog fieldset[hidden] { display: none; }
+.z-dialog [hidden] { display: none; }
+.z-pick-list--two { grid-template-columns: 1fr 1fr; }
+.z-pick-list--two .z-row:nth-child(2) { border-top: 0; }
+.z-pick-list--two .z-row:nth-child(even) { border-left: 1px solid var(--border); }
 .z-with-btn { display: flex; gap: 8px; }
 .z-with-btn .z-btn { flex: none; }
 .z-row small { display: block; font-size: 14px; color: var(--text-muted); }

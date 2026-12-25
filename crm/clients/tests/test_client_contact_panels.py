@@ -317,7 +317,7 @@ class ClientStepNoteEndpointsTest(TestCase):
             reverse("admin:clients_company_change", args=[company.pk]),
         ):
             with self.subTest(url):
-                self.assertContains(self.client.get(url), 'id="step-note-form"')
+                self.assertContains(self.client.get(url), 'id="sn-new"')
 
     def test_create_contact_from_person_card(self):
         resp = self.client.post(
@@ -554,96 +554,37 @@ class ClientStepNoteEndpointsTest(TestCase):
         self.assertIsNone(note.done_at)
 
 
-# claude — Task 9 ADDED REQUIREMENT: both cards must feed the shared
-# work-log modal template (crm/zetom/templates/admin/zetom/shared/
-# step_notes_modal.html) the same four context keys the zetom-side cards
-# already provide, so a later task's modal doesn't render empty/crash.
-class ClientCardModalContextTest(TestCase):
+# claude — the window of a new entry on the client cards: an entry belongs to
+# a person, on the company card the choice of the person sets the address.
+class NewEntryWindowTest(TestCase):
     def setUp(self):
-        self.user = User.objects.create_superuser("staff9b", "s9b@s.pl", "pass12345")
-        self.client.force_login(self.user)
+        self.client.force_login(User.objects.create_superuser("staff9b", "s9b@s.pl", "pass12345"))
+        self.company = Company.objects.create(name="Zetom Sp. z o.o.", nip="1234563218")
+        self.people = [Client.objects.create(first_name=n, last_name="Testowa") for n in ("Anna", "Beata")]
 
-    def test_client_card_context_provides_modal_keys(self):
-        person = Client.objects.create(first_name="Jan", last_name="Kowalski")
-        company = Company.objects.create(name="Zetom Sp. z o.o.", nip="1234563218")
-        CompanyPersonLink.objects.create(company=company, person=person)
+    def _window(self, model, pk):
+        html = self.client.get(reverse(f"admin:clients_{model}_change", args=[pk]), HTTP_HOST="127.0.0.1").content.decode()
+        return html.split('id="sn-new"', 1)[1].split("</dialog>", 1)[0] if 'id="sn-new"' in html else ""
 
-        person_resp = self.client.get(
-            reverse("admin:clients_client_change", args=[person.pk]),
-            HTTP_HOST="127.0.0.1",
-        )
-        self.assertEqual(person_resp.status_code, 200)
-        for key in (
-            "step_notes_enabled", "step_notes_create_url",
-            "step_notes_target_label", "step_notes_persons",
-        ):
-            self.assertIn(key, person_resp.context)
-        self.assertTrue(person_resp.context["step_notes_enabled"])
-        self.assertEqual(
-            person_resp.context["step_notes_create_url"],
-            reverse("admin:clients_client_step_note_create", args=[person.pk]),
-        )
-        self.assertEqual(list(person_resp.context["step_notes_persons"]), [person])
+    def _url(self, person):
+        return reverse("admin:clients_client_step_note_create", args=[person.pk])
 
-        company_resp = self.client.get(
-            reverse("admin:clients_company_change", args=[company.pk]),
-            HTTP_HOST="127.0.0.1",
-        )
-        self.assertEqual(company_resp.status_code, 200)
-        for key in (
-            "step_notes_enabled", "step_notes_create_url",
-            "step_notes_target_label", "step_notes_persons",
-        ):
-            self.assertIn(key, company_resp.context)
-        self.assertTrue(company_resp.context["step_notes_enabled"])
-        self.assertIn(person, list(company_resp.context["step_notes_persons"]))
+    def test_person_card(self):
+        window = self._window("client", self.people[0].pk)
+        self.assertIn(f'action="{self._url(self.people[0])}"', window)
+        self.assertNotIn("sn-owner", window)
 
-    # claude — Fix-round: neither card context carried `step_notes`, the key
-    # the shared modal iterates for its timeline, so the modal permanently
-    # showed "No notes yet." even on a client with a full contact history.
-    def test_client_cards_feed_the_modal_timeline(self):
-        person = Client.objects.create(first_name="Jan", last_name="Kowalski")
-        company = Company.objects.create(name="Zetom Sp. z o.o.", nip="1234563218")
-        CompanyPersonLink.objects.create(company=company, person=person)
-        request_main = RequestMain.objects.create(**BASE_REQ)
-        create_step_note(
-            author=self.user, kind=StepNote.Kind.CONTACT,
-            text="Rozmowa o kalibracji", person=person,
-            contacted_at=timezone.now(), target=request_main,
-        )
+    def test_company_card_offers_its_people(self):
+        self.assertEqual(self._window("company", self.company.pk), "")  # nobody to write about
+        CompanyPersonLink.objects.create(company=self.company, person=self.people[0])
+        self.assertIn(f'action="{self._url(self.people[0])}"', self._window("company", self.company.pk))
+        CompanyPersonLink.objects.create(company=self.company, person=self.people[1])
+        window = self._window("company", self.company.pk)
+        for person in self.people:
+            self.assertIn(f'<option data-action="{self._url(person)}"', window)
 
-        for url in (
-            reverse("admin:clients_client_change", args=[person.pk]),
-            reverse("admin:clients_company_change", args=[company.pk]),
-        ):
-            with self.subTest(url=url):
-                resp = self.client.get(url, HTTP_HOST="127.0.0.1")
-
-                self.assertEqual(resp.status_code, 200)
-                self.assertIn("step_notes", resp.context)
-                self.assertEqual(
-                    [note.text for note in resp.context["step_notes"]],
-                    ["Rozmowa o kalibracji"],
-                )
-                # the note's request label must resolve, like it does in the
-                # zetom-side timeline (entry.stage_label)
-                self.assertIn(
-                    str(request_main.pk), resp.context["step_notes"][0].stage_label,
-                )
-                self.assertNotContains(resp, "No notes yet.")
-
-    def test_open_reminders_stay_out_of_the_client_card_timeline(self):
-        # the client cards render their own "Zaplanowane" panel; an open
-        # reminder must not be duplicated into the modal's history list.
-        person = Client.objects.create(first_name="Jan", last_name="Kowalski")
-        create_step_note(
-            author=self.user, kind=StepNote.Kind.REMINDER, text="Oddzwonić",
-            person=person, next_contact_at=timezone.now() + timedelta(days=1),
-        )
-
-        resp = self.client.get(
-            reverse("admin:clients_client_change", args=[person.pk]),
-            HTTP_HOST="127.0.0.1",
-        )
-
-        self.assertEqual(list(resp.context["step_notes"]), [])
+    # the two kinds share the names of their fields: only one may be switched on
+    def test_the_part_not_picked_is_switched_off(self):
+        window = self._window("client", self.people[0].pk)
+        self.assertIn('<fieldset class="z-fields" data-when="kind:contact">', window)
+        self.assertIn('<fieldset class="z-fields" data-when="kind:reminder" hidden disabled>', window)

@@ -1,5 +1,5 @@
 {% load i18n shell %}
-{% comment %}claude — files of the document and of its request, and the last entries of the contact log. The whole log, a new entry and reminders are in step_notes_modal.html.{% endcomment %}
+{% comment %}claude — files of the document and of its request, and the last entries of the contact log. The whole log, is in step_notes_modal.html, a new entry in _step_note_new.html.{% endcomment %}
 <section class="z-card" id="files">
   <div class="z-card__head"><h2>{% trans "Files and team notes" %}</h2><span class="z-hint">{% trans "the client never sees this" %}</span></div>
   <div class="z-card__body">
@@ -47,9 +47,8 @@
         {% empty %}<li class="z-hint">{% trans "No entries yet. Write down calls and e-mails with the client." %}</li>
         {% endfor %}
       </ul>
-      <div class="doc-more"><button type="button" class="z-quiet" onclick="window.dispatchEvent(new CustomEvent('open-step-notes'))">
-        {% if step_notes_can_add %}{% trans "Whole log, new entry, reminder" %}{% else %}{% trans "Whole log" %}{% endif %}
-      </button></div>
+      <div class="doc-more"><button type="button" class="z-quiet" data-open="sn-log">{% trans "Whole log" %}</button>{% if step_notes_can_add %}
+        <button type="button" class="z-quiet" data-open="sn-new">{% trans "New entry" %}</button>{% endif %}</div>
     {% endif %}
   </div>
 </section>

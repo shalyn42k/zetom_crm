@@ -224,20 +224,7 @@ design_handoff_clients_unified/Zetom Klienci.html §2.
             <h2><svg class="i hico"><use href="#cc-i-clock"/></svg> {% trans "Historia kontaktów" %}</h2>
             {% if can_edit %}
             {% if step_notes_persons %}
-            {% comment %}
-            claude — Task 13: the company card has no step-notes url of its
-            own (task-9-brief.md) — its create flow always posts to a
-            PERSON's url. The picker below chooses which of this company's
-            persons the note is filed under; openCompanyStepNotes() (see the
-            <script> block) rewrites the shared modal's form action to that
-            person's create url before opening it.
-            {% endcomment %}
-            <div style="display:flex;gap:8px;align-items:center;margin-left:auto">
-              <select id="cc-step-note-person" class="dropdown">
-                {% for p in step_notes_persons %}<option value="{{ p.pk }}">{{ p }}</option>{% endfor %}
-              </select>
-              <button type="button" class="btn sm" onclick="openCompanyStepNotes()"><svg class="i i-sm"><use href="#cc-i-plus"/></svg> {% trans "Dodaj kontakt" %}</button>
-            </div>
+            <button type="button" class="btn sm" data-open="sn-new"><svg class="i i-sm"><use href="#cc-i-plus"/></svg> {% trans "Dodaj kontakt" %}</button>
             {% else %}
             <span class="fv none" style="margin-left:auto" title="{% trans 'Najpierw dodaj osobę kontaktową do tej firmy.' %}">{% trans "Brak osób do wyboru" %}</span>
             {% endif %}
@@ -264,38 +251,13 @@ design_handoff_clients_unified/Zetom Klienci.html §2.
             <p>{% trans "Brak historii kontaktów." %}</p>
           </div>
           {% endif %}
-          {% comment %}
-          claude — Task 13: shared work-log modal (Task 12). step_notes_create_url
-          from _build_company_context carries a `0` placeholder pk
-          (".../0/step-notes/create/") — openCompanyStepNotes() below rewrites
-          it to the picked person's pk before the modal opens, exactly like
-          firmyPanel()'s linkBase pattern elsewhere on this card.
-          {% endcomment %}
-          {% include "admin/zetom/shared/step_notes_modal.html" with step_notes_hide_inline_trigger=True step_notes_can_add=can_edit %}
         </div>
       </div>
     </div>
   </div>
 </div>
 
-{% if can_edit %}{% include "admin/clients/company/_company_windows.html" %}{% endif %}
-<script>
-// claude — Task 13: the Historia panel's add-a-contact person picker. The
-// company card has no step-notes url of its own (task-9-brief.md — the
-// create endpoint is addressed by PERSON pk); step_notes_create_url from
-// _build_company_context carries a `0` placeholder pk
-// (".../0/step-notes/create/"). Before opening the shared modal (Task 12),
-// rewrite the form's action to the picked person's own create url — same
-// "0" placeholder + regex-replace pattern firmyPanel() above uses for
-// clients_client_company_link_save/_detach.
-function openCompanyStepNotes() {
-  const select = document.getElementById('cc-step-note-person');
-  if (!select || !select.value) return;
-  const base = "{{ step_notes_create_url }}";
-  const form = document.getElementById('step-note-form');
-  form.action = base.replace(/0\/step-notes\/create\/$/, select.value + '/step-notes/create/');
-  window.dispatchEvent(new CustomEvent('open-step-notes'));
-}
-</script>
+{% if can_edit %}{% include "admin/clients/company/_company_windows.html" %}
+{% if step_notes_persons %}{% include "admin/zetom/shared/_step_note_new.html" with step_notes_can_add=True step_notes_people=step_notes_persons %}{% endif %}{% endif %}
 <script src="{% static 'clients/js/client_windows.js' %}?v={% now "U" %}" defer></script>
 {% endblock content %}

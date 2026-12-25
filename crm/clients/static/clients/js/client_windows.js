@@ -2,28 +2,15 @@
 // behaviour (static/js/dialog.js):
 //   data-search-url      on a search field: rows of choices in [data-found-here] of its fieldset
 //   data-suggest-url     the same before anything is typed, by what the form already holds
-//   data-when="name:v"   a fieldset that counts only while that choice is picked
-//   data-action          on a choice: the address the form goes to with it
 //   data-nip-lookup      a button: company data by NIP from the VAT register
 (function () {
   "use strict";
   var LONG = 8;  // as many rows as the server gives at once
 
-  // ---- choices that change the form ---------------------------------------
-  function sync(form) {
-    form.querySelectorAll("[data-when]").forEach(function (part) {
-      var when = part.dataset.when.split(":"), on = new FormData(form).get(when[0]) === when[1];
-      part.hidden = part.disabled = !on;
-    });
-    var picked = form.querySelector("input[data-action]");
-    if (!picked) return;
-    if (!form.dataset.usual) form.dataset.usual = form.action;
-    form.action = picked.checked ? picked.dataset.action : form.dataset.usual;
-  }
+  // ---- choices ----------------------------------------------------------------
   document.addEventListener("change", function (e) {
     var form = e.target.form;
     if (e.target.type !== "radio" || !form || !form.closest("dialog.z-dialog")) return;
-    sync(form);
     if (e.target.name === "request") {
       var id = e.target.value.split(":");
       form.elements.req_type.value = id[1] ? id[0] : "";
@@ -31,11 +18,9 @@
     }
     if (e.target.name === "kind") forget(form);  // a company can take a request only
   });
-  // the browser may bring back a choice made before "back" or a reload
-  addEventListener("pageshow", function () { document.querySelectorAll("dialog.z-dialog form").forEach(sync); });
   document.addEventListener("reset", function (e) {
     var form = e.target;
-    setTimeout(function () { sync(form); forget(form); });
+    setTimeout(function () { forget(form); });
   });
 
   // ---- search ----------------------------------------------------------------

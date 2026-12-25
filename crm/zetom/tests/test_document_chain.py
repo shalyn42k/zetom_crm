@@ -177,7 +177,7 @@ class ZlecenieMarkDoneRemovedTests(TestCase):
         zlecenie = Zlecenie.objects.create(**BASE_DATA, from_main=self.main)
         url = reverse("admin:zetom_zlecenie_change", args=[zlecenie.pk])
         response = self.client.get(url)
-        self.assertContains(response, "open-step-notes")
+        self.assertContains(response, 'data-open="sn-log"')
 
 
 # ───────────────────── Child document delete requires a reason ────────────────

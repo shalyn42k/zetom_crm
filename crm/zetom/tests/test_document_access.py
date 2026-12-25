@@ -327,7 +327,7 @@ class WhoChangesTheDocumentTests(DocumentAccessBase):
             html = self.client.get(self._url("change")).content.decode()
             for url in urls:
                 self.assertEqual(url in html, shown, (user.username, url))
-            self.assertEqual('form="step-note-form"' in html, shown)
+            self.assertEqual('id="sn-new"' in html, shown)
             self.assertIn("call", html)
             self.assertIn(self._url("download_pdf"), html)
             self.assertEqual(staff_option in self.client.get(card).content.decode(), shown)

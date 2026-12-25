@@ -648,7 +648,9 @@ msgstr "Detach from %(company)s?"
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid ""
 "Osoba i firma zostają w bazie. Znika tylko powiązanie, razem ze stanowiskiem."
-msgstr "The person and the company stay in the base. Only the link goes, with the position."
+msgstr ""
+"The person and the company stay in the base. Only the link goes, with the "
+"position."
 
 #: crm/clients/templates/admin/clients/client/person_card.html
 #: crm/clients/templates/admin/clients/company/company_card.html
@@ -768,7 +770,9 @@ msgstr "Edit contact person"
 
 #: crm/clients/templates/admin/clients/company/_company_windows.html
 msgid "Zmiana danych osoby działa w całej bazie, nie tylko w tej firmie."
-msgstr "A change of the person's data applies in the whole base, not only in this company."
+msgstr ""
+"A change of the person's data applies in the whole base, not only in this "
+"company."
 
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Dane podstawowe"

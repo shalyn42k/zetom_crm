@@ -1,0 +1,106 @@
+{% load i18n shell %}
+{% comment %}
+claude — a new entry of the contact log: a contact that took place, or a
+reminder. The card of a client gives `step_notes_people`: the entry belongs to
+a person there, and with a few of them the choice also sets the address.
+Everything not picked is switched off (data-when), so the two "action", "text"
+and "next_contact_at" never go out together.
+{% endcomment %}
+{% if step_notes_can_add %}
+{% trans "New entry in the contact log" as new_title %}{% trans "Add entry" as new_main %}
+{% dialog "sn-new" new_title action=step_notes_create_url main=new_main about=step_notes_target_label %}
+  <fieldset><legend class="z-label">{% trans "What to write down" %}</legend>
+    <div class="z-pick-list z-pick-list--box">
+      <label class="z-row"><input type="radio" name="kind" value="contact" checked><span>{% trans "Contact" %}<small>{% trans "A conversation that already took place" %}</small></span></label>
+      <label class="z-row"><input type="radio" name="kind" value="reminder"><span>{% trans "Reminder" %}<small>{% trans "What has to be done later" %}</small></span></label>
+    </div></fieldset>
+  {% if step_notes_people|length > 1 %}
+    <div class="z-field"><label for="sn-owner">{% trans "Person" %}</label>
+      <select id="sn-owner">
+        {% for p in step_notes_people %}<option data-action="{% url 'admin:clients_client_step_note_create' p.pk %}"{% if forloop.first %} selected{% endif %}>{{ p }}</option>{% endfor %}
+      </select></div>
+  {% endif %}
+
+  <fieldset class="z-fields" data-when="kind:contact">
+    <div class="z-field"><label for="sn-channel">{% trans "Channel" %}</label>
+      <select id="sn-channel" name="channel">
+        <option value="">{% trans "not chosen" %}</option>
+        <option value="call">{% trans "Call" %}</option>
+        <option value="email">{% trans "Email" %}</option>
+        <option value="meeting">{% trans "Meeting" %}</option>
+        <option value="chat">{% trans "Chat" %}</option>
+        <option value="other">{% trans "Other" %}</option>
+      </select></div>
+    <div class="z-field"><label for="sn-when">{% trans "When" %}</label>
+      <input id="sn-when" type="datetime-local" name="contacted_at" data-now value="{% now "Y-m-d\TH:i" %}" data-required="{% trans "Write when it was" %}"></div>
+    {% if not step_notes_people %}
+      {% if step_notes_persons %}
+        <div class="z-field"><label for="sn-person">{% trans "Person" %}</label>
+          <select id="sn-person" name="person">
+            <option value="">{% trans "not in the client base" %}</option>
+            {% for person in step_notes_persons %}<option value="{{ person.pk }}">{{ person }}</option>{% endfor %}
+          </select></div>
+      {% endif %}
+      <div class="z-field"><label for="sn-contact-person">{% if step_notes_persons %}{% trans "Or type a name" %}{% else %}{% trans "Person" %}{% endif %}</label>
+        <input id="sn-contact-person" type="text" name="contact_person" maxlength="255" placeholder="{% trans 'e.g. Anna from accounting' %}"></div>
+    {% endif %}
+    <div class="z-field z-field--wide"><label for="sn-done">{% trans "What was done" %}</label>
+      <input id="sn-done" type="text" name="action" maxlength="255" placeholder="{% trans 'e.g. Called client, clarified deadline' %}"></div>
+    <div class="z-field z-field--wide"><label for="sn-note">{% trans "Note for colleagues" %}</label>
+      <textarea id="sn-note" name="text" rows="4"></textarea></div>
+    <div class="z-field z-field--wide"><label for="sn-next">{% trans "Next client contact at (optional)" %}</label>
+      <input id="sn-next" type="datetime-local" name="next_contact_at"></div>
+  </fieldset>
+
+  <fieldset class="z-fields" data-when="kind:reminder" hidden disabled>
+    <div class="z-field z-field--wide"><label for="sn-remind">{% trans "Remind at" %}<span class="z-need">{% trans "required" %}</span></label>
+      <input id="sn-remind" type="datetime-local" name="next_contact_at" data-required="{% trans "Write when to remind" %}"></div>
+    {% if step_notes_notify %}
+      {% comment %}who may be picked: reminder_targets.allowed_notify; the server checks it again{% endcomment %}
+      <fieldset class="z-field z-field--wide"><legend class="z-label">{% trans "Remind whom" %}</legend>
+        <div class="z-pick-list z-pick-list--box z-pick-list--two">
+          {% for value, label in step_notes_notify.options %}
+            <label class="z-row"><input type="radio" name="notify" value="{{ value }}"{% if forloop.first %} checked{% endif %}><span>{{ label }}</span></label>
+          {% endfor %}
+        </div></fieldset>
+      {% if step_notes_notify.colleagues %}
+        <fieldset class="z-field z-field--wide" data-when="notify:users" data-required="{% trans "Choose at least one colleague." %}" hidden disabled>
+          <legend class="z-label">{% trans "Colleagues" %}</legend>
+          <input type="search" data-filter autocomplete="off" aria-label="{% trans 'Search for a person…' %}" placeholder="{% trans 'Search for a person…' %}">
+          <div class="z-pick-list z-pick-list--long z-pick-list--found">
+            {% for u in step_notes_notify.colleagues %}
+              <label class="z-row"><input type="checkbox" name="notify_users" value="{{ u.pk }}"><span>{{ u|person }}
+                <small>{% if u.on_request %}{% trans "On this request" %}{% if u.profile.role %} · {% endif %}{% endif %}{% if u.profile.role %}{% trans u.profile.role.name %}{% endif %}</small></span></label>
+            {% endfor %}
+            <p class="z-row" data-filter-none hidden>{% trans "Nobody matches" %}</p>
+          </div></fieldset>
+      {% endif %}
+      {% if step_notes_notify.roles %}
+        <fieldset class="z-field z-field--wide" data-when="notify:roles" data-required="{% trans "Choose at least one role." %}" hidden disabled>
+          <legend class="z-label">{% trans "Roles" %}</legend>
+          <div class="z-pick-list z-pick-list--box z-pick-list--two">
+            {% for code, label in step_notes_notify.roles %}
+              <label class="z-row"><input type="checkbox" name="notify_roles" value="{{ code }}"><span>{{ label }}</span></label>
+            {% endfor %}
+          </div></fieldset>
+      {% endif %}
+      <fieldset class="z-field z-field--wide z-fields" data-when="notify:client" hidden disabled>
+        <div class="z-field z-field--wide"><label for="sn-client-email">{% trans "Client address" %}<span class="z-need">{% trans "required" %}</span></label>
+          <input id="sn-client-email" type="email" name="client_email" list="sn-client-emails" autocomplete="off" value="{{ step_notes_notify.client_emails.0|default:'' }}" placeholder="nazwa@firma.pl" data-required="{% trans "Write the address" %}">
+          <datalist id="sn-client-emails">{% for email in step_notes_notify.client_emails %}<option value="{{ email }}"></option>{% endfor %}</datalist></div>
+        <div class="z-field z-field--wide"><label for="sn-subject">{% trans "Email subject" %}</label>
+          <input id="sn-subject" type="text" name="action" maxlength="255"></div>
+        <div class="z-field z-field--wide"><label for="sn-letter">{% trans "Email text" %}</label>
+          <textarea id="sn-letter" name="text" rows="6">{{ step_notes_notify.client_body }}</textarea>
+          <span class="z-hint">{% trans "Ready-made text, edit as needed. The email goes out at the reminder time." %}</span></div>
+      </fieldset>
+    {% endif %}
+    <fieldset class="z-field z-field--wide z-fields"{% if step_notes_notify %} data-when="notify:self|users|roles"{% endif %}>
+      <div class="z-field z-field--wide"><label for="sn-what">{% trans "What to remind" %}</label>
+        <input id="sn-what" type="text" name="action" maxlength="255" placeholder="{% trans 'e.g. Follow up on the offer' %}"></div>
+      <div class="z-field z-field--wide"><label for="sn-remark">{% trans "Note" %}</label>
+        <textarea id="sn-remark" name="text" rows="3"></textarea></div>
+    </fieldset>
+  </fieldset>
+{% enddialog %}
+{% endif %}

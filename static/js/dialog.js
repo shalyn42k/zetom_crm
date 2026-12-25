@@ -8,6 +8,10 @@
 //                       window, after success the page is loaded again (or the page at url is opened)
 //   data-fill="{…}"     on the opener: values for the fields by name; data-action and data-about go with it,
 //                       so that one window serves every row of a table
+//   data-when="name:a|b" a part of a form that counts only while one of these choices is picked
+//   data-action         on a choice: the address the form goes to with it
+//   data-filter         a search field over the rows of its group
+//   data-now            a date field that starts with the moment the window opens
 // A window with something written in it asks before it closes. The main button
 // says what is going on and works once.
 (function () {
@@ -31,6 +35,11 @@
     if (!d.zReady) prepare(d);
     keepWriting(d, true);
     say(d, "");
+    $$("[data-now]", d).forEach(function (i) {
+      if (i.value && i.value !== i.defaultValue) return;
+      var now = new Date();
+      i.defaultValue = i.value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+    });
     d.showModal();
     d.zStart = written(d);
     var body = $(".z-dialog__body", d), title = $("h2", d);
@@ -136,6 +145,37 @@
     if (i && !problem(i)) mark(i, "");
   });
 
+  // ---- choices that change the form -----------------------------------------------
+  function sync(form) {
+    $$("[data-when]", form).forEach(function (part) {  // from the outside in: a part inside a switched off one has no choice
+      var when = part.dataset.when.split(":");
+      part.hidden = part.disabled = when[1].split("|").indexOf(new FormData(form).get(when[0])) < 0;
+    });
+    if (!$("[data-action]", form)) return;
+    var picked = $("input[data-action]:checked, option[data-action]:checked", form);
+    // by the attribute: a field named "action" hides form.action
+    if (!form.dataset.usual) form.dataset.usual = form.getAttribute("action");
+    form.setAttribute("action", picked ? picked.dataset.action : form.dataset.usual);
+  }
+  function filter(search) {
+    var group = search.closest("fieldset"), words = search.value.trim().toLowerCase().split(/\s+/), none = $("[data-filter-none]", group), left = 0;
+    $$("label.z-row", group).forEach(function (row) {
+      var text = row.textContent.toLowerCase();
+      row.hidden = !words.every(function (w) { return text.indexOf(w) >= 0; });
+      if (!row.hidden) left++;
+    });
+    if (none) none.hidden = left > 0;
+  }
+  document.addEventListener("change", function (e) {
+    if (e.target.matches("dialog.z-dialog :is([type=radio], select)") && e.target.form) sync(e.target.form);
+  });
+  document.addEventListener("input", function (e) { if (e.target.matches("dialog [data-filter]")) filter(e.target); });
+  document.addEventListener("reset", function (e) {
+    if (e.target.matches("dialog.z-dialog form")) setTimeout(function () { sync(e.target); $$("[data-filter]", e.target).forEach(filter); });
+  });
+  // the browser may bring back a choice made before "back" or a reload
+  addEventListener("pageshow", function () { $$("dialog.z-dialog form").forEach(sync); });
+
   // ---- the main button -----------------------------------------------------------
   function say(d, text) {
     var line = $(".z-dialog__say", d);
@@ -178,7 +218,7 @@
     say(d, "");
     busy(d, true);
     function refused(text) { busy(d, false); say(d, text); }
-    fetch(form.action, { method: "POST", body: new FormData(form), headers: { "X-Requested-With": "XMLHttpRequest" } })
+    fetch(form.getAttribute("action"), { method: "POST", body: new FormData(form), headers: { "X-Requested-With": "XMLHttpRequest" } })
       .then(function (r) {
         return r.json().then(function (answer) {
           if (!answer.ok) refused(answer.error || d.dataset.failed);
@@ -221,10 +261,41 @@
     open(d);
   }
 
+  // "Delete" by a form of the page and in a list: the same question instead of a page
+  document.addEventListener("click", function (e) {
+    var link = e.target.closest("#submit-row a[href*='/delete/']"), form = link && $("#submit-row [data-delete-form]");
+    if (!form || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    e.preventDefault();
+    question(form);
+  });
+  document.addEventListener("submit", function (e) {
+    var form = e.target, from = form.dataset, button = e.submitter;
+    if (e.defaultPrevented || !from.deleteAsk || form.zAsked) return;
+    if (!button || button.name !== "index" || new FormData(form).get("action") !== "delete_selected") return;
+    var all = form.elements.select_across, picked = $$(".action-select:checked", form).length;
+    if (!picked) return;
+    if (all && all.value === "1") picked = ($(".action-counter ~ .all", form) || {}).textContent || picked;
+    e.preventDefault();
+    question({ dataset: { ask: from.deleteAsk, askMain: from.deleteMain, askNote: from.deleteCount + " " + String(picked).trim() + ". " + from.deleteNote } }, function () {
+      var yes = document.createElement("input");
+      yes.type = "hidden"; yes.name = "post"; yes.value = "yes";
+      form.append(yes);
+      form.zAsked = true;
+      form.requestSubmit(button);
+    });
+  });
+  // the requests of htmx with hx-confirm
+  document.addEventListener("htmx:confirm", function (e) {
+    if (!e.detail.question) return;
+    e.preventDefault();
+    var from = e.detail.elt.dataset;
+    question({ dataset: { ask: e.detail.question, askNote: from.askNote, askMain: from.askMain } }, function () { e.detail.issueRequest(true); });
+  });
+
   function fill(d, from) {
     var form = $("form", d), values = JSON.parse(from.fill), about = document.getElementById(d.id + "-about");
     form.reset();
-    if (from.action) form.action = from.action;
+    if (from.action) form.setAttribute("action", from.action);
     if (about && from.about) about.textContent = from.about;
     Object.keys(values).forEach(function (name) {
       var i = form.elements[name];

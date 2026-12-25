@@ -6,7 +6,7 @@ not inside it; History is still the old one, it goes with this page.
 {% endcomment %}
 <div class="rm-toolbar" id="actions" x-data="{ historyOpen: false }" @keydown.escape.window="historyOpen = false">
   {% if step_notes_enabled %}
-    <button type="button" class="rm-tbtn" @click="$dispatch('open-step-notes')">
+    <button type="button" class="rm-tbtn" data-open="sn-log">
       {% trans "Step notes" %}{% if step_notes|length %} <span class="rm-tcount">{{ step_notes|length }}</span>{% endif %}
     </button>
   {% endif %}

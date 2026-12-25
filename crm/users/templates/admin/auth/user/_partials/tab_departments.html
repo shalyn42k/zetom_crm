@@ -66,7 +66,8 @@
                       class="up-iconbtn up-iconbtn--ghost"
                       hx-post="{% url 'admin:auth_user_revoke_head_department' original.pk dept.code %}"
                       hx-target="#dept-tab" hx-swap="outerHTML"
-                      hx-confirm="{% trans "Revoke head status for this department?" %}"
+                      hx-confirm="{% trans "Revoke head status for this department?" %}" data-ask-main="{% trans "Revoke" %}"
+                      data-ask-note="{% blocktrans with department=dept.label %}{{ department }}: the person stays in it, but is no longer its head. You can grant it again.{% endblocktrans %}"
                       title="{% trans "Revoke head status" %}"
                       aria-label="{% trans "Revoke head status" %}">
                 <span aria-hidden="true">♛</span>
@@ -88,7 +89,8 @@
                     class="up-iconbtn up-iconbtn--ghost"
                     hx-post="{% url 'admin:auth_user_demote_department' original.pk dept.code %}"
                     hx-target="#dept-tab" hx-swap="outerHTML"
-                    hx-confirm="{% trans "Demote this department from primary?" %}"
+                    hx-confirm="{% trans "Demote this department from primary?" %}" data-ask-main="{% trans "Demote" %}"
+                    data-ask-note="{% blocktrans with department=dept.label %}{{ department }} stays among the departments of this person. You can make it primary again.{% endblocktrans %}"
                     title="{% trans "Demote from primary" %}"
                     aria-label="{% trans "Demote from primary" %}"
                     {% if not can_edit_departments %}disabled aria-disabled="true"{% endif %}>
@@ -134,7 +136,8 @@
                     class="up-iconbtn up-iconbtn--danger"
                     hx-delete="{% url 'admin:auth_user_remove_department' original.pk dept.code %}"
                     hx-target="#dept-tab" hx-swap="outerHTML"
-                    hx-confirm="{% trans "Remove user from this department?" %}"
+                    hx-confirm="{% trans "Remove user from this department?" %}" data-ask-main="{% trans "Remove" %}"
+                    data-ask-note="{% blocktrans with department=dept.label %}{{ department }}: the person may stop seeing its requests. You can add the department again.{% endblocktrans %}"
                     aria-label="{% trans "Remove from department" %}"
                     {% if not can_edit_departments %}disabled aria-disabled="true"{% endif %}>
               <span aria-hidden="true">×</span>

@@ -224,7 +224,7 @@ class OfferFormTests(OfferScreen):
                     f'"{reverse(f"admin:zetom_oferta_{action}", args=[self.oferta.pk])}"',
                     html,
                 )
-        self.assertIn("open-step-notes", html)
+        self.assertIn('data-open="sn-log"', html)
 
     def test_order_and_application_share_the_screen(self):
         order = Zlecenie.objects.create(from_main=self.req, notes="Terms", **PERSON)

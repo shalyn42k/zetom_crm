@@ -661,7 +661,8 @@ msgstr "Odłączyć od firmy %(company)s?"
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid ""
 "Osoba i firma zostają w bazie. Znika tylko powiązanie, razem ze stanowiskiem."
-msgstr "Osoba i firma zostają w bazie. Znika tylko powiązanie, razem ze stanowiskiem."
+msgstr ""
+"Osoba i firma zostają w bazie. Znika tylko powiązanie, razem ze stanowiskiem."
 
 #: crm/clients/templates/admin/clients/client/person_card.html
 #: crm/clients/templates/admin/clients/company/company_card.html

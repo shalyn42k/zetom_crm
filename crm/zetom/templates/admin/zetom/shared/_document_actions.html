@@ -14,7 +14,7 @@
       <form method="post" action="{{ doc_window.mark_done_url }}" data-needs-saved>{% csrf_token %}<button type="submit">{% trans "Mark as done" %}</button></form>
     {% endif %}
     <a href="{{ doc_window.history_url }}">{% trans "History" %}</a>
-    {% if doc_window.delete_url %}<a class="z-menu__danger" href="{{ doc_window.delete_url }}">{% trans "Delete document" %}</a>{% endif %}
+    {% if doc_window.delete_url %}<a class="z-menu__danger" href="{{ doc_window.delete_url }}" data-open="doc-delete">{% trans "Delete document" %}</a>{% endif %}
   </div>
 </details>
 {% endif %}
