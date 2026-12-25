@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 16:40+0100\n"
+"POT-Creation-Date: 2026-12-25 16:59+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -161,7 +161,7 @@ msgstr "Wątek zgłoszenia nr %(pk)s"
 msgid "Assigned"
 msgstr "Przypisani"
 
-#: crm/zetom/admin/base.py crm/zetom/admin/requestmain.py
+#: crm/zetom/admin/base.py
 msgid "Status"
 msgstr "Status"
 
@@ -348,7 +348,7 @@ msgstr "zgłoszenie z %(day)s"
 msgid "Choose"
 msgstr "Wybierz"
 
-#: crm/zetom/admin/dashboard_page.py
+#: crm/zetom/admin/dashboard_page.py crm/zetom/admin/request_list.py
 #, python-format
 msgid "%(n)s day late"
 msgid_plural "%(n)s days late"
@@ -387,8 +387,10 @@ msgstr "Twoje przypomnienie"
 msgid "for your information"
 msgstr "do wiadomości"
 
-#: crm/zetom/admin/dashboard_page.py crm/zetom/models.py
+#: crm/zetom/admin/dashboard_page.py crm/zetom/admin/request_list.py
+#: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
 #: crm/zetom/templates/admin/zetom/shared/_document_team.html
 #: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Reminder"
@@ -453,7 +455,7 @@ msgstr "Na jakim etapie są moje zgłoszenia"
 msgid "Where the requests are"
 msgstr "Na jakim etapie są zgłoszenia"
 
-#: crm/zetom/admin/dashboard_page.py
+#: crm/zetom/admin/dashboard_page.py crm/zetom/admin/request_list.py
 #, python-format
 msgid "%(n)s late"
 msgstr "%(n)s po terminie"
@@ -758,7 +760,13 @@ msgstr "Przypisani"
 msgid "Me"
 msgstr "Mnie"
 
-#: crm/zetom/admin/filters.py
+#: crm/zetom/admin/filters.py crm/zetom/admin/request_list.py
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Department"
+msgstr "Dział"
+
+#: crm/zetom/admin/filters.py crm/zetom/admin/request_list.py
 msgid "Stage"
 msgstr "Etap"
 
@@ -780,10 +788,12 @@ msgid "week from %(day)s"
 msgstr "tydzień od %(day)s"
 
 #: crm/zetom/admin/filters.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
 msgid "Received"
 msgstr "Przyjęte"
 
-#: crm/zetom/admin/filters.py
+#: crm/zetom/admin/filters.py crm/zetom/admin/request_list.py
 msgid "Closed"
 msgstr "Zamknięte"
 
@@ -969,7 +979,8 @@ msgstr "Tutaj nie da się tego cofnąć."
 msgid "Mark as done"
 msgstr "Oznacz jako wykonane"
 
-#: crm/zetom/admin/request_card.py crm/zetom/services/request_stage.py
+#: crm/zetom/admin/request_card.py crm/zetom/admin/request_list.py
+#: crm/zetom/services/request_stage.py
 msgid "No offer yet"
 msgstr "Bez oferty"
 
@@ -1065,6 +1076,7 @@ msgid "in the team"
 msgstr "w zespole"
 
 #: crm/zetom/admin/request_card.py
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
 msgid "Requests"
 msgstr "Zgłoszenia"
 
@@ -1112,9 +1124,162 @@ msgstr "Odpowiedź: odrzucono"
 msgid "Request added, source: %(source)s"
 msgstr "Dodano zgłoszenie, źródło: %(source)s"
 
+#: crm/zetom/admin/request_list.py
+msgid "Urgent"
+msgstr "Pilne"
+
+#: crm/zetom/admin/request_list.py
+msgid "late, due today or waiting for a decision"
+msgstr "po terminie, na dziś albo czeka na decyzję"
+
+#: crm/zetom/admin/request_list.py
+msgid "Our move"
+msgstr "Nasz ruch"
+
+#: crm/zetom/admin/request_list.py
+msgid "the next step is ours"
+msgstr "następny krok jest po naszej stronie"
+
+#: crm/zetom/admin/request_list.py
+msgid "Waiting for others"
+msgstr "Czekamy na innych"
+
+#: crm/zetom/admin/request_list.py
+msgid "for the client or for a check"
+msgstr "na klienta albo na sprawdzenie"
+
+#: crm/zetom/admin/request_list.py
+msgid "the offer, the order and the application are done"
+msgstr "oferta, zlecenie i wniosek są gotowe"
+
+#: crm/zetom/admin/request_list.py
+msgid "most urgent first"
+msgstr "najpilniejsze najpierw"
+
+#: crm/zetom/admin/request_list.py
+msgid "newest first"
+msgstr "najnowsze najpierw"
+
+#: crm/zetom/admin/request_list.py
+msgid "oldest first"
+msgstr "najstarsze najpierw"
+
+#: crm/zetom/admin/request_list.py
+msgid "recently changed"
+msgstr "ostatnio zmienione"
+
+#: crm/zetom/admin/request_list.py crm/zetom/services/request_way.py
+msgid "Finish the offer"
+msgstr "Dokończ ofertę"
+
+#: crm/zetom/admin/request_list.py
+msgid "Send it to the client"
+msgstr "Wyślij do klienta"
+
+#: crm/zetom/admin/request_list.py
+msgid "The client decides"
+msgstr "Klient się zastanawia"
+
+#: crm/zetom/admin/request_list.py
+msgid "Create another offer or cancel the request"
+msgstr "Utwórz nową ofertę albo anuluj zgłoszenie"
+
+#: crm/zetom/admin/request_list.py
+msgid "Fill in and send the order"
+msgstr "Wypełnij i wyślij zlecenie"
+
+#: crm/zetom/admin/request_list.py crm/zetom/services/request_way.py
+msgid "Create the application"
+msgstr "Utwórz wniosek"
+
+#: crm/zetom/admin/request_list.py
+msgid "Fill in and send the application"
+msgstr "Wypełnij i wyślij wniosek"
+
+#: crm/zetom/admin/request_list.py crm/zetom/services/request_way.py
+msgid "Mark the application as done"
+msgstr "Oznacz wniosek jako zakończony"
+
+#: crm/zetom/admin/request_list.py
+#, python-format
+msgid "%(n)s due today"
+msgstr "%(n)s na dziś"
+
+#: crm/zetom/admin/request_list.py
+#, python-format
+msgid "%(n)s waiting for a decision"
+msgstr "%(n)s czeka na decyzję"
+
+#: crm/zetom/admin/request_list.py
+msgid "Mine"
+msgstr "Moje"
+
+#: crm/zetom/admin/request_list.py
+msgid "All"
+msgstr "Wszystkie"
+
+#: crm/zetom/admin/request_list.py
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Show"
+msgstr "Pokaż"
+
+#: crm/zetom/admin/request_list.py
+msgid "Who works on it"
+msgstr "Kto nad tym pracuje"
+
+#: crm/zetom/admin/request_list.py
+msgid "Where it came from"
+msgstr "Skąd przyszło"
+
+#: crm/zetom/admin/request_list.py
+msgid "Nobody leads it yet"
+msgstr "Nikt go jeszcze nie prowadzi"
+
+#: crm/zetom/admin/request_list.py crm/zetom/services/request_way.py
+msgid "Create the offer"
+msgstr "Utwórz ofertę"
+
+#: crm/zetom/admin/request_list.py
+#, python-format
+msgid "%(name)s asks you to check it"
+msgstr "%(name)s prosi Cię o sprawdzenie"
+
+#: crm/zetom/admin/request_list.py
+#, python-format
+msgid "Checked by: %(names)s"
+msgstr "Sprawdza: %(names)s"
+
+#: crm/zetom/admin/request_list.py
+msgid "Another person has to check it"
+msgstr "Musi to sprawdzić inna osoba"
+
+#: crm/zetom/admin/request_list.py
+#, python-format
+msgid "Remark: %(note)s"
+msgstr "Uwaga: %(note)s"
+
+#: crm/zetom/admin/request_list.py
+#, python-format
+msgid "Late, today %(time)s"
+msgstr "Po terminie, dziś %(time)s"
+
+#: crm/zetom/admin/request_list.py
+#, python-format
+msgid "Today %(time)s"
+msgstr "Dziś %(time)s"
+
 #: crm/zetom/admin/requestmain.py
 msgid "You do not have permission to perform this action."
 msgstr "Nie masz uprawnień do wykonania tej akcji."
+
+#: crm/zetom/admin/requestmain.py
+msgid "These requests are not on the list any more."
+msgstr "Tych zgłoszeń nie ma już na liście."
+
+#: crm/zetom/admin/requestmain.py
+#, python-format
+msgid "Moved to trash, requests: %(n)s. You can restore them from the archive."
+msgstr "Przeniesiono do kosza, zgłoszenia: %(n)s. Można je przywrócić z archiwum."
 
 #: crm/zetom/admin/requestmain.py
 msgid "Clients were not linked: you don't have permission to view clients."
@@ -1664,11 +1829,6 @@ msgstr "Kod działu"
 #: crm/zetom/models.py
 msgid "Department name"
 msgstr "Nazwa działu"
-
-#: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
-msgid "Department"
-msgstr "Dział"
 
 #: crm/zetom/models.py
 msgid "Site"
@@ -2276,14 +2436,6 @@ msgid "Client agreed, create the order"
 msgstr "Klient się zgadza, utwórz zlecenie"
 
 #: crm/zetom/services/request_way.py
-msgid "Mark the application as done"
-msgstr "Oznacz wniosek jako zakończony"
-
-#: crm/zetom/services/request_way.py
-msgid "Create the application"
-msgstr "Utwórz wniosek"
-
-#: crm/zetom/services/request_way.py
 msgid "Open the order"
 msgstr "Otwórz zlecenie"
 
@@ -2292,17 +2444,9 @@ msgid "Open the application"
 msgstr "Otwórz wniosek"
 
 #: crm/zetom/services/request_way.py
-msgid "Finish the offer"
-msgstr "Dokończ ofertę"
-
-#: crm/zetom/services/request_way.py
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Choose the main person"
 msgstr "Wybierz osobę główną"
-
-#: crm/zetom/services/request_way.py
-msgid "Create the offer"
-msgstr "Utwórz ofertę"
 
 #: crm/zetom/services/request_way.py
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
@@ -2494,6 +2638,7 @@ msgstr "Nowy dzień i godzina"
 
 #: crm/zetom/templates/admin/zetom/dashboard/_windows.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 #: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "required"
@@ -2575,6 +2720,7 @@ msgstr "To zgłoszenie jest w koszu. Użyj Przywróć, aby je odzyskać."
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
 #: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
 msgid "Client"
 msgstr "Klient"
@@ -2886,12 +3032,14 @@ msgstr ""
 "przypomnienia do klienta nie będą wysyłane. Można je tam przywrócić."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Write why"
 msgstr "Napisz dlaczego"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
 msgid "Move to trash"
 msgstr "Przenieś do kosza"
 
@@ -3153,6 +3301,44 @@ msgstr ""
 "Plik zostaje tam, gdzie go dodano, kopii nie ma. Nowe pliki trafiają do "
 "zgłoszenia."
 
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgid "Select"
+msgstr "Zaznacz"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgid "More reminders:"
+msgstr "Kolejne przypomnienia:"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgctxt "reminder"
+msgid "none"
+msgstr "brak"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Main person"
+msgstr "Osoba główna"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgid "you"
+msgstr "Ty"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgid "nobody"
+msgstr "nikt"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgid "also"
+msgstr "także"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgid "no amount yet"
+msgstr "bez kwoty"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgid "no offer"
+msgstr "brak oferty"
+
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_people.html
 msgid "Pick a person"
 msgstr "Wybierz osobę"
@@ -3376,6 +3562,7 @@ msgid "How was this request received?"
 msgstr "Jak wpłynęło to zgłoszenie?"
 
 #: crm/zetom/templates/admin/zetom/requestmain/add_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
 msgid "New request"
 msgstr "Nowe zgłoszenie"
@@ -3385,6 +3572,7 @@ msgid "Drop files here or click to browse"
 msgstr "Upuść pliki tutaj lub kliknij, aby wybrać"
 
 #: crm/zetom/templates/admin/zetom/requestmain/add_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
 msgid "Clear"
 msgstr "Wyczyść"
 
@@ -3403,6 +3591,136 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html
 msgid "All changes"
 msgstr "Wszystkie zmiany"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Urgent:"
+msgstr "Pilne:"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Nothing is urgent."
+msgstr "Nic pilnego."
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Go on with the requests where the next step is ours."
+msgstr "Zajmij się zgłoszeniami, w których następny krok jest nasz."
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Urgent for others:"
+msgstr "Pilne u innych:"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Whose requests"
+msgstr "Czyje zgłoszenia"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Find in this list"
+msgstr "Szukaj na tej liście"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "company, person, NIP, phone or number"
+msgstr "firma, osoba, NIP, telefon, numer"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgctxt "sorting"
+msgid "Order"
+msgstr "Kolejność"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Filters"
+msgstr "Filtry"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "remove this filter"
+msgstr "usuń ten filtr"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Select several"
+msgstr "Zaznacz kilka"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgctxt "filter"
+msgid "all"
+msgstr "wszystkie"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Selected:"
+msgstr "Zaznaczone:"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Stop selecting"
+msgstr "Zakończ zaznaczanie"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "State and next step"
+msgstr "Stan i następny krok"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Net value"
+msgstr "Wartość netto"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Hide"
+msgstr "Ukryj"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "No request matches this search."
+msgstr "Żadne zgłoszenie nie pasuje do wyszukiwania."
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Search in all requests"
+msgstr "Szukaj we wszystkich"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Clear the search"
+msgstr "Wyczyść wyszukiwanie"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "You do not work on any request now."
+msgstr "Nie prowadzisz teraz żadnego zgłoszenia."
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Show all"
+msgstr "Pokaż wszystkie"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "There are no requests yet."
+msgstr "Nie ma jeszcze zgłoszeń."
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+#, python-format
+msgid "Shown: %(first)s–%(last)s of %(total)s"
+msgstr "Pokazano: %(first)s–%(last)s z %(total)s"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Shown:"
+msgstr "Pokazano:"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Pages"
+msgstr "Strony"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Previous 50"
+msgstr "Poprzednie 50"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Next 50"
+msgstr "Następne 50"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Cancelled requests are in the archive"
+msgstr "Anulowane zgłoszenia są w archiwum"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid ""
+"The requests and their documents move to the trash. You can restore them "
+"there."
+msgstr ""
+"Zgłoszenia i ich dokumenty trafią do kosza. Można je stamtąd przywrócić."
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Reason, one for all of them"
+msgstr "Powód, jeden dla wszystkich"
 
 #: crm/zetom/templates/admin/zetom/requestmain/reason_form.html
 #: crm/zetom/templates/admin/zetom/shared/reason_form.html

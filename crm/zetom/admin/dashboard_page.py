@@ -319,7 +319,7 @@ def charts(request):
     current = asked if leads and asked in CHARTS else CHARTS[0] if leads else "stages"
     own = dashboard.sees_only_own(user)
     links = {
-        "weeks": (_("List of all requests"), _list()),
+        "weeks": (_("List of all requests"), _list(czyje="wszystkie")),
         "stages": (
             (_("List of my requests"), _list(stan="otwarte", przypisany="me"))
             if own

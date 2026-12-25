@@ -99,9 +99,11 @@ class RestOfWindowsTests(DocumentAccessBase):
     # what goes to the trash asks in a window; for the rest the page of Django
     # says what else goes and what may not be deleted
     def test_only_lists_with_a_trash_ask_in_a_window(self):
-        asks = {"zetom_requestmain": True, "zetom_requestnull": True}
+        # the list of requests has a window of its own (test_request_list.py)
+        asks = {"zetom_requestnull": True}
         for name in (
             *asks,
+            "zetom_requestmain",
             "zetom_zlecenie",
             "users_task",
             "users_role",

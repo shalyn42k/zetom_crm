@@ -6,7 +6,14 @@ from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
 
 from crm.users.services.hierarchy import pickable_users_for
-from crm.zetom.services.request_periods import in_week, late_condition, week_starts, with_closed, with_received
+from crm.zetom.models import department_choices
+from crm.zetom.services.request_periods import (
+    in_week,
+    late_condition,
+    week_starts,
+    with_closed,
+    with_received,
+)
 from crm.zetom.services.request_stage import OPEN_REQUEST, Stage, with_stage
 
 
@@ -45,6 +52,24 @@ class AssigneeFilter(admin.SimpleListFilter):
         if value.isdecimal():
             return queryset.filter(assigned_to__pk=int(value)).distinct()
         return queryset.none()
+
+
+# claude
+class DepartmentFilter(admin.SimpleListFilter):
+    """Only the departments of the requests the viewer sees; with one there is
+    nothing to choose."""
+
+    title = _("Department")
+    parameter_name = "dzial"
+
+    def lookups(self, request, model_admin):
+        visible = model_admin.get_queryset(request).order_by()
+        used = {code for codes in visible.values_list("departments", flat=True) for code in codes or []}
+        found = [(code, label) for code, label in department_choices() if code in used]
+        return found if len(found) > 1 else []
+
+    def queryset(self, request, queryset):
+        return queryset.filter(departments__contains=[self.value()]) if self.value() else queryset
 
 
 # claude — the filters below open the list behind a chart of the dashboard:

@@ -6,6 +6,11 @@
   var wrong = document.querySelector("dialog [data-open-now]");
   if (wrong) zDialog.open(wrong.closest("dialog"));
 
+  // back to the list as it was left: the same page, search and filters
+  var back = document.querySelector(".zs-back"), list = "";
+  try { list = sessionStorage.getItem("zetom-requests") || ""; } catch (e) { /* private mode */ }
+  if (back && list.split("?")[0] === back.pathname) back.href = list;
+
   // a document or an entry is made once, however many times the button is
   // pressed; the button is switched off after the form has gone
   document.addEventListener("submit", function (e) {

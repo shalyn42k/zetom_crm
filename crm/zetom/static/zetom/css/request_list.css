@@ -1,0 +1,93 @@
+/* claude
+   The list of requests: only its layout, the parts are in static/css/ui.css
+   and the squares by the states in static/css/shell.css. */
+.rl { display: flex; flex-direction: column; gap: 16px; padding-bottom: 24px; }
+.rl [hidden] { display: none; }
+.rl small { display: block; margin-top: 2px; font-size: 14px; line-height: 1.4; color: var(--text-muted); }
+.rl .z-note a { margin-left: 8px; }
+.rl-quiet, .rl-empty { color: var(--text-muted); }
+
+/* only for a screen reader */
+.rl-read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* ---- whose, search, order, filters ---------------------------------------- */
+.rl-tools { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; margin: 0; }
+.rl-tools label { display: block; margin: 0 0 4px; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--text-muted); }
+.rl-find { flex: 1 1 220px; max-width: 420px; }
+.rl-order { flex: 0 1 220px; }
+.rl-tools > .z-quiet { min-height: 44px; }
+#main .rl-tools .z-input { height: 44px; }
+#main .rl-tools .z-input::placeholder { color: var(--text-muted); opacity: 1; }
+.rl-whose { display: flex; flex: none; }
+.rl-whose a { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; color: var(--text); background: var(--surface); border: 1px solid var(--input-border); white-space: nowrap; }
+.rl-whose a:first-child { border-radius: var(--r-md) 0 0 var(--r-md); }
+.rl-whose a:last-child { margin-left: -1px; border-radius: 0 var(--r-md) var(--r-md) 0; }
+.rl-whose a:hover { background: var(--hover); }
+.rl-whose a[aria-current] { position: relative; font-weight: 600; background: var(--selected); border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.rl-whose a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.rl-whose b { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* the button opens the line of filters under the others, also without a script */
+.rl-more > summary { list-style: none; cursor: pointer; }
+.rl-more > summary::-webkit-details-marker { display: none; }
+.rl-fields { display: none; flex: 1 0 100%; flex-wrap: wrap; gap: 12px; }
+.rl-tools:has(.rl-more[open]) .rl-fields { display: flex; }
+.rl-fields > div { flex: 0 1 220px; min-width: 0; }
+.rl-picked { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.rl-picked > span { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* ---- the table -------------------------------------------------------------- */
+.rl-card { overflow: hidden; }
+.rl-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 16px; line-height: 1.45; }
+.rl-table thead th { width: 16%; padding: 10px 12px 10px 16px; font-size: 14px; font-weight: 600; text-align: left; color: var(--text-muted); }
+.rl-table thead th:nth-child(-n + 2) { width: 24%; }
+.rl-table thead th:nth-child(4) { width: 14%; }
+.rl-table thead th:nth-child(n + 5) { width: 11%; }
+.rl-table thead a { display: inline-flex; min-height: 24px; align-items: center; color: var(--link); text-decoration: underline 1px var(--input-border); text-underline-offset: 4px; }
+.rl-table td { padding: 10px 12px 10px 16px; border-top: 1px solid var(--border); vertical-align: top; overflow-wrap: anywhere; }
+.rl-table :is(td, th).rl-net { text-align: right; }
+.rl-table td.rl-net, .rl-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rl-table td > .z-link { font-weight: 600; }
+.rl-table [data-row] { cursor: pointer; }
+.rl-table [data-row]:hover { background: var(--hover); }
+.rl-table .zs-state { align-items: baseline; font-weight: 400; }
+.rl-table .zs-state::before { flex: none; }
+.rl-late { font-weight: 600; color: var(--red); }
+.rl-today { font-weight: 600; }
+.rl-table b { font-weight: 600; }
+.rl-name { display: none; color: var(--text-muted); }
+.rl-table .rl-group th { padding: 10px 16px; font-weight: 400; text-align: left; background: var(--surface-soft); border-top: 1px solid var(--border); }
+.rl-group div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 12px; }
+.rl-group b { font-size: 18px; }
+.rl-group span { color: var(--text-muted); }
+.rl-group .z-quiet { margin-left: auto; color: var(--text); background: var(--surface-inset); }
+[data-group="pilne"] .rl-group b { color: var(--red); }
+.rl-pick { float: left; display: grid; place-items: center; width: 44px; height: 44px; margin: -10px 0 0 -14px; cursor: pointer; }
+.rl-pick input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.rl-none { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; padding: 24px 16px; }
+
+.rl-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; font-size: 14px; color: var(--text-muted); }
+.rl-foot nav { display: flex; gap: 8px; }
+.rl-foot .z-link { font-size: 16px; }
+.rl-names { max-height: 240px; overflow: auto; }
+
+/* ---- a narrow screen: each row is a card ---------------------------------------- */
+.rl-bar { display: none; }
+@media (max-width: 1160px) {
+  .rl-table, .rl-table :is(tbody, tr, td, .rl-group th) { display: block; width: auto; }
+  .rl-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .rl-table [data-row] { padding: 12px 16px; border-top: 1px solid var(--border); }
+  .rl-table td { padding: 0; border: 0; }
+  .rl-table td + td { margin-top: 8px; }
+  .rl-table td:is(.rl-empty, .rl-net) { display: none; }
+  .rl-name { display: inline; }
+}
+@media (max-width: 640px) {
+  .rl { padding-bottom: 0; }
+  .rl-whose, .rl-find { flex: 1 0 100%; max-width: none; }
+  .rl-whose a { flex: 1; }
+  .rl-order { flex: 1 1 200px; }
+  .rl-fields > div { flex: 1 1 calc(50% - 6px); }
+  .rl-bar { position: sticky; bottom: 0; z-index: 5; display: block; margin: 0 -12px; padding: 10px 12px; background: var(--surface); border-top: 1px solid var(--border-strong); }
+  .rl-bar .z-btn { width: 100%; }
+  body:has(.rl-bar) .zs-head__actions { display: none; }
+}

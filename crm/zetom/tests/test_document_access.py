@@ -272,7 +272,7 @@ class WhoChangesTheDocumentTests(DocumentAccessBase):
         main = RequestMain.objects.create(departments=[OWN], **DATA)
         approve_zlecenie_action(main.pk)
         self._post_as(self.colleague, reverse("admin:zetom_requestmain_changelist"), {
-            "action": "delete_selected", "_selected_action": [main.pk], "post": "yes",
+            "action": "delete_selected", "_selected_action": [main.pk], "post": "yes", "reason": "Duplicate",
         })
         self.assertFalse(RequestMain.objects.exists())
         self.assertFalse(Zlecenie.objects.exists())

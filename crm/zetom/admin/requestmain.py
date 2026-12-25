@@ -11,12 +11,12 @@ from django.contrib import admin, messages
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import path, reverse
 from django.utils.translation import gettext_lazy as _
 from django.utils.translation import gettext_noop
-from unfold.decorators import display
 
 from crm.clients.models import Client, Company
 from crm.clients.services import create_person_with_company
@@ -31,12 +31,14 @@ from crm.zetom.admin.card_requests import card_requests_for
 from crm.zetom.admin.filters import (
     AssigneeFilter,
     ClosedWeekFilter,
+    DepartmentFilter,
     OpenFilter,
     ReceivedWeekFilter,
     StageFilter,
 )
 from crm.zetom.forms import AddRequestFormMain
 from crm.zetom.models import (
+    CancelledRequest,
     Department,
     Oferta,
     RequestAttachment,
@@ -58,6 +60,7 @@ from crm.zetom.services.per_req_perms import (
     is_on_documents_team,
 )
 from crm.zetom.services.request_duplicate_finder import find_request_duplicates
+from crm.zetom.services.request_list import by_number
 from crm.zetom.services.request_service import (
     approve_oferta_action,
     approve_wniosek_action,
@@ -76,6 +79,7 @@ from .day_actions import DayActionsMixin
 from .document_window import form_errors
 from .reminder_actions import ReminderActionsMixin
 from .request_card import DOCUMENTS_TEAM_TEXT, card_context
+from .request_list import RequestList
 from .requestmain_mail import RequestMailMixin
 from .requestmain_resolve_review import RequestResolveReviewMixin
 from .requestmain_review import RequestReviewMixin
@@ -107,19 +111,20 @@ class RequestMainAdmin(
     form = AddRequestFormMain
     change_form_template = "admin/zetom/requestmain/change_form.html"
     add_form_template = "admin/zetom/requestmain/add_form.html"
-    list_display = (
-        "created_at", "updated_at", "company_name",
-        "display_departments", "assignees_display", "colored_status", "source",
-    )
+    # the columns are in change_list.html, the rows in request_list.py
+    change_list_template = "admin/zetom/requestmain/change_list.html"
+    list_display = ("company_name",)
+    list_per_page = 50
     search_fields = (
       "first_name",
       "last_name",
       "company_name",
       "company_nip",
       "email",
+      "phone",
     )
     list_filter = (
-        "source", "status", AssigneeFilter, OpenFilter, StageFilter, ReceivedWeekFilter, ClosedWeekFilter,
+        "source", AssigneeFilter, DepartmentFilter, OpenFilter, StageFilter, ReceivedWeekFilter, ClosedWeekFilter,
     )
     fields = (
         "first_name",
@@ -158,43 +163,61 @@ class RequestMainAdmin(
        qs = super().get_queryset(request)
        return qs.exclude(status__in=[RequestStatus.cancelled, RequestStatus.deleted])
 
-    # claude — Fix-round: BaseRequestAdmin.colored_status (base.py) is
-    # shared by every admin in this module, but its `label` dict only has
-    # keys for the child-doc Status enum (new/in_progress/waiting/done) —
-    # RequestMain uses the entirely different RequestStatus enum
-    # (active/open/closed/inactive/cancelled/deleted), none of which match,
-    # so every row silently fell through unfold's default (gray) badge
-    # regardless of status. Same bug hit the display TEXT too: it did
-    # `Status(obj.status).label if obj.status in Status.values else
-    # obj.status` — since a RequestStatus value is never in Status.values,
-    # every row showed the raw lowercase code, not a real translated label.
-    # This override replaces both for RequestMain specifically.
-    #
-    # claude — every RequestStatus value MUST have a dict entry, even the
-    # ones meant to render as the plain gray badge ("secondary" below isn't
-    # one of label.html's recognised keywords — info/danger/warning/
-    # success/primary — so it falls through to gray same as an absent key
-    # would). Found the hard way: unfold.utils.display_for_label does
-    # `label[value[0]]` in a try/except, and on KeyError it doesn't just
-    # skip the color — it also replaces the display text with the RAW
-    # value[0] (the lowercase status code) instead of the translated
-    # value[1] this method returns. Omitting "closed" here reproduced
-    # exactly that: an untranslated "closed" badge sitting next to properly
-    # colored, properly translated "Aktywne"/"Otwarte" ones.
-    @display(
-        label={
-            RequestStatus.active: "success",
-            RequestStatus.open: "warning",
-            RequestStatus.cancelled: "danger",
-            RequestStatus.closed: "secondary",
-            RequestStatus.inactive: "secondary",
-            RequestStatus.deleted: "secondary",
-        },
-        description=_("Status"),
-    )
-    def colored_status(self, obj):
-        return obj.status, str(RequestStatus(obj.status).label)
+    # claude — the list: groups, the next step and one page of 50 (request_list.py)
+    def get_changelist(self, request, **kwargs):
+        return RequestList
 
+    # claude — also a telephone written with spaces, REQ-2026-0042 and the
+    # numbers of the documents
+    def get_search_results(self, request, queryset, search_term):
+        found, repeats = super().get_search_results(request, queryset, search_term)
+        if not search_term.strip():
+            return found, repeats
+        same = Q(pk__in=found.order_by().values("pk"))
+        return queryset.filter(same | by_number(search_term)), repeats
+
+    # claude — several requests go to the trash with one reason for all of them
+    @transaction.atomic
+    def _trash_picked(self, request, picked):
+        if not self.has_delete_permission(request):
+            return HttpResponseForbidden(_NO_PERMISSION)
+        back = redirect(request.get_full_path())
+        if not request.POST.get("reason", "").strip():
+            messages.error(request, _("Reason is required."))
+            return back
+        numbers = [pk for pk in picked if pk.isdecimal()]
+        chosen = self.get_queryset(request).filter(pk__in=numbers)
+        moved = len(chosen)
+        if not moved:
+            messages.error(request, _("These requests are not on the list any more."))
+            return back
+        self.log_deletions(request, chosen)
+        self.delete_queryset(request, chosen)
+        messages.success(
+            request,
+            _("Moved to trash, requests: %(n)s. You can restore them from the archive.") % {"n": moved},
+        )
+        return back
+
+    # claude
+    @window_answer
+    def changelist_view(self, request, extra_context=None):
+        data = request.POST
+        trash = data.get("action") == "delete_selected" and data.get("post")
+        if trash:
+            return self._trash_picked(request, data.getlist("_selected_action"))
+        response = super().changelist_view(request, extra_context)
+        cl = getattr(response, "context_data", None) and response.context_data.get("cl")
+        if cl:
+            response.context_data.update(
+                list=cl.panel(request),
+                has_delete_permission=self.has_delete_permission(request),
+            )
+            archive = self.admin_site.get_model_admin(CancelledRequest)
+            if archive.has_view_permission(request):
+                url = reverse("admin:zetom_cancelledrequest_changelist")
+                response.context_data["archive_url"] = url
+        return response
 
     def get_changeform_initial_data(self, request):
         # claude — keep the default source, plus client prefill from BaseRequestAdmin.
@@ -338,6 +361,7 @@ class RequestMainAdmin(
         # the "deleted" status, so a queryset delete after the flip found
         # nothing and left the request and its documents half-deleted.
         for obj in queryset:
+            obj._delete_reason = request.POST.get("reason", "").strip()
             self.delete_model(request, obj)
 
     # claude — bottom "Delete" button on the change form now goes through

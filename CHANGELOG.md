@@ -36,6 +36,7 @@
 - A closed offer no longer waits for verification: the open question is taken back.
 - The client's phone is in the summary of an offer and on the page of the person who verifies it.
 - VAT of an offer is rounded half up; half a grosz could be rounded down.
+- The list of requests says what to take up now: urgent, our move, waiting for others, closed, with the next step, the nearest reminder, the main person and the net value in each row. It opens with your own requests. Search also finds a phone, the number of a request and of a document; there is a filter by department. Several requests go to the trash with one reason. On a phone the rows are cards.
 - The list of requests can be filtered by stage, by open or late, and by the week a request came or was closed.
 - A request remembers the lead it came from, and with it the day the client wrote. The link used to be lost on approval; requests approved before keep only the day of approval.
 - A reminder that was moved while the reminders were being sent does not go out at the old time.
