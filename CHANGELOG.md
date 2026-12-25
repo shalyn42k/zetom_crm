@@ -6,7 +6,7 @@
 - The website intake `/zetom/api/site-request/` has limits: body up to 32 KB (413), a rate limit after repeated wrong tokens from one address (429, only when the Cloudflare address header is trusted), and at most 60 site requests per hour (429). Wrong tokens are written to the log.
 - The anonymous request form `/zetom/email/` is removed: leads come from the website intake (token) and manual entry. Its per-IP limit and the `PUBLIC_FORM_*` settings went with it.
 - Client data on the request card needs client rights (`view_clients` to read and link, `edit_clients` to create and edit) and only for clients linked to that request; client and company cards, their counters and the unowned-request reminder show only requests the user can see, and none without the right to view requests.
-- Offers, orders and applications follow their request: whoever sees the request sees them, and only the people assigned to it, the head of its department and the roles that see every request can change, send or delete them (within the rights of the role). The list of people copied onto a document when it is created no longer gives access. Downloading a PDF needs only the right to view. Reminders, the calendar and the lists use the people assigned to the request now.
+- Offers, orders and applications follow their request: whoever sees the request sees them, and only the people assigned to it, the head of its department and the roles that see every request can change, send or delete them (within the rights of the role). The list of people copied onto a document when it is created no longer gives access. Deleting a request still follows the rights on the request and takes its documents to the trash. Downloading a PDF needs only the right to view. Reminders, the calendar and the lists use the people assigned to the request now.
 - Trash and cancelled archives are read-only; restoring keeps its own right. Request card actions no longer apply to cancelled or deleted requests.
 - A request accepts department codes only from the department list; a stored code the list does not know can still be removed from the request card.
 - Approving or rejecting an offer applies to the version the reviewer had open; after an edit and a new request the old page is refused. Sending reads the offer again and checks the approval once more right before the mail.
@@ -27,6 +27,9 @@
 
 ### Trash
 - Requests and leads in the trash can no longer be deleted permanently by hand; the trash screens offer only "Restore". Automatic clean-up comes later (to-do 112).
+
+### Dependencies
+- 20 packages updated (minor and patch versions), among them `django-otp` 1.8.1 with security fixes; `actions/checkout` and `actions/setup-python` v7 in CI.
 
 ### Fixes
 - Deleting several requests at once from the list now moves them and their documents to the trash completely, the same as deleting one.

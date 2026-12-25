@@ -1,5 +1,5 @@
 # Архитектура Zetom CRM
-Проверено на коде `develop` 5e642b7 (23.12.2026).
+Проверено на коде `develop` 5e642b7 (23.12.2026). Разделы 5 и 7 — на 967168d (25.12.2026).
 
 Проект: Django 5.2 LTS, django-unfold, PostgreSQL 16, WeasyPrint, Docker Compose, Cloudflare Tunnel.
 
