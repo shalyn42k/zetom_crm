@@ -124,7 +124,11 @@ def on_its_way(sent_since=None):
 
 # claude
 def _client_already_knows(document):
-    """The letter about this request, or a document of it, went to the client."""
+    """The letter about this request, or a document of it, went to the client.
+    A document mailed to an address typed by hand does not count: only the
+    addresses the send window offers are the client's."""
+    from crm.zetom.services.reminder_targets import client_email_choices
+
     parent = document.from_main
     documents = [document] if parent is None else [
         *parent.oferta_set.all(), *parent.zlecenie_set.all(), *parent.wniosek_set.all(),
@@ -134,9 +138,16 @@ def _client_already_knows(document):
         about |= Q(payload__document_id=item.pk, payload__document_kind=_document_kind(item))
     if parent is not None:
         about |= Q(payload__request_id=parent.pk)
-    return on_its_way().filter(
-        about, template_name__in=[CLIENT_IN_PROGRESS_TEMPLATE, DOCUMENT_TO_CLIENT_TEMPLATE],
-    ).exists()
+    letters = on_its_way().filter(about)
+    if letters.filter(template_name=CLIENT_IN_PROGRESS_TEMPLATE).exists():
+        return True
+    mailed_to = {
+        email.lower()
+        for email in letters.filter(template_name=DOCUMENT_TO_CLIENT_TEMPLATE).values_list("recipient_email", flat=True)
+    }
+    return bool(mailed_to) and any(
+        email.lower() in mailed_to for item in documents for email in client_email_choices(item)
+    )
 
 
 # claude — "we are working on your request": one letter for a request, not one

@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from crm.notification.models import Notification
-from crm.status_manager.services.statuses import Status
+from crm.status_manager.services.statuses import RequestStatus, Status
 from crm.zetom.models import Oferta, RequestMain, Zlecenie
 from crm.zetom.services import oferta_verification as verification
 from crm.zetom.services.request_service import approve_oferta_action, approve_zlecenie_action
@@ -120,3 +120,11 @@ class OrderFromOfferTests(TestCase):
         mark_child_done(stale, self.boss)
         self.draft.refresh_from_db()
         self.assertEqual((self.draft.status, self.draft.verification_status), (Status.done, V.APPROVED))
+
+    # claude — the page read the request before somebody cancelled it
+    def test_no_question_about_an_offer_of_a_request_cancelled_meanwhile(self):
+        offer = Oferta.objects.select_related("from_main").get(pk=self.draft.pk)
+        RequestMain.objects.filter(pk=self.main.pk).update(status=RequestStatus.cancelled)
+        with self.assertRaises(ValidationError):
+            verification.request_verification(offer, self.author, [self.boss])
+        self.assertEqual(Oferta.objects.get(pk=self.draft.pk).verification_status, V.NONE)

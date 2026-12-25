@@ -38,8 +38,8 @@ from crm.zetom.services.history_labels import (
     history_field_label, history_value_label,
 )
 from crm.zetom.services.per_req_perms import (
-    can_assign_anyone, can_assign_target, can_change_documents_of,
-    can_manage_owners, can_resolve_review, can_unassign_target, is_owner_of_req,
+    CLOSED_REQUEST, can_assign_anyone, can_assign_target, can_change_documents_of,
+    can_manage_owners, can_resolve_review, can_unassign_target, is_on_documents_team, is_owner_of_req,
 )
 from crm.zetom.services.request_duplicate_finder import find_request_duplicates
 from crm.zetom.services.request_service import (
@@ -80,6 +80,13 @@ def _show_client_data_read_only(form, obj):
             form.fields[name] = RequestMain._meta.get_field(name).formfield()
         form.fields[name].disabled = True
         form.initial[name] = getattr(obj, name)
+
+
+# claude
+DOCUMENTS_TEAM_TEXT = _(
+    "Only the people working on this request add orders and applications. "
+    "The head of its department, its owner or an administrator can add you to the team."
+)
 
 
 @admin.register(RequestMain)
@@ -420,6 +427,15 @@ class RequestMainAdmin(
         context["wnioski"] = obj.wniosek_set.order_by("-created_at") if has_obj else []
         # claude — whether "Send email → Document" may be used here
         context["can_change_documents"] = has_obj and can_change_documents_of(request.user, obj)
+        context["can_add_next_document"] = (
+            context["can_change_documents"] and self.has_change_permission(request, obj)
+        )
+        # claude — why "+ Add" is missing at orders and applications
+        context["documents_outsider"] = (
+            DOCUMENTS_TEAM_TEXT
+            if has_obj and obj.status not in CLOSED_REQUEST and self.has_change_permission(request, obj)
+            and not is_on_documents_team(request.user, obj) else ""
+        )
         # claude — total for the Documents card header.
         context["docs_count"] = (
             len(context["ofertas"]) + len(context["zlecenia"]) + len(context["wnioski"])
@@ -1238,10 +1254,19 @@ class RequestMainAdmin(
         # claude — straight into the new document, data already copied over
         return redirect("admin:zetom_oferta_change", doc.pk)
 
+    # claude — a new order closes an offer and a new application closes the
+    # orders, so adding them takes the people who may change the documents
+    def _get_req_for_new_document(self, request, object_id):
+        obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
+        if denied is None and not is_on_documents_team(request.user, obj):
+            messages.error(request, DOCUMENTS_TEAM_TEXT)
+            return None, redirect("admin:zetom_requestmain_change", object_id)
+        return obj, denied
+
     def zlecenie_action(self, request, object_id):
         if request.method != "POST":
             return redirect("admin:zetom_requestmain_change", object_id)
-        _obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
+        _obj, denied = self._get_req_for_new_document(request, object_id)
         if denied is not None:
             return denied
         try:
@@ -1256,7 +1281,7 @@ class RequestMainAdmin(
     def wniosek_action(self, request, object_id):
         if request.method != "POST":
             return redirect("admin:zetom_requestmain_change", object_id)
-        _obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
+        _obj, denied = self._get_req_for_new_document(request, object_id)
         if denied is not None:
             return denied
         doc = approve_wniosek_action(object_id, user=request.user)
