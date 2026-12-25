@@ -87,12 +87,36 @@ def _site_department(payload):
     return []
 
 
-# claude — the same person sending the same text again. Without an email the
-# phone number tells people apart, else two clients would become one request.
+# claude — ({field: text}, {field: error}). A number is read as text; a list,
+# an object or characters that can't be stored are refused, not written down
+# as they are. Only the message may have more than one line.
+def _site_contact(payload):
+    data, errors = {}, {}
+    for name in SITE_INTAKE_FIELDS:
+        value = payload.get(name)
+        text = "" if value is None else str(value)
+        if isinstance(value, (bool, list, dict)) or not _can_be_stored(text):
+            errors[name] = [{"message": "Text expected.", "code": "invalid"}]
+        data[name] = text.strip() if name == "message" else " ".join(text.split())
+    return data, errors
+
+
+# claude — half of a surrogate pair passes as JSON but is not valid text
+def _can_be_stored(text):
+    try:
+        text.encode()
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+# claude — the same person sending the same text again. Without an email a
+# phone number is not enough: colleagues share the company's one, and the
+# message may be empty, so the names count too.
 def _recent_duplicate(contact):
     same = {"email": contact["email"], "message": contact["message"]}
     if not contact["email"]:
-        same["phone"] = contact["phone"]
+        same.update({name: contact[name] for name in ("phone", "first_name", "last_name", "company_name")})
     return RequestNull.objects.filter(
         source=RequestSource.SITE, created_at__gte=timezone.now() - SITE_INTAKE_DEDUP_WINDOW, **same,
     ).order_by("-created_at").first()
@@ -125,7 +149,9 @@ def site_request(request):
     if not isinstance(payload, dict):
         return JsonResponse({"error": "invalid json"}, status=400)
 
-    data = {name: str(payload.get(name) or "").strip() for name in SITE_INTAKE_FIELDS}
+    data, errors = _site_contact(payload)
+    if errors:
+        return JsonResponse({"errors": errors}, status=400)
     form = AddRequestFormNull(data)
     if not form.is_valid():
         return JsonResponse({"errors": form.errors.get_json_data()}, status=400)

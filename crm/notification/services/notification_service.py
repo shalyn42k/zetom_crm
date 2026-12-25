@@ -54,7 +54,11 @@ def send_notification_to_staff(request_object: RequestNull):
 # claude
 def send_notification_approve_null(request_object: RequestMain):
     """Triggered when staff validates a RequestNull and a RequestMain is born."""
-    rendered = render_to_string(REQUEST_VALIDATED_TEMPLATE, {"request": request_object})
+    rendered = render_to_string(REQUEST_VALIDATED_TEMPLATE, {
+        "request": request_object,
+        "company": _one_line(request_object.company_name),
+        "contact": _one_line(request_object.full_name),
+    })
     subject, body = _split_subject_body(rendered)
     mail_service.send_to_staff(
         subject=subject,

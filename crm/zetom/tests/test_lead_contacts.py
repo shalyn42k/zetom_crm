@@ -11,6 +11,9 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from crm.clients.models import Client
+from crm.notification.services.notification_service import (
+    send_notification_approve_null,
+)
 from crm.users.models import Role
 from crm.zetom.models import Oferta, RequestMain, RequestNull, RequestSource
 from crm.zetom.services.client_snapshot import fill_empty_from_client
@@ -77,6 +80,41 @@ class SiteIntakeContactsTests(TestCase):
         self.assertNotEqual(first.pk, second.pk)
         again = self.post(email="")
         self.assertEqual((again.status_code, again.json()["id"]), (200, first.pk))
+
+    def test_people_sharing_a_phone_are_two_leads(self):
+        shared = {"email": "", "message": ""}
+        first = self.lead(**shared)
+        others = [
+            self.lead(**shared, **who)
+            for who in (
+                {"first_name": "Adam"},
+                {"last_name": "Nowak"},
+                {"company_name": "Firma"},
+            )
+        ]
+        self.assertEqual(len({first.pk, *(lead.pk for lead in others)}), 4)
+        self.assertEqual(
+            self.post(**shared).json(), {"id": first.pk, "duplicate": True}
+        )
+
+    def test_a_field_that_is_not_text_is_refused(self):
+        for field in ("first_name", "email", "message"):
+            for value in (["Jan"], {"a": 1}, [], True, "Jan\ud800"):
+                with self.subTest(field=field, value=value):
+                    response = self.post(**{field: value})
+                    self.assertEqual(response.status_code, 400)
+                    self.assertEqual(set(response.json()["errors"]), {field})
+        self.assertFalse(RequestNull.objects.exists())
+
+    def test_empty_and_numeric_values_are_read_as_text(self):
+        lead = self.lead(company_name=None, phone=501600300)
+        self.assertEqual((lead.company_name, lead.phone.as_e164), ("", PHONE))
+
+    def test_one_line_fields_stay_on_one_line(self):
+        lead = self.lead(company_name="Firma\nX-Header:  y", message="a\nb")
+        self.assertEqual(
+            (lead.company_name, lead.message), ("Firma X-Header: y", "a\nb")
+        )
 
     def test_known_department_is_kept(self):
         self.assertEqual(
@@ -182,6 +220,13 @@ class LeadWithoutAContactTests(TestCase):
                 main = RequestMain.objects.get(from_null_id=lead.pk)
                 self.assertFalse(getattr(main, missing))
                 self.assertEqual(main.clients.count(), 1)
+
+    def test_validated_mail_keeps_the_company_on_the_subject_line(self):
+        main = RequestMain.objects.create(**LEAD, company_name="Firma\nKliknij tutaj")
+        with self.settings(EMAIL_ALLOWED_RECIPIENTS="*"):
+            send_notification_approve_null(main)
+        self.assertIn("(Firma Kliknij tutaj)", mail.outbox[0].subject)
+        self.assertNotIn("\nKliknij", mail.outbox[0].body)
 
     def test_people_of_the_department_can_take_the_lead(self):
         lead = self._null(departments=["DEPARTMENT_1"])
