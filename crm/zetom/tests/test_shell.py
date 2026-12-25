@@ -68,7 +68,8 @@ class ShellTests(TestCase):
         company = Company.objects.create(name="Acme", nip="1234563218")
         clients = reverse("admin:clients_client_changelist")
         for url, back in (
-            (reverse("admin:zetom_oferta_change", args=[self.oferta.pk]), reverse("admin:zetom_oferta_changelist")),
+            (reverse("admin:zetom_oferta_change", args=[self.oferta.pk]),
+             reverse("admin:zetom_requestmain_change", args=[self.main.pk])),
             (reverse("admin:zetom_requestmain_change", args=[self.main.pk]),
              reverse("admin:zetom_requestmain_changelist")),
             (reverse("admin:clients_client_change", args=[person.pk]), clients),

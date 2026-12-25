@@ -1,0 +1,71 @@
+{% load i18n %}
+{% comment %}claude — the offer form. What the request already told is one line of facts, its fields open on demand; without a script everything opens by hand.{% endcomment %}
+{% with form=adminform.form %}
+<section class="z-card">
+  <div class="z-card__head"><h2>{% trans "Client and request" %}</h2><span class="z-hint">{% trans "filled in from the request" %}</span></div>
+  <div class="z-card__body">
+    <dl class="z-facts">
+      <dt>{% trans "Client" %}</dt><dd data-out="company_name|first_name last_name|email">{{ original.company_name|default:"" }} {{ original.first_name|default:"" }} {{ original.last_name|default:"" }}, {{ original.email }}</dd>
+      <dt>{% trans "Inquiry" %}</dt><dd data-out="inquiry_date|inquiry_channel">{{ original.inquiry_date|date:"d.m.Y" }} {{ original.get_inquiry_channel_display }}</dd>
+      <dt>{% trans "Offer date" %}</dt><dd data-out="offer_date">{{ original.offer_date|date:"d.m.Y"|default:"" }}</dd>
+      <dt>{% trans "Regarding" %}</dt><dd data-out="subject">{{ original.subject }}</dd>
+    </dl>
+    <div class="doc-more">
+      {% if original.from_main.message %}
+        <details class="z-more"><summary>{% trans "Show client message" %}</summary><blockquote class="z-quote">{{ original.from_main.message }}</blockquote></details>
+      {% endif %}
+      <details class="z-more">
+        <summary>{% trans "Edit client, dates, subject" %}</summary>
+        <div class="z-fields">
+          {% trans "What the offer is for. Printed at the top of the sheet." as subject_hint %}
+          {% include "admin/zetom/shared/_field.html" with field=form.offer_date size="quarter" %}
+          {% include "admin/zetom/shared/_field.html" with field=form.inquiry_date size="quarter" %}
+          {% include "admin/zetom/shared/_field.html" with field=form.inquiry_channel %}
+          {% include "admin/zetom/shared/_field.html" with field=form.subject size="wide" hint=subject_hint %}
+        </div>
+        {% include "admin/zetom/shared/_document_client.html" %}
+      </details>
+    </div>
+  </div>
+</section>
+
+{% for inline in inline_admin_formsets %}{% include "admin/zetom/shared/_oferta_items.html" with formset=inline.formset %}{% endfor %}
+
+<section class="z-card">
+  <div class="z-card__head"><h2>{% trans "Time and terms" %}</h2></div>
+  <div class="z-card__body">
+    <div class="z-fields">
+      {% trans "When the work will be done. That the offer is valid for 3 months is already on the sheet." as term_hint %}
+      {% include "admin/zetom/shared/_field.html" with field=form.completion_term size="wide" hint=term_hint %}
+    </div>
+    <div class="doc-chips" data-months hidden><span class="z-hint">{% trans "Fill in:" %}</span></div>
+    <dl class="z-facts">
+      <dt>{% trans "Usual terms" %}</dt><dd data-out="place_of_work|confirmation_document|payment_terms">{{ original.place_of_work }}, {{ original.confirmation_document }}, {{ original.payment_terms }}</dd>
+      <dt>{{ form.vat_rate.label }}</dt><dd data-out="vat_rate">{{ original.vat_rate }}</dd>
+    </dl>
+    <div class="doc-more">
+      <details class="z-more">
+        <summary>{% trans "Edit number, place, document, payment, VAT" %}</summary>
+        <div class="z-fields">
+          {% trans "Leave empty and the CRM gives the number." as number_hint %}
+          {% trans "What the client gets after the work." as document_hint %}
+          {% include "admin/zetom/shared/_field.html" with field=form.offer_number hint=number_hint %}
+          {% include "admin/zetom/shared/_field.html" with field=form.vat_rate size="quarter" %}
+          {% include "admin/zetom/shared/_field.html" with field=form.place_of_work size="wide" %}
+          {% include "admin/zetom/shared/_field.html" with field=form.confirmation_document hint=document_hint %}
+          {% include "admin/zetom/shared/_field.html" with field=form.payment_terms %}
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="z-card">
+  <div class="z-card__body">
+    <div class="z-fields">
+      {% trans "Internal note" as note_label %}{% trans "Only for the team, the client never sees it." as note_hint %}
+      {% include "admin/zetom/shared/_field.html" with field=form.notes size="wide" label=note_label hint=note_hint %}
+    </div>
+  </div>
+</section>
+{% endwith %}

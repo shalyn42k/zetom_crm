@@ -6,6 +6,10 @@
 - "New requests" in the menu shows how many are waiting. A page has the name of its menu item, a page inside a section has a link back to it.
 - Search in the header finds requests by company, person, NIP or e-mail (Ctrl+K).
 - Lists and the user card fit a phone.
+- Offer: the form on the left and the sheet on the right, which follows the form while you type and scrolls on its own. Items are one line each, added from the keyboard or pasted from a spreadsheet, and can be moved, duplicated and restored after removal. Amounts can be typed the Polish way (1.250,50). The page says what is still missing and what comes next.
+- "Ask for verification" saves the form first, so nothing typed is lost. Returning an offer needs a remark. The person who verifies reads the offer as four questions next to the sheet and edits it only on purpose.
+- Offers waiting for your verification are on top of the inbox. When someone else changes an offer you asked to verify, you are told.
+- Orders and applications use the same screen.
 
 ## 0.2 "Security", 2026-12-25
 

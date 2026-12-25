@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:55+0100\n"
+"POT-Creation-Date: 2026-12-25 05:22+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,13 +29,13 @@ msgid "Kind"
 msgstr "Rodzaj"
 
 #: crm/zetom/admin/base.py crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_client.html
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Note"
 msgstr "Notatka"
 
 #: crm/zetom/admin/base.py crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_client.html
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Channel"
 msgstr "Kanał"
@@ -50,6 +50,7 @@ msgid "Next client contact at"
 msgstr "Następny kontakt z klientem o"
 
 #: crm/zetom/admin/base.py crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Person"
 msgstr "Osoba"
@@ -162,6 +163,7 @@ msgid "Restored from cancelled"
 msgstr "Przywrócono z anulowanych"
 
 #: crm/zetom/admin/children.py
+#: crm/zetom/templates/admin/zetom/shared/_document_form.html
 msgid "Client data on the document"
 msgstr "Dane klienta na dokumencie"
 
@@ -178,7 +180,7 @@ msgid "Reason is required."
 msgstr "Powód jest wymagany."
 
 #: crm/zetom/admin/children.py
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
 msgid "Delete document"
 msgstr "Usuń dokument"
 
@@ -207,6 +209,7 @@ msgid "More options"
 msgstr "Więcej opcji"
 
 #: crm/zetom/admin/children.py
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
 msgid "Internal note"
 msgstr "Notatka wewnętrzna"
 
@@ -276,6 +279,39 @@ msgstr ""
 "nie dodano."
 
 #: crm/zetom/admin/document_window.py
+msgid "Removed:"
+msgstr "Usunięto:"
+
+#: crm/zetom/admin/document_window.py
+msgid "Undo"
+msgstr "Cofnij"
+
+#: crm/zetom/admin/document_window.py
+msgid "no name yet"
+msgstr "jeszcze bez nazwy"
+
+#: crm/zetom/admin/document_window.py
+msgid "Enter a name first."
+msgstr "Najpierw wpisz nazwę."
+
+#: crm/zetom/admin/document_window.py
+msgid "Items pasted:"
+msgstr "Wklejone pozycje:"
+
+#: crm/zetom/admin/document_window.py
+msgid "offer items"
+msgstr "pozycje oferty"
+
+#: crm/zetom/admin/document_window.py
+msgid "price of item"
+msgstr "cena pozycji"
+
+#: crm/zetom/admin/document_window.py
+#, python-format
+msgid "Item %(number)s: "
+msgstr "Pozycja %(number)s: "
+
+#: crm/zetom/admin/document_window.py
 msgid "Client data changed. Say where the new data came from (contact log)."
 msgstr ""
 "Zmieniono dane klienta. Podaj, skąd pochodzą nowe dane (dziennik kontaktów)."
@@ -336,6 +372,10 @@ msgstr "Wysłano dokument do klienta: %(subject)s"
 #, python-format
 msgid "Sent to %(email)s. Status: waiting for the client."
 msgstr "Wysłano do %(email)s. Status: oczekuje na klienta."
+
+#: crm/zetom/admin/document_window.py
+msgid "Inbox"
+msgstr "Skrzynka"
 
 #: crm/zetom/admin/filters.py crm/zetom/models.py
 msgid "Assigned to"
@@ -625,6 +665,7 @@ msgstr "Format E.164"
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Email"
 msgstr "E-mail"
@@ -641,6 +682,7 @@ msgstr "wymagane, nieprawidłowe"
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Company"
 msgstr "Firma"
 
@@ -653,7 +695,7 @@ msgstr "opcjonalne · dopuszczalnie puste"
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Message"
 msgstr "Wiadomość"
 
@@ -887,11 +929,11 @@ msgstr "Zgłoszenie główne"
 msgid "Offer number"
 msgstr "Numer oferty"
 
-#: crm/zetom/models.py
+#: crm/zetom/models.py crm/zetom/templates/admin/zetom/shared/_oferta_form.html
 msgid "Offer date"
 msgstr "Data sporządzenia oferty"
 
-#: crm/zetom/models.py
+#: crm/zetom/models.py crm/zetom/templates/admin/zetom/shared/_oferta_form.html
 msgid "Regarding"
 msgstr "Dotyczy"
 
@@ -920,6 +962,7 @@ msgid "Inquiry date"
 msgstr "Data zapytania"
 
 #: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Additional costs (net)"
 msgstr "Koszty dodatkowe (netto)"
 
@@ -928,18 +971,22 @@ msgid "VAT rate (%)"
 msgstr "Stawka VAT (%)"
 
 #: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Place of work"
 msgstr "Miejsce wykonania"
 
 #: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Completion date"
 msgstr "Termin realizacji"
 
 #: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Confirming document"
 msgstr "Dokument potwierdzający wykonanie"
 
 #: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Payment terms"
 msgstr "Warunki płatności"
 
@@ -960,7 +1007,6 @@ msgid "Verification rejected"
 msgstr "Odrzucona w weryfikacji"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
 msgid "Verification"
 msgstr "Weryfikacja"
 
@@ -973,7 +1019,7 @@ msgid "Verification requested at"
 msgstr "Data prośby o weryfikację"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
 msgid "Verified by"
 msgstr "Zweryfikowana przez"
 
@@ -1085,6 +1131,7 @@ msgid "Contact"
 msgstr "Kontakt"
 
 #: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Reminder"
 msgstr "Przypomnienie"
@@ -1165,7 +1212,6 @@ msgstr "Notatka etapu"
 
 #: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Step notes"
 msgstr "Dziennik kontaktów"
@@ -1281,12 +1327,17 @@ msgid "This offer is already waiting for verification or verified."
 msgstr "Ta oferta czeka już na weryfikację lub jest zweryfikowana."
 
 #: crm/zetom/services/oferta_verification.py
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Pick at least one person who can verify the offer."
 msgstr "Wybierz co najmniej jedną osobę, która może zweryfikować ofertę."
 
 #: crm/zetom/services/oferta_verification.py
 msgid "Unknown decision."
 msgstr "Nieznana decyzja."
+
+#: crm/zetom/services/oferta_verification.py
+msgid "Write what has to be corrected: the author has to know."
+msgstr "Napisz, co trzeba poprawić: autor musi to wiedzieć."
 
 #: crm/zetom/services/oferta_verification.py
 msgid "You can't verify this offer."
@@ -1397,6 +1448,7 @@ msgstr "To zgłoszenie jest w koszu. Użyj Przywróć, aby je odzyskać."
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
 msgid "Client"
 msgstr "Klient"
 
@@ -1458,6 +1510,7 @@ msgstr "Nie utworzono"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
 msgid "History"
 msgstr "Historia"
 
@@ -1478,21 +1531,20 @@ msgid "Send email"
 msgstr "Wyślij e-mail"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
 msgid "More actions"
 msgstr "Więcej działań"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
 #: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
 msgid "Delete"
 msgstr "Usuń"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 #: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
 msgid "Save"
 msgstr "Zapisz"
 
@@ -1502,7 +1554,7 @@ msgstr "Zapisz"
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
 #: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Close"
 msgstr "Zamknij"
@@ -1512,7 +1564,6 @@ msgid "Send mail"
 msgstr "Wyślij e-mail"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
 msgid "Document"
 msgstr "Dokument"
 
@@ -1572,7 +1623,7 @@ msgstr "Wybierz wniosek"
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 #: crm/zetom/templates/admin/zetom/requestmain/reason_form.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 #: crm/zetom/templates/admin/zetom/shared/reason_form.html
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Cancel"
@@ -1595,12 +1646,13 @@ msgstr ""
 "            "
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Subject"
 msgstr "Temat"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Send to client"
 msgstr "Wyślij do klienta"
 
@@ -1629,17 +1681,15 @@ msgid "Decision"
 msgstr "Decyzja"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
 msgid "Approve"
 msgstr "Zatwierdź"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
 msgid "Reject"
 msgstr "Odrzuć"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Comment (optional)"
 msgstr "Komentarz (opcjonalnie)"
 
@@ -1750,6 +1800,7 @@ msgid "Unknown error"
 msgstr "Nieznany błąd"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_item.html
 msgid "Edit"
 msgstr "Edytuj"
 
@@ -1983,6 +2034,7 @@ msgid "Save request"
 msgstr "Zapisz zgłoszenie"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
 msgid "Files"
 msgstr "Pliki"
 
@@ -2004,17 +2056,16 @@ msgid "No files yet."
 msgstr "Brak plików."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
 msgid "Delete this attachment?"
 msgstr "Usunąć ten załącznik?"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
 msgid "Choose files"
 msgstr "Wybierz pliki"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
 msgid "Upload"
 msgstr "Prześlij"
 
@@ -2298,6 +2349,7 @@ msgstr ""
 "klienta."
 
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_item.html
 msgid "Done"
 msgstr "Gotowe"
 
@@ -2321,57 +2373,134 @@ msgstr "Odrzuć jako spam"
 msgid "Approve & create RequestMain"
 msgstr "Zatwierdź i utwórz zgłoszenie główne"
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Print / PDF"
-msgstr "Drukuj / PDF"
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+msgid "Print and more"
+msgstr "Drukuj i więcej"
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+msgid "Print the sheet"
+msgstr "Drukuj arkusz"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
 msgid "Download PDF"
 msgstr "Pobierz PDF"
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+msgid "Save the PDF to files"
+msgstr "Zapisz PDF w plikach"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Mark as done"
 msgstr "Oznacz jako wykonane"
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Create document"
-msgstr "Utwórz dokument"
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+msgid "Return with a remark"
+msgstr "Zwróć z uwagą"
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Files and team notes"
-msgstr "Pliki i notatki zespołu"
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Approve offer"
+msgstr "Zatwierdź ofertę"
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "No files yet. Attach drafts, scans or internal notes for the team."
-msgstr "Brak plików. Dołącz szkice, skany lub notatki wewnętrzne dla zespołu."
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+msgid "Ask for verification again"
+msgstr "Poproś o weryfikację ponownie"
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+msgid "Ask for verification"
+msgstr "Poproś o weryfikację"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_client.html
 msgid "Where is the new client data from?"
 msgstr "Skąd pochodzą nowe dane klienta?"
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid ""
-"You changed the client data on this document. Note the source: it goes to "
-"the work log."
-msgstr ""
-"Zmieniono dane klienta na tym dokumencie. Podaj źródło: trafi do dziennika "
-"kontaktów."
+#: crm/zetom/templates/admin/zetom/shared/_document_client.html
+msgid "Fill in when you change the client data. It goes to the contact log."
+msgstr "Wypełnij, gdy zmieniasz dane klienta. Trafi do dziennika kontaktów."
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_client.html
+msgid "Choose where the change came from."
+msgstr "Wybierz, skąd pochodzi zmiana."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_client.html
 msgid "Who gave the data"
 msgstr "Kto przekazał dane"
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_client.html
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "e.g. Anna from accounting"
 msgstr "np. Anna z księgowości"
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Verification by a second person"
+msgstr "Weryfikacja przez drugą osobę"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid ""
+"The people you tick get a notification. The first answer counts: approved, "
+"or returned to you with a remark. The client gets nothing yet."
+msgstr ""
+"Zaznaczone osoby dostaną powiadomienie. Liczy się pierwsza odpowiedź: "
+"zatwierdzenie albo zwrot z uwagą. Klient jeszcze nic nie dostaje."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Who should verify"
+msgstr "Kto ma zweryfikować"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Superuser"
+msgstr "Superużytkownik"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid ""
+"Nobody can verify this offer yet. Ask an administrator to grant the review "
+"permission."
+msgstr ""
+"Nikt nie może jeszcze zweryfikować tej oferty. Poproś administratora o "
+"nadanie uprawnienia do weryfikacji."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Save and ask"
+msgstr "Zapisz i poproś"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Approve this offer?"
+msgstr "Zatwierdzić tę ofertę?"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid ""
+"The author gets a notification and can send the offer to the client. If "
+"anyone changes the offer later, it has to be verified again."
+msgstr ""
+"Autor dostanie powiadomienie i będzie mógł wysłać ofertę klientowi. Jeśli "
+"ktoś później zmieni ofertę, trzeba ją zweryfikować ponownie."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Return the offer for correction"
+msgstr "Zwróć ofertę do poprawy"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "The author gets your remark in a notification. The client gets nothing."
+msgstr "Autor dostanie Twoją uwagę w powiadomieniu. Klient nic nie dostaje."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "What has to be corrected"
+msgstr "Co trzeba poprawić"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "e.g. Item 2: please check the price."
+msgstr "np. Pozycja 2: proszę sprawdzić cenę."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Return offer"
+msgstr "Zwróć ofertę"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Sending…"
 msgstr "Wysyłanie…"
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid ""
 "The message goes with your signature, the document as an attached file. "
 "Afterwards the status is “waiting”: sent, waiting for the client."
@@ -2379,17 +2508,344 @@ msgstr ""
 "Wiadomość idzie z Twoim podpisem, dokument jako załączony plik. Potem status "
 "to „oczekuje”: wysłane, czekamy na klienta."
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "To"
 msgstr "Do"
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "I have checked the text of the offer and of the message."
 msgstr "Treść oferty i wiadomości została sprawdzona."
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Send"
 msgstr "Wyślij"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Sheet"
+msgstr "Arkusz"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Smaller"
+msgstr "Mniejszy"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Larger"
+msgstr "Większy"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+#, python-format
+msgid "%(name)s asks for verification of this offer."
+msgstr "%(name)s prosi o weryfikację tej oferty."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "This offer waits for verification."
+msgstr "Ta oferta czeka na weryfikację."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid ""
+"Go through the four points below, then approve it or return it with a remark."
+msgstr ""
+"Przejdź przez cztery punkty poniżej, potem zatwierdź ofertę albo zwróć ją z "
+"uwagą."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "You were not asked, but you can check it too: the first answer counts."
+msgstr ""
+"Prośba nie była do Ciebie, ale też możesz zweryfikować: liczy się pierwsza "
+"odpowiedź."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "Message from the author:"
+msgstr "Wiadomość od autora:"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "Waiting for verification by another person."
+msgstr "Oferta czeka na weryfikację przez inną osobę."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "Asked:"
+msgstr "Poproszone osoby:"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid ""
+"If you save a change, the verification is cancelled and has to be asked for "
+"again."
+msgstr ""
+"Jeśli zapiszesz zmianę, prośba o weryfikację zostanie anulowana i trzeba ją "
+"ponowić."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid ""
+"The offer can go to the client. If you save a change, it has to be verified "
+"again."
+msgstr ""
+"Oferta może trafić do klienta. Jeśli zapiszesz zmianę, trzeba ją "
+"zweryfikować ponownie."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "returned the offer for correction."
+msgstr "zwraca ofertę do poprawy."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "Correct it and ask for verification again."
+msgstr "Popraw ją i ponownie poproś o weryfikację."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "Still missing:"
+msgstr "Jeszcze brakuje:"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "Everything is filled in."
+msgstr "Wszystko jest wypełnione."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid ""
+"Next, ask another person to verify the offer. Only then can it go to the "
+"client."
+msgstr ""
+"Teraz poproś inną osobę o weryfikację oferty. Dopiero potem może trafić do "
+"klienta."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "What to check"
+msgstr "Co sprawdzić"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "What is in the document"
+msgstr "Co jest w dokumencie"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "Edit offer"
+msgstr "Zmień ofertę"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "read only"
+msgstr "tylko do odczytu"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "Is this what the client asked for?"
+msgstr "Czy o to prosił klient?"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "The request has no message from the client."
+msgstr "W zgłoszeniu nie ma wiadomości od klienta."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "Do the quantities match the request? Any mistakes in the prices?"
+msgstr "Czy ilości zgadzają się z zapytaniem? Czy nie ma błędów w cenach?"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "No."
+msgstr "Lp."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Name"
+msgstr "Nazwa"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Qty"
+msgstr "Ilość"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Net, each"
+msgstr "Netto za szt."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_item.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Total"
+msgstr "Razem"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "The offer has no items."
+msgstr "Oferta nie ma pozycji."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Total net"
+msgstr "Razem netto"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Client pays with VAT (not printed)"
+msgstr "Klient płaci z VAT (nie ma na wydruku)"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "Can we keep this time and these terms?"
+msgstr "Czy dotrzymamy tego terminu i warunków?"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "Will it go to the right person?"
+msgstr "Czy trafi do właściwej osoby?"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "Files and team notes"
+msgstr "Pliki i notatki zespołu"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "the client never sees this"
+msgstr "klient tego nie widzi"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "No files yet. Attach drafts, scans or internal notes for the team."
+msgstr "Brak plików. Dołącz szkice, skany lub notatki wewnętrzne dla zespołu."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "Add files"
+msgstr "Dodaj pliki"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "Files of the request:"
+msgstr "Pliki zgłoszenia:"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "Contact log"
+msgstr "Dziennik kontaktów"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "No entries yet. Write down calls and e-mails with the client."
+msgstr "Brak wpisów. Zapisuj tu rozmowy i e-maile z klientem."
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "Whole log, new entry, reminder"
+msgstr "Cały dziennik, nowy wpis, przypomnienie"
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "Whole log"
+msgstr "Cały dziennik"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Client and request"
+msgstr "Klient i zgłoszenie"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "filled in from the request"
+msgstr "wypełnione ze zgłoszenia"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Inquiry"
+msgstr "Zapytanie"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Show client message"
+msgstr "Pokaż wiadomość klienta"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Edit client, dates, subject"
+msgstr "Zmień klienta, daty, temat"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "What the offer is for. Printed at the top of the sheet."
+msgstr "Czego dotyczy oferta. Drukowane u góry arkusza."
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Time and terms"
+msgstr "Termin i warunki"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid ""
+"When the work will be done. That the offer is valid for 3 months is already "
+"on the sheet."
+msgstr ""
+"Kiedy praca będzie wykonana. Ważność oferty (3 miesiące) jest już na arkuszu."
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Fill in:"
+msgstr "Wstaw:"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Usual terms"
+msgstr "Stałe warunki"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Edit number, place, document, payment, VAT"
+msgstr "Zmień numer, miejsce, dokument, płatność, VAT"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Leave empty and the CRM gives the number."
+msgstr "Zostaw puste, a CRM nada numer."
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "What the client gets after the work."
+msgstr "Co klient dostaje po wykonaniu pracy."
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Only for the team, the client never sees it."
+msgstr "Tylko dla zespołu, klient tego nie widzi."
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_item.html
+msgid "Remove"
+msgstr "Usuń"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_item.html
+msgid "Duplicate"
+msgstr "Powiel"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_item.html
+msgid "Move up"
+msgstr "Przesuń w górę"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_item.html
+msgid "Move down"
+msgstr "Przesuń w dół"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Items and prices"
+msgstr "Pozycje i ceny"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "click what you want to change"
+msgstr "kliknij to, co chcesz zmienić"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Add item"
+msgstr "Dodaj pozycję"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Items:"
+msgstr "Pozycje:"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid ""
+"moves on; after the price it adds an item. From Excel: copy the columns "
+"name, quantity, price and paste them into Name."
+msgstr ""
+"przechodzi dalej; po cenie dodaje pozycję. Z Excela: skopiuj kolumny nazwa, "
+"ilość, cena i wklej je w pole Nazwa."
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "e.g. travel to the client. One amount, a separate line on the sheet"
+msgstr "np. dojazd do klienta. Jedna kwota, osobny wiersz na arkuszu"
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "VAT"
+msgstr "VAT"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "To correct:"
+msgstr "Do poprawy:"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Save the changes first: this uses the saved version."
+msgstr "Najpierw zapisz zmiany: ta czynność używa zapisanej wersji."
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Enlarge"
+msgstr "Powiększ"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "This is exactly what the client gets."
+msgstr "Dokładnie to dostaje klient."
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "The client gets this page. Click a line to edit it."
+msgstr "Klient dostaje tę stronę. Kliknij wiersz, aby go zmienić."
 
 #: crm/zetom/templates/admin/zetom/shared/document_paper.html
 msgid "Prepared for"
@@ -2455,49 +2911,6 @@ msgstr "Drukuj / Zapisz jako PDF"
 #: crm/zetom/templates/admin/zetom/shared/document_print.html
 msgid "In the print dialog choose “Save as PDF” to get a file."
 msgstr "W oknie drukowania wybierz „Zapisz jako PDF”, aby otrzymać plik."
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid ""
-"Every offer must be checked by another person before it is sent to the "
-"client."
-msgstr ""
-"Każda oferta musi zostać sprawdzona przez inną osobę przed wysłaniem do "
-"klienta."
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid "Requested by"
-msgstr "Prośba od"
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid "Rejected by"
-msgstr "Odrzucona przez"
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid ""
-"Waiting for another person to verify. You can't verify your own request."
-msgstr ""
-"Czeka na weryfikację przez inną osobę. Nie możesz zweryfikować własnej "
-"prośby."
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid "Who should verify"
-msgstr "Kto ma zweryfikować"
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid "Superuser"
-msgstr "Superużytkownik"
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid "Request verification"
-msgstr "Poproś o weryfikację"
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid ""
-"Nobody can verify this offer yet. Ask an administrator to grant the review "
-"permission."
-msgstr ""
-"Nikt nie może jeszcze zweryfikować tej oferty. Poproś administratora o "
-"nadanie uprawnienia do weryfikacji."
 
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Work log"

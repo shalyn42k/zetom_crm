@@ -59,8 +59,16 @@ html.dark .zs-theme .zs-theme__light { display: inline-flex; }
 .zs-head h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 27px; font-weight: 700; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
 .zs-head h1 small { font-size: 16px; font-weight: 400; color: var(--text-muted); }
 .zs-head h1 small a, .zs-back { color: var(--link); }
-.zs-head h1 small a:hover, .zs-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.zs-head h1 small a, .zs-back { text-decoration: underline 1px var(--input-border); text-underline-offset: 4px; }
+.zs-head h1 small a:hover, .zs-back:hover { text-decoration: underline 2px currentColor; }
 .zs-back { display: inline-flex; align-items: center; min-height: 32px; font-size: 16px; }
+.zs-head__note { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin: 2px 0 0; font-size: 16px; color: var(--text-muted); }
+.zs-state { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text); }
+.zs-state::before { content: ""; width: 12px; height: 12px; background: var(--mark-lime); }
+.zs-state--wait::before { background: var(--input-border); }
+.zs-state--ready::before { background: var(--mark-green); }
+.zs-state--sent::before { background: var(--text); }
+.zs-state--back::before { background: none; border: 2px solid var(--red); }
 .zs-head__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .zs-mark { display: inline-grid; flex: none; }
 .zs-mark i { width: 8px; height: 8px; background: var(--text); }

@@ -31,6 +31,13 @@ def permitted(items):
 
 
 # claude
+@register.filter
+def person(user):
+    """How a person is called on the screen; the account may be gone."""
+    return (user.get_full_name() or user.get_username()) if user else "—"
+
+
+# claude
 @register.simple_tag(takes_context=True)
 def page_heading(context):
     """Title of the page and the way back.
@@ -38,6 +45,8 @@ def page_heading(context):
     A page that the menu opens is called the same as its menu item. A page
     under it (one request, a form) leads back to that item.
     """
+    if context.get("shell_heading"):  # the view knows better: an offer leads back to its request
+        return context["shell_heading"]
     item = _active_item(context)
     title = context.get("original") if context.get("adminform") else None
     title = title or context.get("title") or context.get("content_title") or ""

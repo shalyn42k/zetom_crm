@@ -71,6 +71,7 @@
           (<a href="?{% if cl.is_popup %}_popup=1{% endif %}">{% translate "Show all" %}</a>)</small>
       {% endif %}
     </h1>
+    {% if heading.state or heading.note %}<p class="zs-head__note">{% if heading.state %}<span class="zs-state zs-state--{{ heading.state.kind }}">{{ heading.state.label }}</span>{% endif %}{{ heading.note }}</p>{% endif %}
   </div>
   <div class="zs-head__actions">
     {% if environment %}{% include "unfold/helpers/label.html" with text=environment.0 type=environment.1 %}{% endif %}

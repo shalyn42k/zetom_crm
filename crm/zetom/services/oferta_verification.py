@@ -26,12 +26,14 @@ from crm.zetom.models import Oferta
 from crm.zetom.services.per_req_perms import (
     is_admin, is_dep_head_of_req, is_owner_of_req,
 )
+from crm.zetom.services.visibility import visible_requests_for
 
 User = get_user_model()
 V = Oferta.Verification
 
 REQUEST_TEMPLATE = "notification/inapp/staff/review_requested.txt"
 RESOLVED_TEMPLATE = "notification/inapp/staff/review_resolved.txt"
+CHANGED_TEMPLATE = "notification/inapp/staff/offer_changed.txt"
 DECISIONS = (V.APPROVED, V.REJECTED)
 
 
@@ -63,6 +65,46 @@ def reviewer_candidates(oferta, requester):
         .order_by("first_name", "last_name", "username")
     )
     return [u for u in users if _may_review(u, oferta)]
+
+
+# claude — who was asked, and the message, live only in the notifications of
+# the current request: those created since it was made.
+def _requests_of(oferta):
+    if not oferta.verification_requested_at:
+        return Notification.objects.none()
+    return Notification.objects.filter(
+        kind=NotificationKind.REVIEW_REQUEST,
+        target_content_type=ContentType.objects.get_for_model(Oferta),
+        target_object_id=oferta.pk,
+        created_at__gte=oferta.verification_requested_at,
+    )
+
+
+# claude
+def asked(oferta):
+    """(people asked to verify the offer, the message they got)."""
+    sent = list(_requests_of(oferta).select_related("recipient").order_by("pk"))
+    note = (sent[0].payload or {}).get("note", "") if sent else ""
+    return [n.recipient for n in sent], note
+
+
+# claude
+def waiting_for(user):
+    """Offers this person was asked to verify and still can, oldest first."""
+    ids = Notification.objects.filter(
+        kind=NotificationKind.REVIEW_REQUEST, recipient=user,
+        target_content_type=ContentType.objects.get_for_model(Oferta),
+    ).values("target_object_id")
+    pending = visible_requests_for(
+        user, Oferta.objects.filter(verification_status=V.PENDING, pk__in=ids),
+    ).select_related("verification_requested_by", "from_main").order_by("verification_requested_at")
+    result = []
+    for oferta in pending:
+        people, note = asked(oferta)
+        if user in people and can_verify(user, oferta):
+            oferta.asked_note = note
+            result.append(oferta)
+    return result
 
 
 def can_send(oferta):
@@ -158,6 +200,8 @@ def seen_version(oferta):
 def resolve_verification(oferta, reviewer, decision, note="", *, seen):
     if decision not in DECISIONS:
         raise ValidationError(_("Unknown decision."))
+    if decision == V.REJECTED and not note:
+        raise ValidationError(_("Write what has to be corrected: the author has to know."))
     oferta = Oferta.objects.select_for_update().get(pk=oferta.pk)
     if not _may_review(reviewer, oferta):
         raise PermissionDenied(_("You can't verify this offer."))
@@ -191,10 +235,12 @@ def resolve_verification(oferta, reviewer, decision, note="", *, seen):
         )
 
 
-def invalidate(oferta):
+def invalidate(oferta, editor=None):
     """The offer changed: a pending or granted approval no longer applies.
 
     Returns True when something was reset (so the caller can tell the user).
+    When `editor` is not the person who asked for verification, that person
+    is told that the offer was changed.
     """
     if oferta.verification_status not in (V.PENDING, V.APPROVED):
         return False
@@ -204,4 +250,14 @@ def invalidate(oferta):
     oferta.verification_note = ""
     oferta.save(update_fields=["verification_status", "verified_by", "verified_at", "verification_note"])
     _close_open_requests(oferta)
+    author = oferta.verification_requested_by
+    if editor is not None and author is not None and author.pk != editor.pk:
+        inapp_service.create_inapp(
+            kind=NotificationKind.SYSTEM,
+            template_name=CHANGED_TEMPLATE,
+            payload=_payload(oferta, editor_name=editor.get_full_name() or editor.username),
+            recipients=[author],
+            actor=editor,
+            target=oferta,
+        )
     return True

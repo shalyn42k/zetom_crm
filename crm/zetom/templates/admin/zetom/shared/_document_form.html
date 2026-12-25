@@ -1,0 +1,17 @@
+{% load i18n %}
+{% comment %}claude — order and application: the fields their admin lists, then the client data.{% endcomment %}
+<section class="z-card">
+  {% for fieldset in adminform %}{% if forloop.first %}
+    <div class="z-card__head"><h2>{{ fieldset.name }}</h2></div>
+    <div class="z-card__body"><div class="z-fields">
+      {% for line in fieldset %}{% for item in line %}{% if not item.is_readonly %}
+        {% if item.field.name == "notes" %}{% include "admin/zetom/shared/_field.html" with field=item.field size="wide" %}
+        {% else %}{% include "admin/zetom/shared/_field.html" with field=item.field %}{% endif %}
+      {% endif %}{% endfor %}{% endfor %}
+    </div></div>
+  {% endif %}{% endfor %}
+</section>
+<section class="z-card">
+  <div class="z-card__head"><h2>{% trans "Client data on the document" %}</h2></div>
+  <div class="z-card__body">{% include "admin/zetom/shared/_document_client.html" %}</div>
+</section>

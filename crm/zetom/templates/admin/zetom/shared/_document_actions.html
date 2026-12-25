@@ -1,0 +1,33 @@
+{% load i18n %}
+{% comment %}claude — the buttons by the title: a menu, then "Save", then the one main action of the state.{% endcomment %}
+{% with v=doc_window.verification form_id=opts.model_name|add:"_form" %}
+{% if not bar %}
+<details class="z-menu">
+  <summary class="z-btn">{% trans "Print and more" %}</summary>
+  <div class="z-menu__list">
+    <a href="{{ doc_window.print_url }}" target="_blank" rel="noopener">{% trans "Print the sheet" %}</a>
+    <a href="{{ doc_window.download_pdf_url }}" data-needs-saved>{% trans "Download PDF" %}</a>
+    {% if doc_window.can_change %}
+      <form method="post" action="{{ doc_window.create_document_url }}" data-needs-saved>{% csrf_token %}<button type="submit">{% trans "Save the PDF to files" %}</button></form>
+    {% endif %}
+    {% if doc_window.mark_done_url %}
+      <form method="post" action="{{ doc_window.mark_done_url }}" data-needs-saved>{% csrf_token %}<button type="submit">{% trans "Mark as done" %}</button></form>
+    {% endif %}
+    <a href="{{ doc_window.history_url }}">{% trans "History" %}</a>
+    {% if doc_window.delete_url %}<a class="z-menu__danger" href="{{ doc_window.delete_url }}">{% trans "Delete document" %}</a>{% endif %}
+  </div>
+</details>
+{% endif %}
+{% if doc_window.reading %}
+  {% if v.can_resolve %}
+    <button type="button" class="z-btn" data-open="doc-return">{% trans "Return with a remark" %}</button>
+    <button type="button" class="z-btn z-btn--main" data-open="doc-approve">{% trans "Approve offer" %}</button>
+  {% endif %}
+{% else %}
+  {% with send=doc_window.can_send|yesno:"1," %}
+  <button type="submit" form="{{ form_id }}" name="_continue" value="1" data-save class="z-btn{% if not v.can_request %}{% if not send or doc_window.send_blocked %} z-btn--main{% endif %}{% endif %}">{% trans "Save" %}</button>
+  {% if v.can_request %}<button type="button" class="z-btn z-btn--main" data-open="doc-ask">{% if v.status == "rejected" %}{% trans "Ask for verification again" %}{% else %}{% trans "Ask for verification" %}{% endif %}</button>
+  {% elif send and not doc_window.send_blocked %}<button type="button" class="z-btn z-btn--main" data-send>{% trans "Send to client" %}</button>{% endif %}
+  {% endwith %}
+{% endif %}
+{% endwith %}

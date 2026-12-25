@@ -27,6 +27,7 @@ from crm.notification.utils import (
     render_notification, target_url, unread_count,
 )
 from crm.users.utils import user_has_perm
+from crm.zetom.services.oferta_verification import waiting_for
 
 INBOX_PAGE_SIZE = settings.PAGE_SIZE
 
@@ -173,6 +174,7 @@ def inbox(request):
     context = admin.site.each_context(request)
     context.update({
         "items": items,
+        "offers_to_verify": waiting_for(request.user),
         "page_obj": page_obj,
         "paginator": paginator,
         "filter_value": filter_value,

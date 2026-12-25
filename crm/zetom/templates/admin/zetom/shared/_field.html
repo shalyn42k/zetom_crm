@@ -1,0 +1,7 @@
+{% comment %}claude — one field of a form: label, input, hint, errors. Takes field, and optionally label, hint, size (quarter, wide, half, third, name).{% endcomment %}
+<div class="z-field{% if size %} z-field--{{ size }}{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ label|default:field.label }}</label>
+  {{ field }}
+  {% if hint %}<span class="z-hint">{{ hint }}</span>{% endif %}
+  {% for error in field.errors %}<span class="z-error">{{ error }}</span>{% endfor %}
+</div>

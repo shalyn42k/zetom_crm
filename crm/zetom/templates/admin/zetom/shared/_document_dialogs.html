@@ -1,0 +1,94 @@
+{% load i18n shell %}
+{% comment %}claude — the windows of the document screen: native <dialog>, opened by data-open in document_form.js. Each posts its own form, outside the admin one.{% endcomment %}
+{% with v=doc_window.verification %}
+{% if v.can_request %}
+<dialog class="z-dialog" id="doc-ask" aria-labelledby="doc-ask-title">
+  <form method="post" action="{{ v.request_url }}" data-ask-verification>
+    {% csrf_token %}
+    <div class="z-card__head"><h2 id="doc-ask-title">{% trans "Verification by a second person" %}</h2></div>
+    <div class="z-dialog__body">
+      {% if v.candidates %}
+        <p>{% trans "The people you tick get a notification. The first answer counts: approved, or returned to you with a remark. The client gets nothing yet." %}</p>
+        <fieldset>
+          <legend class="z-label">{% trans "Who should verify" %}</legend>
+          {% for person in v.candidates %}
+            <label class="z-check"><input type="checkbox" name="reviewer_ids" value="{{ person.pk }}"{% if person.pk|stringformat:"s" in v.chosen_ids %} checked{% endif %}>
+              <span>{{ person|person }}
+              {% comment %}a superuser keeps whatever role is on the profile (often "Specialist") but can do everything{% endcomment %}
+              <small>{% if person.is_superuser %}{% trans "Superuser" %}{% elif person.profile.role %}{% trans person.profile.role.name %}{% endif %}</small></span></label>
+          {% endfor %}
+          <span class="z-error" data-nobody hidden>{% trans "Pick at least one person who can verify the offer." %}</span>
+        </fieldset>
+        <div><label class="z-label" for="doc-ask-note">{% trans "Comment (optional)" %}</label>
+          <textarea id="doc-ask-note" name="note" rows="2" maxlength="1000">{{ v.chosen_note }}</textarea></div>
+      {% else %}
+        <p>{% trans "Nobody can verify this offer yet. Ask an administrator to grant the review permission." %}</p>
+      {% endif %}
+    </div>
+    <div class="z-dialog__foot">
+      <button type="button" class="z-btn" data-close>{% trans "Cancel" %}</button>
+      {% if v.candidates %}<button type="submit" class="z-btn z-btn--main">{% trans "Save and ask" %}</button>{% endif %}
+    </div>
+  </form>
+</dialog>
+{% endif %}
+
+{% if v.can_resolve %}
+<dialog class="z-dialog" id="doc-approve" aria-labelledby="doc-approve-title">
+  <form method="post" action="{{ v.resolve_url }}">
+    {% csrf_token %}<input type="hidden" name="seen" value="{{ v.seen }}"><input type="hidden" name="decision" value="approved">
+    <div class="z-card__head"><h2 id="doc-approve-title">{% trans "Approve this offer?" %}</h2></div>
+    <div class="z-dialog__body">
+      <p>{% trans "The author gets a notification and can send the offer to the client. If anyone changes the offer later, it has to be verified again." %}</p>
+      <div><label class="z-label" for="doc-approve-note">{% trans "Comment (optional)" %}</label>
+        <textarea id="doc-approve-note" name="note" rows="2" maxlength="1000"></textarea></div>
+    </div>
+    <div class="z-dialog__foot"><button type="button" class="z-btn" data-close>{% trans "Cancel" %}</button><button type="submit" class="z-btn z-btn--main">{% trans "Approve offer" %}</button></div>
+  </form>
+</dialog>
+<dialog class="z-dialog" id="doc-return" aria-labelledby="doc-return-title">
+  <form method="post" action="{{ v.resolve_url }}">
+    {% csrf_token %}<input type="hidden" name="seen" value="{{ v.seen }}"><input type="hidden" name="decision" value="rejected">
+    <div class="z-card__head"><h2 id="doc-return-title">{% trans "Return the offer for correction" %}</h2></div>
+    <div class="z-dialog__body">
+      <p>{% trans "The author gets your remark in a notification. The client gets nothing." %}</p>
+      <div><label class="z-label" for="doc-return-note">{% trans "What has to be corrected" %}</label>
+        <textarea id="doc-return-note" name="note" rows="3" maxlength="1000" required placeholder="{% trans "e.g. Item 2: please check the price." %}"></textarea></div>
+    </div>
+    <div class="z-dialog__foot"><button type="button" class="z-btn" data-close>{% trans "Cancel" %}</button><button type="submit" class="z-btn z-btn--main">{% trans "Return offer" %}</button></div>
+  </form>
+</dialog>
+{% endif %}
+{% endwith %}
+
+{% if doc_window.can_send and not doc_window.send_blocked %}
+<dialog class="z-dialog" id="doc-send" aria-labelledby="doc-send-title">
+  {% comment %}one click sends once: the button locks until the page reloads{% endcomment %}
+  <form method="post" action="{{ doc_window.send_url }}" data-once="{% trans "Sending…" %}">
+    {% csrf_token %}
+    <div class="z-card__head"><h2 id="doc-send-title">{% trans "Send to client" %}</h2></div>
+    <div class="z-dialog__body">
+      <p>{% trans "The message goes with your signature, the document as an attached file. Afterwards the status is “waiting”: sent, waiting for the client." %}</p>
+      <div><label class="z-label" for="doc-send-to">{% trans "To" %}</label>
+        {% comment %}suggests the client's known addresses, any other address can be typed{% endcomment %}
+        <input id="doc-send-to" type="email" name="to" list="doc-send-emails" required autocomplete="off" value="{{ doc_window.client_emails.0|default:'' }}" placeholder="nazwa@firma.pl">
+        <datalist id="doc-send-emails">{% for email in doc_window.client_emails %}<option value="{{ email }}"></option>{% endfor %}</datalist></div>
+      <div><label class="z-label" for="doc-send-subject">{% trans "Subject" %}</label>
+        <input id="doc-send-subject" type="text" name="subject" maxlength="255" value="{{ doc_window.send_subject }}" required></div>
+      <div><label class="z-label" for="doc-send-message">{% trans "Message" %}</label>
+        <textarea id="doc-send-message" name="message" rows="7">{{ doc_window.send_message }}</textarea></div>
+      {% if doc_window.send_warning %}
+        <div class="z-note z-note--warn"><p>{{ doc_window.send_warning }}</p>
+          <label class="z-check"><input type="checkbox" name="text_checked" value="1" required> <span>{% trans "I have checked the text of the offer and of the message." %}</span></label></div>
+      {% endif %}
+    </div>
+    <div class="z-dialog__foot"><button type="button" class="z-btn" data-close>{% trans "Cancel" %}</button><button type="submit" class="z-btn z-btn--main">{% trans "Send" %}</button></div>
+  </form>
+</dialog>
+{% endif %}
+
+<dialog class="z-dialog doc-enlarged" id="doc-sheet" aria-labelledby="doc-sheet-title">
+  <div class="z-card__head"><h2 id="doc-sheet-title">{% trans "Sheet" %}</h2>
+    <div><button type="button" class="z-btn z-btn--plain" data-zoom="-1">{% trans "Smaller" %}</button><button type="button" class="z-btn z-btn--plain" data-zoom="1">{% trans "Larger" %}</button><button type="button" class="z-btn" data-close>{% trans "Close" %}</button></div></div>
+  <div class="de-preview" data-sheet-here tabindex="0"></div>
+</dialog>

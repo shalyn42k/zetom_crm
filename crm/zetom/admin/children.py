@@ -19,6 +19,7 @@ FSM transitions defined in status_manager.
 # only from request_service.py). MarkDoneActionMixin below is the only
 # manual close available on these forms themselves.
 """
+from django import forms
 from django.contrib import admin, messages
 from django.db import transaction
 from django.http import HttpResponseForbidden
@@ -41,6 +42,7 @@ from crm.zetom.services.per_req_perms import can_change_document
 from crm.zetom.services.status_orchestration import (
     bump_new_to_in_progress, mark_child_done,
 )
+from crm.zetom.templatetags.oferta_format import parse_amount, pl_amount
 
 from .base import BaseRequestAdmin, ReasonForm
 from .concurrency import OptimisticLockMixin
@@ -192,16 +194,41 @@ class CalendarDateWidget(UnfoldAdminTextInputWidget):
         return value or None
 
 
+# claude
+class AmountInput(UnfoldAdminTextInputWidget):
+    """An amount typed and shown the way it is printed: "1.250,50".
+
+    "1250.5", "1 250,50" and "1.250 zł" are understood too; anything else is
+    left as typed, for the field to refuse."""
+
+    def __init__(self, attrs=None):
+        super().__init__(attrs={"inputmode": "decimal", "autocomplete": "off", **(attrs or {})})
+
+    def value_from_datadict(self, data, files, name):
+        return parse_amount(super().value_from_datadict(data, files, name))
+
+    def format_value(self, value):
+        return pl_amount(value) or value
+
+
+# claude — the order has no input of its own: document_form.js writes it here
+# when a line is moved
+class OfertaItemForm(forms.ModelForm):
+    position = forms.IntegerField(required=False, min_value=0, max_value=32767, widget=forms.HiddenInput)
+
+    def clean_position(self):
+        position = self.cleaned_data["position"]
+        return self.instance.position if position is None else position
+
+
 # claude — lines of the offer table. Permissions follow the project's RBAC,
 # not Django's own model perms (which this project never populates — the
 # inline would otherwise be hidden from everyone but superusers).
 class OfertaItemInline(StackedInline):
-    # Stacked, not tabular: the left column of the document window is too
-    # narrow for six columns side by side.
     model = OfertaItem
+    form = OfertaItemForm
     extra = 0
-    # No manual "order" field: lines keep the order they were added in.
-    fields = ("name", "details", "norm", "quantity", "unit_price")
+    fields = ("name", "details", "norm", "quantity", "unit_price", "position")
     placeholders = {
         "name": "np. Maszyna wytrzymałościowa : DSI NIEMCY typ HOZ 4000/250",
         "details": "np. Kierunek działania siły: rozciąganie, zakres :500kN.",
@@ -211,6 +238,8 @@ class OfertaItemInline(StackedInline):
     def formfield_for_dbfield(self, db_field, request, **kwargs):
         field = super().formfield_for_dbfield(db_field, request, **kwargs)
         if field is not None:
+            if db_field.name == "unit_price":
+                field.widget = AmountInput()
             if db_field.name == "details":
                 field.widget.attrs["rows"] = 2
             if db_field.name in self.placeholders:
@@ -280,6 +309,8 @@ class OfertaAdmin(
         field = super().formfield_for_dbfield(db_field, request, **kwargs)
         if field is None:
             return field
+        if db_field.name == "extra_costs":
+            field.widget = AmountInput()
         if db_field.name in self.date_fields:
             field.widget = CalendarDateWidget()
             field.input_formats = ["%Y-%m-%d", "%d.%m.%Y"]

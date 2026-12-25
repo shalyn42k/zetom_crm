@@ -1,5 +1,5 @@
 {% extends "admin/base_site.html" %}
-{% load i18n %}
+{% load i18n shell %}
 
 {% block title %}{% trans "Notifications" %} | {{ site_title|default:_("Django site admin") }}{% endblock title %}
 
@@ -171,6 +171,20 @@
 </svg>
 
 <div class="nb-stage" id="content-main">
+  {% if offers_to_verify %}
+  {% comment %}claude — above the notifications: they get read and scroll away, an offer waits until someone answers{% endcomment %}
+  <section class="z-card">
+    <div class="z-card__head"><h2>{% trans "Offers waiting for your check" %} ({{ offers_to_verify|length }})</h2></div>
+    <div class="z-card__body"><ul class="z-list">
+      {% for offer in offers_to_verify %}
+        <li><span><b>{% trans "Offer" %} {{ offer.offer_number|default:offer.pk }}{% if offer.company_name %}, {{ offer.company_name }}{% endif %}</b>
+          <small>{% trans "Requested by" %}: {{ offer.verification_requested_by|person }}, {{ offer.verification_requested_at|date:"d.m.Y H:i" }}</small>
+          {% if offer.asked_note %}„{{ offer.asked_note }}”{% endif %}</span>
+          <a class="z-btn z-btn--main" href="{% url "admin:zetom_oferta_change" offer.pk %}">{% trans "Check the offer" %}</a></li>
+      {% endfor %}
+    </ul></div>
+  </section>
+  {% endif %}
   {# ---- Page header ---- #}
   <header class="nb-head">
     <div>

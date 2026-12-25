@@ -1,10 +1,9 @@
 # claude
 """The document window shared by Oferta / Zlecenie / Wniosek admins.
 
-Layout (templates/admin/zetom/shared/document_change_form.html), per the
-approved redesign (docs/superpowers/specs/2026-10-27-requests-declutter-
-design.md): small buttons on top, the template's own fields on the left,
-the document on the right, the team's files underneath.
+Layout (templates/admin/zetom/shared/document_change_form.html): the form,
+or the same data to read, on the left with the team's files under it, the
+sheet on the right.
 
 Every action leaves a trace where the project already keeps one: files and
 created document versions list who and when, reminders go to the work log
@@ -16,12 +15,13 @@ The document text itself is a placeholder until the real templates arrive;
 import base64
 import json
 import logging
-from datetime import timedelta
+from datetime import date, timedelta
 from email.mime.image import MIMEImage
 
 from django import forms
 from django.conf import settings
 from django.contrib import messages
+from django.contrib.admin.utils import flatten_fieldsets
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
@@ -36,6 +36,7 @@ from django.utils.text import capfirst, slugify
 from django.utils.translation import gettext_lazy as _
 
 from crm.notification.services.request_mail import document_code
+from crm.status_manager.services.statuses import Status
 from crm.users.utils import user_has_perm
 from crm.zetom.models import RequestAttachment, StepNote
 from crm.zetom.services.reminder_targets import client_email_choices
@@ -47,6 +48,17 @@ DOCUMENT_TITLES = {
     "Oferta": _("Offer"),
     "Zlecenie": _("Order"),
     "Wniosek": _("Application"),
+}
+
+# claude — what document_form.js says
+SCRIPT_WORDS = {
+    "removed": _("Removed:"),
+    "undo": _("Undo"),
+    "unnamed": _("no name yet"),
+    "name_first": _("Enter a name first."),
+    "pasted": _("Items pasted:"),
+    "items": _("offer items"),
+    "price": _("price of item"),
 }
 
 # claude — signer's name / department / phone, one place for the sheet's
@@ -227,6 +239,44 @@ def email_css():
 
         _EMAIL_CSS = resolve_all(read("zetom/css/document_editor.css"))
     return _EMAIL_CSS
+
+
+# claude
+def client_name(obj):
+    return f"{obj.first_name or ''} {obj.last_name or ''}".strip()
+
+
+# claude
+def document_state(obj):
+    """The one word on the state by the title. An offer being checked says how
+    the check stands; once it is with the client or done, that is what counts."""
+    if obj.status in (Status.waiting, Status.done):
+        return {"kind": "sent" if obj.status == Status.waiting else "ready", "label": obj.get_status_display()}
+    verification = getattr(obj, "verification_status", "none")
+    if verification == "none":
+        return {"kind": "draft", "label": obj.get_status_display()}
+    kind = {"pending": "wait", "approved": "ready", "rejected": "back"}[verification]
+    return {"kind": kind, "label": obj.get_verification_status_display()}
+
+
+# claude
+def form_errors(context):
+    """The refused fields, for the list with links on top of the form."""
+    found = []
+
+    def collect(form, prefix=""):
+        for name, errors in form.errors.items():
+            if name in form.fields:
+                field = form[name]
+                found.append({"id": field.id_for_label, "label": f"{prefix}{field.label}", "text": errors[0]})
+
+    form = context["adminform"].form
+    if form.is_bound:
+        collect(form)
+        for inline in context.get("inline_admin_formsets") or []:
+            for number, item in enumerate(inline.formset.forms, start=1):
+                collect(item, prefix=_("Item %(number)s: ") % {"number": number})
+    return found
 
 
 class DocumentWindowMixin:
@@ -491,7 +541,6 @@ class DocumentWindowMixin:
         from crm.status_manager.services.status_service import (
             handle_child_change,
         )
-        from crm.status_manager.services.statuses import Status
 
         paper = document_context(obj, request.user)
         try:
@@ -549,7 +598,7 @@ class DocumentWindowMixin:
 
     def response_change(self, request, obj):
         # claude — "Send to client" with unsaved edits saves first
-        # (document_editor.js sets _open_send) and comes back with the send
+        # (document_form.js sets _open_send) and comes back with the send
         # dialog open, so the client always gets what is on the screen.
         response = super().response_change(request, obj)
         if request.POST.get("_open_send") and response.status_code == 302:
@@ -561,8 +610,48 @@ class DocumentWindowMixin:
     def render_change_form(self, request, context, *args, **kwargs):
         obj = context.get("original")
         if obj is not None and obj.pk:
-            context["doc_window"] = self._doc_window_context(request, obj)
+            window = context["doc_window"] = self._doc_window_context(request, obj)
+            window["reading"] = self._is_reading(request, window)
+            window["errors"] = form_errors(context)
+            window["facts"] = self._facts(obj)
+            to_verify = (window.get("verification") or {}).get("can_resolve")
+            context["shell_heading"] = self._heading(obj, window, to_verify)
         return super().render_change_form(request, context, *args, **kwargs)
+
+    # claude
+    def _heading(self, obj, window, to_verify):
+        number = window["title_number"] or window["doc_code"]
+        heading = {
+            "title": f"{window['doc_title']} {number}",
+            "note": obj.company_name or client_name(obj),
+            "state": document_state(obj),
+        }
+        if to_verify:
+            heading.update(back_url=reverse("notification:inbox"), back_title=_("Inbox"))
+        elif window["parent_url"]:
+            heading.update(back_url=window["parent_url"], back_title=window["parent_code"])
+        else:
+            heading.update(back_url=reverse(f"admin:zetom_{self._fk_name()}_changelist"),
+                           back_title=capfirst(self.model._meta.verbose_name_plural))
+        return heading
+
+    # claude — label and value of every field of the document, for reading
+    def _facts(self, obj):
+        rows = []
+        for name in flatten_fieldsets(self.fieldsets):
+            value = getattr(obj, f"get_{name}_display", lambda name=name: getattr(obj, name))()
+            if isinstance(value, date):
+                value = value.strftime("%d.%m.%Y")
+            rows.append((capfirst(obj._meta.get_field(name).verbose_name), value))
+        return rows
+
+    # claude — the form, or the same data to read. A person who can verify the
+    # offer reads it first and opens the form on purpose ("Edit offer").
+    def _is_reading(self, request, window):
+        if not window["can_change"]:
+            return True
+        to_verify = (window.get("verification") or {}).get("can_resolve")
+        return bool(to_verify and request.method != "POST" and "edit" not in request.GET)
 
     def _doc_window_context(self, request, obj):
         opts = self.model._meta
@@ -598,5 +687,11 @@ class DocumentWindowMixin:
             "send_blocked": self.send_blocked_reason(obj),
             "send_warning": self.send_warning(obj),
             "source_channels": StepNote.Channel.choices,
+            "source": {k: request.POST.get(f"source_{k}", "") for k in ("channel", "person", "note")},
+            "request_files": list(
+                parent.attachments.select_related("uploaded_by").order_by("-uploaded_at")
+            ) if parent else [],
+            "words": {key: str(text) for key, text in SCRIPT_WORDS.items()},
+            "history_url": reverse(f"{prefix}_history", args=[obj.pk]),
             **self.extra_doc_window_context(request, obj),
         }

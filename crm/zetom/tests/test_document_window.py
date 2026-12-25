@@ -202,7 +202,7 @@ class OfertaWindowOptimisedTests(TestCase):
         html = self.client.get(reverse("admin:zetom_oferta_change", args=[self.o.pk])).content.decode()
         self.assertIn('type="date" name="offer_date"', html)
         self.assertIn('type="date" name="inquiry_date" value="2025-10-28"', html)
-        self.assertIn('<span class="de-bar__code">LTO/987/2025-10</span>', html)
+        self.assertRegex(html, r"(?s)<h1>.*?Offer LTO/987/2025-10\s*</h1>")
         self.assertIn("zapytanie telefoniczne", html)  # Polish phrase on the sheet
         self.assertIn("28.10.2025", html)
 

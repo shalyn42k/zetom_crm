@@ -214,7 +214,7 @@ class DocumentSourceAndSendTests(TestCase):
 
     def test_send_dialog_suggests_known_addresses(self):
         html = self.client.get(self.url).content.decode()
-        self.assertIn('list="de-send-emails"', html)
+        self.assertIn('list="doc-send-emails"', html)
         self.assertIn('<option value="jan@acme.pl">', html)
 
     # claude — a second click on "Send" (or a double submit) mails the client once
@@ -228,5 +228,5 @@ class DocumentSourceAndSendTests(TestCase):
 
     def test_send_button_locks_after_click(self):
         html = self.client.get(self.url).content.decode()
-        self.assertIn("data-de-send-submit", html)
-        self.assertIn("b.disabled = true", html)
+        form = html.split('id="doc-send"')[1].split("</form>")[0]
+        self.assertIn("data-once=", form)  # document_form.js: the button locks on submit

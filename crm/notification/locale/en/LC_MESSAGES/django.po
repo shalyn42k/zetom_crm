@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:09+0100\n"
+"POT-Creation-Date: 2026-12-25 05:21+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -336,6 +336,16 @@ msgstr ""
 msgid "Note: %(note_text)s"
 msgstr ""
 
+#: crm/notification/templates/notification/inapp/staff/offer_changed.txt
+#, python-format
+msgid "%(document_label)s was changed by %(editor_name)s"
+msgstr ""
+
+#: crm/notification/templates/notification/inapp/staff/offer_changed.txt
+msgid ""
+"The verification no longer applies: look at the changes and ask for it again."
+msgstr ""
+
 #: crm/notification/templates/notification/inapp/staff/request_assigned.txt
 #, python-format
 msgid "You were assigned to %(request_label)s"
@@ -415,6 +425,22 @@ msgstr ""
 
 #: crm/notification/templates/notification/inbox.html
 msgid "Django site admin"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "Offers waiting for your check"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "Offer"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "Requested by"
+msgstr ""
+
+#: crm/notification/templates/notification/inbox.html
+msgid "Check the offer"
 msgstr ""
 
 #: crm/notification/templates/notification/inbox.html

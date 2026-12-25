@@ -1,0 +1,34 @@
+{% load i18n %}
+{% comment %}claude — client data on the document. The source of a change is asked for in place: document_form.js shows it once a field differs, without a script it is always there; the server refuses a change without a channel (DocumentWindowMixin.get_form) and writes the answer to the contact log.{% endcomment %}
+<div class="z-fields" data-client-fields="{{ doc_window.client_fields|join:',' }}"{% if adminform.form.client_changes %} data-changed="1"{% endif %}>
+  {% with form=adminform.form %}
+    {% include "admin/zetom/shared/_field.html" with field=form.company_name %}
+    {% include "admin/zetom/shared/_field.html" with field=form.company_nip %}
+    {% include "admin/zetom/shared/_field.html" with field=form.first_name %}
+    {% include "admin/zetom/shared/_field.html" with field=form.last_name %}
+    {% include "admin/zetom/shared/_field.html" with field=form.email %}
+    {% include "admin/zetom/shared/_field.html" with field=form.phone %}
+  {% endwith %}
+  <fieldset class="z-note z-note--warn doc-source" data-source>
+    <legend class="z-label">{% trans "Where is the new client data from?" %}</legend>
+    <span class="z-hint">{% trans "Fill in when you change the client data. It goes to the contact log." %}</span>
+    <div class="z-fields">
+      <div class="z-field">
+        <label for="source-channel">{% trans "Channel" %}</label>
+        <select id="source-channel" name="source_channel">
+          <option value="">---------</option>
+          {% for value, label in doc_window.source_channels %}<option value="{{ value }}"{% if value == doc_window.source.channel %} selected{% endif %}>{{ label }}</option>{% endfor %}
+        </select>
+        <span class="z-error" data-source-error hidden>{% trans "Choose where the change came from." %}</span>
+      </div>
+      <div class="z-field">
+        <label for="source-person">{% trans "Who gave the data" %}</label>
+        <input id="source-person" type="text" name="source_person" maxlength="255" value="{{ doc_window.source.person }}" placeholder="{% trans 'e.g. Anna from accounting' %}">
+      </div>
+      <div class="z-field z-field--wide">
+        <label for="source-note">{% trans "Note" %}</label>
+        <textarea id="source-note" name="source_note" rows="2">{{ doc_window.source.note }}</textarea>
+      </div>
+    </div>
+  </fieldset>
+</div>
