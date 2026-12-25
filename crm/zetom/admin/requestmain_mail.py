@@ -9,6 +9,7 @@ Rendering + SMTP live in `crm.notification.services`. This file only parses
 the POST, validates state, shows messages, and redirects back.
 """
 # Django imports
+import logging
 from datetime import timedelta
 
 from django import forms
@@ -21,6 +22,7 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 # Local imports
+from crm.notification.models import EmailStatus
 from crm.notification.services import request_mail
 from crm.status_manager.services.statuses import Status
 from crm.users.utils import user_has_perm
@@ -38,6 +40,8 @@ KIND_TO_MODEL = {
     "wniosek": Wniosek,
 }
 
+
+logger = logging.getLogger(__name__)
 
 # claude — the same letter pressed twice goes once
 SAME_LETTER_AGAIN_AFTER = timedelta(minutes=2)
@@ -142,22 +146,38 @@ class RequestMailMixin:
             if not obj.email:
                 messages.error(request, _("There is no client email in this request."))
                 return redirect("admin:zetom_requestmain_change", object_id)
-            letter = request_mail.reserve_freeform(
+            letter, is_new = request_mail.reserve_freeform(
                 request_main=obj, subject=subject, body=body, from_user=request.user,
                 again_after=SAME_LETTER_AGAIN_AFTER,
             )
-        if letter is None:
-            messages.warning(request, _("This letter was just sent."), extra_tags=REFUSED)
+        if not is_new:
+            # claude — "being sent" may also be a letter cut off half way
+            messages.warning(
+                request,
+                _("This letter was just sent.") if letter.status == EmailStatus.SENT
+                else _("This letter is being sent, or the sending was cut off. Check the email log before sending it again."),
+                extra_tags=REFUSED,
+            )
         elif not request_mail.send_freeform_to_client(
             reserved=letter, body=body, signature=signature_text(signature(request.user)),
         ):
             messages.error(request, _("The email could not be sent. See the email log."))
         else:
-            StepNote.objects.create(
-                author=request.user, kind=StepNote.Kind.CONTACT, channel=StepNote.Channel.EMAIL,
-                contacted_at=timezone.now(), contact_person=letter.recipient_email,
-                action=str(_("Letter to the client: %(subject)s") % {"subject": subject})[:255], text=body,
-                target=obj,
-            )
-            messages.success(request, _("Mail sent to client."))
+            # claude — the letter is gone: whatever happens to the entry, the
+            # answer is "sent", or the person sends it again
+            try:
+                with transaction.atomic():
+                    StepNote.objects.create(
+                        author=request.user, kind=StepNote.Kind.CONTACT, channel=StepNote.Channel.EMAIL,
+                        contacted_at=timezone.now(), contact_person=letter.recipient_email,
+                        action=str(_("Letter to the client: %(subject)s") % {"subject": subject})[:255], text=body,
+                        target=obj,
+                    )
+            except Exception:  # noqa: BLE001
+                logger.exception("letter %s is sent, but not in the contact log", letter.pk)
+                messages.warning(
+                    request, _("The letter was sent, but it is not in the contact log. Add the entry by hand."),
+                )
+            else:
+                messages.success(request, _("Mail sent to client."))
         return redirect("admin:zetom_requestmain_change", object_id)

@@ -36,6 +36,7 @@ from crm.zetom.models import (
     Department, Oferta, RequestAttachment, RequestClientLink, RequestMain,
     RequestSource, Wniosek, Zlecenie, department_choices,
 )
+from crm.zetom.services.oferta_verification import send_blocked_reason
 from crm.zetom.services.duplicate_matcher import find_candidates
 from crm.zetom.services.history_labels import (
     history_field_label, history_value_label,
@@ -443,7 +444,9 @@ class RequestMainAdmin(
             context["letter_signature"] = signature_text(signature(request.user))
         context["can_request_review"] = has_obj and user_has_perm(request.user, "request_review")
         context["can_link_clients"] = (
-            has_obj and self.has_change_permission(request, obj) and user_has_perm(request.user, "view_clients")
+            has_obj and self.has_change_permission(request, obj)
+            # the search of the window asks for both
+            and user_has_perm(request.user, "view_clients") and user_has_perm(request.user, "view_requests")
         )
         # unlinking does not open the client base: the server asks for edit_requests only
         context["can_unlink_clients"] = has_obj and self.has_change_permission(request, obj)
@@ -463,8 +466,10 @@ class RequestMainAdmin(
         context["sendable_documents"] = [
             {"code": document_code(d), "url": reverse(f"admin:zetom_{type(d).__name__.lower()}_change", args=[d.pk])}
             for d in (*context["ofertas"], *context["zlecenia"], *context["wnioski"])
-            if d.status != Status.done
-        ] if context["can_send_mail"] and context["can_change_documents"] else []
+            if d.status != Status.done and not (isinstance(d, Oferta) and send_blocked_reason(d))
+        ] if (
+            context["can_send_mail"] and context["can_change_documents"] and user_has_perm(request.user, "edit_requests")
+        ) else []
         context["can_add_next_document"] = (
             context["can_change_documents"] and self.has_change_permission(request, obj)
         )

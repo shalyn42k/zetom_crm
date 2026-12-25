@@ -170,7 +170,9 @@
             var picked = form.querySelector("[name=client]:checked"), top = found.scrollTop;
             d.companies.forEach(function (c) {
               c.people.forEach(function (p) { people += personRow(p, c); });
-              if (words.newHere) companies += row("company-" + c.id, c.name, [line([c.nip && "NIP " + c.nip, c.city]), words.newHere]);
+              if (!words.newHere) {
+                if (!c.people.length) companies += '<p class="z-row">' + escapeHtml(c.name + ": " + words.noPeople) + "</p>";
+              } else companies += row("company-" + c.id, c.name, [line([c.nip && "NIP " + c.nip, c.city]), words.newHere]);
             });
             d.people.forEach(function (p) { people += personRow(p); });
             show(group(words.people, people) + group(words.companies, companies) || '<p class="z-row">' + escapeHtml(words.nobody) + "</p>",

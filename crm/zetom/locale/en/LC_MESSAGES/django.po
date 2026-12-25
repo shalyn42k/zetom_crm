@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:01+0100\n"
+"POT-Creation-Date: 2026-12-25 15:07+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -626,8 +626,19 @@ msgid "This letter was just sent."
 msgstr ""
 
 #: crm/zetom/admin/requestmain_mail.py
+msgid ""
+"This letter is being sent, or the sending was cut off. Check the email log "
+"before sending it again."
+msgstr ""
+
+#: crm/zetom/admin/requestmain_mail.py
 #, python-format
 msgid "Letter to the client: %(subject)s"
+msgstr ""
+
+#: crm/zetom/admin/requestmain_mail.py
+msgid ""
+"The letter was sent, but it is not in the contact log. Add the entry by hand."
 msgstr ""
 
 #: crm/zetom/admin/requestmain_mail.py
@@ -1852,6 +1863,10 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "No requests yet"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "nobody is added yet"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
