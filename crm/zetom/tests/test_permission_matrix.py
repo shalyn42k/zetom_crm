@@ -99,13 +99,13 @@ def _routes(f):
     )
     add(
         "admin:zetom_requestmain_edit_client_json",
-        [m, f["client"].pk],
+        [m, f["client2"].pk],
         "get",
         "edit_requests",
     )
     add(
         "admin:zetom_requestmain_save_client_json",
-        [m, f["client"].pk],
+        [m, f["client2"].pk],
         "post",
         "edit_requests",
     )
@@ -425,6 +425,9 @@ class PermissionMatrixTests(TestCase):
                 first_name="Anna", last_name="Nowak", phone="+48501600301"
             ),
         }
+        # claude — the client window works only on clients linked to the
+        # request; client2 stays linked (the unlink route uses client).
+        zm.RequestClientLink.objects.create(request=main, client=cls.f["client2"])
         for key, person in (("link_edit", cls.f["client2"]), ("link_del", client)):
             cls.f[key] = CompanyPersonLink.objects.create(
                 company=cls.f["company2"], person=person

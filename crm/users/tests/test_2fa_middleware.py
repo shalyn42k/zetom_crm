@@ -46,9 +46,8 @@ class Enforce2FAEverywhereTests(TestCase):
         r = self.client.get(reverse("clients:search") + "?q=a&b=1")
         self.assertIn("next=%2Fclients%2Fsearch%2F%3Fq%3Da%26b%3D1", r["Location"])
 
-    def test_2fa_page_public_form_and_logout_stay_open(self):
+    def test_2fa_page_and_logout_stay_open(self):
         self.assertEqual(self.client.get(reverse("otp_gate")).status_code, 200)
-        self.assertEqual(self.client.get(reverse("zetom:index")).status_code, 200)
         r = self.client.post(reverse("admin:logout"))
         self.assertNotEqual(r.get("Location", ""), reverse("otp_gate"))
 

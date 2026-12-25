@@ -67,15 +67,15 @@
     row.innerHTML =
       '<span class="rm-linked-ava" aria-hidden="true">' + escapeHtml(initials(cl.label)) + "</span>" +
       '<div class="rm-linked-body">' +
-        '<a class="rm-linked-name" href="' + clientUrl + '" target="_blank" rel="noopener">' + escapeHtml(cl.label) + "</a>" +
+        '<a class="rm-linked-name" href="' + escapeHtml(clientUrl) + '" target="_blank" rel="noopener">' + escapeHtml(cl.label) + "</a>" +
         '<div class="rm-linked-sub">' +
           '<span class="rm-linked-contact">' + escapeHtml(contactLine(cl.email, cl.phone)) + "</span>" +
           '<span class="rm-linked-nip mono">' + (cl.nip ? "NIP " + escapeHtml(cl.nip) : "") + "</span>" +
         "</div>" +
       "</div>" +
       '<div class="rm-linked-actions">' +
-        '<button type="button" class="rm-tbtn js-edit-client" data-client="' + cl.pk + '">' + escapeHtml(t("tEdit", "Edit")) + "</button>" +
-        '<button type="button" class="rm-tbtn rm-tbtn--danger js-unlink-client" data-client="' + cl.pk + '" data-url="' + unlinkBase + '">' + escapeHtml(t("tUnlink", "Unlink")) + "</button>" +
+        '<button type="button" class="rm-tbtn js-edit-client" data-client="' + escapeHtml(cl.pk) + '">' + escapeHtml(t("tEdit", "Edit")) + "</button>" +
+        '<button type="button" class="rm-tbtn rm-tbtn--danger js-unlink-client" data-client="' + escapeHtml(cl.pk) + '" data-url="' + escapeHtml(unlinkBase) + '">' + escapeHtml(t("tUnlink", "Unlink")) + "</button>" +
       "</div>";
     return row;
   }
@@ -106,10 +106,14 @@
       field(t("tAddress", "Address"), "address", "text", data.address);
   }
 
+  // claude — escapes quotes too: the result also goes inside attribute
+  // values (value="…", href="…"), where textContent→innerHTML escaping
+  // (only &, <, >) is not enough.
+  var HTML_ESCAPES = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
   function escapeHtml(text) {
-    var div = document.createElement("div");
-    div.textContent = text || "";
-    return div.innerHTML;
+    return String(text == null ? "" : text).replace(/[&<>"']/g, function (c) {
+      return HTML_ESCAPES[c];
+    });
   }
 
   document.addEventListener("DOMContentLoaded", function () {

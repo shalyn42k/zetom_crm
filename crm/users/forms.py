@@ -6,6 +6,9 @@ from django.utils.translation import gettext_lazy as _
 from crm.users.models import Role, UserProfile
 from crm.zetom.models import department_choices
 
+# claude — upper bound for an uploaded profile picture.
+AVATAR_MAX_BYTES = 2 * 1024 * 1024
+
 # Базовый Tailwind стиль
 INPUT_CLASS = "w-full px-3 py-2 rounded border border-gray-700 bg-gray-900 text-white"
 
@@ -103,6 +106,28 @@ class CustomUserCreateForm(forms.ModelForm):
         return user
 
 
+# claude — size limit for avatar uploads (profile page and the user admin);
+# the file type is already checked by ImageField.
+def _limited_avatar(avatar):
+    if avatar and avatar.size > AVATAR_MAX_BYTES:
+        raise forms.ValidationError(
+            _("The image is too large (maximum %(mb)d MB)."),
+            params={"mb": AVATAR_MAX_BYTES // (1024 * 1024)},
+            code="avatar_too_large",
+        )
+    return avatar
+
+
+# claude — profile page of the admin: same avatar limit as the other forms.
+class UserProfileAdminForm(forms.ModelForm):
+    class Meta:
+        model = UserProfile
+        fields = "__all__"
+
+    def clean_avatar(self):
+        return _limited_avatar(self.cleaned_data.get("avatar"))
+
+
 class CustomUserChangeForm(forms.ModelForm):
     """Форма редактирования пользователя"""
 
@@ -120,6 +145,9 @@ class CustomUserChangeForm(forms.ModelForm):
     )
 
     avatar = forms.ImageField(label=_("Avatar"), required=False)
+
+    def clean_avatar(self):
+        return _limited_avatar(self.cleaned_data.get("avatar"))
 
     # claude — 2FA обязателен всем (crm.users.middleware.Enforce2FAMiddleware);
     # это единственная ручка, которой админ может отключить требование
@@ -280,11 +308,19 @@ class UserProfileEditForm(forms.ModelForm):
             raise forms.ValidationError(_("This email is already in use."))
         return email
 
+    def clean_avatar(self):
+        return _limited_avatar(self.cleaned_data.get("avatar"))
+
     def save(self, commit=True):
         user = super().save(commit=commit)
         avatar = self.cleaned_data.get("avatar")
         if avatar:
             profile, _created = UserProfile.objects.get_or_create(user=user)
+            old_name = profile.avatar.name if profile.avatar else ""
+            storage = profile.avatar.storage
             profile.avatar = avatar
             profile.save(update_fields=["avatar"])
+            # claude — the previous picture goes only after the new one is saved.
+            if old_name and old_name != profile.avatar.name:
+                storage.delete(old_name)
         return user

@@ -7,7 +7,7 @@ Python 3.13 · Django 5.2 LTS · PostgreSQL 16 · WeasyPrint (PDF) · gunicorn +
 
 ## What it does
 
-- Request intake: public form `/zetom/email/`, the "Kontakt" form on the customer's website (`POST /zetom/api/site-request/`), manual entry.
+- Request intake: the "Kontakt" form on the customer's website (`POST /zetom/api/site-request/`), manual entry.
 - Validation window: lead check, duplicate search across requests and clients, client linking, departments and owners, conversion into a request.
 - Request card; documents Oferta → Zlecenie → Wniosek: print, PDF, sending to the client.
 - Clients and companies, company lookup by NIP in the VAT register.

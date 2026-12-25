@@ -57,8 +57,12 @@ class DeletedValidationRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
     def has_add_permission(self, request):
         return False
 
+    # claude — the page opens for viewing; the form itself is never saved.
+    # Restore goes through its own URL with its own permission check.
     def has_change_permission(self, request, obj=None):
-        # Allow opening the change view so the Restore action works.
+        return False
+
+    def has_view_permission(self, request, obj=None):
         return user_has_perm(request.user, "view_requests")
 
     def has_delete_permission(self, request, obj=None):

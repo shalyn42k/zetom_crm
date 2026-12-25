@@ -10,15 +10,14 @@ from crm.users import otp_trust
 
 # claude — view_name (с неймспейсом), которые доступны без пройденной 2FA:
 # сама страница 2FA и бэкап-коды, вход/выход (иначе юзера без 2FA нельзя
-# выпустить и впустить под другим аккаунтом), смена языка и две публичные
-# точки входа заявок (они и так открыты анониму).
+# выпустить и впустить под другим аккаунтом), смена языка и приём заявок
+# с сайта (он закрыт своим токеном).
 _EXEMPT_VIEW_NAMES = {
     "admin:login",
     "admin:logout",
     "otp_gate",
     "otp_backup_codes",
     "set_language",
-    "zetom:index",
     "zetom:site_request",
 }
 # Аватарки отдаются django.views.static.serve (config/urls.py), статику

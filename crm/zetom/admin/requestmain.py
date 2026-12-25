@@ -9,6 +9,7 @@ from crispy_forms.helper import FormHelper
 from crispy_forms.layout import Column, Field, Layout, Row
 from django.contrib import admin, messages
 from django.contrib.auth.models import User
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import redirect, render
@@ -207,7 +208,17 @@ class RequestMainAdmin(
     def response_add(self, request, obj, post_url_continue=None):
         # claude — popup mini-VW choices: link several existing clients and/or
         # create a new one, then assign. Empty selection = leave unlinked.
-        for raw_pk in request.POST.getlist("popup_client_ids"):
+        # claude — client steps need the clients permissions; without them the
+        # step is skipped with a message and the request itself is still created.
+        can_view_clients = user_has_perm(request.user, "view_clients")
+        can_edit_clients = user_has_perm(request.user, "edit_clients")
+        client_ids = request.POST.getlist("popup_client_ids")
+        if client_ids and not can_view_clients:
+            messages.warning(
+                request, _("Clients were not linked: you don't have permission to view clients.")
+            )
+            client_ids = []
+        for raw_pk in client_ids:
             try:
                 client_pk = int(raw_pk)
             except (TypeError, ValueError):
@@ -217,7 +228,13 @@ class RequestMainAdmin(
                 RequestClientLink.objects.get_or_create(
                     request=obj, client=cl, defaults={"linked_by": request.user}
                 )
-        if request.POST.get("popup_create_new"):
+        create_new = request.POST.get("popup_create_new")
+        if create_new and not can_edit_clients:
+            messages.warning(
+                request, _("A new client was not created: you don't have permission to edit clients.")
+            )
+            create_new = False
+        if create_new:
             # claude — человек + (опц.) нормализованная Company вместо company_* на Client.
             cl, company = create_person_with_company(
                 first_name=request.POST.get("first_name") or obj.first_name,
@@ -234,7 +251,11 @@ class RequestMainAdmin(
             if company is not None and obj.company_id is None:
                 obj.company = company
                 obj.save(update_fields=["company"])
-        departments = request.POST.getlist("popup_departments")
+        # claude — only codes from the department list
+        known = set(Department.objects.values_list("code", flat=True))
+        departments = [
+            code for code in request.POST.getlist("popup_departments") if code in known
+        ]
         owners_raw = request.POST.getlist("popup_owners")
         if departments:
             obj.departments = list(departments)
@@ -599,7 +620,7 @@ class RequestMainAdmin(
                 name="zetom_requestmain_add_department",
             ),
             path(
-                "<path:object_id>/remove-department/<str:dept_code>/",
+                "<path:object_id>/remove-department/<path:dept_code>/",
                 view(self.remove_department_action),
                 name="zetom_requestmain_remove_department",
             ),
@@ -660,11 +681,21 @@ class RequestMainAdmin(
         link = cl.company_links.select_related("company").first()
         return link.company if link else None
 
+    # claude — a client is editable from a request only while linked to it.
+    @staticmethod
+    def _linked_client(obj, client_id):
+        link = (
+            RequestClientLink.objects.filter(request=obj, client_id=client_id)
+            .select_related("client")
+            .first()
+        )
+        return link.client if link else None
+
     def link_client_json(self, request, object_id, client_id):
         if request.method != "POST":
             return JsonResponse({"ok": False}, status=405)
         obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied:
+        if denied or not user_has_perm(request.user, "view_clients"):
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
         cl = Client.objects.filter(pk=client_id).first()
         if not cl:
@@ -699,7 +730,7 @@ class RequestMainAdmin(
         if request.method != "POST":
             return JsonResponse({"ok": False}, status=405)
         obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied:
+        if denied or not user_has_perm(request.user, "edit_clients"):
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
         # claude — phase 3c: person + deduped Company + link (Client.company_*
         # dropped). Company data comes from the request's own snapshot.
@@ -725,9 +756,9 @@ class RequestMainAdmin(
         if request.method != "GET":
             return JsonResponse({"ok": False}, status=405)
         obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied:
+        if denied or not user_has_perm(request.user, "view_clients"):
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
-        cl = Client.objects.filter(pk=client_id).first()
+        cl = self._linked_client(obj, client_id)
         if not cl:
             return JsonResponse({"ok": False, "error": _("not found")}, status=404)
         # claude — phase 3c: person fields are editable; company_name/company_nip
@@ -751,12 +782,12 @@ class RequestMainAdmin(
         if request.method != "POST":
             return JsonResponse({"ok": False}, status=405)
         obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied:
+        if denied or not user_has_perm(request.user, "edit_clients"):
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
-        cl = Client.objects.filter(pk=client_id).first()
+        cl = self._linked_client(obj, client_id)
         if not cl:
             return JsonResponse({"ok": False, "error": _("not found")}, status=404)
-        
+
         # claude — phase 3c: person-only save. Company (name/NIP) belongs to the
         # linked Company and is not edited here.
         cl.first_name = (request.POST.get("first_name") or "").strip() or None
@@ -766,8 +797,12 @@ class RequestMainAdmin(
         cl.email = (request.POST.get("email") or "").strip() or None
         cl.address = (request.POST.get("address") or "").strip() or None
 
+        # claude — validate only the five fields this form edits.
+        edited = {"first_name", "last_name", "phone", "email", "address"}
         try:
-            cl.clean()
+            cl.full_clean(
+                exclude=[f.name for f in cl._meta.fields if f.name not in edited]
+            )
             cl.save(update_fields=[
                 "first_name", "last_name", "phone", "email", "address",
             ])
@@ -785,10 +820,10 @@ class RequestMainAdmin(
                 "email": cl.email or "",
                 "address": cl.address or "",
             })
-        except Exception as e:
+        except ValidationError as exc:
             return JsonResponse({
                 "ok": False,
-                "error": str(e)
+                "error": "; ".join(exc.messages),
             }, status=400)
 
     # ---------- Pre-save duplicate check (JSON, for the add-form popup) ----------
@@ -949,7 +984,14 @@ class RequestMainAdmin(
         if not user_has_perm(request.user, perm):
             messages.error(request, _("You don't have permission for this action."))
             return None, redirect("admin:zetom_requestmain_change", object_id)
-        qs = visible_requests_for(request.user, RequestMain.objects.all())
+        # claude — cancelled / deleted requests are not served here, same as
+        # the request list (get_queryset); they live in the archive / trash.
+        qs = visible_requests_for(
+            request.user,
+            RequestMain.objects.exclude(
+                status__in=[RequestStatus.cancelled, RequestStatus.deleted]
+            ),
+        )
         obj = qs.filter(pk=object_id).first()
         if obj is None:
             messages.error(request, _("Request not found."))

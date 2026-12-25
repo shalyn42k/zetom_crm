@@ -1,7 +1,7 @@
-"""Validation Window admin — public form intake records.
+"""Validation Window admin — incoming leads.
 
-Add view is disabled — RequestNull instances come exclusively from the
-public site form (crm.zetom.views.email_template).
+Add view is disabled — RequestNull instances come from the website intake
+(crm.zetom.views.site_request).
 
 The standard Django change-view is replaced by the Validation Window
 (see requestnull_validate.ValidationWindowMixin): clicking a row in

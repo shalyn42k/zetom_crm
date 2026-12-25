@@ -188,16 +188,16 @@ class MainAdminActionTests(TestCase):
         self.assertEqual(self.main.status, RequestStatus.cancelled)
 
     def test_cancel_view_already_cancelled_redirects_back(self, _):
-        # fetch_redirect_response=False — RequestMainAdmin.get_queryset excludes
-        # cancelled/deleted, so the change view itself would redirect again
-        # (unrelated to this view); we only assert cancel_view's own redirect.
+        # claude — cancelled requests are no longer served by the action
+        # endpoints (they live in the archive), so this lands on the list,
+        # the same as for a hidden request.
         self.main.status = RequestStatus.cancelled
         self.main.save(update_fields=["status"])
         url = reverse("admin:zetom_requestmain_cancel", args=[self.main.pk])
         response = self.client.get(url)
         self.assertRedirects(
             response,
-            reverse("admin:zetom_requestmain_change", args=[self.main.pk]),
+            reverse("admin:zetom_requestmain_changelist"),
             fetch_redirect_response=False,
         )
 

@@ -14,14 +14,16 @@ from django.utils.translation import gettext_lazy as _
 from crm.status_manager.services.statuses import RequestStatus, Status
 from crm.users.utils import user_has_perm
 from crm.zetom.models import (
-    OfertaClientLink, RequestClientLink, RequestMain, StepNote,
-    WniosekClientLink, ZlecenieClientLink, department_choices,
+    Oferta, OfertaClientLink, RequestClientLink, RequestMain, StepNote,
+    Wniosek, WniosekClientLink, Zlecenie, ZlecenieClientLink, department_choices,
 )
 from crm.zetom.services.step_notes import create_step_note, mark_reminder_done
 
 from . import views
 from .models import Client, Company, CompanyPersonLink, SupplierType
-from .services import build_request_rows, get_client_request_summary
+from .services import (
+    build_request_rows, get_client_request_summary, readable_requests_for,
+)
 from .services_contacts import (
     contact_rows_for_company, contact_rows_for_person,
     reminder_rows_for_company, reminder_rows_for_person,
@@ -119,26 +121,31 @@ def _person_initials(client) -> str:
 # querysets/prefetches the old change_view's tabs used) and just relabels
 # each row for the flat list; get_client_request_summary still backs the
 # panel's total count so it stays in sync with the four underlying counts.
-def _person_zgloszenia_rows(client) -> list[dict]:
+def _person_zgloszenia_rows(client, user) -> list[dict]:
+    # claude — only the documents this user may see.
     sources = [
         (
             "main",
-            client.requests
-            .exclude(status__in=[RequestStatus.cancelled, RequestStatus.deleted])
+            readable_requests_for(
+                user,
+                client.requests.exclude(
+                    status__in=[RequestStatus.cancelled, RequestStatus.deleted]
+                ),
+            )
             .prefetch_related("owners")
             .order_by("-created_at"),
             "owners", "admin:zetom_requestmain_change",
         ),
         (
-            "oferta", client.ofertas.prefetch_related("assigned_to").order_by("-created_at"),
+            "oferta", readable_requests_for(user, client.ofertas.all()).prefetch_related("assigned_to").order_by("-created_at"),
             "assigned_to", "admin:zetom_oferta_change",
         ),
         (
-            "zlecenie", client.zlecenia.prefetch_related("assigned_to").order_by("-created_at"),
+            "zlecenie", readable_requests_for(user, client.zlecenia.all()).prefetch_related("assigned_to").order_by("-created_at"),
             "assigned_to", "admin:zetom_zlecenie_change",
         ),
         (
-            "wniosek", client.wnioski.prefetch_related("assigned_to").order_by("-created_at"),
+            "wniosek", readable_requests_for(user, client.wnioski.all()).prefetch_related("assigned_to").order_by("-created_at"),
             "assigned_to", "admin:zetom_wniosek_change",
         ),
     ]
@@ -387,10 +394,13 @@ class ClientAdmin(admin.ModelAdmin):
     # customer's request. Returns (target_or_None, ok); ok=False means the
     # pk was supplied but didn't resolve to a linked request — the caller
     # must reject the whole submission, not silently drop the target.
-    def _clean_step_note_target(self, client, target_pk):
+    def _clean_step_note_target(self, client, target_pk, user):
         if not target_pk:
             return None, True
-        target = RequestMain.objects.filter(pk=target_pk, clients=client).first()
+        # claude — and only a request this user may see.
+        target = readable_requests_for(
+            user, RequestMain.objects.filter(pk=target_pk, clients=client)
+        ).first()
         if target is None:
             return None, False
         return target, True
@@ -429,7 +439,7 @@ class ClientAdmin(admin.ModelAdmin):
             return redirect(self._client_change_url(pk))
 
         target, target_ok = self._clean_step_note_target(
-            client, form.cleaned_data["target"],
+            client, form.cleaned_data["target"], request.user,
         )
         if not target_ok:
             messages.error(
@@ -571,10 +581,17 @@ class ClientAdmin(admin.ModelAdmin):
         # extra join per queryset, not one query per row. Four separate
         # distinct counts rather than one summed expression — joining four M2Ms
         # in a single aggregate multiplies rows and inflates every count.
+        # claude — counts cover only the requests this user may see.
+        visible_main = readable_requests_for(
+            request.user, RequestMain.all_objects.all()
+        ).values("pk")
         companies = Company.objects.annotate(
             _zgloszenia_count=Count(
                 "requests",
-                filter=~Q(requests__status__in=excluded_statuses),
+                filter=(
+                    ~Q(requests__status__in=excluded_statuses)
+                    & Q(requests__pk__in=visible_main)
+                ),
                 distinct=True,
             ),
         )
@@ -590,13 +607,25 @@ class ClientAdmin(admin.ModelAdmin):
         # показывается подписью под именем (см. _person_row).
         # prefetch — модель прямо предупреждает (Client.primary_company), что
         # без него на каждую строку уходит отдельный запрос.
+        visible_of, visible_zl, visible_wn = (
+            readable_requests_for(request.user, model.all_objects.all()).values("pk")
+            for model in (Oferta, Zlecenie, Wniosek)
+        )
         persons = Client.objects.prefetch_related("company_links__company").annotate(
             _c_main=_link_count(
-                RequestClientLink.objects.exclude(request__status__in=excluded_statuses)
+                RequestClientLink.objects
+                .exclude(request__status__in=excluded_statuses)
+                .filter(request__in=visible_main)
             ),
-            _c_oferta=_link_count(OfertaClientLink.objects.all()),
-            _c_zlecenie=_link_count(ZlecenieClientLink.objects.all()),
-            _c_wniosek=_link_count(WniosekClientLink.objects.all()),
+            _c_oferta=_link_count(
+                OfertaClientLink.objects.filter(request__in=visible_of)
+            ),
+            _c_zlecenie=_link_count(
+                ZlecenieClientLink.objects.filter(request__in=visible_zl)
+            ),
+            _c_wniosek=_link_count(
+                WniosekClientLink.objects.filter(request__in=visible_wn)
+            ),
         )
         if typ_active:
             # claude — Typ dostawcy only exists on Company; a person can
@@ -691,7 +720,7 @@ class ClientAdmin(admin.ModelAdmin):
         # claude — summary's counts (request_main/oferta/zlecenie/wniosek)
         # sum to exactly len(zgloszenia) below; kept as the panel's header
         # count so it comes from the same shared service as the old tabs did.
-        summary = get_client_request_summary(client)
+        summary = get_client_request_summary(client, request.user)
         return {
             **self.admin_site.each_context(request),
             "title": _("Person Detail"),
@@ -730,7 +759,7 @@ class ClientAdmin(admin.ModelAdmin):
             ],
             # claude — Powiązane zgłoszenia: combined RequestMain/Oferta/
             # Zlecenie/Wniosek list (see _person_zgloszenia_rows above).
-            "zgloszenia": _person_zgloszenia_rows(client),
+            "zgloszenia": _person_zgloszenia_rows(client, request.user),
             "total_requests": sum(summary.values()),
             # claude — Historia kontaktów (read-only), same row shape as
             # CompanyAdmin._build_company_context's historia (README §3:
@@ -738,10 +767,10 @@ class ClientAdmin(admin.ModelAdmin):
             # Task 7: now reads zetom.StepNote (contact notes + closed
             # reminders) instead of clients.ClientInteraction — see
             # services_contacts.py.
-            "historia": contact_rows_for_person(client),
+            "historia": contact_rows_for_person(client, request.user),
             # claude — Task 7: open reminders ("Zaplanowane"), sorted by
             # next_contact_at ascending.
-            "zaplanowane": reminder_rows_for_person(client),
+            "zaplanowane": reminder_rows_for_person(client, request.user),
             # claude — Task 9: seeds for the shared work-log modal
             # (crm/zetom/templates/admin/zetom/shared/step_notes_modal.html),
             # same four keys _build_step_notes_context hands the zetom-side
@@ -755,7 +784,7 @@ class ClientAdmin(admin.ModelAdmin):
             # a full history. Same notes and order as `historia` above, just
             # as StepNote objects (which is what the shared template's loop
             # reads) instead of row dicts.
-            "step_notes": timeline_notes_for_person(client),
+            "step_notes": timeline_notes_for_person(client, request.user),
             "step_notes_create_url": reverse(
                 "admin:clients_client_step_note_create", args=[client.pk],
             ),
@@ -945,7 +974,9 @@ class CompanyAdmin(admin.ModelAdmin):
                     "status_class": _ZGLOSZENIE_STATUS_CLASS.get(req.status, "zamkniete"),
                     "url": reverse("admin:zetom_requestmain_change", args=[req.pk]),
                 }
-                for req in RequestMain.objects.filter(company=company)
+                for req in readable_requests_for(
+                    request.user, RequestMain.objects.filter(company=company)
+                )
                 .exclude(status__in=[RequestStatus.cancelled, RequestStatus.deleted])
                 .order_by("-created_at")
             ],
@@ -955,10 +986,10 @@ class CompanyAdmin(admin.ModelAdmin):
             # Task 7: now reads zetom.StepNote (contact notes + closed
             # reminders) instead of clients.ClientInteraction — see
             # services_contacts.py.
-            "historia": contact_rows_for_company(company),
+            "historia": contact_rows_for_company(company, request.user),
             # claude — Task 7: open reminders ("Zaplanowane") of every person
             # linked to this company, sorted by next_contact_at ascending.
-            "zaplanowane": reminder_rows_for_company(company),
+            "zaplanowane": reminder_rows_for_company(company, request.user),
             # claude — Task 9: seeds for the shared work-log modal, same four
             # keys the Person card supplies above. The Company card has no
             # step-note urls of its own (see ClientAdmin.get_urls) — its
@@ -972,7 +1003,7 @@ class CompanyAdmin(admin.ModelAdmin):
             # claude — Fix-round: see the Person card above — without this the
             # modal's timeline was permanently empty. Mirrors `historia`:
             # every linked person's notes, newest conversation first.
-            "step_notes": timeline_notes_for_company(company),
+            "step_notes": timeline_notes_for_company(company, request.user),
             "step_notes_create_url": reverse(
                 "admin:clients_client_step_note_create", args=[0],
             ),

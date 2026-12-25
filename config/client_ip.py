@@ -2,7 +2,7 @@
 #
 # In production every request reaches gunicorn from the cloudflared
 # container, so REMOTE_ADDR is the same internal address for everybody.
-# Anything keyed on it (django-axes lockouts, the public form throttle)
+# Anything keyed on it (django-axes lockouts)
 # then treats all users as one: five bad passwords from anyone locked the
 # whole office out. Cloudflare puts the visitor's address into
 # CF-Connecting-IP and overwrites any value a client sends, and the web

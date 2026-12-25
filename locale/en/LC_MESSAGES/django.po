@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:34+0100\n"
+"POT-Creation-Date: 2026-12-24 18:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -28,10 +28,6 @@ msgstr ""
 
 #: config/unfold_config.py
 msgid "Control Panel"
-msgstr ""
-
-#: config/unfold_config.py
-msgid "Email Form"
 msgstr ""
 
 #: config/unfold_config.py
@@ -298,7 +294,6 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
-#: crm/zetom/templates/zetom/email_template.html
 msgid "First name"
 msgstr ""
 
@@ -308,7 +303,6 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
-#: crm/zetom/templates/zetom/email_template.html
 msgid "Last name"
 msgstr ""
 
@@ -319,7 +313,6 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-#: crm/zetom/templates/zetom/email_template.html
 msgid "Email"
 msgstr "Email"
 
@@ -329,7 +322,6 @@ msgstr "Email"
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
-#: crm/zetom/templates/zetom/email_template.html
 msgid "Phone"
 msgstr ""
 
@@ -2184,6 +2176,11 @@ msgstr ""
 msgid "Passwords don't match."
 msgstr ""
 
+#: crm/users/forms.py
+#, python-format
+msgid "The image is too large (maximum %(mb)d MB)."
+msgstr ""
+
 #: crm/users/forms.py crm/users/models.py
 msgid "Avatar"
 msgstr ""
@@ -3146,6 +3143,15 @@ msgid "The offer changed after verification. It needs to be verified again."
 msgstr ""
 
 #: crm/zetom/admin/requestmain.py
+msgid "Clients were not linked: you don't have permission to view clients."
+msgstr ""
+
+#: crm/zetom/admin/requestmain.py
+msgid ""
+"A new client was not created: you don't have permission to edit clients."
+msgstr ""
+
+#: crm/zetom/admin/requestmain.py
 msgid "Deleted via admin"
 msgstr ""
 
@@ -3366,7 +3372,6 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
 #: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-#: crm/zetom/templates/zetom/email_template.html
 msgid "Message"
 msgstr ""
 
@@ -3469,7 +3474,6 @@ msgstr ""
 
 #: crm/zetom/forms.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
-#: crm/zetom/templates/zetom/email_template.html
 msgid "Company name"
 msgstr ""
 
@@ -3479,6 +3483,11 @@ msgstr ""
 
 #: crm/zetom/forms.py
 msgid "Additional information or notes about the request"
+msgstr ""
+
+#: crm/zetom/forms.py
+#, python-format
+msgid "Unknown department: %(codes)s"
 msgstr ""
 
 #: crm/zetom/forms.py crm/zetom/models.py
@@ -3711,7 +3720,6 @@ msgstr ""
 
 #: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html
-#: crm/zetom/templates/zetom/email_template.html
 msgid "Attachments"
 msgstr ""
 
@@ -5062,71 +5070,6 @@ msgstr "No notes yet."
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Add note"
 msgstr "Add note"
-
-#: crm/zetom/templates/zetom/email_template.html
-msgid "Submit Request"
-msgstr ""
-
-#: crm/zetom/templates/zetom/email_template.html
-msgid "Thank you!"
-msgstr ""
-
-#: crm/zetom/templates/zetom/email_template.html
-msgid "Return"
-msgstr ""
-
-#: crm/zetom/templates/zetom/email_template.html
-msgid "Your request has been received. We will get back to you shortly."
-msgstr ""
-
-#: crm/zetom/templates/zetom/email_template.html
-msgid "Submit another request"
-msgstr ""
-
-#: crm/zetom/templates/zetom/email_template.html
-msgid "Submit your request"
-msgstr ""
-
-#: crm/zetom/templates/zetom/email_template.html
-msgid "Fill in the details below and we will get back to you shortly."
-msgstr ""
-
-#: crm/zetom/templates/zetom/email_template.html
-msgid "John"
-msgstr ""
-
-#: crm/zetom/templates/zetom/email_template.html
-msgid "Johnson"
-msgstr ""
-
-#: crm/zetom/templates/zetom/email_template.html
-msgid "Your message here"
-msgstr ""
-
-#: crm/zetom/templates/zetom/email_template.html
-msgid "optional"
-msgstr ""
-
-#: crm/zetom/templates/zetom/email_template.html
-msgid "Submit request"
-msgstr ""
-
-#: crm/zetom/views.py
-msgid "Too many requests from your address. Please try again later."
-msgstr ""
-
-#: crm/zetom/views.py
-msgid ""
-"Your request was created, but notification email could not be sent. This is "
-"likely a server configuration issue (invalid SMTP host). The staff will "
-"review your request manually."
-msgstr ""
-
-#: crm/zetom/views.py
-msgid ""
-"Your request was created, but we encountered an issue sending the "
-"notification. The staff will review your request manually."
-msgstr ""
 
 #: templates/admin/activity_calendar.html
 msgid "Back to dashboard"

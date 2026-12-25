@@ -2,7 +2,16 @@
 
 ## Unreleased
 
+### Security
+- The website intake `/zetom/api/site-request/` has limits: body up to 32 KB (413), a rate limit after repeated wrong tokens from one address (429, only when the Cloudflare address header is trusted), and at most 60 site requests per hour (429). Wrong tokens are written to the log.
+- The anonymous request form `/zetom/email/` is removed: leads come from the website intake (token) and manual entry. Its per-IP limit and the `PUBLIC_FORM_*` settings went with it.
+- Client data on the request card needs client rights (`view_clients` to read and link, `edit_clients` to create and edit) and only for clients linked to that request; client and company cards, their counters and the unowned-request reminder show only requests the user can see, and none without the right to view requests.
+- Trash and cancelled archives are read-only; restoring keeps its own right. Request card actions no longer apply to cancelled or deleted requests.
+- A request accepts department codes only from the department list; a stored code the list does not know can still be removed from the request card.
+- The request card scripts insert client data as text. Avatar uploads are limited to 2 MB on the profile page and in the admin.
+
 ### Tests
+- Tests of the client card addresses of a request (`*_json`): refusal without the right or on a request the user cannot see; unlinking removes only that link.
 - `crm/zetom/tests/test_docs.py` checks the docs against the code: environment names vs `.env.example`, system roles, levels and permission count vs the architecture, the modules table, the `manage.py` commands and the "checked on code" mark in every doc.
 - Permission tests for 91 of 110 service URLs and 13 admin screens: with the permission code the action runs, without it it is refused (88 URLs both ways, 3 only the refusal); request actions decided by owner and department rules; the 2FA backup codes page.
 - Tests that a reminder can be addressed to a colleague or a client only with the matching permission.
@@ -18,6 +27,7 @@
 - Requests and leads in the trash can no longer be deleted permanently by hand; the trash screens offer only "Restore". Automatic clean-up comes later (to-do 112).
 
 ### Fixes
+- The Polish note on the request trash no longer mentions permanent deletion.
 - Assigning a user with a non-numeric id shows a message instead of a server error.
 - The "nobody picked this request up" reminder is not sent twice when two scheduler runs overlap.
 - Reminder e-mails go out after the reminder is saved, not inside its transaction.
@@ -58,7 +68,6 @@ First version prepared for `main`.
 ### Security
 - 2FA is required on every page after login, not only under the admin path (before, `/users/`, `/clients/`, `/notifications/` and file downloads opened with just a password).
 - django-axes locks the username+IP pair. The previous setting locked by IP alone, and behind Cloudflare every visitor shares one IP, so five wrong passwords from anyone locked everybody out. The real visitor IP is now taken from `CF-Connecting-IP`.
-- Public request form: submissions per IP per hour are limited, and so are the number and size of attached files.
 - Uploaded files are served in a CSP sandbox, so an uploaded HTML/SVG file can't run scripts in the CRM.
 - One upload size limit for every place files are accepted.
 - SMTP timeout, so a hanging mail server can't block a request.

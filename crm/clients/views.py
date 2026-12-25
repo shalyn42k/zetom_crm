@@ -713,6 +713,9 @@ def client_create(request):
     )
     if error:
         return JsonResponse({"ok": False, "error": error}, status=400)
+    # claude — attaching to a request also needs the right to edit requests.
+    if pick is not None and not user_has_perm(request.user, "edit_requests"):
+        return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
 
     if kind == "firma":
         values = {}
