@@ -68,11 +68,9 @@ forms are not nested in the main request <form>. Same endpoints as before
             <form method="post" action="{% url 'admin:zetom_requestmain_upload_attachment' original.pk %}"
                   enctype="multipart/form-data" class="rm-files__upload">
               {% csrf_token %}
-              <input id="rm-files-input" type="file" name="attachments" multiple class="rm-files__input"
-                     onchange="this.form.querySelector('[data-picked]').textContent = Array.from(this.files).map(f => f.name).join(', '); this.form.querySelector('[data-send]').hidden = !this.files.length">
-              <label for="rm-files-input" class="rm-tbtn">{% trans "Choose files" %}</label>
-              <span class="rm-files__picked" data-picked></span>
-              <button type="submit" class="rm-tbtn rm-tbtn--primary" data-send hidden>{% trans "Upload" %}</button>
+              <input id="rm-files-input" type="file" name="attachments" multiple class="z-pick"
+                     onchange="if (this.files.length) this.form.requestSubmit()">
+              <label for="rm-files-input" class="rm-tbtn">{% trans "Add files" %}</label>
             </form>
           {% endif %}
         </div>

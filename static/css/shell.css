@@ -22,7 +22,7 @@ body.login #page { background: var(--page-bg); }
 .zs-shade { display: none; }
 
 /* header */
-.zs-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 64px; padding: 0 32px; border-bottom: 1px solid var(--border); background: var(--surface) -1px -1px / 40px 40px;
+.zs-top { display: flex; align-items: center; justify-content: space-between; gap: 24px; height: 64px; padding: 0 var(--page-pad); border-bottom: 1px solid var(--border); background: var(--surface) -1px -1px / 40px 40px;
   background-image: linear-gradient(var(--grid-line) 1px, transparent 1px), linear-gradient(90deg, var(--grid-line) 1px, transparent 1px); }
 .zs-search { position: relative; display: flex; align-items: center; width: min(560px, 100%); }
 .zs-search .material-symbols-outlined { position: absolute; left: 12px; font-size: 20px; color: var(--text-muted); }
@@ -54,7 +54,7 @@ html.dark .zs-theme .zs-theme__light { display: inline-flex; }
 
 /* page title; a page with a better title of its own marks it zs-own-title */
 #main:has(.zs-own-title) .zs-head h1 { display: none; }
-.zs-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding: 20px 32px 16px; }
+.zs-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; padding: 20px var(--page-pad) 16px; }
 .zs-head__text { min-width: 0; }
 .zs-head h1 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 0; font-size: 27px; font-weight: 700; line-height: 1.3; color: var(--text); overflow-wrap: anywhere; }
 .zs-head h1 small { font-size: 16px; font-weight: 400; color: var(--text-muted); }
@@ -74,8 +74,8 @@ html.dark .zs-theme .zs-theme__light { display: inline-flex; }
 .zs-mark i { width: 8px; height: 8px; background: var(--text); }
 .zs-mark i:first-child { background: var(--mark-lime); }
 .zs-mark i:last-child { background: var(--mark-green); }
-#main > .px-4 { padding-left: 32px; padding-right: 32px; }
-#main .container { max-width: 1720px; }
+#main > .px-4, #main .zt-pagination-bar, #main .backdrop-blur-xs.px-4 { padding-left: var(--page-pad); padding-right: var(--page-pad); }
+#main .container { max-width: none; }
 
 /* cards, lists and forms of Unfold */
 html.dark { color-scheme: dark; }
@@ -94,7 +94,7 @@ html.dark { color-scheme: dark; }
   .zs-tools { gap: 8px; }
   .zs-head { padding: 12px 12px 14px; }
   .zs-head h1 { font-size: 22px; }
-  #main > .px-4 { padding-left: 12px; padding-right: 12px; }
+  #main > .px-4, #main .zt-pagination-bar, #main .backdrop-blur-xs.px-4 { padding-left: 12px; padding-right: 12px; }
 }
 @media (max-width: 760px) {
   .zs-top { flex-wrap: wrap; gap: 8px 12px; height: auto; padding: 8px 12px; }

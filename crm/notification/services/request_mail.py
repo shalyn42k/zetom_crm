@@ -2,7 +2,7 @@
 
 Точка входа для view'ев "Actions → Mail" и автотриггеров из сигналов.
 Здесь живут выбор шаблона, рендер, резолв получателей и пост-эффекты
-(например, флип статуса документа `in_progress → waiting`). Реальной
+(журнал писем). Реальной
 отправкой занимается mail_service; никаких прямых send_mail тут нет.
 """
 # Django imports
@@ -65,7 +65,8 @@ def _split_subject_body(rendered):
 
 # claude
 def send_document_to_staff(document, actor=None):
-    """True — sent, and the document waits now. Unsent, it keeps its status."""
+    """True — sent. The status stays: a document waits only for the client,
+    after a letter to the client."""
     if document.status != Status.in_progress:
         return False
 
@@ -96,11 +97,7 @@ def send_document_to_staff(document, actor=None):
         actor=actor,
     )
 
-    if not mail_service.was_sent(records):
-        return False
-    document.status = Status.waiting
-    document.save(update_fields=["status"])
-    return True
+    return mail_service.was_sent(records)
 
 
 # claude

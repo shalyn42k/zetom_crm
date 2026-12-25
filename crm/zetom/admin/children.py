@@ -185,14 +185,19 @@ class MarkDoneActionMixin:
         return redirect(change_url, object_id)
 
 
-# claude — Unfold-styled input with the browser's own calendar picker
-# (type="date" posts YYYY-MM-DD; DateField accepts it via input_formats).
+# claude — a date written the way the sheet prints it, 04.01.2027. A native
+# date input shows it in the browser's order (01/04/2027 in an English one).
+# document_form.js adds the calendar; the field reads both notations.
 class CalendarDateWidget(UnfoldAdminTextInputWidget):
-    input_type = "date"
+    def __init__(self, attrs=None):
+        super().__init__(attrs={
+            "data-date": "", "inputmode": "numeric", "autocomplete": "off", "placeholder": "31.12.2027",
+            **(attrs or {}),
+        })
 
     def format_value(self, value):
         if hasattr(value, "strftime"):
-            return value.strftime("%Y-%m-%d")
+            return value.strftime("%d.%m.%Y")
         return value or None
 
 

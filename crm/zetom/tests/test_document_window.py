@@ -200,8 +200,10 @@ class OfertaWindowOptimisedTests(TestCase):
 
     def test_dates_use_calendar_and_header_shows_offer_number(self):
         html = self.client.get(reverse("admin:zetom_oferta_change", args=[self.o.pk])).content.decode()
-        self.assertIn('type="date" name="offer_date"', html)
-        self.assertIn('type="date" name="inquiry_date" value="2025-10-28"', html)
+        # claude — the order of the sheet, whatever the browser's language is
+        self.assertNotIn('type="date"', html)
+        self.assertIn('name="offer_date"', html)
+        self.assertIn('name="inquiry_date" value="28.10.2025"', html)
         self.assertRegex(html, r"(?s)<h1>.*?Offer LTO/987/2025-10\s*</h1>")
         self.assertIn("zapytanie telefoniczne", html)  # Polish phrase on the sheet
         self.assertIn("28.10.2025", html)

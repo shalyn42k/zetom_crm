@@ -83,9 +83,11 @@ class SendTests(TestCase):
     def test_unsent_document_keeps_its_status(self):
         self.assertEqual(self._send_document(), Status.in_progress)
 
+    # claude — "waiting" means waiting for the client: a letter to staff is not it
     @override_settings(EMAIL_ALLOWED_RECIPIENTS="*")
-    def test_sent_document_waits(self):
-        self.assertEqual(self._send_document(), Status.waiting)
+    def test_letter_to_staff_does_not_make_the_document_wait(self):
+        self.assertEqual(self._send_document(), Status.in_progress)
+        self.assertEqual(len(mail.outbox), 1)
 
     def test_check_smtp_refuses_first(self):
         out = StringIO()

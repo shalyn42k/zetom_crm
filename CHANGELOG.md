@@ -10,6 +10,10 @@
 - "Ask for verification" saves the form first, so nothing typed is lost. Returning an offer needs a remark. The person who verifies reads the offer as four questions next to the sheet and edits it only on purpose.
 - Offers waiting for your verification are on top of the inbox. When someone else changes an offer you asked to verify, you are told.
 - Orders and applications use the same screen.
+- Every screen, the older ones too, has the same buttons, fields, text sizes and links. On a wide monitor the header and the page share the same edges, and the offer sheet gets the extra width.
+- Dates of offers and orders are typed and shown as on the sheet (04.01.2027), with a calendar button. Files are added in one step.
+- A document waits for the client only after a letter to the client; mailing it to staff no longer changes its status.
+- A contact or a reminder can be added from the client and company cards again: the window opened without its form.
 - VAT of an offer is rounded half up; half a grosz could be rounded down.
 
 ## 0.2 "Security", 2026-12-25

@@ -7,9 +7,9 @@
 {% endblock extrastyle %}
 
 {% block content %}
-<div class="p-6 max-w-2xl mx-auto">
+<div class="max-w-2xl">
     <div class="zt-list-panel p-6">
-        <form method="post" enctype="multipart/form-data" class="space-y-4" x-data="{ preview: null, fileName: '' }">
+        <form method="post" enctype="multipart/form-data" class="z-stack" x-data="{ preview: null, fileName: '' }">
             {% csrf_token %}
             {{ form.non_field_errors }}
 

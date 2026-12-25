@@ -59,6 +59,7 @@ SCRIPT_WORDS = {
     "pasted": _("Items pasted:"),
     "items": _("offer items"),
     "price": _("price of item"),
+    "calendar": _("Calendar"),
 }
 
 # claude — signer's name / department / phone, one place for the sheet's

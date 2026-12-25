@@ -13,7 +13,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from crm.clients.models import Client
-from crm.notification.models import Notification, NotificationKind
+from crm.notification.models import EmailNotification, Notification, NotificationKind
 from crm.notification.services.followup_reminders import process_due_followups
 from crm.status_manager.models import ChildDocumentDeletion
 from crm.status_manager.services.statuses import Status
@@ -235,7 +235,7 @@ class WhoChangesTheDocumentTests(DocumentAccessBase):
         self._check(
             reverse("admin:zetom_requestmain_mail_document", args=[self.main.pk]),
             {"kind": "zlecenie", "document_id": self.order.pk},
-            lambda: Zlecenie.objects.filter(status=Status.waiting).exists(),
+            lambda: EmailNotification.objects.exists(),
         )
 
     def test_mark_done(self):

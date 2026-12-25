@@ -88,8 +88,8 @@ class RequestMailMixin:
             messages.error(request, _("Document not found for this request."))
             return redirect("admin:zetom_requestmain_change", object_id)
 
-        # claude — sending moves the document to "waiting", so it takes the
-        # same people as any other change to it
+        # claude — sent on behalf of the document's team, so it takes the
+        # same people as a change to it
         if not can_change_document(request.user, document):
             return HttpResponseForbidden(_("You don't have permission for this action."))
 
@@ -101,7 +101,7 @@ class RequestMailMixin:
             return redirect("admin:zetom_requestmain_change", object_id)
 
         if request_mail.send_document_to_staff(document, actor=request.user):
-            messages.success(request, _("Mail sent. Document moved to waiting."))
+            messages.success(request, _("Mail sent to staff."))
         else:
             messages.error(request, _("The email could not be sent. See the email log."))
         return redirect("admin:zetom_requestmain_change", object_id)

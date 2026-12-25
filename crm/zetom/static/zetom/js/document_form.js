@@ -66,6 +66,9 @@
     button.textContent = this.dataset.once;
   });
 
+  // picked files go at once; without a script the form has its own button
+  on($$("[data-upload] [type=file]"), "change", function () { if (this.files.length) this.form.requestSubmit(); });
+
   if (!form) return;
 
   // ---- saved or not --------------------------------------------------------------
@@ -83,7 +86,7 @@
   on(Array.from(document.querySelectorAll("[data-needs-saved]")), "click", needSaved);
   on(Array.from(document.querySelectorAll("form[data-needs-saved]")), "submit", needSaved);
   function needSaved(e) {
-    if (!changed() || e.target.closest("[type=file]")) return;
+    if (!changed()) return;
     e.preventDefault();
     e.stopPropagation();
     unsaved.hidden = false;
@@ -128,11 +131,10 @@
   // ---- fields -> facts and sheet ----------------------------------------------------
   function field(name) { return form.elements[name]; }
   function shown(name) {
-    var input = field(name), date;
+    var input = field(name);
     if (!input) return "";
     if (input.tagName === "SELECT") return input.value ? input.selectedOptions[0].text : "";
-    date = input.type === "date" && input.value.match(/^(\d{4})-(\d\d)-(\d\d)$/);
-    return date ? date[3] + "." + date[2] + "." + date[1] : input.value.trim();
+    return input.value.trim();
   }
   function showFacts() {
     $$("[data-out]").forEach(function (el) {
@@ -399,6 +401,27 @@
     });
     months.hidden = false;
   }
+
+  // ---- dates: typed as on the sheet, or picked in the browser's calendar ---------
+  $$("[data-date]", form).forEach(function (input) {
+    var row = document.createElement("div"), native = document.createElement("input"), button = document.createElement("button");
+    row.className = "doc-date";
+    native.type = "date"; native.tabIndex = -1; native.setAttribute("aria-hidden", "true");
+    button.type = "button"; button.className = "z-quiet"; button.textContent = words.calendar;
+    input.replaceWith(row);
+    row.append(input, button, native);
+    button.addEventListener("click", function () {
+      var date = input.value.trim().match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);
+      native.value = date ? date[3] + "-" + date[2].padStart(2, "0") + "-" + date[1].padStart(2, "0") : "";
+      if (native.showPicker) native.showPicker(); else input.focus();
+    });
+    native.addEventListener("change", function () {
+      if (!native.value) return;
+      input.value = native.value.split("-").reverse().join(".");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    });
+  });
 
   // ---- where the new client data is from ---------------------------------------------------
   var client = $("[data-client-fields]"), source = $("[data-source]"), before = {};

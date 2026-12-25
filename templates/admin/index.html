@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="{% static 'admin/css/custom_admin.css' %}">
     <style>
         .crm-dashboard {
-            max-width: 1600px;
+            max-width: none;
             margin: 0 auto;
             display: flex;
             flex-direction: column;
@@ -37,7 +37,7 @@
 
         .crm-dashboard__topbar-label {
             color: var(--green-bright);
-            font-size: 0.6875rem;
+            font-size: 14px;
             font-weight: 700;
             letter-spacing: .1em;
             text-transform: uppercase;
@@ -45,12 +45,12 @@
 
         .crm-dashboard__topbar-name {
             color: var(--text);
-            font-size: 0.875rem;
+            font-size: 16px;
         }
 
         .crm-dashboard__topbar-meta {
             color: var(--text-muted);
-            font-size: 0.75rem;
+            font-size: 14px;
         }
 
         .crm-dashboard__eyebrow,
@@ -60,7 +60,7 @@
         .crm-dashboard__stat-label {
             margin: 0;
             color: var(--green-bright);
-            font-size: 0.6875rem;
+            font-size: 14px;
             font-weight: 700;
             letter-spacing: .14em;
             text-transform: uppercase;
@@ -84,7 +84,7 @@
             margin: 0;
             color: var(--text);
             line-height: 1.6;
-            font-size: 0.875rem;
+            font-size: 16px;
         }
 
         .crm-dashboard__kpi-square {
@@ -130,7 +130,7 @@
         }
 
         .crm-dashboard__stat-value {
-            font-size: 1.5rem;
+            font-size: 24px;
             line-height: 1;
         }
 
@@ -190,7 +190,7 @@
             padding: 0 6px;
             border-radius: 999px;
             background: color-mix(in srgb, var(--green) 35%, transparent);
-            font-size: 0.75rem;
+            font-size: 14px;
             font-weight: 700;
         }
 
@@ -249,11 +249,11 @@
             min-height: 40px;
             padding: 0 12px;
             border: 1px solid color-mix(in srgb, var(--green) 38%, transparent);
-            border-radius: 10px;
+            border-radius: var(--r-md);
             background: color-mix(in srgb, var(--green) 22%, transparent);
             color: var(--green-bright);
             cursor: pointer;
-            font-size: 0.8125rem;
+            font-size: 16px;
             font-weight: 700;
             list-style: none;
         }
@@ -265,7 +265,7 @@
         .crm-dashboard__personal-dropdown summary::after {
             content: "▾";
             color: var(--green-bright);
-            font-size: 1rem;
+            font-size: 16px;
         }
 
         .crm-dashboard__personal-dropdown[open] summary::after {
@@ -286,7 +286,7 @@
             min-height: 42px;
             padding: 9px 11px;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: var(--r-lg);
             background: var(--surface-soft);
             color: var(--text);
             text-decoration: none;
@@ -300,14 +300,14 @@
 
         .crm-dashboard__personal-meta {
             color: var(--text-muted);
-            font-size: 0.6875rem;
+            font-size: 14px;
             white-space: nowrap;
         }
 
         .crm-dashboard__personal-empty {
             margin: 14px 0 0;
             color: var(--text-muted);
-            font-size: 0.8125rem;
+            font-size: 16px;
         }
 
         .crm-dashboard__personal-tools {
@@ -322,10 +322,10 @@
             min-height: 36px;
             padding: 0 12px;
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: var(--r-md);
             background: var(--surface-soft);
             color: var(--text);
-            font-size: 0.8125rem;
+            font-size: 16px;
         }
 
         .crm-dashboard__personal-search:focus,
@@ -344,10 +344,10 @@
             min-height: 30px;
             padding: 0 12px;
             border: 1px solid var(--border);
-            border-radius: 999px;
+            border-radius: var(--r-sm);
             background: var(--surface-soft);
             color: var(--text);
-            font-size: 0.75rem;
+            font-size: 14px;
             font-weight: 700;
             cursor: pointer;
             transition: background-color .16s ease, border-color .16s ease;
@@ -366,8 +366,8 @@
         .crm-dashboard__personal-select {
             flex: 1 1 120px;
             min-height: 30px;
-            border-radius: 999px;
-            font-size: 0.75rem;
+            border-radius: var(--r-md);
+            font-size: 14px;
             font-weight: 700;
         }
 
@@ -396,7 +396,7 @@
             flex-wrap: wrap;
             gap: 4px 6px;
             color: var(--text-muted);
-            font-size: 0.75rem;
+            font-size: 14px;
         }
 
         .crm-dashboard__personal-item-line .material-symbols-outlined {
@@ -408,10 +408,10 @@
         .crm-dashboard__status-badge {
             flex: 0 0 auto;
             padding: 2px 8px;
-            border-radius: 999px;
+            border-radius: var(--r-sm);
             border: 1px solid var(--border);
             color: var(--text-muted);
-            font-size: 0.625rem;
+            font-size: 14px;
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: .06em;
@@ -481,7 +481,7 @@
         .crm-dashboard__week-range {
             margin: 0;
             color: var(--text-muted);
-            font-size: 0.75rem;
+            font-size: 14px;
             white-space: nowrap;
         }
 
@@ -493,7 +493,7 @@
 
         .crm-dashboard__week-hero-num {
             color: var(--text);
-            font-size: 2.1rem;
+            font-size: 34px;
             font-weight: 800;
             line-height: 1;
         }
@@ -505,20 +505,20 @@
 
         .crm-dashboard__week-hero-label {
             color: var(--text);
-            font-size: 0.8125rem;
+            font-size: 16px;
             font-weight: 700;
         }
 
         .crm-dashboard__week-hero-prev {
             color: var(--text-muted);
-            font-size: 0.6875rem;
+            font-size: 14px;
         }
 
         .crm-dashboard__week-delta {
             margin-left: auto;
             padding: 4px 10px;
-            border-radius: 999px;
-            font-size: 0.75rem;
+            border-radius: var(--r-sm);
+            font-size: 14px;
             font-weight: 800;
             white-space: nowrap;
         }
@@ -558,7 +558,7 @@
             gap: 4px;
             flex: 1 1 0;
             min-width: 0;
-            border-radius: 8px;
+            border-radius: var(--r-lg);
             color: inherit;
             text-decoration: none;
             cursor: pointer;
@@ -576,7 +576,7 @@
 
         .crm-dashboard__week-val {
             color: var(--green-bright);
-            font-size: 0.6875rem;
+            font-size: 14px;
             font-weight: 700;
             text-align: center;
             line-height: 16px;
@@ -611,7 +611,7 @@
 
         .crm-dashboard__week-daylabel {
             color: var(--text-muted);
-            font-size: 0.6875rem;
+            font-size: 14px;
             text-align: center;
         }
 
@@ -637,7 +637,7 @@
             justify-content: space-between;
             gap: 12px;
             padding: 8px 10px;
-            border-radius: 10px;
+            border-radius: var(--r-lg);
             background: var(--border);
         }
 
@@ -659,7 +659,7 @@
         }
 
         .crm-dashboard__task-meta {
-            font-size: 0.75rem;
+            font-size: 14px;
             opacity: 0.7;
         }
 
@@ -671,10 +671,10 @@
             flex: none;
             padding: 4px 10px;
             border: 1px solid color-mix(in srgb, var(--green) 50%, transparent);
-            border-radius: 8px;
+            border-radius: var(--r-lg);
             background: transparent;
             color: inherit;
-            font-size: 0.75rem;
+            font-size: 14px;
             cursor: pointer;
         }
 
@@ -700,7 +700,7 @@
         }
 
         .crm-dashboard__cal-wd {
-            font-size: 0.6875rem;
+            font-size: 14px;
             text-align: center;
             opacity: 0.6;
         }
@@ -712,9 +712,9 @@
             gap: 2px;
             min-height: 38px;
             padding: 4px 0;
-            border-radius: 8px;
+            border-radius: var(--r-lg);
             color: inherit;
-            font-size: 0.8125rem;
+            font-size: 16px;
             text-decoration: none;
         }
 
@@ -760,7 +760,7 @@
             flex-wrap: wrap;
             gap: 4px 14px;
             margin: 0;
-            font-size: 0.75rem;
+            font-size: 14px;
             opacity: 0.75;
         }
 
@@ -775,7 +775,7 @@
             align-items: center;
             gap: 6px;
             color: var(--text-muted);
-            font-size: 0.75rem;
+            font-size: 14px;
         }
 
         .crm-dashboard__week-foot .material-symbols-outlined {
@@ -871,12 +871,12 @@
 
         .crm-dashboard__section-title {
             margin: 6px 0 0;
-            font-size: 1.7rem;
+            font-size: 27px;
             line-height: 1.15;
         }
 
         .crm-dashboard__section-title--small {
-            font-size: 1.25rem;
+            font-size: 20px;
         }
 
         .crm-dashboard__top-panel {
@@ -906,25 +906,25 @@
         .crm-dashboard__top-order {
             width: 24px;
             height: 24px;
-            border-radius: 999px;
+            border-radius: var(--r-sm);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             background: color-mix(in srgb, var(--green) 20%, transparent);
             color: var(--green-bright);
-            font-size: 0.75rem;
+            font-size: 14px;
             font-weight: 700;
         }
 
         .crm-dashboard__top-title {
-            font-size: 0.9375rem;
+            font-size: 16px;
             font-weight: 700;
             line-height: 1.25;
         }
 
         .crm-dashboard__top-copy {
             color: var(--text);
-            font-size: 0.75rem;
+            font-size: 14px;
             line-height: 1.45;
         }
 
@@ -958,7 +958,7 @@
         }
 
         .crm-dashboard__panel--aside .crm-dashboard__section-title {
-            font-size: 1.05rem;
+            font-size: 16px;
         }
 
         .crm-dashboard__panel--aside .crm-dashboard__activity-list {
@@ -970,7 +970,7 @@
 
         .crm-dashboard__panel--aside .crm-dashboard__activity-item {
             padding: 9px 11px;
-            border-radius: 10px;
+            border-radius: var(--r-lg);
         }
 
         .crm-dashboard__panel--aside .crm-dashboard__activity-title {
@@ -982,7 +982,7 @@
 
         .crm-dashboard__panel--aside .crm-dashboard__activity-time {
             margin-top: 3px;
-            font-size: 0.6875rem;
+            font-size: 14px;
         }
 
         .crm-dashboard__panel--aside .crm-dashboard__card-actions {
@@ -991,7 +991,7 @@
 
         .crm-dashboard__hero-title {
             max-width: none;
-            font-size: 2rem;
+            font-size: 32px;
         }
 
         .crm-dashboard__top-action {
@@ -1004,7 +1004,7 @@
 
         .crm-dashboard__workspace-title {
             margin-top: 0;
-            font-size: 1.15rem;
+            font-size: 18px;
         }
 
         .crm-dashboard__workspace-card {
@@ -1039,7 +1039,7 @@
         .crm-dashboard__icon-wrap {
             width: 42px;
             height: 42px;
-            border-radius: 12px;
+            border-radius: var(--r-lg);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -1054,7 +1054,7 @@
         .crm-dashboard__card-title,
         .crm-dashboard__workspace-title {
             margin: 8px 0 0;
-            font-size: 1.45rem;
+            font-size: 23px;
             line-height: 1.2;
         }
 
@@ -1073,12 +1073,12 @@
             justify-content: center;
             min-height: 36px;
             padding: 0 12px;
-            border-radius: 999px;
+            border-radius: var(--r-md);
             border: 1px solid var(--border);
             background: var(--surface-soft);
             color: var(--text);
             text-decoration: none;
-            font-size: 0.8125rem;
+            font-size: 16px;
             font-weight: 700;
             transition: background-color .16s ease, border-color .16s ease, transform .16s ease;
         }
@@ -1100,9 +1100,9 @@
 
         .crm-dashboard__workspace-badge {
             padding: 6px 10px;
-            border-radius: 999px;
+            border-radius: var(--r-sm);
             border: 1px solid var(--border);
-            font-size: 0.75rem;
+            font-size: 14px;
             white-space: nowrap;
         }
 
@@ -1122,7 +1122,7 @@
             gap: 10px;
             align-items: start;
             padding: 12px;
-            border-radius: 12px;
+            border-radius: var(--r-md);
             border: 1px solid var(--border);
             background: var(--surface-soft);
         }
@@ -1130,11 +1130,11 @@
         .crm-dashboard__step-index {
             width: 26px;
             height: 26px;
-            border-radius: 999px;
+            border-radius: var(--r-md);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 0.75rem;
+            font-size: 14px;
             font-weight: 700;
             background: color-mix(in srgb, var(--green) 18%, transparent);
             color: var(--green-bright);
@@ -1147,7 +1147,7 @@
 
         .crm-dashboard__activity-type,
         .crm-dashboard__activity-state {
-            font-size: 0.75rem;
+            font-size: 14px;
             font-weight: 700;
             color: var(--text);
         }
@@ -1214,7 +1214,7 @@
             }
 
             .crm-dashboard__section-title {
-                font-size: 1.35rem;
+                font-size: 22px;
             }
 
             .crm-dashboard__section-header,

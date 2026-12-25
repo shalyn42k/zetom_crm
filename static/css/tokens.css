@@ -78,8 +78,8 @@
    own 12-14% green tint measured 2.6-2.8:1 (validation-window pills, client
    "Aktywne" badges, role badges, "no users assigned" notes, …), far below
    the 4.5:1 body-text minimum. --green-bright is the text-on-tint role in
-   both themes, so the light value is now one step darker (#15803d,
-   Tailwind green-700): ~4.5:1 on the tint, 5:1 on white. --amber gets the
+   both themes, so the light value is two steps darker (#166534,
+   Tailwind green-800): above 4.5:1 on every tint in use. --amber gets the
    same treatment for the same reason (#d97706 text was 2.5:1 on its tint
    and 3.2:1 on white); its dark value is unchanged. --green stays as is —
    it is the fill colour of primary buttons and dots, not a text role.
@@ -124,14 +124,14 @@ html {
 
   /* Status colours — light */
   --green: #1a9a3b;
-  --green-bright: #15803d;
+  --green-bright: #166534;
   --red: #b42318;
-  --amber: #b45309;
-  --blue: #2563eb;
+  --amber: #92400e;
+  --blue: #1d4ed8;
   /* claude — muted indigo-slate instead of saturated violet: the name stays
      (it's referenced in 5 modules), the hue is calmer and reads as "company". */
   --purple: #4f5b93;
-  --slate: #64748b;
+  --slate: #475569;
 
   /* Shadows — light (theme-dependent, so also redeclared under html.dark) */
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, .04);
@@ -149,6 +149,11 @@ html {
   --r-sm: 4px;
   --r-md: 6px;
   --r-lg: 8px;
+
+  /* The page column: header, title and content share it. --page-pad is the
+     side padding of each of them, so their edges always meet. */
+  --page-max: 2280px;
+  --page-pad: max(32px, calc((100% - var(--page-max)) / 2));
 
   /* Text: 16px, nothing below 14px. The two --text-* names are Tailwind's,
      used by Unfold's own classes. */
@@ -185,8 +190,8 @@ html.dark {
   --green-bright: #4ade80;
   --red: #ff8a80;
   --amber: #f59e0b;
-  --blue: #3b82f6;
-  --purple: #7a86b8;
+  --blue: #60a5fa;
+  --purple: #9aa5d6;
   --slate: #94a3b8;
 
   /* Shadows — dark */

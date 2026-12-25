@@ -7,6 +7,10 @@
 .doc-grid { display: grid; grid-template-columns: minmax(0, 900px) minmax(360px, 456px); gap: 16px; align-items: start; }
 .doc-col, .doc-form { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 @media (min-width: 1700px) { .doc-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 818px); } }
+@media (min-width: 2200px) { .doc-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.doc-date { position: relative; display: flex; gap: 8px; }
+.doc-date .z-quiet { flex: none; min-height: 44px; }
+#main .doc-date input[type="date"] { position: absolute; right: 0; bottom: 0; width: 1px; min-height: 0; height: 1px; padding: 0 !important; border: 0 !important; opacity: 0; pointer-events: none; }
 
 /* the sheet stays in view and scrolls on its own */
 .doc-sheet { position: sticky; top: 16px; display: flex; flex-direction: column; max-height: calc(100vh - 32px); }
@@ -20,7 +24,6 @@
 .doc-enlarged .z-card__head > div { display: flex; gap: 8px; }
 
 .doc-stage form > .flex { gap: 16px; }  /* the wrapper Unfold puts around the fields */
-.doc-stage input[type="file"] { padding: 9px 12px !important; }
 .doc-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .doc-more > [open] { flex: 1 0 100%; }
 .doc-more .z-fields + .z-fields { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border); }

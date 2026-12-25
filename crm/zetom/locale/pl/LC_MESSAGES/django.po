@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 05:36+0100\n"
+"POT-Creation-Date: 2026-12-25 12:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -307,6 +307,10 @@ msgid "price of item"
 msgstr "cena pozycji"
 
 #: crm/zetom/admin/document_window.py
+msgid "Calendar"
+msgstr "Kalendarz"
+
+#: crm/zetom/admin/document_window.py
 msgid "Ready to send"
 msgstr "Gotowa do wysłania"
 
@@ -560,8 +564,8 @@ msgid "Document must be in progress to send."
 msgstr "Dokument musi być w realizacji, aby go wysłać."
 
 #: crm/zetom/admin/requestmain_mail.py
-msgid "Mail sent. Document moved to waiting."
-msgstr "Wiadomość wysłana. Dokument przeniesiony do oczekujących."
+msgid "Mail sent to staff."
+msgstr "Wiadomość wysłana do pracowników."
 
 #: crm/zetom/admin/requestmain_mail.py
 msgid "Subject and body are required."
@@ -1586,11 +1590,9 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
 msgid ""
-"The selected document will be e-mailed to staff. Its status will flip from "
-"In progress → Waiting."
-msgstr ""
-"Wybrany dokument zostanie wysłany e-mailem do pracowników. Status zmieni się "
-"z W realizacji → Oczekujące."
+"The selected document will be e-mailed to staff. Its status does not change: "
+"it waits for the client only after a letter to the client."
+msgstr "Wybrany dokument zostanie wysłany pracownikom. Jego status się nie zmieni: na klienta czeka dopiero po wysłaniu wiadomości do klienta."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
 msgid "Document type"
@@ -2067,12 +2069,8 @@ msgstr "Usunąć ten załącznik?"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
 #: crm/zetom/templates/admin/zetom/shared/_document_team.html
-msgid "Choose files"
-msgstr "Wybierz pliki"
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-msgid "Upload"
-msgstr "Prześlij"
+msgid "Add files"
+msgstr "Dodaj pliki"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
 msgid "Status changes"
@@ -2702,8 +2700,8 @@ msgid "No files yet. Attach drafts, scans or internal notes for the team."
 msgstr "Brak plików. Dołącz szkice, skany lub notatki wewnętrzne dla zespołu."
 
 #: crm/zetom/templates/admin/zetom/shared/_document_team.html
-msgid "Add files"
-msgstr "Dodaj pliki"
+msgid "Upload"
+msgstr "Prześlij"
 
 #: crm/zetom/templates/admin/zetom/shared/_document_team.html
 msgid "Files of the request:"

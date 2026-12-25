@@ -14,7 +14,7 @@ div.dept-members label {
   gap: .5rem;
   cursor: pointer;
   padding: .3rem .4rem;
-  border-radius: 6px;
+  border-radius: var(--r-md);
 }
 div.dept-members label:hover { background: rgba(127, 127, 127, .12); }
 div.dept-members input[type="checkbox"] { width: 1rem; height: 1rem; flex: none; }

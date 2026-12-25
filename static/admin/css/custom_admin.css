@@ -34,7 +34,7 @@
     background-color: var(--custom-input-bg) !important;
     border: 1px solid var(--custom-input-border) !important;
     color: var(--custom-input-text) !important;
-    border-radius: 8px !important;
+    border-radius: var(--r-md) !important;
     padding: 8px 12px !important;
 }
 
@@ -70,10 +70,10 @@ input[data-client-picker],
     background-position: 14px center !important;
     background-size: 17px !important;
     border: 1px solid var(--custom-input-border) !important;
-    border-radius: 999px !important;
+    border-radius: var(--r-md) !important;
     color: var(--custom-input-text) !important;
     padding: 10px 16px 10px 42px !important;
-    font-size: 0.875rem !important;
+    font-size: 16px !important;
     transition: box-shadow .15s ease, border-color .15s ease;
 }
 
@@ -120,10 +120,10 @@ select:not([multiple]) {
     background-position: right 12px center !important;
     background-size: 16px !important;
     border: 1px solid var(--custom-input-border) !important;
-    border-radius: 8px !important;
+    border-radius: var(--r-md) !important;
     color: var(--custom-input-text) !important;
     padding: 8px 36px 8px 12px !important;
-    font-size: 0.875rem !important;
+    font-size: 16px !important;
 }
 
 html.dark select:not([multiple]) {
@@ -141,10 +141,10 @@ select[multiple] {
     max-width: 100% !important;
     background-color: var(--custom-input-bg) !important;
     border: 1px solid var(--custom-input-border) !important;
-    border-radius: 8px !important;
+    border-radius: var(--r-md) !important;
     color: var(--custom-input-text) !important;
     padding: 6px !important;
-    font-size: 0.875rem !important;
+    font-size: 16px !important;
     /* claude — once the list hits its top/bottom, the wheel used to carry
        on scrolling the whole page; keep the scroll inside the list. */
     overscroll-behavior: contain;
@@ -152,7 +152,7 @@ select[multiple] {
 
 select[multiple] option {
     padding: 6px 8px !important;
-    border-radius: 4px !important;
+    border-radius: var(--r-sm) !important;
 }
 
 select[multiple] option:checked {
@@ -276,7 +276,7 @@ select:focus {
 .crm-dashboard__stat-label {
     margin: 0;
     color: var(--color-primary-200);
-    font-size: 0.6875rem;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
@@ -302,7 +302,7 @@ select:focus {
 .crm-dashboard__empty-note {
     margin: 0;
     color: var(--color-base-300);
-    font-size: 0.875rem;
+    font-size: 16px;
     line-height: 1.65;
 }
 
@@ -367,13 +367,13 @@ select:focus {
 .crm-dashboard__section-title {
     margin: 6px 0 0;
     color: white;
-    font-size: 1.875rem;
+    font-size: 30px;
     font-weight: 700;
     line-height: 1.12;
 }
 
 .crm-dashboard__section-title--small {
-    font-size: 1.375rem;
+    font-size: 22px;
 }
 
 .crm-dashboard__section-copy {
@@ -425,7 +425,7 @@ select:focus {
 .crm-dashboard__workspace-title {
     margin: 10px 0 0;
     color: white;
-    font-size: 1.375rem;
+    font-size: 22px;
     font-weight: 700;
     line-height: 1.2;
 }
@@ -450,8 +450,8 @@ select:focus {
     justify-content: center;
     min-height: 40px;
     padding: 0 15px;
-    border-radius: 999px;
-    font-size: 0.8125rem;
+    border-radius: var(--r-md);
+    font-size: 16px;
     font-weight: 700;
     transition:
         background-color 0.18s ease,
@@ -495,10 +495,10 @@ select:focus {
 
 .crm-dashboard__workspace-badge {
     padding: 8px 12px;
-    border-radius: 999px;
+    border-radius: var(--r-sm);
     background: color-mix(in srgb, white 4%, transparent);
     color: var(--color-base-200);
-    font-size: 0.6875rem;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -535,11 +535,11 @@ select:focus {
     justify-content: center;
     width: 40px;
     height: 40px;
-    border-radius: 14px;
+    border-radius: var(--r-md);
     background: color-mix(in srgb, var(--color-primary-400) 12%, transparent);
     border: 1px solid color-mix(in srgb, var(--color-primary-400) 22%, transparent);
     color: white;
-    font-size: 0.875rem;
+    font-size: 16px;
     font-weight: 700;
 }
 
@@ -548,7 +548,7 @@ select:focus {
     display: block;
     margin-bottom: 4px;
     color: white;
-    font-size: 0.9375rem;
+    font-size: 16px;
 }
 
 .crm-dashboard__activity-item,
@@ -562,7 +562,7 @@ select:focus {
 
 .crm-dashboard__activity-type,
 .crm-dashboard__activity-state {
-    font-size: 0.6875rem;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
@@ -579,7 +579,7 @@ select:focus {
 .crm-dashboard__activity-title {
     margin-top: 10px;
     color: white;
-    font-size: 0.9375rem;
+    font-size: 16px;
     font-weight: 600;
     line-height: 1.5;
 }
@@ -590,7 +590,7 @@ select:focus {
 
 .crm-dashboard__activity-time {
     margin-top: 8px;
-    font-size: 0.75rem;
+    font-size: 14px;
 }
 
 .crm-dashboard__empty-note,

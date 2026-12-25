@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 05:36+0100\n"
+"POT-Creation-Date: 2026-12-25 12:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -297,6 +297,10 @@ msgid "price of item"
 msgstr ""
 
 #: crm/zetom/admin/document_window.py
+msgid "Calendar"
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
 msgid "Ready to send"
 msgstr ""
 
@@ -545,7 +549,7 @@ msgid "Document must be in progress to send."
 msgstr ""
 
 #: crm/zetom/admin/requestmain_mail.py
-msgid "Mail sent. Document moved to waiting."
+msgid "Mail sent to staff."
 msgstr ""
 
 #: crm/zetom/admin/requestmain_mail.py
@@ -1545,8 +1549,8 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
 msgid ""
-"The selected document will be e-mailed to staff. Its status will flip from "
-"In progress → Waiting."
+"The selected document will be e-mailed to staff. Its status does not change: "
+"it waits for the client only after a letter to the client."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
@@ -2006,11 +2010,7 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
 #: crm/zetom/templates/admin/zetom/shared/_document_team.html
-msgid "Choose files"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-msgid "Upload"
+msgid "Add files"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
@@ -2606,7 +2606,7 @@ msgid "No files yet. Attach drafts, scans or internal notes for the team."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_document_team.html
-msgid "Add files"
+msgid "Upload"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/_document_team.html
