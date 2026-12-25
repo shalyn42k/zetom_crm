@@ -21,6 +21,7 @@ from crm.notification.services import request_mail
 from crm.status_manager.services.statuses import Status
 from crm.users.utils import user_has_perm
 from crm.zetom.models import Oferta, RequestMain, Wniosek, Zlecenie
+from crm.zetom.services.per_req_perms import can_change_document
 from crm.zetom.services.visibility import visible_requests_for
 
 # claude
@@ -87,6 +88,11 @@ class RequestMailMixin:
         if document is None:
             messages.error(request, _("Document not found for this request."))
             return redirect("admin:zetom_requestmain_change", object_id)
+
+        # claude — sending moves the document to "waiting", so it takes the
+        # same people as any other change to it
+        if not can_change_document(request.user, document):
+            return HttpResponseForbidden(_("You don't have permission for this action."))
 
         # Defence-in-depth: request_mail.send_document_to_staff also checks this,
         # but we surface a user-facing error here so the form doesn't silently

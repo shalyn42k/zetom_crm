@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:47+0100\n"
+"POT-Creation-Date: 2026-12-25 02:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3927,6 +3927,12 @@ msgstr ""
 msgid "You can't verify this offer."
 msgstr ""
 
+#: crm/zetom/services/oferta_verification.py
+msgid ""
+"The offer changed after you opened this page. Check the current version and "
+"decide again."
+msgstr ""
+
 #: crm/zetom/services/reminder_targets.py
 #, python-format
 msgid ""
@@ -4097,6 +4103,12 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
 msgid "Free message"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+msgid ""
+"Documents of this request are sent by the people assigned to it or the head "
+"of its department."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html

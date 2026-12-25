@@ -71,7 +71,7 @@ def document_context(obj, user):
     free of request state so all three can never disagree."""
     kind = type(obj).__name__
     parent = getattr(obj, "from_main", None)
-    signer = obj.assigned_to.first() if obj.pk else None
+    signer = obj.current_assignees.first() if obj.pk else None
     signer = signer or user
     return {
         "doc": obj,
@@ -336,9 +336,10 @@ class DocumentWindowMixin:
         return render(request, "admin/zetom/shared/document_print.html", document_context(obj, request.user))
 
     # claude — "Pobierz PDF": the saved state of the document as a download;
-    # nothing is stored in the request's files.
+    # nothing is stored in the request's files, so the right to view is enough,
+    # the same as for printing.
     def download_pdf_action(self, request, object_id):
-        obj, allowed = self._get_doc(request, object_id, change=True)
+        obj, allowed = self._get_doc(request, object_id)
         if not allowed:
             return HttpResponseForbidden(_("You don't have permission for this action."))
         paper = document_context(obj, request.user)
@@ -443,21 +444,33 @@ class DocumentWindowMixin:
         # claude — sending takes seconds (PDF + SMTP) and every extra click on
         # "Send" used to mail the client again. Lock the document row for the
         # whole send: a parallel click waits here, then sees the fresh send
-        # and stops.
+        # and stops. The document is read again under the lock, and the block
+        # is checked again: an edit saved a moment ago takes the approval back,
+        # and the client must get the current text.
         with transaction.atomic():
-            type(obj)._base_manager.select_for_update().filter(pk=obj.pk).first()
+            obj = type(obj).objects.select_for_update().filter(pk=obj.pk).first()
+            if obj is None:
+                raise Http404
+            blocked = self.send_blocked_reason(obj)
+            if blocked:
+                messages.error(request, blocked)
+                return redirect(self._change_url(obj))
             if self._sent_recently(obj):
                 messages.warning(request, _("This document was just sent. Wait a moment before sending it again."))
                 return redirect(self._change_url(obj))
             return self._send_document(request, obj, to, subject, message)
 
     SEND_AGAIN_AFTER_SECONDS = 120
+    SEND_TEMPLATE = "admin/zetom/shared/document_email.html"
 
     def _sent_recently(self, obj):
         from crm.notification.models import EmailNotification, EmailStatus
 
         since = timezone.now() - timedelta(seconds=self.SEND_AGAIN_AFTER_SECONDS)
+        # only the document itself: the automatic "in progress" mail about it
+        # goes out on the first save and must not hold the sending back
         return EmailNotification.objects.filter(
+            template_name=self.SEND_TEMPLATE,
             payload__document_id=obj.pk,
             payload__document_kind=type(obj).__name__,
             status__in=[EmailStatus.SENT, EmailStatus.PENDING],
@@ -486,13 +499,13 @@ class DocumentWindowMixin:
             image.add_header("Content-ID", "<zetom-logo>")
             image.add_header("Content-Disposition", "inline", filename="zetom.png")
             attachments.append((image,))
-        html_body = render_to_string("admin/zetom/shared/document_email.html", {
+        html_body = render_to_string(self.SEND_TEMPLATE, {
             "subject": subject, "message": message, "signature": sig, "logo_cid": "zetom-logo" if logo else "",
         })
         records = mail_service.send_to_client(
             to=to, subject=subject, body=f"{message}\n\n--\n{signature_text(sig)}", html_body=html_body,
             attachments=attachments,
-            template_name="admin/zetom/shared/document_email.html",
+            template_name=self.SEND_TEMPLATE,
             payload={"document_id": obj.pk, "document_kind": type(obj).__name__},
             actor=request.user,
         )

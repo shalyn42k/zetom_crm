@@ -142,10 +142,28 @@ def request_verification(oferta, requester, reviewers, note=""):
     return reviewers
 
 
+# claude
+def seen_version(oferta):
+    """Which version of the offer a page shows, for the decision form.
+
+    Any edit cancels a pending request, so the moment verification was
+    requested names exactly one version of the offer."""
+    requested_at = oferta.verification_requested_at
+    return requested_at.isoformat() if requested_at else ""
+
+
+# claude — the row is locked and read again: the decision applies only to the
+# version the reviewer had on screen (`seen`), not to one edited meanwhile.
 @transaction.atomic
-def resolve_verification(oferta, reviewer, decision, note=""):
+def resolve_verification(oferta, reviewer, decision, note="", *, seen):
     if decision not in DECISIONS:
         raise ValidationError(_("Unknown decision."))
+    oferta = Oferta.objects.select_for_update().get(pk=oferta.pk)
+    if not _may_review(reviewer, oferta):
+        raise PermissionDenied(_("You can't verify this offer."))
+    edited = oferta.verification_status == V.NONE  # an edit cancelled the request
+    if edited or (oferta.verification_status == V.PENDING and seen != seen_version(oferta)):
+        raise ValidationError(_("The offer changed after you opened this page. Check the current version and decide again."))
     if not can_verify(reviewer, oferta):
         raise PermissionDenied(_("You can't verify this offer."))
 

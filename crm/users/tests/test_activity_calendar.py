@@ -118,8 +118,9 @@ class ActivityCalendarTests(TestCase):
         self.assertEqual(counts["2026-10-09"], 1)
 
     def test_inaccessible_document_is_excluded_and_deletion_is_recorded(self):
+        # claude — a document is hidden when its request is
         hidden_doc = Oferta.objects.create(
-            from_main=self.visible, company_name="Hidden offer", phone="+48501600300",
+            from_main=self.hidden, company_name="Hidden offer", phone="+48501600300",
             email="test@example.com", departments=["DEPARTMENT_1"],
         )
         self.note(hidden_doc, self.user, "Hidden document note")
@@ -375,8 +376,9 @@ class ActivityCalendarTests(TestCase):
         other.notify_users.add(self.other)
         self.reminder(self.visible, self.other, "For my role", notify=StepNote.Notify.ROLES, notify_roles=["specialist"])
         self.reminder(self.hidden, self.user, "Hidden request reminder", notify=StepNote.Notify.SELF)
+        # claude — a document is hidden when its request is
         hidden_doc = Oferta.objects.create(
-            from_main=self.visible, company_name="Hidden offer", phone="+48501600300",
+            from_main=self.hidden, company_name="Hidden offer", phone="+48501600300",
             email="test@example.com", departments=["DEPARTMENT_1"],
         )
         self.reminder(hidden_doc, self.user, "Hidden document reminder", notify=StepNote.Notify.SELF)

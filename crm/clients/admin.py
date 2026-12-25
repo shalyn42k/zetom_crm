@@ -137,16 +137,16 @@ def _person_zgloszenia_rows(client, user) -> list[dict]:
             "owners", "admin:zetom_requestmain_change",
         ),
         (
-            "oferta", readable_requests_for(user, client.ofertas.all()).prefetch_related("assigned_to").order_by("-created_at"),
-            "assigned_to", "admin:zetom_oferta_change",
+            "oferta", readable_requests_for(user, client.ofertas.all()).prefetch_related("assigned_to", "from_main__assigned_to").order_by("-created_at"),
+            "current_assignees", "admin:zetom_oferta_change",
         ),
         (
-            "zlecenie", readable_requests_for(user, client.zlecenia.all()).prefetch_related("assigned_to").order_by("-created_at"),
-            "assigned_to", "admin:zetom_zlecenie_change",
+            "zlecenie", readable_requests_for(user, client.zlecenia.all()).prefetch_related("assigned_to", "from_main__assigned_to").order_by("-created_at"),
+            "current_assignees", "admin:zetom_zlecenie_change",
         ),
         (
-            "wniosek", readable_requests_for(user, client.wnioski.all()).prefetch_related("assigned_to").order_by("-created_at"),
-            "assigned_to", "admin:zetom_wniosek_change",
+            "wniosek", readable_requests_for(user, client.wnioski.all()).prefetch_related("assigned_to", "from_main__assigned_to").order_by("-created_at"),
+            "current_assignees", "admin:zetom_wniosek_change",
         ),
     ]
     rows = []

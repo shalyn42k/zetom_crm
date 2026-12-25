@@ -64,6 +64,7 @@ class OfertaVerificationMixin:
         try:
             verification.resolve_verification(
                 obj, request.user, decision, note=(request.POST.get("note") or "").strip()[:1000],
+                seen=request.POST.get("seen", ""),
             )
         except PermissionDenied as exc:
             return HttpResponseForbidden(str(exc))
@@ -103,6 +104,7 @@ class OfertaVerificationMixin:
                 "verified_by": obj.verified_by,
                 "verified_at": obj.verified_at,
                 "note": obj.verification_note,
+                "seen": verification.seen_version(obj),
                 "can_request": can_request,
                 "candidates": verification.reviewer_candidates(obj, user) if can_request else [],
                 "request_url": reverse("admin:zetom_oferta_request_verification", args=[obj.pk]),

@@ -10,29 +10,24 @@ def _default_recipient_targets(queryset, user, author_fallback=False):
     owners = RequestMain.owners.through.objects.filter(
         requestmain_id=OuterRef(parent_field), user__is_active=True,
     )
-    target_assignees = model.assigned_to.through.objects.filter(
-        **{f"{model._meta.model_name}_id": OuterRef("pk")},
-        user__is_active=True,
-    )
+    # claude — the people of the request, for a document too: its own list is
+    # only a copy (same order as resolve_followup_recipients)
     main_assignees = RequestMain.assigned_to.through.objects.filter(
         requestmain_id=OuterRef(parent_field), user__is_active=True,
     )
     queryset = queryset.annotate(
         has_owners=Exists(owners),
         is_owner=Exists(owners.filter(user_id=user.pk)),
-        has_target_assignees=Exists(target_assignees),
-        is_target_assignee=Exists(target_assignees.filter(user_id=user.pk)),
         has_main_assignees=Exists(main_assignees),
         is_main_assignee=Exists(main_assignees.filter(user_id=user.pk)),
     )
     if author_fallback:
         return queryset.filter(
-            has_owners=False, has_target_assignees=False, has_main_assignees=False,
+            has_owners=False, has_main_assignees=False,
         )
     return queryset.filter(
         Q(is_owner=True)
-        | Q(has_owners=False, is_target_assignee=True)
-        | Q(has_owners=False, has_target_assignees=False, is_main_assignee=True)
+        | Q(has_owners=False, is_main_assignee=True)
     )
 
 

@@ -61,6 +61,7 @@ afterwards resets the approval.
   {% if v.can_resolve %}
     <form method="post" action="{{ v.resolve_url }}" class="de-verify__form">
       {% csrf_token %}
+      <input type="hidden" name="seen" value="{{ v.seen }}">
       <label class="de-verify__label" for="de-verify-resolve-note">{% trans "Comment (optional)" %}</label>
       <textarea id="de-verify-resolve-note" name="note" rows="2" maxlength="1000" class="de-verify__text"></textarea>
       <div class="de-verify__actions">

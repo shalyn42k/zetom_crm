@@ -145,7 +145,7 @@ def _routes(f):
             denied_status=404,
             html=True,
         )
-        add(f"admin:zetom_{model}_download_pdf", [obj], "get", "edit_requests")
+        add(f"admin:zetom_{model}_download_pdf", [obj], "get", "view_requests")
         add(f"admin:zetom_{model}_upload_files", [obj], "post", "edit_requests")
         add(
             f"admin:zetom_{model}_delete_file",

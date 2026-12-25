@@ -1,4 +1,6 @@
 # claude — an offer goes to the client only after another person verified it.
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.core import mail
@@ -7,6 +9,7 @@ from django.urls import reverse
 
 from crm.notification.models import Notification, NotificationKind
 from crm.status_manager.services.statuses import Status
+from crm.zetom.admin.children import OfertaAdmin
 from crm.zetom.models import Oferta, RequestAttachment
 
 User = get_user_model()
@@ -43,8 +46,16 @@ class OfertaVerificationTests(TestCase):
     def _request(self, *reviewers, note=""):
         return self.client.post(self.request_url, {"reviewer_ids": [u.pk for u in reviewers], "note": note})
 
-    def _resolve(self, decision, note=""):
-        return self.client.post(self.resolve_url, {"decision": decision, "note": note})
+    # claude
+    def _seen(self):
+        """What the page opened right now would post as the version it shows."""
+        self.oferta.refresh_from_db()
+        requested_at = self.oferta.verification_requested_at
+        return requested_at.isoformat() if requested_at else ""
+
+    def _resolve(self, decision, note="", seen=None):
+        seen = self._seen() if seen is None else seen
+        return self.client.post(self.resolve_url, {"decision": decision, "note": note, "seen": seen})
 
     def _notifications(self, kind, user):
         return Notification.objects.filter(
@@ -236,3 +247,82 @@ class OfertaVerificationTests(TestCase):
         response = self.client.get(reverse("admin:zetom_zlecenie_change", args=[zlecenie.pk]))
         self.assertNotIn("verification", response.context["doc_window"])
         self.assertIsNone(response.context["doc_window"]["send_blocked"])
+
+    # ---- the decision belongs to the version the reviewer saw --------------
+
+    # claude
+    def test_page_carries_the_version_it_shows(self):
+        self._as(self.author)
+        self._request(self.checker)
+        self._as(self.checker)
+        self.assertContains(self.client.get(self.url), f'name="seen" value="{self._seen()}"')
+
+    # claude
+    def test_decision_from_a_page_opened_before_an_edit_is_refused(self):
+        self._as(self.author)
+        self._request(self.checker)
+        old_page = self._seen()
+        self._save_offer(subject="inna usługa")
+        self._request(self.checker)
+        self._as(self.checker)
+        for decision in ("approved", "rejected"):
+            self._resolve(decision, seen=old_page)
+            self.oferta.refresh_from_db()
+            self.assertEqual(self.oferta.verification_status, V.PENDING)
+        self._resolve("approved")
+        self.oferta.refresh_from_db()
+        self.assertEqual(self.oferta.verification_status, V.APPROVED)
+
+    # claude
+    def test_decision_after_an_edit_without_a_new_request_explains_why(self):
+        self._as(self.author)
+        self._request(self.checker)
+        old_page = self._seen()
+        self._save_offer(subject="inna usługa")
+        self._as(self.checker)
+        response = self._resolve("approved", seen=old_page)
+        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.oferta.refresh_from_db()
+        self.assertEqual(self.oferta.verification_status, V.NONE)
+
+    # claude
+    def test_decision_without_a_version_is_refused(self):
+        self._as(self.author)
+        self._request(self.checker)
+        self._as(self.checker)
+        self._resolve("approved", seen="")
+        self.oferta.refresh_from_db()
+        self.assertEqual(self.oferta.verification_status, V.PENDING)
+
+    # claude — an edit committed between reading the offer and locking its row
+    def _send_with_change_in_between(self, **fields):
+        read = OfertaAdmin._get_doc
+
+        def read_then_change(admin, request, object_id, **kwargs):
+            result = read(admin, request, object_id, **kwargs)
+            Oferta.objects.filter(pk=self.oferta.pk).update(**fields)
+            return result
+
+        with patch.object(OfertaAdmin, "_get_doc", read_then_change):
+            return self._send()
+
+    # claude
+    def test_edit_just_before_sending_stops_the_mail(self):
+        Oferta.objects.filter(pk=self.oferta.pk).update(verification_status=V.APPROVED)
+        self._as(self.author)
+        self._send_with_change_in_between(subject="inna usługa", verification_status=V.NONE)
+        self.assertEqual(len(mail.outbox), 0)
+        self.oferta.refresh_from_db()
+        self.assertEqual(self.oferta.status, Status.new)
+        self.assertEqual(self.oferta.subject, "inna usługa")
+
+    # claude
+    def test_the_current_offer_is_sent_not_the_one_read_earlier(self):
+        Oferta.objects.filter(pk=self.oferta.pk).update(verification_status=V.APPROVED)
+        self._as(self.author)
+        with patch("crm.zetom.admin.document_window.document_pdf", return_value=b"%PDF-1.4") as pdf:
+            self._send_with_change_in_between(subject="wersja sprawdzona")
+        self.assertEqual(pdf.call_args.args[0]["doc"].subject, "wersja sprawdzona")
+        self.assertEqual(len(mail.outbox), 1)
+        self.oferta.refresh_from_db()
+        self.assertEqual(self.oferta.subject, "wersja sprawdzona")
