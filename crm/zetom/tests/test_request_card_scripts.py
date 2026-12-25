@@ -23,7 +23,8 @@ class RequestCardScriptsTests(SimpleTestCase):
 
     def test_client_window_escapes_attribute_values(self):
         source = (JS / "requestmain_client_link.js").read_text(encoding="utf-8")
-        inserted = re.findall(r"""="' \+ ([\w.]+)""", source)
+        # `[data-…="' + pk` is a selector for querySelector, not markup
+        inserted = re.findall(r"""(?<!\[data-client-pk)="' \+ ([\w.]+)""", source)
         self.assertTrue(inserted)
         # `type` and `name` are constants of the field() helper, not data
         self.assertEqual(set(inserted) - {"type", "name"}, {"escapeHtml"})
