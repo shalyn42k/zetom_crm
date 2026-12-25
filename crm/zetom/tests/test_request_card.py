@@ -16,6 +16,7 @@ from django.utils import timezone
 from crm.clients.models import Client, Company, CompanyPersonLink
 from crm.notification.models import Notification, NotificationKind
 from crm.status_manager.services.statuses import Status
+from crm.users.models import Permission, Role
 from crm.zetom.models import (
     Oferta,
     RequestAttachment,
@@ -400,6 +401,14 @@ class RequestCardTests(TestCase):
         page = self._page()
         for text in ("anna@acme.pl", "+48 501 600 301", "Acme SA, NIP 1234563218"):
             self.assertContains(page, text)
+        # without the right to see clients: only who it is
+        role = Role.objects.create(name="r", code="r", level=10, request_scope="all")
+        role.permissions.set(Permission.objects.filter(code="view_requests"))
+        viewer = make_user("viewer", "r")
+        page = self._page(viewer)
+        self.assertContains(page, "Anna Lis")
+        for text in ("anna@acme.pl", "+48 501 600 301", "1234563218"):
+            self.assertNotContains(page, text)
 
     def test_the_contact_of_the_client_is_on_the_card(self):
         page = self._page()
