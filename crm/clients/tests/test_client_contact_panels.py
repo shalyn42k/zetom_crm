@@ -308,6 +308,17 @@ class ClientStepNoteEndpointsTest(TestCase):
             "admin:clients_client_step_note_create", args=[self.person.pk],
         )
 
+    # claude — the window without its form cannot add anything
+    def test_both_cards_show_the_form_of_a_new_entry(self):
+        company = Company.objects.create(name="Acme")
+        CompanyPersonLink.objects.create(company=company, person=self.person)
+        for url in (
+            reverse("admin:clients_client_change", args=[self.person.pk]),
+            reverse("admin:clients_company_change", args=[company.pk]),
+        ):
+            with self.subTest(url):
+                self.assertContains(self.client.get(url), 'id="step-note-form"')
+
     def test_create_contact_from_person_card(self):
         resp = self.client.post(
             self.create_url,
