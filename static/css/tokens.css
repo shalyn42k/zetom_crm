@@ -6,7 +6,7 @@
 
    THIS IS THE ONLY FILE IN THE PROJECT ALLOWED TO CONTAIN HEX COLOUR
    LITERALS. Everywhere else, colour comes from one of the custom
-   properties defined here (`crm/zetom/static/zetom/css/test_visual_tokens.py`'s
+   properties defined here (`crm/zetom/tests/test_visual_tokens.py`'s
    `test_no_raw_hex_outside_tokens` enforces this file-by-file as each
    stylesheet migrates onto these tokens).
 

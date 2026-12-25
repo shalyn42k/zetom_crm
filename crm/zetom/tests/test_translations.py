@@ -24,6 +24,7 @@ class TranslationFilesTests(SimpleTestCase):
                 for msgid, text in catalog.items():
                     if msgid:
                         texts[msgid][str(folder.relative_to(settings.BASE_DIR))] = text
+            self.assertTrue(texts, "no .mo files: run compilemessages first")
             different = {k: v for k, v in texts.items() if len(set(v.values())) > 1}
             self.assertEqual(
                 different, {}, f"{language}: the same string is translated differently"
@@ -55,7 +56,7 @@ class TranslationFilesTests(SimpleTestCase):
                 e
                 for e in entries
                 if re.search(r'^msgstr(\[\d\])? ""(?!\n")', e, re.MULTILINE)
-                or "\n#, fuzzy" in f"\n{e}"
+                or re.search(r"^#,.*\bfuzzy\b", e, re.MULTILINE)
             ]
             self.assertEqual(
                 missing, [], f"{folder}: strings without a Polish translation"
