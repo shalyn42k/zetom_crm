@@ -115,6 +115,9 @@ def restore_access(user, password):
     user.set_password(password)
     user.is_active = True
     user.save(update_fields=["password", "is_active"])
+    if hasattr(user, "profile") and user.profile.otp_exempt:
+        user.profile.otp_exempt = False
+        user.profile.save(update_fields=["otp_exempt"])
     _revoke_sessions(user)
     _forget_2fa(user)
     _log(user, user, RESTORED_MESSAGE)

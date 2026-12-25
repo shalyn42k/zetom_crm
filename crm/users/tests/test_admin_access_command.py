@@ -40,6 +40,8 @@ class AdminAccessTests(TestCase):
         client.force_login(self.admin)
         self.admin.is_active = False
         self.admin.save()
+        self.admin.profile.otp_exempt = True
+        self.admin.profile.save()
         out = self._run("restore", "adm")
         self.admin.refresh_from_db()
         self.assertTrue(self.admin.is_active)
@@ -48,6 +50,8 @@ class AdminAccessTests(TestCase):
         self.assertFalse(TrustedDevice.objects.filter(user=self.admin).exists())
         self.assertNotIn("_auth_user_id", client.session)
         self.assertTrue(LogEntry.objects.filter(object_id=str(self.admin.pk)).exists())
+        self.assertFalse(self.admin.profile.otp_exempt)
+        self.assertIn("switched off", out)
         self.assertNotIn(NEW, out)
         self.assertEqual(mail.outbox[0].to, ["adm@zetom.pl"])
         self.assertNotIn(NEW, mail.outbox[0].body)

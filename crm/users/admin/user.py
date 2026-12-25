@@ -22,7 +22,9 @@ from crm.notification.models import Notification
 from crm.users.forms import CustomUserChangeForm, CustomUserCreateForm
 from crm.users.models import Permission, Role, UserProfile
 from crm.users.services.deactivation import deactivate_user, reactivate_user, reset_2fa
-from crm.users.services.hierarchy import can_grant_role, can_manage_user, grantable_roles, visible_users_for
+from crm.users.services.hierarchy import (
+    can_give_department, can_grant_role, can_manage_user, grantable_roles, is_below, visible_users_for,
+)
 from crm.users.utils import user_has_perm
 from crm.zetom.models import department_choices
 
@@ -68,7 +70,9 @@ STUB_PERMISSIONS = frozenset()
 
 
 # claude
-_SKIPPED = _("Skipped %(n)s: only people below your own role level can be changed.")
+_SKIPPED = _("Skipped %(n)s: you can change only people below your own role level who have no rights you don't have.")
+_SKIPPED_ABOVE = _("Skipped %(n)s: only people below your own role level can be switched off or on.")
+_FOREIGN_DEPARTMENTS = _("You can give only your own departments; the others were skipped.")
 
 
 class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin):
@@ -336,7 +340,7 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
 
         # claude — вкладка permissions: пишем ТОЛЬКО индивидуальные права.
         # Роль и job_title не трогаем — это другая вкладка.
-        if request.GET.get("tab") == "permissions":
+        if change and request.GET.get("tab") == "permissions":
             # claude — defence-in-depth, mirrors the role self-edit guard
             # above: even with edit_roles, editing your OWN extra_permissions
             # (e.g. via a crafted POST) is ignored — self-escalation must go
@@ -364,7 +368,14 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
         # every new user. There's no tab data to protect yet at creation
         # time, so apply it only here.
         if not change:
-            profile.departments = form.cleaned_data.get("departments") or []
+            codes = form.cleaned_data.get("departments") or []
+            profile.departments = [code for code in codes if can_give_department(request.user, code)]
+            if len(profile.departments) < len(codes):
+                self.message_user(request, _FOREIGN_DEPARTMENTS, level="warning")
+            # claude — a new profile starts with the default role; it stays
+            # only if the creator could give it
+            if profile.role is not None and not can_grant_role(request.user, profile.role):
+                profile.role = None
 
         profile.save()
         # NB: departments / main_departments умышленно НЕ трогаются при
@@ -378,8 +389,7 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
     @staticmethod
     def _save_extra_permissions(request, profile, form):
         permissions = list(Permission.objects.all())
-        # the "add" form has no saved role yet
-        from_role = getattr(form, "role_permission_ids_before", ())
+        from_role = form.role_permission_ids_before
         mine = {
             p.pk for p in permissions if p.pk not in from_role and user_has_perm(request.user, p.code)
         }
@@ -516,7 +526,7 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
         if not user_has_perm(request.user, "edit_users"):
             return False
         # Oneself never, a superuser included: the only one would lock himself out.
-        return obj.pk != request.user.pk and can_manage_user(request.user, obj)
+        return obj.pk != request.user.pk and is_below(request.user, obj)
 
     def get_urls(self):
         urls = super().get_urls()
@@ -609,7 +619,7 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
             if target.pk == request.user.pk:
                 skipped += 1
                 continue
-            if not can_manage_user(request.user, target):
+            if not is_below(request.user, target):
                 skipped += 1
                 continue
             if apply_to(target, actor=request.user):
@@ -625,7 +635,7 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
                 ) % {"n": changed}
             )
         if skipped:
-            message += " " + str(_SKIPPED % {"n": skipped})
+            message += " " + str(_SKIPPED_ABOVE % {"n": skipped})
         self.message_user(request, message)
 
 

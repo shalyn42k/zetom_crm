@@ -10,10 +10,11 @@
 - Trash and cancelled archives are read-only; restoring keeps its own right. Request card actions no longer apply to cancelled or deleted requests.
 - A request accepts department codes only from the department list; a stored code the list does not know can still be removed from the request card.
 - Approving or rejecting an offer applies to the version the reviewer had open; after an edit and a new request the old page is refused. Sending reads the offer again and checks the approval once more right before the mail.
-- People are changed only from a higher step: the account, password, 2FA, role, permissions, departments and status of someone on the same step are read-only, so an administrator's account is changed by a superuser or on the server. Permissions and roles can be given only out of one's own; nobody lifts the 2FA requirement from themselves or adds themselves to a department (administrators still can do the latter). The separate profile page of the admin is gone: the user card covers it.
+- People are changed only from a higher step, and only if they hold no right the editor lacks: the account, password, 2FA, role, permissions, departments and status of someone on the same step are read-only, so an administrator's account is changed by a superuser or on the server. Permissions, roles and departments can be given only out of one's own; nobody lifts the 2FA requirement from themselves or adds themselves to a department (administrators still can do the latter). The separate profile page of the admin is gone: the user card covers it.
 - Logging in: a limit of failed attempts per login from all addresses, the password again after 12 hours, and a separate 2FA secret for every setup session. A 2FA reset is written to the log.
 - `manage.py admin_access restore|retire`: gives an administrator access back on the server and switches the setup superuser off.
 - Cancelling a request as a duplicate needs the right to change its status.
+- Mail leaves only to addresses and domains listed in `EMAIL_ALLOWED_RECIPIENTS` (`*` is everyone); without the setting nothing is sent, so a test installation can't write to strangers.
 - Small hardening of links, the intake token, staff mail texts and logs.
 - The request card scripts insert client data as text. Avatar uploads are limited to 2 MB on the profile page and in the admin.
 
@@ -39,6 +40,7 @@
 ### Fixes
 - An administrator can save their own card again, and saving a card no longer fails when the person has a role the editor can't give.
 - A user card opened only for viewing shows its values instead of empty fields.
+- A letter sent from the request card says when it could not be sent, and the document keeps its status.
 - An offer that isn't for the calibration team asks to confirm that its text was checked before it is sent.
 - A document can be sent to the client right after its first save: the automatic "in progress" mail no longer counts as sending the document.
 - Order and application windows: the notes and the price stay inside their column instead of sliding under the sheet.

@@ -21,7 +21,7 @@ from django.urls import path
 from django.utils.translation import gettext, gettext_lazy as _
 
 from crm.users.models import UserProfile
-from crm.users.services.hierarchy import can_set_departments, visible_users_for
+from crm.users.services.hierarchy import can_give_department, can_set_departments, visible_users_for
 from crm.users.utils import user_has_perm
 from crm.zetom.models import Department, department_choices
 
@@ -140,7 +140,7 @@ class DepartmentActionsMixin:
         available_departments = [
             {"code": code, "label": label}
             for code, label in department_choices()
-            if code not in assigned_codes
+            if code not in assigned_codes and can_give_department(request.user, code)
         ]
 
         return {
@@ -170,6 +170,8 @@ class DepartmentActionsMixin:
         code = request.POST.get("code")
         if not Department.objects.filter(code=code).exists():
             return HttpResponseBadRequest(gettext("Invalid department code"))
+        if not can_give_department(request.user, code):
+            return HttpResponseForbidden(gettext("Permission denied"))
         profile, _created = UserProfile.objects.get_or_create(user=user)
         if code not in (profile.departments or []):
             profile.departments = list(profile.departments or []) + [code]
@@ -247,6 +249,8 @@ class DepartmentActionsMixin:
             return HttpResponseForbidden(gettext("Only admins can grant head status"))
         if not Department.objects.filter(code=dept_code).exists():
             return HttpResponseBadRequest(gettext("Invalid department code"))
+        if not can_give_department(request.user, dept_code):
+            return HttpResponseForbidden(gettext("Permission denied"))
         profile, _created = UserProfile.objects.get_or_create(user=user)
         if dept_code not in (profile.departments or []):
             return HttpResponseBadRequest(gettext("User does not belong to this department"))

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 03:30+0100\n"
+"POT-Creation-Date: 2026-12-25 03:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1349,6 +1349,10 @@ msgid "Reminder: %(code)s"
 msgstr ""
 
 #: crm/notification/services/mail_service.py
+msgid "Not sent: the address is not in EMAIL_ALLOWED_RECIPIENTS."
+msgstr ""
+
+#: crm/notification/services/mail_service.py
 msgid "Connection failed:"
 msgstr ""
 
@@ -2093,7 +2097,20 @@ msgstr ""
 
 #: crm/users/admin/user.py
 #, python-format
-msgid "Skipped %(n)s: only people below your own role level can be changed."
+msgid ""
+"Skipped %(n)s: you can change only people below your own role level who have "
+"no rights you don't have."
+msgstr ""
+
+#: crm/users/admin/user.py
+#, python-format
+msgid ""
+"Skipped %(n)s: only people below your own role level can be switched off or "
+"on."
+msgstr ""
+
+#: crm/users/admin/user.py
+msgid "You can give only your own departments; the others were skipped."
 msgstr ""
 
 #: crm/users/admin/user.py
@@ -2754,7 +2771,9 @@ msgid "Profile"
 msgstr ""
 
 #: crm/users/templates/admin/auth/user/change_form.html
-msgid "View only: you can change only people below your own role level."
+msgid ""
+"View only: you can change only people below your own role level who have no "
+"rights you don't have."
 msgstr ""
 
 #: crm/users/templates/admin/auth/user/delete_confirmation.html
@@ -3084,6 +3103,10 @@ msgstr ""
 msgid "People"
 msgstr ""
 
+#: crm/zetom/admin/department.py
+msgid "You can add people only to your own departments; nobody new was added."
+msgstr ""
+
 #: crm/zetom/admin/document_window.py
 msgid "Client data changed. Say where the new data came from (contact log)."
 msgstr ""
@@ -3127,7 +3150,7 @@ msgstr ""
 msgid "This document was just sent. Wait a moment before sending it again."
 msgstr ""
 
-#: crm/zetom/admin/document_window.py
+#: crm/zetom/admin/document_window.py crm/zetom/admin/requestmain_mail.py
 msgid "The email could not be sent. See the email log."
 msgstr ""
 

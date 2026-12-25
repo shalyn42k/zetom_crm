@@ -42,18 +42,39 @@ def can_see_user(viewer, target):
     return user_level(target) <= user_level(viewer)
 
 
-# claude — seeing someone is not the same as acting on them: the same step is
-# visible but read-only.
-def can_manage_user(viewer, target):
-    """Change the target's account, 2FA, rights or status: strictly below.
-
-    A superuser manages everyone. Nobody else manages themselves here — own
-    name, e-mail and password are allowed separately, by the user admin."""
+# claude
+def is_below(viewer, target):
+    """Strictly below on the ladder. Enough for departments and for switching
+    an account off or on; the rest needs ``can_manage_user``."""
     if viewer.is_superuser:
         return True
     if target.is_superuser or target.pk == viewer.pk:
         return False
     return user_level(target) < user_level(viewer)
+
+
+# claude — seeing someone is not the same as acting on them: the same step is
+# visible but read-only.
+def can_manage_user(viewer, target):
+    """Change the target's account, 2FA, rights or status.
+
+    Strictly below, and holding nothing the viewer lacks: a separate permission,
+    a wider request scope or a foreign department makes the person read-only too. A superuser
+    manages everyone. Nobody else manages themselves here — own name, e-mail
+    and password are allowed separately, by the user admin."""
+    if viewer.is_superuser:
+        return True
+    if not is_below(viewer, target):
+        return False
+    if SCOPE_WIDTH[request_scope_of(target)] > SCOPE_WIDTH[request_scope_of(viewer)]:
+        return False
+    profile = getattr(target, "profile", None)
+    if request_scope_of(target) != Role.RequestScope.ASSIGNED and not all(
+        can_give_department(viewer, code)
+        for code in [*(profile.departments or []), *(profile.head_of_departments or [])]
+    ):
+        return False
+    return profile is None or all(user_has_perm(viewer, code) for code in profile.permission_codes())
 
 
 # claude
@@ -64,7 +85,16 @@ def can_set_departments(viewer, target):
         profile = getattr(viewer, "profile", None)
         role = getattr(profile, "role", None)
         return role is not None and role.code == "admin"
-    return can_manage_user(viewer, target)
+    return is_below(viewer, target)
+
+
+# claude
+def can_give_department(viewer, code):
+    """A department opens its requests: give only one whose requests you see."""
+    if viewer.is_superuser or request_scope_of(viewer) == Role.RequestScope.ALL:
+        return True
+    profile = getattr(viewer, "profile", None)
+    return profile is not None and code in {*(profile.departments or []), *(profile.head_of_departments or [])}
 
 
 # claude

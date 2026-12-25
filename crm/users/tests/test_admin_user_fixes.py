@@ -89,9 +89,11 @@ class ExtraPermissionsSelfEscalationTests(TestCase):
             "plain", "plain@zetom.pl", "pass12345", is_staff=True,
         )
         _grant(self.plain, "edit_roles", "edit_users", "view_users")
+        # an editor changes only people with no rights the editor lacks
+        self.plain.profile.extra_permissions.add(*Role.objects.get(code="specialist").permissions.all())
         self.client.force_login(self.plain)
         self.target_perm = Permission.objects.exclude(
-            code__in=["edit_roles", "edit_users", "view_users"],
+            code__in=self.plain.profile.permission_codes(),
         ).first()
 
     def _post_permissions_tab(self, user, extra_permission_ids):

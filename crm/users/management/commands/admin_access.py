@@ -57,6 +57,7 @@ class Command(BaseCommand):
                 f'"{user.username}" is below the administrators: one of them can help in the CRM; '
                 "to appoint them, add --make-admin."
             )
+        was_active = user.is_active
         password = self._ask_password(user)
         with transaction.atomic():
             if make_admin:
@@ -64,9 +65,10 @@ class Command(BaseCommand):
                 profile.save(update_fields=["role"])
             restore_access(user, password)
         reset_login_failures(username=user.username)
+        records = []
         if user.email:
             with translation.override("pl"):
-                mail_service.send_to_staff(
+                records = mail_service.send_to_staff(
                     subject=gettext("Zetom CRM: access to your account was restored"),
                     body=gettext(
                         "The password of your account was changed on the server and two-factor authentication "
@@ -78,6 +80,10 @@ class Command(BaseCommand):
             f'"{user.username}" can log in with the new password and will set up 2FA again. '
             "Log in right away: until then the password alone is enough."
         ))
+        if not was_active:
+            self.stdout.write(self.style.WARNING("The account was switched off; it is on again."))
+        if not mail_service.was_sent(records):
+            self.stdout.write(self.style.WARNING("The e-mail about it was not sent: tell them yourself."))
 
     def _ask_password(self, user):
         password = getpass("New password: ")

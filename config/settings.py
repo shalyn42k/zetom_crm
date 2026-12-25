@@ -298,6 +298,10 @@ DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL") or EMAIL_HOST_USER or "nore
 # the gunicorn worker) until gunicorn kills it; mail is sent inline from
 # the site intake and from the document window.
 EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "15"))
+# claude — who may get mail from this installation: addresses and domains,
+# comma-separated; "*" is everyone (production). Empty: nobody, so a test
+# installation without the setting stays silent instead of writing to strangers.
+EMAIL_ALLOWED_RECIPIENTS = "*" if is_test_run() else os.getenv("EMAIL_ALLOWED_RECIPIENTS", "")
 
 # claude — uploads (request card, document window). One limit
 # for every place a file is accepted, see crm/zetom/services/uploads.py.

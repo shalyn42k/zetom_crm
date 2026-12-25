@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 03:30+0100\n"
+"POT-Creation-Date: 2026-12-25 03:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1363,6 +1363,10 @@ msgid "Reminder: %(code)s"
 msgstr "Przypomnienie: %(code)s"
 
 #: crm/notification/services/mail_service.py
+msgid "Not sent: the address is not in EMAIL_ALLOWED_RECIPIENTS."
+msgstr "Nie wysłano: adresu nie ma na liście EMAIL_ALLOWED_RECIPIENTS."
+
+#: crm/notification/services/mail_service.py
 msgid "Connection failed:"
 msgstr "Połączenie nie powiodło się:"
 
@@ -2124,10 +2128,25 @@ msgstr "Logi"
 
 #: crm/users/admin/user.py
 #, python-format
-msgid "Skipped %(n)s: only people below your own role level can be changed."
+msgid ""
+"Skipped %(n)s: you can change only people below your own role level who have "
+"no rights you don't have."
 msgstr ""
-"Pominięto: %(n)s. Zmieniać można tylko osoby o niższym poziomie roli niż "
-"Twój."
+"Pominięto: %(n)s. Możesz zmieniać tylko osoby o niższym poziomie roli, które "
+"nie mają uprawnień, jakich Ty nie masz."
+
+#: crm/users/admin/user.py
+#, python-format
+msgid ""
+"Skipped %(n)s: only people below your own role level can be switched off or "
+"on."
+msgstr ""
+"Pominięto: %(n)s. Wyłączać i włączać można tylko osoby o niższym poziomie "
+"roli niż Twój."
+
+#: crm/users/admin/user.py
+msgid "You can give only your own departments; the others were skipped."
+msgstr "Możesz przydzielać tylko własne działy; pozostałe pominięto."
 
 #: crm/users/admin/user.py
 msgid "Personal info"
@@ -2812,9 +2831,12 @@ msgid "Profile"
 msgstr "Profil"
 
 #: crm/users/templates/admin/auth/user/change_form.html
-msgid "View only: you can change only people below your own role level."
+msgid ""
+"View only: you can change only people below your own role level who have no "
+"rights you don't have."
 msgstr ""
-"Tylko podgląd: możesz zmieniać tylko osoby o niższym poziomie roli niż Twój."
+"Tylko podgląd: możesz zmieniać tylko osoby o niższym poziomie roli, które "
+"nie mają uprawnień, jakich Ty nie masz."
 
 #: crm/users/templates/admin/auth/user/delete_confirmation.html
 msgid "This permanently destroys the audit trail for this user."
@@ -3164,6 +3186,10 @@ msgstr "Zgłoszenie przywrócono do okna walidacji."
 msgid "People"
 msgstr "Osoby"
 
+#: crm/zetom/admin/department.py
+msgid "You can add people only to your own departments; nobody new was added."
+msgstr "Możesz dodawać osoby tylko do własnych działów; nikogo nie dodano."
+
 #: crm/zetom/admin/document_window.py
 msgid "Client data changed. Say where the new data came from (contact log)."
 msgstr ""
@@ -3212,7 +3238,7 @@ msgstr ""
 "Ten dokument został przed chwilą wysłany. Odczekaj chwilę przed ponownym "
 "wysłaniem."
 
-#: crm/zetom/admin/document_window.py
+#: crm/zetom/admin/document_window.py crm/zetom/admin/requestmain_mail.py
 msgid "The email could not be sent. See the email log."
 msgstr "Nie udało się wysłać e-maila. Sprawdź dziennik e-maili."
 

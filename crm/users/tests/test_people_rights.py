@@ -178,6 +178,7 @@ class GrantOnlyOwnRightsTests(PeopleBase):
             "hr", 60, scope="departments", perms=("view_users", "edit_users", "edit_roles", "view_requests"),
         )
         self.hr = _user("hr", role=self.hr_role)
+        self.simple = _user("simple", role=_role("simple", 20, scope="assigned", perms=("view_requests",)))
         self.client.force_login(self.hr)
 
     def _ids(self, *codes):
@@ -186,23 +187,27 @@ class GrantOnlyOwnRightsTests(PeopleBase):
     def _extra(self, user):
         return set(_fresh(user).profile.extra_permissions.values_list("code", flat=True))
 
-    def test_adds_own_and_leaves_foreign_permissions_alone(self):
-        self.head.profile.extra_permissions.set(Permission.objects.filter(code__in=["manage_roles"]))
-        self.post(self.head, "permissions", extra_permissions=self._ids("edit_users", "grant_head") + ["x", "999999"])
-        self.assertEqual(self._extra(self.head), {"manage_roles", "edit_users"})
+    def test_adds_only_own(self):
+        self.post(self.simple, "permissions", extra_permissions=self._ids("edit_users", "grant_head") + ["x", "999999"])
+        self.assertEqual(self._extra(self.simple), {"edit_users"})
 
     def test_takes_back_own(self):
-        self.head.profile.extra_permissions.set(Permission.objects.filter(code__in=["edit_users", "manage_roles"]))
-        self.post(self.head, "permissions", extra_permissions=[])
-        self.assertEqual(self._extra(self.head), {"manage_roles"})
+        self.simple.profile.extra_permissions.set(Permission.objects.filter(code="edit_users"))
+        self.post(self.simple, "permissions", extra_permissions=[])
+        self.assertEqual(self._extra(self.simple), set())
+
+    def test_person_with_foreign_permissions_is_read_only(self):
+        self.simple.profile.extra_permissions.set(Permission.objects.filter(code__in=["edit_users", "manage_roles"]))
+        self.assertEqual(self.post(self.simple, "permissions", extra_permissions=[]).status_code, 403)
+        self.assertEqual(self._extra(self.simple), {"edit_users", "manage_roles"})
 
     def test_extra_covered_by_the_role_survives_a_save(self):
-        self.spec.profile.extra_permissions.set(Permission.objects.filter(code="view_requests"))
-        self.post(self.spec, "permissions", extra_permissions=[])
-        self.assertEqual(self._extra(self.spec), {"view_requests"})
+        self.simple.profile.extra_permissions.set(Permission.objects.filter(code="view_requests"))
+        self.assertEqual(self.post(self.simple, "permissions", extra_permissions=[]).status_code, 302)
+        self.assertEqual(self._extra(self.simple), {"view_requests"})
 
     def test_foreign_checkboxes_are_locked(self):
-        response = self.client.get(self.url(self.spec, "permissions"))
+        response = self.client.get(self.url(self.simple, "permissions"))
         locked = {
             item["perm"].code: item["locked"]
             for group in response.context["permission_groups"] for item in group["items"]
@@ -231,10 +236,15 @@ class GrantOnlyOwnRightsTests(PeopleBase):
             self.post(plain, tab, role=more_rights.pk)
             self.assertEqual(_fresh(plain).profile.role.code, "plain")
 
-    def test_saving_a_name_keeps_a_role_the_editor_cannot_give(self):
-        self.assertEqual(self.post(self.spec, first_name="Jan", role="").status_code, 302)
-        fresh = _fresh(self.spec)
-        self.assertEqual((fresh.first_name, fresh.profile.role.code), ("Jan", "specialist"))
+    def test_card_is_editable_only_with_every_right_the_person_has(self):
+        self.hr.profile.role = _role("hr2", 60, scope="departments", perms=("view_users", "edit_users"))
+        self.hr.profile.save()
+        self.assertEqual(self.post(self.simple, first_name="Jan", role="").status_code, 403)
+        self.hr.profile.role = self.hr_role
+        self.hr.profile.save()
+        self.assertEqual(self.post(self.simple, first_name="Jan").status_code, 302)
+        fresh = _fresh(self.simple)
+        self.assertEqual((fresh.first_name, fresh.profile.role.code), ("Jan", "simple"))
 
     def test_person_without_a_role_can_get_one(self):
         fits = _role("fits", 20, scope="departments", perms=("view_requests",))
@@ -386,3 +396,83 @@ class OwnPasswordTests(TestCase):
         self.client.post(url, {"old_password": "Old-pass-02", **data})
         user.refresh_from_db()
         self.assertTrue(user.check_password("Brand-new-02"))
+
+
+class MoreRightsThanMineTests(PeopleBase):
+    """Below by level, but holding something the editor lacks: read-only."""
+
+    def setUp(self):
+        super().setUp()
+        self.manager_role = _role("hr", 50, scope="departments", perms=["view_users", "edit_users"])
+        self.manager = _user("manager", role=self.manager_role)
+        self.client.force_login(self.manager)
+
+    def _password_changes(self, target):
+        self.post(target, "security", new_password1="Tr0ub4dor-x9", new_password2="Tr0ub4dor-x9")
+        return _fresh(target).check_password("Tr0ub4dor-x9")
+
+    def test_account_with_an_extra_permission(self):
+        plain = _user("plain", role=_role("helper", 10, scope="assigned", perms=["view_users"]))
+        self.assertTrue(self._password_changes(plain))
+        richer = _user("richer", role=plain.profile.role, extra=["manage_roles"])
+        self.assertFalse(self._password_changes(richer))
+        TOTPDevice.objects.create(user=richer, confirmed=True)
+        self.client.post(reverse("admin:auth_user_changelist"), {"action": "reset_2fa", "_selected_action": [richer.pk]})
+        self.assertTrue(TOTPDevice.objects.filter(user=richer).exists())
+
+    def test_account_with_a_foreign_department(self):
+        self.manager.profile.departments = ["DEPARTMENT_1"]
+        self.manager.profile.save()
+        role = _role("deptman", 10, scope="departments", perms=["view_users"])
+        self.assertTrue(self._password_changes(_user("own", role=role, departments=["DEPARTMENT_1"])))
+        self.assertFalse(self._password_changes(_user("foreign", role=role, departments=["DEPARTMENT_2"])))
+
+    def test_account_that_sees_more_requests(self):
+        watcher = _user("watcher", role=_role("watch", 10, scope="all", perms=["view_users"]))
+        self.assertFalse(self._password_changes(watcher))
+
+
+class CreatingPeopleTests(PeopleBase):
+    """A new account gets only what its creator could give."""
+
+    def setUp(self):
+        super().setUp()
+        self.manager = _user(
+            "manager", role=_role("hr", 50, scope="departments", perms=["view_users", "edit_users", "edit_roles"]),
+            departments=["DEPARTMENT_1"],
+        )
+        self.helper = _role("helper", 10, scope="departments", perms=["view_users"])
+        self.client.force_login(self.manager)
+
+    def _add(self, query="", departments=()):
+        self.client.post(reverse("admin:auth_user_add") + query, {
+            "username": "newbie", "email": "newbie@zetom.pl", "password": "Tr0ub4dor-x9",
+            "password_confirm": "Tr0ub4dor-x9", "role": self.helper.pk, "departments": list(departments),
+        })
+        return User.objects.filter(username="newbie").first()
+
+    def test_role_picked_in_the_form(self):
+        self.assertEqual(self._add().profile.role, self.helper)
+
+    def test_other_tab_does_not_leave_the_default_role(self):
+        user = self._add("?tab=permissions")
+        self.assertEqual(user.profile.role, self.helper)
+
+    def test_default_role_is_not_given_without_the_right_to_give_roles(self):
+        role = self.manager.profile.role
+        role.permissions.remove(Permission.objects.get(code="edit_roles"))
+        user = self._add()
+        self.assertTrue(user is None or user.profile.role is None)
+
+    def test_only_own_departments(self):
+        user = self._add(departments=["DEPARTMENT_1", "DEPARTMENT_2"])
+        self.assertTrue(user is None or user.profile.departments == ["DEPARTMENT_1"])
+
+    def test_adding_a_department_on_the_card(self):
+        user = self._add()
+        url = reverse("admin:auth_user_add_department", args=[user.pk])
+        self.assertEqual(self.client.post(url, {"code": "DEPARTMENT_2"}).status_code, 403)
+        self.assertEqual(self.client.post(url, {"code": "DEPARTMENT_1"}).status_code, 200)
+        self.assertEqual(_fresh(user).profile.departments, ["DEPARTMENT_1"])
+        self.client.force_login(self.admin)
+        self.assertEqual(self.client.post(url, {"code": "DEPARTMENT_2"}).status_code, 200)

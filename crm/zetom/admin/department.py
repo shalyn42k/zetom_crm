@@ -5,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
 
 from crm.users.models import UserProfile
-from crm.users.services.hierarchy import can_set_departments, visible_users_for
+from crm.users.services.hierarchy import can_give_department, can_set_departments, visible_users_for
 from crm.users.utils import user_has_perm
 from crm.zetom.forms import DepartmentForm
 from crm.zetom.models import Department
@@ -95,11 +95,22 @@ class DepartmentAdmin(UnfoldModelAdmin):
         users = [user for user in form.cleaned_data["users"] if user.pk in allowed]
 
         # Assign: add the code to everyone ticked who doesn't have it yet.
+        skipped = False
+        may_add = can_give_department(request.user, obj.code)
         for user in users:
             profile = user.profile
-            if obj.code not in profile.departments:
+            if obj.code in profile.departments:
+                continue
+            if not may_add:
+                skipped = True
+            else:
                 profile.departments.append(obj.code)
                 profile.save(update_fields=["departments"])
+
+        if skipped:
+            self.message_user(
+                request, _("You can add people only to your own departments; nobody new was added."), level="warning",
+            )
 
         # Un-assign: drop the code from everyone who has it but was unticked.
         for profile in UserProfile.objects.filter(departments__contains=[obj.code], user__in=allowed):

@@ -101,8 +101,10 @@ class RequestMailMixin:
             messages.error(request, _("Document must be in progress to send."))
             return redirect("admin:zetom_requestmain_change", object_id)
 
-        request_mail.send_document_to_staff(document, actor=request.user)
-        messages.success(request, _("Mail sent. Document moved to waiting."))
+        if request_mail.send_document_to_staff(document, actor=request.user):
+            messages.success(request, _("Mail sent. Document moved to waiting."))
+        else:
+            messages.error(request, _("The email could not be sent. See the email log."))
         return redirect("admin:zetom_requestmain_change", object_id)
 
     def mail_freeform_action(self, request, object_id):
@@ -117,11 +119,14 @@ class RequestMailMixin:
             messages.error(request, _("Subject and body are required."))
             return redirect("admin:zetom_requestmain_change", object_id)
 
-        request_mail.send_freeform_to_client(
+        sent = request_mail.send_freeform_to_client(
             request_main=obj,
             subject=form.cleaned_data["subject"],
             body=form.cleaned_data["body"],
             from_user=request.user,
         )
-        messages.success(request, _("Mail sent to client."))
+        if sent:
+            messages.success(request, _("Mail sent to client."))
+        else:
+            messages.error(request, _("The email could not be sent. See the email log."))
         return redirect("admin:zetom_requestmain_change", object_id)

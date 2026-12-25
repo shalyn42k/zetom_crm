@@ -38,7 +38,7 @@
 
   {% include "admin/auth/user/_partials/header_strip.html" %}
   {% if read_only_card %}
-    <p class="up-callout">{% trans "View only: you can change only people below your own role level." %}</p>
+    <p class="up-callout">{% trans "View only: you can change only people below your own role level who have no rights you don't have." %}</p>
   {% endif %}
   {% include "admin/auth/user/_partials/tabs_nav.html" %}
 
