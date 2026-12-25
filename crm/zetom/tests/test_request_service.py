@@ -38,8 +38,8 @@ BASE_DATA = {
 class ApproveNullActionTests(TestCase):
     """Одобрение первичной заявки: RequestNull → RequestMain.
 
-    Внутри используется update_or_create по from_null, поэтому повторный
-    вызов с тем же null обновит существующий RequestMain, а не создаст второй.
+    Заявка помнит свой лид (from_null) и после его ухода в корзину. Лид,
+    возвращённый из корзины и одобренный снова, даёт новую заявку.
     """
 
     def test_creates_requestmain_with_copied_fields(self):

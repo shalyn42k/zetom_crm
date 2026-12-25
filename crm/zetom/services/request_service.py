@@ -16,25 +16,31 @@ from crm.zetom.services.status_orchestration import (
 )
 
 
+# claude — the request remembers its lead: when the client wrote is there.
+# Moving the lead to the trash clears the link (safedelete runs SET_NULL on a
+# soft delete too), so the link is set after it.
+@transaction.atomic
 def approve_null_action(null_id):
     null_obj = get_object_or_404(RequestNull, pk=null_id)
+    # a lead brought back from the trash and approved again makes a new request;
+    # the first one stays as people left it, without the link
+    RequestMain.all_objects.filter(from_null=null_obj).update(from_null=None)
 
-    main_obj, created = RequestMain.objects.update_or_create(
-        from_null=null_obj,
-        defaults={
-            "first_name": null_obj.first_name,
-            "last_name": null_obj.last_name,
-            "phone": null_obj.phone,
-            "company_name": null_obj.company_name,
-            "company_nip": null_obj.company_nip,
-            "email": null_obj.email,
-            "message": null_obj.message,
-            "departments": [],
-            "source": null_obj.source,
-        },
+    main_obj = RequestMain.objects.create(
+        first_name=null_obj.first_name,
+        last_name=null_obj.last_name,
+        phone=null_obj.phone,
+        company_name=null_obj.company_name,
+        company_nip=null_obj.company_nip,
+        email=null_obj.email,
+        message=null_obj.message,
+        departments=[],
+        source=null_obj.source,
     )
 
     null_obj.delete()
+    main_obj.from_null = null_obj
+    main_obj.save(update_fields=["from_null"])
 
     return main_obj
 
