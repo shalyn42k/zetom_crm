@@ -320,7 +320,7 @@
 }
 .rm-btn:hover { background: var(--rm-bg-soft); }
 .rm-btn--ghost { background: transparent; }
-.rm-btn--primary { background: var(--rm-st-active); border-color: var(--rm-st-active); color: white; }
+.rm-btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .rm-btn--danger { background: transparent; border-color: color-mix(in oklab, var(--rm-st-deleted) 45%, transparent); color: var(--rm-st-deleted); }
 .rm-btn--danger:hover { background: color-mix(in oklab, var(--rm-st-deleted) 12%, transparent); }
 .rm-btn--sm { padding: 4px 8px; font-size: 0.71875rem; }
@@ -1168,7 +1168,7 @@ html.dark .rm-scrim{
 .rm-scrim .btn:hover{background:var(--bg-3)}
 .rm-scrim .btn.ghost{background:transparent;border-color:var(--border-2);color:var(--text-2)}
 .rm-scrim .btn.ghost:hover{background:var(--bg-3);color:var(--text)}
-.rm-scrim .btn.primary{background:var(--green);border-color:var(--green);color:white;font-weight:600}
+.rm-scrim .btn.primary{background:var(--accent);border-color:var(--accent);color: var(--accent-ink);font-weight:600}
 .rm-scrim .btn.primary:hover{background:var(--green-dim)}
 .rm-scrim .btn.primary[hidden]{display:none}
 .rm-scrim .btn.danger-ghost{color:var(--red);border-color:var(--border-2)}

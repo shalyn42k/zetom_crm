@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:09+0100\n"
+"POT-Creation-Date: 2026-12-25 04:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -492,10 +492,6 @@ msgid "Zapisz klienta"
 msgstr "Zapisz klienta"
 
 #: crm/clients/templates/admin/clients/client/klienci_list.html
-msgid "Klienci"
-msgstr "Klienci"
-
-#: crm/clients/templates/admin/clients/client/klienci_list.html
 msgid ""
 "Wspólna baza firm i osób prywatnych. Kliknij wiersz, aby otworzyć kartę."
 msgstr ""
@@ -602,16 +598,6 @@ msgstr "Błąd sieci. Spróbuj ponownie."
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Nie udało się zapisać."
 msgstr "Nie udało się zapisać."
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Wróć"
-msgstr "Wróć"
-
-#: crm/clients/templates/admin/clients/client/person_card.html
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "podgląd"
-msgstr "podgląd"
 
 #: crm/clients/templates/admin/clients/client/person_card.html
 msgid "Dane osobowe"
@@ -750,10 +736,6 @@ msgstr "Czy na pewno chcesz odłączyć tę osobę od firmy?"
 #: crm/clients/templates/admin/clients/client/person_card.html
 msgid "Nie udało się przypisać."
 msgstr "Nie udało się przypisać."
-
-#: crm/clients/templates/admin/clients/company/company_card.html
-msgid "Klient / Firma"
-msgstr "Klient / Firma"
 
 #: crm/clients/templates/admin/clients/company/company_card.html
 msgid "Dane podstawowe"

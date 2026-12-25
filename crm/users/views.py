@@ -66,6 +66,7 @@ class UserProfileEditView(LoginRequiredMixin, View):
 
         return {
             **admin_site.each_context(request),
+            "title": _("My profile"),
             "form": form,
             "notif_groups": preference_rows(preferences.get_preferences(request.user)),
         }

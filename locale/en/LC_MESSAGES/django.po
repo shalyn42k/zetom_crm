@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:30+0100\n"
+"POT-Creation-Date: 2026-12-25 04:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -42,6 +42,10 @@ msgstr ""
 msgid "Change password"
 msgstr ""
 
+#: config/unfold_config.py
+msgid "Dashboard"
+msgstr ""
+
 #: config/unfold_config.py templates/admin/index.html
 msgid "Inbox"
 msgstr ""
@@ -51,15 +55,15 @@ msgid "Tasks"
 msgstr ""
 
 #: config/unfold_config.py
+msgid "Sales"
+msgstr ""
+
+#: config/unfold_config.py templates/admin/index.html
+msgid "New requests"
+msgstr ""
+
+#: config/unfold_config.py templates/admin/index.html
 msgid "Requests"
-msgstr ""
-
-#: config/unfold_config.py templates/admin/index.html
-msgid "Validation"
-msgstr ""
-
-#: config/unfold_config.py templates/admin/index.html
-msgid "Information"
 msgstr ""
 
 #: config/unfold_config.py templates/admin/index.html
@@ -74,6 +78,10 @@ msgstr ""
 msgid "Applications"
 msgstr ""
 
+#: config/unfold_config.py templates/admin/index.html
+msgid "Clients"
+msgstr ""
+
 #: config/unfold_config.py
 msgid "Archive"
 msgstr "Archive"
@@ -86,13 +94,9 @@ msgstr ""
 msgid "Trash"
 msgstr ""
 
-#: config/unfold_config.py templates/admin/index.html
-msgid "Clients"
-msgstr ""
-
 #: config/unfold_config.py
-msgid "Users & Access"
-msgstr "Users & Access"
+msgid "Administration"
+msgstr ""
 
 #: config/unfold_config.py
 msgid "Users"
@@ -106,10 +110,6 @@ msgstr ""
 msgid "Roles"
 msgstr ""
 
-#: config/unfold_config.py templates/unfold/helpers/unauthenticated_header.html
-msgid "System"
-msgstr ""
-
 #: config/unfold_config.py
 msgid "Activity Log"
 msgstr ""
@@ -121,18 +121,6 @@ msgstr ""
 #: config/unfold_config.py
 msgid "Email log"
 msgstr ""
-
-#: templates/admin/activity_calendar.html
-msgid "Back to dashboard"
-msgstr "Back to dashboard"
-
-#: templates/admin/activity_calendar.html templates/admin/index.html
-msgid "My work"
-msgstr ""
-
-#: templates/admin/activity_calendar.html
-msgid "My activity calendar"
-msgstr "My activity calendar"
 
 #: templates/admin/activity_calendar.html
 msgid ""
@@ -344,6 +332,10 @@ msgid "You don’t have permission to view or edit anything."
 msgstr ""
 
 #: templates/admin/index.html
+msgid "My work"
+msgstr ""
+
+#: templates/admin/index.html
 msgid "My tasks / My requests"
 msgstr ""
 
@@ -424,9 +416,8 @@ msgid "last week"
 msgstr ""
 
 #: templates/admin/index.html
-#, fuzzy
 msgid "Open this day in the activity calendar"
-msgstr "Open activity calendar"
+msgstr ""
 
 #: templates/admin/index.html
 msgid "notes"
@@ -472,8 +463,67 @@ msgstr ""
 msgid "Open full activity log"
 msgstr ""
 
+#: templates/admin/nav_sidebar.html
+msgid "Main menu"
+msgstr ""
+
 #: templates/admin/search_form.html
 msgid "Type to search"
+msgstr ""
+
+#: templates/unfold/helpers/add_link.html
+msgid "Add"
+msgstr ""
+
+#: templates/unfold/helpers/header.html
+msgid "Menu"
+msgstr ""
+
+#: templates/unfold/helpers/header.html
+msgid "Search requests"
+msgstr ""
+
+#: templates/unfold/helpers/header.html
+msgid "Search requests: company, person, NIP, e-mail"
+msgstr ""
+
+#: templates/unfold/helpers/header.html
+msgid "Language"
+msgstr ""
+
+#: templates/unfold/helpers/header.html
+#: templates/unfold/helpers/unauthenticated_header.html
+msgid "Dark"
+msgstr ""
+
+#: templates/unfold/helpers/header.html
+#: templates/unfold/helpers/unauthenticated_header.html
+msgid "Light"
+msgstr ""
+
+#: templates/unfold/helpers/header.html
+#, python-format
+msgid "Back to: %(place)s"
+msgstr ""
+
+#: templates/unfold/helpers/header.html
+#, python-format
+msgid "%(counter)s result"
+msgid_plural "%(counter)s results"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/unfold/helpers/header.html
+msgid "Show all"
+msgstr ""
+
+#: templates/unfold/helpers/pagination_default.html
+#, python-format
+msgid "Found: %(count)s"
+msgstr ""
+
+#: templates/unfold/helpers/site_logo.html
+msgid "Home"
 msgstr ""
 
 #: templates/unfold/helpers/unauthenticated_header.html
@@ -481,13 +531,5 @@ msgid "Return to site"
 msgstr ""
 
 #: templates/unfold/helpers/unauthenticated_header.html
-msgid "Light"
-msgstr ""
-
-#: templates/unfold/helpers/unauthenticated_header.html
-msgid "Dark"
-msgstr ""
-
-#: templates/unfold/helpers/userlinks.html
-msgid "Your profile"
+msgid "System"
 msgstr ""

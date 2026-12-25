@@ -42,38 +42,14 @@
    etc. for anything consuming a role.
 
    Fixed by giving every role a fallback via var()'s second argument:
-   `var(--color-base-900, #101828)`. This prefers Unfold's live scale
+   `var(--color-base-900, #1d2024)`. This prefers Unfold's live scale
    wherever it exists (unchanged behaviour on every admin page — the
    fallback never wins there) and stands on its own where it doesn't. This
    is the one place simple var()-fallback hex literals for the Unfold
    scale are allowed, for the same reason the rest of this file's literals
    are: there is nothing further upstream to ride on.
 
-   Fallback values were computed, not eyeballed, from the oklch(L% C H)
-   triples in config/unfold_config.py's COLORS table (base + primary
-   scales) via the standard OKLab → linear sRGB matrices from Björn
-   Ottosson's "A perceptual color space for image processing" (the same
-   math the CSS Color 4 oklch() spec itself is built on):
-     l_ = L + 0.3963377774·a + 0.2158037573·b
-     m_ = L − 0.1055613458·a − 0.0638541728·b
-     s_ = L − 0.0894841775·a − 1.2914855480·b   (a,b = C·cos H, C·sin H)
-     l,m,s = l_³, m_³, s_³
-     r = 4.0767416621·l − 3.3077115913·m + 0.2309699292·s
-     g = −1.2684380046·l + 2.6097574011·m − 0.3413193965·s
-     b = −0.0041960863·l − 0.7034186147·m + 1.7076147010·s
-   then the sRGB EOTF (piecewise 12.92 / 1.055·x^(1/2.4)−0.055) converts
-   linear r,g,b to 0–255 channels. Two of the primary-scale steps
-   (primary-500/600, the deep-green end) fall slightly outside the sRGB
-   gamut at full chroma; those were gamut-mapped by binary-searching the
-   largest in-gamut chroma at the same L and H (holding lightness and hue
-   fixed, reducing only chroma) — the same axis CSS Color 4's own gamut-
-   mapping algorithm reduces first — rather than naively clipping each
-   channel to [0,1], which would shift the hue. base-* needed no mapping;
-   every base step landed in-gamut already. The base scale's resulting
-   hexes land within a few least-significant-bits of Tailwind's own
-   published gray-* hex swatches at the same steps — expected, since
-   Unfold's base scale numbers are Tailwind's, and a sanity check that the
-   matrices above are the standard ones, not a wrong or transposed set.
+   The fallbacks repeat the scales in config/unfold_config.py (COLORS).
 
    claude — controller ruling, Task 4 second fix-round
    (visual-tokens-unification): --green-bright added here as a role,
@@ -122,33 +98,34 @@ html {
 
 :root {
   /* Semantic roles — light (Unfold base-* / primary-* scale) */
-  --surface: var(--color-base-50, #f9fafb);
-  --surface-soft: var(--color-base-100, #f3f4f6);
-  /* claude — Task 7 addition 1: a third surface tier, one inset step past
-     --surface-soft, restoring what requestmain_detail.css's --bg-3 used to
-     be before migration collapsed it onto --bg-2/--surface-soft (see that
-     file's .rm-scrim comment). This deliberately shares its value with
-     --border, in both themes. That is safe: the bug this project actually
-     hit was an element's background equalling *its own* border (border
-     disappears). Here an inset fill matches the *parent* card's border
-     colour, not its own — an ordinary "recessed" look, not a vanishing
-     border. Elements using --surface-inset (e.g. .dup-score .bar) still
-     carry their own 1px var(--border) outline, which remains visible
-     against --surface-soft, the colour of the card around them. */
-  --surface-inset: var(--color-base-200, #e5e7eb);
-  --border: var(--color-base-200, #e5e7eb);
-  --border-strong: var(--color-base-300, #d1d5dc);
-  --text: var(--color-base-900, #101828);
-  --text-muted: var(--color-base-600, #4a5565);
-  --text-subtle: var(--color-base-500, #6a7282);
-  --input-bg: var(--color-base-50, #f9fafb);
-  --input-border: var(--color-base-300, #d1d5dc);
-  --accent: var(--color-primary-600, #00791e);
+  --page-bg: #f4f5f6;
+  --surface: #ffffff;
+  --surface-soft: var(--color-base-50, #f8f9fa);
+  /* A recessed fill inside a card, one step past --surface-soft. */
+  --surface-inset: var(--color-base-100, #eef0f2);
+  --border: var(--color-base-200, #dcdfe3);
+  --border-strong: var(--color-base-300, #c9cfd4);
+  --text: var(--color-base-900, #1d2024);
+  --text-muted: var(--color-base-600, #555d66);
+  --text-subtle: var(--color-base-600, #555d66);
+  --input-bg: #ffffff;
+  --input-border: #868e97;
+  --accent: var(--color-primary-600, #007f36);
+  --accent-hover: var(--color-primary-700, #006a2d);
+  --accent-ink: #ffffff;
+  --link: #00692c;
+  --hover: var(--color-base-100, #eef0f2);
+  --selected: var(--color-primary-100, #e6f2ea);
+  --grid-line: rgb(21 23 26 / .06);
+  /* Brand mark: three squares by the page title */
+  --mark-lime: #8dc73f;
+  --mark-green: #1a9a3b;
+  --mark-logo: #0e8f45;
 
   /* Status colours — light */
-  --green: #16a34a;
+  --green: #1a9a3b;
   --green-bright: #15803d;
-  --red: #dc2626;
+  --red: #b42318;
   --amber: #b45309;
   --blue: #2563eb;
   /* claude — muted indigo-slate instead of saturated violet: the name stays
@@ -169,31 +146,44 @@ html {
   --paper-red: #d40000;
 
   /* Radii — theme-independent, defined once */
-  --r-sm: 5px;
-  --r-md: 7px;
-  --r-lg: 10px;
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+
+  /* Text: 16px, nothing below 14px. The two --text-* names are Tailwind's,
+     used by Unfold's own classes. */
+  --font: "IBM Plex Sans", system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font);
+  --text-sm: 16px;
+  --text-xs: 14px;
 }
 
 html.dark {
   /* Semantic roles — dark (Unfold base-* / primary-* scale) */
-  --surface: var(--color-base-900, #101828);
-  --surface-soft: var(--color-base-800, #1e2939);
-  /* claude — see the :root comment above: --surface-inset intentionally
-     shares its value with --border here too. */
-  --surface-inset: var(--color-base-700, #364153);
-  --border: var(--color-base-700, #364153);
-  --border-strong: var(--color-base-600, #4a5565);
-  --text: var(--color-base-100, #f3f4f6);
-  --text-muted: var(--color-base-300, #d1d5dc);
-  --text-subtle: var(--color-base-400, #99a1af);
-  --input-bg: var(--color-base-900, #101828);
-  --input-border: var(--color-base-700, #364153);
-  --accent: var(--color-primary-400, #30bd44);
+  --page-bg: var(--color-base-950, #15171a);
+  --surface: var(--color-base-900, #1d2024);
+  --surface-soft: var(--color-base-800, #25292e);
+  --surface-inset: var(--color-base-700, #33383f);
+  --border: var(--color-base-700, #33383f);
+  --border-strong: var(--color-base-600, #555d66);
+  --text: var(--color-base-100, #eef0f2);
+  --text-muted: var(--color-base-300, #c9cfd4);
+  --text-subtle: var(--color-base-400, #a5adb6);
+  --input-bg: var(--color-base-900, #1d2024);
+  --input-border: #6f7882;
+  --accent: var(--color-primary-500, #4fbf7e);
+  --accent-hover: var(--color-primary-400, #6fd19a);
+  --accent-ink: var(--color-primary-950, #0f1a14);
+  --link: var(--color-primary-400, #6fd19a);
+  --hover: var(--color-base-800, #25292e);
+  --selected: var(--color-primary-900, #1f3326);
+  --grid-line: rgb(255 255 255 / .04);
+  --mark-logo: var(--color-base-100, #eef0f2);
 
   /* Status colours — dark */
   --green: #22c55e;
   --green-bright: #4ade80;
-  --red: #ef4444;
+  --red: #ff8a80;
   --amber: #f59e0b;
   --blue: #3b82f6;
   --purple: #7a86b8;

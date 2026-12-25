@@ -41,19 +41,10 @@ design_handoff_clients_unified/Zetom Klienci.html §2.
 
 <div class="cc-stage">
 
-  <div class="backrow">
-    {% comment %}
-      claude — back to the Klienci list filtered to firms, not the stock
-      Company changelist (which now redirects here anyway).
-    {% endcomment %}
-    <a class="btn-back" href="{% url 'admin:clients_client_changelist' %}?rodzaj=firmy"><svg class="i"><use href="#cc-i-arrow-l"/></svg> {% trans "Wróć" %}</a>
-    <span class="podglad-tag"><b>{% trans "Klient / Firma" %}</b> · {% trans "podgląd" %}</span>
-  </div>
-
   <div class="id-hero">
     <span class="ava">{{ company.name|slice:":2"|upper }}</span>
     <div>
-      <div class="h-nm">
+      <div class="h-nm zs-own-title" role="heading" aria-level="1">
         {{ company.name }}
         <span class="pill company"><svg class="i"><use href="#cc-i-building"/></svg> {% trans "Firma" %}</span>
       </div>
@@ -449,6 +440,9 @@ function daneModal(section, initial) {
 
   return {
     modalOpen: false,
+    nipBusy: false,
+    nipMsg: '',
+    nipError: false,
     saving: false,
     errors: [],
     form: { ...initial },

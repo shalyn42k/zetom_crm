@@ -53,7 +53,7 @@ Bottom row = child documents. See handoff/CLAUDE.md for the full spec.
   <header class="rm-header">
     <div class="rm-header__title">
       {% if original.pk %}
-        <h1 class="rm-h1">
+        <h1 class="rm-h1 zs-own-title">
           {% trans "Request" %} — {{ original.company_name|default:"—" }}
         </h1>
         <span class="rm-tag">REQ-{{ original.created_at|date:"Y" }}-{{ original.pk|stringformat:"04d" }}</span>
@@ -65,7 +65,7 @@ Bottom row = child documents. See handoff/CLAUDE.md for the full spec.
           <span class="rm-tag rm-tag--source">{{ source_display }}</span>
         {% endif %}
       {% else %}
-        <h1 class="rm-h1">{% trans "New request" %}</h1>
+        <h1 class="rm-h1 zs-own-title">{% trans "New request" %}</h1>
       {% endif %}
     </div>
     {% comment %}claude — redesign: the former Actions card, as small buttons.{% endcomment %}

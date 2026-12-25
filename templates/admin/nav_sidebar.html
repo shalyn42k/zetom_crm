@@ -1,0 +1,29 @@
+{% load i18n shell %}
+{% comment %}
+  claude — the menu. Replaces Unfold's: no icons, no folded groups, the user's
+  own links are in the header. On a narrow screen the "Menu" button of the
+  header opens it (sidebarMobileOpen is Unfold's own state on <body>).
+{% endcomment %}
+<div class="zs-side" id="nav-sidebar" x-bind:class="{'is-open': sidebarMobileOpen}" x-on:keydown.escape.window="sidebarMobileOpen = false">
+  {% include "unfold/helpers/site_logo.html" %}
+  <nav aria-label="{% trans "Main menu" %}">
+    {% for group in sidebar_navigation %}
+      {% with items=group.items|permitted %}{% if items %}
+        <div class="zs-group">
+          {% if group.title %}<h2 class="zs-group__title">{{ group.title }}</h2>{% endif %}
+          <ul>
+            {% for item in items %}
+              <li>
+                <a href="{{ item.link }}"{% if item.active %} aria-current="page"{% endif %}>
+                  <span>{{ item.title }}</span>
+                  {% if item.badge_callback %}<span class="zs-count">{{ item.badge_callback }}</span>{% endif %}
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+      {% endif %}{% endwith %}
+    {% endfor %}
+  </nav>
+</div>
+<div class="zs-shade" x-cloak x-show="sidebarMobileOpen" x-on:click="sidebarMobileOpen = false"></div>

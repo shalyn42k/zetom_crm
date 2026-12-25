@@ -27,8 +27,8 @@
 }
 .de-btn:hover { background: var(--surface-soft); }
 .de-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.de-btn--accent { color: white; background: var(--accent); border-color: var(--accent); }
-.de-btn--accent:hover { background: var(--accent); filter: brightness(1.08); }
+.de-btn--accent { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.de-btn--accent:hover { background: var(--accent-hover); }
 .de-btn--ghost { color: var(--text-muted); border-color: transparent; background: transparent; }
 .de-btn--sm { padding: 3px 9px; font-size: 12px; }
 .de-btn--danger { color: var(--red); border-color: color-mix(in srgb, var(--red) 35%, var(--border)); }

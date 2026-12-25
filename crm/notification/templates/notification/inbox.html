@@ -12,36 +12,19 @@
   {% endcomment %}
   <style>
     :root {
-      /* claude — green-400/amber-500 are mostly used as TEXT colour (links,
-         counters, badges). #22c55e / #f59e0b on the light page measured
-         ~2:1 contrast — unreadable — so the light theme uses the -700
-         shades; html.dark below restores the original bright ones. */
-      --nb-green-500:#16a34a; --nb-green-600:#15803d; --nb-green-400:#15803d;
-      --nb-red-500:#dc2626; --nb-amber-500:#b45309; --nb-blue-500:#3b82f6;
-      --nb-purple-500:var(--purple); --nb-slate-500:#64748b;
-
-      --nb-bg-2:#fafaf9; --nb-bg-3:#f5f5f4;
-      --nb-surface:#ffffff; --nb-border:#e7e5e4; --nb-border-2:#d6d3d1;
-      --nb-text:#1c1917; --nb-text-2:#57534e; --nb-text-3:#78716c;
-      --nb-shadow-sm:0 1px 2px rgba(0,0,0,.04);
-      --nb-shadow-md:0 2px 8px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.03);
+      /* claude — aliases of the shared roles (static/css/tokens.css) */
+      --nb-green-500:var(--accent); --nb-green-600:var(--accent-hover); --nb-green-400:var(--green-bright);
+      --nb-red-500:var(--red); --nb-amber-500:var(--amber); --nb-blue-500:var(--blue);
+      --nb-purple-500:var(--purple); --nb-slate-500:var(--slate);
+      --nb-bg-2:var(--surface-soft); --nb-bg-3:var(--hover);
+      --nb-surface:var(--surface); --nb-border:var(--border); --nb-border-2:var(--border-strong);
+      --nb-text:var(--text); --nb-text-2:var(--text-muted); --nb-text-3:var(--text-subtle);
+      --nb-shadow-sm:var(--shadow-sm); --nb-shadow-md:var(--shadow-md);
 
       --nb-rail-w:3px;
     }
-    html.dark {
-      --nb-green-400:#22c55e; --nb-amber-500:#f59e0b;
-      /* claude — surface = body bg Unfold'а (.bg-base-900), чтобы inbox
-         сливался с фоном. bg-2/bg-3 оставлены для мелких пилюль внутри
-         сегментов/кайнд-чипов; крупные «полосы» (group-header, inbox-head,
-         hover ряда) переопределяются ниже прозрачным фоном. */
-      --nb-bg-2:#151b22; --nb-bg-3:#1c232c;
-      --nb-surface:var(--color-base-900); --nb-border:#2a3442; --nb-border-2:#3a4656;
-      --nb-text:#e5e7eb; --nb-text-2:#9ca3af; --nb-text-3:#6b7280;
-      --nb-shadow-sm:0 1px 2px rgba(0,0,0,.4);
-      --nb-shadow-md:0 4px 12px rgba(0,0,0,.3);
-    }
 
-    .nb-stage { padding:24px 28px; display:flex; flex-direction:column; gap:14px; }
+    .nb-stage { padding:0 0 28px; display:flex; flex-direction:column; gap:14px; }
     .nb-stage * { box-sizing:border-box; }
 
     /* page header */
@@ -54,7 +37,7 @@
     /* generic button (local, doesn't conflict with Unfold .button) */
     .nb-btn { padding:7px 12px; border-radius:6px; border:1px solid var(--nb-border); background:var(--nb-surface); color:var(--nb-text); font-size:0.8125rem; font-weight:500; cursor:pointer; transition:background .12s; font-family:inherit; display:inline-flex; align-items:center; gap:6px; text-decoration:none; }
     .nb-btn:hover { background:var(--nb-bg-3); }
-    .nb-btn--primary { background:var(--nb-green-500); border-color:var(--nb-green-500); color:#fff; }
+    .nb-btn--primary { background:var(--nb-green-500); border-color:var(--nb-green-500); color:var(--accent-ink); }
     .nb-btn--primary:hover { background:var(--nb-green-600); }
     .nb-btn--ghost { background:transparent; border-color:transparent; color:var(--nb-text-2); }
     .nb-btn--ghost:hover { background:var(--nb-bg-3); color:var(--nb-text); }
@@ -191,10 +174,9 @@
   {# ---- Page header ---- #}
   <header class="nb-head">
     <div>
-      <h1 class="nb-h1">
-        {% trans "Notifications" %}
+      <p class="nb-h1">
         {% if unread_count_total %}<span class="nb-pill">{{ unread_count_total }} {% trans "NEW" %}</span>{% endif %}
-      </h1>
+      </p>
       <p class="nb-sub">
         {% blocktrans with name=user.get_username %}Inbox for <strong>{{ name }}</strong> · refreshed just now{% endblocktrans %}
       </p>

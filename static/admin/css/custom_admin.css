@@ -169,130 +169,55 @@ select:focus {
     box-shadow: 0 0 0 2px var(--custom-input-focus-shadow) !important;
 }
 
-/* claude — визуальная подгонка стандартных changelist'ов (Users, Requests,
-   Oferty, Zlecenia, Wnioski, Logi, Notifications и т.д.) под стиль страницы
-   Klienci (/admin/clients/client/): просторнее строки, мягче углы,
-   подсветка при наведении. Значения (радиус 13px, паддинг 14/22px, тени)
-   взяты из company_card.css (--r-lg, --shadow-md, .tbl td/.search).
-   Только внешний вид поверх стандартного рендера Django/Unfold — верстка,
-   фильтры, bulk-actions и права не тронуты. Ограничено lg-breakpoint'ом
-   (min-width: 1024px), т.к. на мобильном у Unfold уже отдельная
-   карточная раскладка со своими отступами. */
+/* claude — standard lists (Users, Requests, Offers, ...): search, filters,
+   table and footer. Phones keep Unfold's own card layout of the rows. */
+.zt-search-box,
+.zt-filter-btn {
+    min-height: 40px;
+    padding: 0 12px !important;
+    border: 1px solid var(--input-border) !important;
+    border-radius: var(--r-md) !important;
+    box-shadow: none !important;
+}
+.zt-search-box,
+.zt-filter-btn:not(.bg-primary-600) { background: var(--surface) !important; }
+.zt-filter-btn:not(.bg-primary-600):hover { background: var(--hover) !important; }
+
+/* The id is repeated on purpose: the general input rule at the top of this
+   file counts as two ids because of its :not(#dept-search). */
+#content-main#content-main#content-main .zt-search-box input {
+    background: transparent !important;
+    border: none !important;
+    padding: 6px 4px !important;
+    box-shadow: none !important;
+}
+
+/* On a narrow screen every row is a card of its own. */
 @media (min-width: 1024px) {
-    /* claude — светлая/тёмная "поверхность карточки" — роли --surface-soft
-       /--border из static/css/tokens.css (та же пара, на которую
-       опирается company_card.css), а не полупрозрачная заливка поверх
-       фона: у Unfold фон страницы и фон панели раньше были одного цвета,
-       поэтому скругления/тень были не видны. Теперь у панелей свой,
-       заметно более светлый (в тёмной теме) или чуть более светлый (в
-       светлой) фон — как в Klienci. Роль сама переключается под
-       html.dark в tokens.css, поэтому отдельный html.dark-блок здесь
-       больше не нужен. */
-    .zt-list-panel,
-    .zt-pagination-bar {
-        background: var(--surface-soft) !important;
-        border: 1px solid var(--border) !important;
-    }
-
-    /* claude — строка поиска (zt-search-box, search_form.html) и кнопка
-       "Filters" (zt-filter-btn, change_list.html) — каждая своя скруглённая
-       "чип"-карточка, а не единая рамка вокруг обеих (zt-toolbar сам по
-       себе больше не рисует рамку/фон — только flex-раскладка), в точности
-       как .search/.seg2 на Klienci: каждый контрол — отдельная карточка
-       на прозрачном .toolbar. */
-    .zt-search-box {
-        /* claude — полная "таблетка" (как у Google/YouTube, тот же приём,
-           что у input[data-client-picker]): угол = половина высоты поля,
-           поэтому 999px универсально перебивает любую реальную высоту. */
-        background: var(--surface-soft) !important;
-        border-color: var(--border) !important;
-        border-radius: 999px !important;
-        padding-top: 12px !important;
-        padding-bottom: 12px !important;
-        padding-left: 18px !important;
-        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05) !important;
-    }
-
-    /* claude — #content-main#content-main (id повторён намеренно): правило
-       выше (input:not(...):not([data-client-picker]):not(#dept-search))
-       само содержит #dept-search внутри :not(), а специфичность :not()
-       равна специфичности её аргумента — то есть это правило на самом
-       деле (2 id, 8 класс, 1 элемент), а не (1, 7, 1), как кажется на
-       первый взгляд. Один #content-main здесь давал только (2,0,0) —
-       ничья по ID, проигрыш по классам. Повторный ID поднимает счёт до 3
-       и забивает сравнение насмерть ещё на первой колонке. Проверено
-       через getComputedStyle, не на глаз — если правило снова "не
-       работает", сначала пересчитай specificity, а не удваивай ставку на
-       ещё один !important. */
-    #content-main#content-main .zt-search-box input,
-    #content-main#content-main #searchbar {
-        background: transparent !important;
-        border: none !important;
-        border-radius: 0 !important;
-        padding: 6px 2px !important;
-    }
-
-    .zt-filter-btn:not(.bg-primary-600) {
-        background: var(--surface-soft) !important;
-        border-color: var(--border) !important;
-    }
-
     .zt-list-panel {
-        border-radius: 13px !important;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07), 0 1px 2px rgba(0, 0, 0, 0.04) !important;
+        background: var(--surface) !important;
+        border: 1px solid var(--border) !important;
+        border-radius: var(--r-lg) !important;
+        box-shadow: none !important;
     }
+}
 
-    html.dark .zt-list-panel {
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
+@media (min-width: 1024px) {
+    .zt-pagination-bar {
+        background: var(--surface) !important;
+        border-top: 1px solid var(--border) !important;
+        backdrop-filter: none !important;
+        box-shadow: none !important;
     }
 
     #result_list td,
     #result_list th {
         height: auto !important;
-        padding-top: 14px !important;
-        padding-bottom: 14px !important;
-        padding-left: 18px !important;
-        padding-right: 18px !important;
+        padding: 10px 14px !important;
     }
 
-    /* claude — Task 7: was a hardcoded slate-grey rgb() triple in light
-       theme and a hardcoded white rgb() triple in dark theme — the same
-       "hardcoded pixels in a different notation" bug the rest of this
-       refactor has been closing. (136, 152, 170) is this project's own
-       slate family (see --slate in tokens.css), just not routed through
-       the token; converges onto var(--slate) in both themes (kept as two
-       separate rules, not one shared declaration, so each theme can keep
-       its own already-tuned alpha — dark used roughly half the light
-       alpha to stay equally subtle against a dark surface). */
-    #result_list thead th {
-        background: color-mix(in srgb, var(--slate) 9%, transparent);
-    }
-
-    html.dark #result_list thead th {
-        background: color-mix(in srgb, var(--slate) 4.5%, transparent);
-    }
-
-    #result_list tbody:hover {
-        background: color-mix(in srgb, var(--slate) 10%, transparent);
-    }
-
-    html.dark #result_list tbody:hover {
-        background: color-mix(in srgb, var(--slate) 5%, transparent);
-    }
-
-    /* Футер пагинации (zt-pagination-bar, unfold/helpers/pagination.html) —
-       скруглённый нижний край и мягкая тень вместо плоской sticky-полосы,
-       под стиль .tbl-foot на Klienci. */
-    .zt-pagination-bar {
-        border-radius: 0 0 13px 13px !important;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07) !important;
-        margin-top: -1px;
-        backdrop-filter: none !important;
-    }
-
-    html.dark .zt-pagination-bar {
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
-    }
+    #result_list thead th { background: var(--surface-soft); }
+    #result_list tbody:hover { background: var(--hover); }
 }
 
 .crm-dashboard a {

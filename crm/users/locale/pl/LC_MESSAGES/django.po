@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:09+0100\n"
+"POT-Creation-Date: 2026-12-25 04:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1124,14 +1124,6 @@ msgstr ""
 "aś) telefon? Użyj jednego z kodów zapasowych."
 
 #: crm/users/templates/users/user_profile_edit.html
-msgid "Back"
-msgstr "Wstecz"
-
-#: crm/users/templates/users/user_profile_edit.html
-msgid "My profile"
-msgstr "Mój profil"
-
-#: crm/users/templates/users/user_profile_edit.html
 msgid "Choose photo"
 msgstr "Wybierz zdjęcie"
 
@@ -1178,6 +1170,10 @@ msgstr "Sob"
 #: crm/users/templatetags/admin_dashboard.py
 msgid "Sun"
 msgstr "Nie"
+
+#: crm/users/views.py
+msgid "My profile"
+msgstr "Mój profil"
 
 #: crm/users/views.py
 msgid "Profile updated."

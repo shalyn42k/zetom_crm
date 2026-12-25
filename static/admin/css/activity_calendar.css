@@ -1,27 +1,4 @@
 .activity-calendar {
-    --cal-text: #e2e8f0;
-    --cal-title: #f8fafc;
-    --cal-muted: #94a3b8;
-    --cal-link: #86efac;
-    --cal-accent: #7ee49b;
-    --cal-border: #293548;
-    --cal-control-border: #334155;
-    --cal-surface: #0f172a;
-    --cal-control: #111d2e;
-    --cal-day: #111c30;
-    --cal-option: #18263a;
-    --cal-option-text: #cbd5e1;
-    --cal-selected: #11372e;
-    --cal-selected-text: #bbf7d0;
-    --cal-selected-border: #22c55e;
-    --cal-reminder: #fcd34d;
-    --cal-shadow: 0 16px 40px rgba(0, 0, 0, .35);
-    color-scheme: dark;
-    max-width: 1500px;
-    margin: 0 auto;
-    color: var(--cal-text);
-}
-html:not(.dark) .activity-calendar {
     --cal-text: var(--text);
     --cal-title: var(--text);
     --cal-muted: var(--text-muted);
@@ -34,14 +11,14 @@ html:not(.dark) .activity-calendar {
     --cal-day: var(--surface-soft);
     --cal-option: var(--surface-soft);
     --cal-option-text: var(--text);
-    --cal-selected: #e8f7ed;
+    --cal-selected: var(--selected);
     --cal-selected-text: var(--accent);
     --cal-selected-border: var(--green);
-    --cal-reminder: #a05200;
+    --cal-reminder: var(--amber);
     --cal-shadow: var(--shadow-lg);
-    color-scheme: light;
+    max-width: 1500px;
+    color: var(--cal-text);
 }
-.activity-calendar__back { color: var(--cal-link); display: inline-block; margin-bottom: 20px; }
 .activity-calendar__heading, .activity-calendar__navigation {
     display: flex;
     align-items: center;
@@ -132,7 +109,7 @@ html:not(.dark) .activity-calendar {
 .activity-calendar__day strong { color: var(--cal-link); font-size: .8rem; }
 .activity-calendar__day-counts { display: flex; flex-direction: column; gap: 2px; }
 .activity-calendar__day .activity-calendar__day-reminders { color: var(--cal-reminder); }
-.activity-calendar__day .activity-calendar__day-tasks { color: #3b82f6; } /* claude — item 13 */
+.activity-calendar__day .activity-calendar__day-tasks { color: var(--blue); } /* claude — item 13 */
 .activity-calendar__day.is-selected { border-color: var(--cal-selected-border); background: var(--cal-selected); }
 .activity-calendar__day.is-today > span:first-child { color: var(--cal-link); font-weight: 700; }
 .activity-calendar__day.is-outside { opacity: .35; }

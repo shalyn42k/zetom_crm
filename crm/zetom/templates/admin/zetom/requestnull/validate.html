@@ -46,7 +46,7 @@ selection is deferred and written only on Approve.
   {% endif %}
 
   <div class="vw-head">
-    <h1>{% trans "Validation Window" %}
+    <h1 class="zs-own-title">{% trans "New request" %}
       <span class="pill">NULL-{{ request_null.pk }}</span>
       <span class="pill src">{{ request_null.get_source_display }}</span>
       <span class="pill src mono">{{ request_null.created_at|date:"Y-m-d" }}</span>

@@ -9,11 +9,8 @@
 
 {% block content %}
 <main class="activity-calendar">
-    <a class="activity-calendar__back" href="{% url 'admin:index' %}">← {% translate "Back to dashboard" %}</a>
     <div class="activity-calendar__heading">
         <div>
-            <p class="activity-calendar__eyebrow">{% translate "My work" %}</p>
-            <h1>{% translate "My activity calendar" %}</h1>
             <p>{% translate "Your recorded activity and planned reminders on requests you can currently access." %}</p>
         </div>
         <a class="activity-calendar__button" href="{% url 'admin:zetom_requestmain_activity_calendar' %}">{% translate "Today" %}</a>

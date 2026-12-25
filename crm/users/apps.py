@@ -18,7 +18,7 @@ class UsersConfig(AppConfig):
 
 
 # claude — Unfold уже везде рисует аватар через {{ user.avatar_url }}
-# (sidebar navigation_user.html и т.п.), просто у auth.User такого поля
+# (шапка, списки), просто у auth.User такого поля
 # нет. Добавляем его как property через add_to_class вместо своей копии
 # чужих шаблонов — тогда работает автоматически везде, где Unfold уже
 # рисует аватарки, без единой правки на их стороне.

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3 "Interface", in progress
+
+- New look of the whole CRM: one set of colours for the light and the dark theme, the IBM Plex Sans font served from the CRM itself, a menu without folded groups and icons, a header with search, language, theme and the user's menu.
+- "New requests" in the menu shows how many are waiting. A page has the name of its menu item, a page inside a section has a link back to it.
+- Search in the header finds requests by company, person, NIP or e-mail (Ctrl+K).
+- Lists and the user card fit a phone.
+
 ## 0.2 "Security", 2026-12-25
 
 To-do lines 2, 4, 21, 22, 35, 36, 43, 47, 48, 51, 53, 79, 97, 101, 111, 123. PRs #193, #196, #197, #198, approved by Litivan1.

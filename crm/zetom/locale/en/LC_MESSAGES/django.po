@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:09+0100\n"
+"POT-Creation-Date: 2026-12-25 04:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -853,7 +853,6 @@ msgid "Updated at"
 msgstr "Updated at"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/requestnull/validate.html
 msgid "Validation Window"
 msgstr ""
 
@@ -1991,6 +1990,7 @@ msgid "How was this request received?"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
 msgid "New request"
 msgstr ""
 

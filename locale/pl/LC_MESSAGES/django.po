@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:30+0100\n"
+"POT-Creation-Date: 2026-12-25 04:55+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -44,6 +44,10 @@ msgstr "Ustawienia powiadomień"
 msgid "Change password"
 msgstr "Zmień hasło"
 
+#: config/unfold_config.py
+msgid "Dashboard"
+msgstr "Pulpit"
+
 #: config/unfold_config.py templates/admin/index.html
 msgid "Inbox"
 msgstr "Skrzynka"
@@ -53,16 +57,16 @@ msgid "Tasks"
 msgstr "Zadania"
 
 #: config/unfold_config.py
+msgid "Sales"
+msgstr "Sprzedaż"
+
+#: config/unfold_config.py templates/admin/index.html
+msgid "New requests"
+msgstr "Nowe zgłoszenia"
+
+#: config/unfold_config.py templates/admin/index.html
 msgid "Requests"
 msgstr "Zgłoszenia"
-
-#: config/unfold_config.py templates/admin/index.html
-msgid "Validation"
-msgstr "Walidacja"
-
-#: config/unfold_config.py templates/admin/index.html
-msgid "Information"
-msgstr "Informacje"
 
 #: config/unfold_config.py templates/admin/index.html
 msgid "Offers"
@@ -76,6 +80,10 @@ msgstr "Zlecenia"
 msgid "Applications"
 msgstr "Wnioski"
 
+#: config/unfold_config.py templates/admin/index.html
+msgid "Clients"
+msgstr "Klienci"
+
 #: config/unfold_config.py
 msgid "Archive"
 msgstr "Archiwum"
@@ -88,13 +96,9 @@ msgstr "Anulowane"
 msgid "Trash"
 msgstr "Kosz"
 
-#: config/unfold_config.py templates/admin/index.html
-msgid "Clients"
-msgstr "Klienci"
-
 #: config/unfold_config.py
-msgid "Users & Access"
-msgstr "Użytkownicy i dostęp"
+msgid "Administration"
+msgstr "Administracja"
 
 #: config/unfold_config.py
 msgid "Users"
@@ -108,10 +112,6 @@ msgstr "Działy"
 msgid "Roles"
 msgstr "Role"
 
-#: config/unfold_config.py templates/unfold/helpers/unauthenticated_header.html
-msgid "System"
-msgstr "System"
-
 #: config/unfold_config.py
 msgid "Activity Log"
 msgstr "Dziennik aktywności"
@@ -123,18 +123,6 @@ msgstr "Dziennik powiadomień"
 #: config/unfold_config.py
 msgid "Email log"
 msgstr "Dziennik e-mail"
-
-#: templates/admin/activity_calendar.html
-msgid "Back to dashboard"
-msgstr "Powrót do pulpitu"
-
-#: templates/admin/activity_calendar.html templates/admin/index.html
-msgid "My work"
-msgstr "Moja praca"
-
-#: templates/admin/activity_calendar.html
-msgid "My activity calendar"
-msgstr "Mój kalendarz aktywności"
 
 #: templates/admin/activity_calendar.html
 msgid ""
@@ -356,6 +344,10 @@ msgid "You don’t have permission to view or edit anything."
 msgstr "Nie masz uprawnień do przeglądania ani edytowania czegokolwiek."
 
 #: templates/admin/index.html
+msgid "My work"
+msgstr "Moja praca"
+
+#: templates/admin/index.html
 msgid "My tasks / My requests"
 msgstr "Moje zadania / Moje zgłoszenia"
 
@@ -483,22 +475,75 @@ msgstr "Brak ostatnich działań."
 msgid "Open full activity log"
 msgstr "Otwórz pełny dziennik aktywności"
 
+#: templates/admin/nav_sidebar.html
+msgid "Main menu"
+msgstr "Menu główne"
+
 #: templates/admin/search_form.html
 msgid "Type to search"
 msgstr "Wpisz, aby wyszukać"
+
+#: templates/unfold/helpers/add_link.html
+msgid "Add"
+msgstr "Dodaj"
+
+#: templates/unfold/helpers/header.html
+msgid "Menu"
+msgstr "Menu"
+
+#: templates/unfold/helpers/header.html
+msgid "Search requests"
+msgstr "Szukaj zgłoszeń"
+
+#: templates/unfold/helpers/header.html
+msgid "Search requests: company, person, NIP, e-mail"
+msgstr "Szukaj zgłoszeń: firma, osoba, NIP, e-mail"
+
+#: templates/unfold/helpers/header.html
+msgid "Language"
+msgstr "Język"
+
+#: templates/unfold/helpers/header.html
+#: templates/unfold/helpers/unauthenticated_header.html
+msgid "Dark"
+msgstr "Ciemny"
+
+#: templates/unfold/helpers/header.html
+#: templates/unfold/helpers/unauthenticated_header.html
+msgid "Light"
+msgstr "Jasny"
+
+#: templates/unfold/helpers/header.html
+#, python-format
+msgid "Back to: %(place)s"
+msgstr "Wróć do: %(place)s"
+
+#: templates/unfold/helpers/header.html
+#, python-format
+msgid "%(counter)s result"
+msgid_plural "%(counter)s results"
+msgstr[0] "%(counter)s wynik"
+msgstr[1] "%(counter)s wyniki"
+msgstr[2] "%(counter)s wyników"
+msgstr[3] "%(counter)s wyniku"
+
+#: templates/unfold/helpers/header.html
+msgid "Show all"
+msgstr "Pokaż wszystkie"
+
+#: templates/unfold/helpers/pagination_default.html
+#, python-format
+msgid "Found: %(count)s"
+msgstr "Znaleziono: %(count)s"
+
+#: templates/unfold/helpers/site_logo.html
+msgid "Home"
+msgstr "Strona główna"
 
 #: templates/unfold/helpers/unauthenticated_header.html
 msgid "Return to site"
 msgstr "Powrót do strony"
 
 #: templates/unfold/helpers/unauthenticated_header.html
-msgid "Light"
-msgstr "Jasny"
-
-#: templates/unfold/helpers/unauthenticated_header.html
-msgid "Dark"
-msgstr "Ciemny"
-
-#: templates/unfold/helpers/userlinks.html
-msgid "Your profile"
-msgstr "Profil użytkownika"
+msgid "System"
+msgstr "System"
