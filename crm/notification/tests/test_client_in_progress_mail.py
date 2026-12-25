@@ -8,11 +8,14 @@ from django.core import mail
 from django.test import TestCase, override_settings
 from django.utils import timezone, translation
 
+from crm.clients.models import Client
 from crm.notification.models import EmailNotification, EmailStatus
 from crm.notification.services.request_mail import DOCUMENT_TO_CLIENT_TEMPLATE
 from crm.status_manager.services.status_service import handle_child_change
 from crm.status_manager.services.statuses import Status
-from crm.zetom.models import Oferta, RequestMain, Wniosek, Zlecenie
+from crm.zetom.models import (
+    Oferta, RequestClientLink, RequestMain, Wniosek, Zlecenie,
+)
 
 BASE = {"phone": "+48501600300", "email": "jan@client.pl", "first_name": "Jan"}
 
@@ -89,6 +92,35 @@ class ClientInProgressMailTests(TestCase):
         )
         self._start(Zlecenie)
         self.assertEqual(mail.outbox, [])
+
+    # claude — an address typed by hand (an accountant, a colleague) is not the client
+    def test_only_a_document_mailed_to_the_client_counts(self):
+        person = Client.objects.create(first_name="Ewa", last_name="Bąk", email="ewa@client.pl")
+        for address, letters in (
+            ("biuro@example.org", 1),
+            ("JAN@client.pl", 0),  # the request
+            ("nowy@client.pl", 0),  # corrected on the document that was mailed
+            ("ewa@client.pl", 0),  # a linked client
+        ):
+            with self.subTest(address=address):
+                mail.outbox.clear()
+                main = RequestMain.objects.create(**BASE)
+                RequestClientLink.objects.create(request=main, client=person)
+                first = Oferta.objects.create(**{**BASE, "email": "nowy@client.pl"}, from_main=main)
+                EmailNotification.objects.create(
+                    recipient_email=address,
+                    status=EmailStatus.SENT,
+                    template_name=DOCUMENT_TO_CLIENT_TEMPLATE,
+                    payload={"document_id": first.pk, "document_kind": "Oferta", "request_id": main.pk},
+                )
+                self._start(Zlecenie, main)
+                self.assertEqual(len(mail.outbox), letters)
+
+    def test_the_letter_itself_counts_at_any_address(self):
+        self._start(Oferta)
+        EmailNotification.objects.update(recipient_email="old@client.pl")
+        self._start(Zlecenie)
+        self.assertEqual(len(mail.outbox), 1)
 
     def test_a_blocked_address_closes_the_reservation(self):
         with override_settings(EMAIL_ALLOWED_RECIPIENTS=""):

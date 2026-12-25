@@ -20,6 +20,8 @@
 - Letters to the client leave after the data is saved: a slow mail server no longer holds the request, and a failed save mails nobody.
 - A reminder to the client that was ticked off before its time is not mailed, on any request.
 - A new order closes only the offer it grew out of, not every offer of the request. With two offers and more you say which one.
+- Orders and applications are added by the people working on the request, the head of its department and the roles that see every request. Others read on the card who can add them to the team.
+- An offer mailed to an address other than the client's no longer stops the letter "we are working on your request".
 - A closed offer no longer waits for verification: the open question is taken back.
 - The client's phone is in the summary of an offer and on the page of the person who verifies it.
 - VAT of an offer is rounded half up; half a grosz could be rounded down.
