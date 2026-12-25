@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 18:47+0100\n"
+"POT-Creation-Date: 2026-12-25 02:14+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4008,6 +4008,14 @@ msgstr "Wybierz co najmniej jedną osobę, która może zweryfikować ofertę."
 #: crm/zetom/services/oferta_verification.py
 msgid "Unknown decision."
 msgstr "Nieznana decyzja."
+
+#: crm/zetom/services/oferta_verification.py
+msgid ""
+"The offer changed after you opened this page. Check the current version and "
+"decide again."
+msgstr ""
+"Oferta zmieniła się po otwarciu tej strony. Sprawdź aktualną wersję i podejmij "
+"decyzję ponownie."
 
 #: crm/zetom/services/oferta_verification.py
 msgid "You can't verify this offer."

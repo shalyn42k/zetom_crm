@@ -8,6 +8,7 @@
 - Client data on the request card needs client rights (`view_clients` to read and link, `edit_clients` to create and edit) and only for clients linked to that request; client and company cards, their counters and the unowned-request reminder show only requests the user can see, and none without the right to view requests.
 - Trash and cancelled archives are read-only; restoring keeps its own right. Request card actions no longer apply to cancelled or deleted requests.
 - A request accepts department codes only from the department list; a stored code the list does not know can still be removed from the request card.
+- Approving or rejecting an offer applies to the version the reviewer had open; after an edit and a new request the old page is refused. Sending reads the offer again and checks the approval once more right before the mail.
 - The request card scripts insert client data as text. Avatar uploads are limited to 2 MB on the profile page and in the admin.
 
 ### Tests

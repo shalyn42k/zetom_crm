@@ -443,9 +443,17 @@ class DocumentWindowMixin:
         # claude — sending takes seconds (PDF + SMTP) and every extra click on
         # "Send" used to mail the client again. Lock the document row for the
         # whole send: a parallel click waits here, then sees the fresh send
-        # and stops.
+        # and stops. The document is read again under the lock, and the block
+        # is checked again: an edit saved a moment ago takes the approval back,
+        # and the client must get the current text.
         with transaction.atomic():
-            type(obj)._base_manager.select_for_update().filter(pk=obj.pk).first()
+            obj = type(obj).objects.select_for_update().filter(pk=obj.pk).first()
+            if obj is None:
+                raise Http404
+            blocked = self.send_blocked_reason(obj)
+            if blocked:
+                messages.error(request, blocked)
+                return redirect(self._change_url(obj))
             if self._sent_recently(obj):
                 messages.warning(request, _("This document was just sent. Wait a moment before sending it again."))
                 return redirect(self._change_url(obj))
