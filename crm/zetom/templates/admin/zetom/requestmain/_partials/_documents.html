@@ -1,0 +1,28 @@
+{% load i18n oferta_format %}
+{% comment %}claude — the documents of a request as chains: offer, order, application.{% endcomment %}
+<section class="z-card" id="documents" aria-labelledby="rq-docs">
+  <div class="z-card__head"><h2 id="rq-docs">{% trans "Offers, orders, applications" %}</h2>
+    <div class="rq-do">
+      {% if can_send_mail and can_change_documents and docs_count %}<button type="button" class="z-quiet" data-open="rm-to-staff">{% trans "Send to staff" %}</button>{% endif %}
+      {% if new_documents %}<button type="button" class="z-quiet" data-open="rm-document">{% trans "Add a document" %}</button>{% endif %}
+    </div></div>
+  {% for chain in chains %}
+    <div class="rq-chain" role="group" aria-label="{{ chain.name }}">
+      {% if chain.net %}<p class="rq-net">{{ chain.net|pl_amount }} zł {% trans "net" %}</p>{% endif %}
+      <ol class="rq-cells">
+        {% for cell in chain.cells %}
+          <li class="rq-cell{% if not cell.number %} rq-cell--empty{% endif %}"><small>{{ cell.title }}</small>
+            {% if cell.number %}<a class="z-link" href="{{ cell.url }}">{{ cell.number }}</a>
+              <span class="zs-state zs-state--{{ cell.state.kind }}">{{ cell.state.label }}</span>
+              <small>{% trans "created" %} {{ cell.created|date:"d.m.Y" }}</small>
+            {% else %}<span>{{ cell.empty }}</span>{% endif %}</li>
+        {% endfor %}
+      </ol>
+      {% if chain.text or chain.button %}
+        <div class="rq-say"><p>{{ chain.text }}</p>{% if chain.button %}{% include "admin/zetom/requestmain/_partials/_step.html" with step=chain.button main=False %}{% endif %}</div>
+      {% endif %}
+    </div>
+  {% empty %}<p class="rq-none">{% trans "Offer, then order, then application. The first step is the offer." %}</p>
+  {% endfor %}
+  {% if documents_outsider %}<p class="rq-foot">{{ documents_outsider }}</p>{% endif %}
+</section>

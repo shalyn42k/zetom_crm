@@ -1,0 +1,6 @@
+{% extends "admin/submit_line.html" %}
+{% load i18n admin_urls %}
+{% comment %}claude — "Delete" asks in a window; without a script it opens the usual page{% endcomment %}
+{% block submit-row %}{{ block.super }}
+  {% if show_delete_link and original %}<form method="post" action="{% url opts|admin_urlname:'delete' original.pk|admin_urlquote %}" data-delete-form data-ask="{% trans "Delete this department?" %}" data-ask-note="{% trans "It cannot be brought back." %}" hidden>{% csrf_token %}<input type="hidden" name="post" value="yes"></form>{% endif %}
+{% endblock %}

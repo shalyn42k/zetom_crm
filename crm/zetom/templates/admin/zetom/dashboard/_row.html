@@ -1,0 +1,19 @@
+{% load i18n %}
+{% comment %}claude — one thing to do: a row of the day table and a card of the dashboard, the same markup{% endcomment %}
+<tr>
+  <td class="db-what">{% if r.title_url %}<a class="db-title" href="{{ r.title_url }}">{{ r.title }}</a>{% else %}<b class="db-title">{{ r.title }}</b>{% endif %} <span>{{ r.sort }}</span></td>
+  <td data-label="{% trans "Request" %}">{% if r.about %}<a class="z-link" href="{{ r.about.url }}">{{ r.about.name }}</a>{% else %}{{ r.about_text|default:_("none") }}{% endif %}</td>
+  <td data-label="{% trans "Why" %}"{% if r.letter %} class="db-letter"{% elif not r.why %} class="db-none"{% endif %} title="{{ r.why }}">{{ r.why }}</td>
+  <td data-label="{% trans "When" %}"{% if r.late %} class="db-late"{% elif not r.when %} class="db-none"{% endif %}>{{ r.when }}
+    {% if r.move and may_move %}<button type="button" class="z-quiet db-move" data-open="db-move" data-action="{{ r.move.url }}" data-about="{{ r.title }}" data-fill='{"when": "{{ r.move.fill.when }}"}' aria-label="{% trans "Move" %}: {{ r.title }}" data-with-script disabled>{% trans "Move" %}</button>{% endif %}</td>
+  <td class="db-do">
+    {% if r.open %}<a class="z-btn" href="{{ r.open.url }}" aria-label="{{ r.open.name }}: {{ r.title }}">{{ r.open.name }}</a>
+    {% elif r.done %}
+      <form method="post" action="{{ r.done.url }}">{% csrf_token %}
+        {% if r.done.task %}<input type="hidden" name="quiet" value="1"><input type="hidden" name="next" value="{{ r.back }}{% if "?" in r.back %}&amp;{% else %}?{% endif %}done={{ r.done.task.pk }}">
+        {% else %}<input type="hidden" name="next" value="{{ r.back }}">{% endif %}
+        <button type="submit" class="z-btn"{% if r.letter %} data-open="db-letter" data-action="{{ r.done.url }}" data-about="{{ r.title }}" data-fill="{}"{% endif %} aria-label="{% trans "Done" context "button" %}: {{ r.title }}">{% trans "Done" context "button" %}</button>
+      </form>
+    {% endif %}
+  </td>
+</tr>

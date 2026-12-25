@@ -37,6 +37,8 @@ ENTRYPOINT ["./docker/entrypoint.sh"]
 # gthread: 3 processes x 4 threads = 12 requests at once. Plain sync workers
 # served only 3, so one slow call (SMTP, VAT register lookup) stalled a third
 # of the site for everyone. max-requests recycles workers to cap memory.
+# The access log keeps the address without what was typed: ?q= holds names and
+# phone numbers of clients. For the same reason there is no referer in it.
 CMD ["gunicorn", "config.wsgi:application", \
      "--bind", "0.0.0.0:8000", \
      "--worker-class", "gthread", \
@@ -46,4 +48,5 @@ CMD ["gunicorn", "config.wsgi:application", \
      "--max-requests", "1000", \
      "--max-requests-jitter", "100", \
      "--access-logfile", "-", \
+     "--access-logformat", "%(h)s %(t)s \"%(m)s %(U)s\" %(s)s %(b)s %(M)sms \"%(a)s\"", \
      "--error-logfile", "-"]

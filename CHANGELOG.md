@@ -1,5 +1,62 @@
 # Changelog
 
+## 0.3 "Interface", in progress
+
+- New look of the whole CRM: one set of colours for the light and the dark theme, the IBM Plex Sans font served from the CRM itself, a menu without icons whose groups fold (the choice is kept in the browser, Archive and Administration start folded), a header with search, language, theme and the user's menu.
+- "New requests" in the menu shows how many are waiting. A page has the name of its menu item, a page inside a section has a link back to it.
+- Search in the header finds requests by company, person, NIP or e-mail (Ctrl+K).
+- Lists and the user card fit a phone.
+- Offer: the form on the left and the sheet on the right, which follows the form while you type and scrolls on its own. Items are one line each, added from the keyboard or pasted from a spreadsheet, and can be moved, duplicated and restored after removal. Amounts can be typed the Polish way (1.250,50). The page says what is still missing and what comes next.
+- "Ask for verification" saves the form first, so nothing typed is lost. Returning an offer needs a remark. The person who verifies reads the offer as four questions next to the sheet and edits it only on purpose.
+- Offers waiting for your verification are on top of the inbox. When someone else changes an offer you asked to verify, you are told.
+- Orders and applications use the same screen.
+- Every screen, the older ones too, has the same buttons, fields, text sizes and links. On a wide monitor the header and the page share the same edges, and the offer sheet gets the extra width.
+- Clients and contact persons read as cards on a phone; no screen scrolls sideways on a tablet. The list of all changes of a request is a link on its card.
+- Dates of offers and orders are typed and shown as on the sheet (04.01.2027), with a calendar button. Files are added in one step.
+- A document waits for the client only after a letter to the client; mailing it to staff no longer changes its status.
+- A contact or a reminder can be added from the client and company cards again: the window opened without its form.
+- Documents of a cancelled request are read-only for everybody: they open, print and download; a restored request gives them back. An open verification waits. Reminders to the client are not mailed while the request is cancelled; one missed in that time goes to its author.
+- The client gets one letter for a request, "we are working on your request", in the language set by `CLIENT_EMAIL_LANGUAGE`; it no longer says that an offer was accepted. Once a document was mailed to the client, the letter is not sent any more.
+- Letters to the client leave after the data is saved: a slow mail server no longer holds the request, and a failed save mails nobody.
+- A reminder to the client that was ticked off before its time is not mailed, on any request.
+- A new order closes only the offer it grew out of, not every offer of the request. With two offers and more you say which one.
+- Windows of a request and of a document look and behave the same: what the window is about on top, the buttons always in sight, a question before written text is lost, errors by the field, a button that works once. With unsaved changes on the page a window asks before it sends. A window is offered only to those who may use it.
+- The windows of clients and companies are the same as those of a request. An error is shown in the window and nothing typed is lost. Taking a person off a company says that both stay in the base; before, it asked about deleting the person.
+- A contact person needs a first or a last name; an empty one could be saved from the cards of clients and companies.
+- The contact log of a request opens as a list; a new entry has a window of its own, the same on the cards of clients and companies. "When" starts with the current time, a reminder asks for its date, colleagues and address before it is sent. On the company card you pick the person in the window.
+- Deleting a document asks for the reason on the spot. Deleting a role, a task, a department or picked requests, deactivating a user and taking a department off a user ask in the same window and say whether it can be brought back. The other lists keep the page that says what else goes and what may not be deleted.
+- When the server refuses what was sent from a window of a request or a document (a missing field, a mail server that does not answer), the reason is shown in the window and everything typed stays.
+- "Link a client" finds companies together with their people, by surname, company, NIP or phone however it is typed, and can add a new person to a company it found.
+- The access log of the server keeps addresses without the search words.
+- The window that sends a document to the client shows the sheet next to the letter, and the letter from the request card leads to it.
+- A letter to the client is signed with the lines of its author's profile and kept in the contact log of the request. The same letter pressed twice goes once.
+- A letter to the client shows what the client wrote next to it. Sending a document to staff has a window of its own, with only the documents that can be sent. Linking a client: pick from the list, then confirm. Cancelling and deleting a request ask for the reason on the spot.
+- Orders and applications are added by the people working on the request, the head of its department and the roles that see every request. Others read on the card who can add them to the team.
+- An offer mailed to an address other than the client's no longer stops the letter "we are working on your request".
+- A closed offer no longer waits for verification: the open question is taken back.
+- The client's phone is in the summary of an offer and on the page of the person who verifies it.
+- VAT of an offer is rounded half up; half a grosz could be rounded down.
+- Client details of a request: while a NIP or a company is typed, companies and people from the client base stand next to the fields (under the field on a phone), one press fills them in and "Undo" brings the old values back. Another company or person replaces the one before whole: what the base does not have is emptied, and the window says so. Nothing is filled in by itself any more. A message that came from the website can only be read.
+- The list of requests says what to take up now: urgent, our move, waiting for others, closed, with the next step, the nearest reminder, the main person and the net value in each row. It opens with your own requests. Search also finds a phone, the number of a request and of a document; there is a filter by department. Several requests go to the trash with one reason. On a phone the rows are cards.
+- The list of requests can be filtered by stage, by open or late, and by the week a request came or was closed.
+- A request remembers the lead it came from, and with it the day the client wrote. The link used to be lost on approval; requests approved before keep only the day of approval.
+- A reminder that was moved while the reminders were being sent does not go out at the old time.
+- New dashboard: what waits for you, what is late and what is for today, each with one button that does it; it fits a screen of 1440 by 900 without scrolling. Below it the requests in charts, each opening the list it counts, and the month. Those who lead people see the requests received and closed by week, the stages and the people; the others see the stages of their own requests.
+- New page of a day: everything to do on it, moving a reminder, adding a reminder or a task, and one's own entries of that day. A task marked as done can be taken back at once.
+- New request card: one line says how things are and what comes next, with one main button for it; offers, orders and applications stand as chains with the amount; contacts, statuses, questions, checks of offers and changes of the data are one history on the page; files of the request and of its documents are one list. The client's phone, e-mail and message are in sight at once. The main person is chosen in a window, also from outside the team. Clients of the base that look the same are offered with one button. On a phone the main button stays at the bottom of the screen.
+- A reminder that mails the client asks before it is called off; when the letter has already left, the CRM says so.
+- Only people who can open an offer are offered as those who verify it: before, the head of another department could be asked and then could not open it.
+- The day page keeps words whole at 1280 px; the lists of deleted and cancelled new requests have a proper heading.
+- Linking a client whose company has a name longer than 50 characters gave an error page; the name is now shortened in the request.
+
+### Requests from the site
+- A request needs a phone number or an email address, one of the two is enough: on the site intake, on the request card and on the documents. Before, a request from the site without a phone number was refused.
+- The site may send the department the client picked (`department`, a code from the department list). The request goes straight to that department; an unknown code does not refuse it.
+- A request without an email says so on its card and in its documents: automatic letters to the client are not sent.
+- Two clients without an email who send the same text are two requests, not a repeated one.
+- Merging duplicates never replaces a filled field with an empty one.
+- When no head of the department has an email address, the letter about a new request goes to the administrators.
+
 ## 0.2 "Security", 2026-12-25
 
 To-do lines 2, 4, 21, 22, 35, 36, 43, 47, 48, 51, 53, 79, 97, 101, 111, 123. PRs #193, #196, #197, #198, approved by Litivan1.

@@ -37,6 +37,10 @@ def fill_empty_from_client(request_obj, client):
         if not value or not hasattr(request_obj, field):
             continue
         if getattr(request_obj, field) in (None, ""):
+            # claude — a company in the base may have a name of 255 characters
+            longest = request_obj._meta.get_field(field).max_length
+            if isinstance(value, str) and longest:
+                value = value[:longest].rstrip()
             setattr(request_obj, field, value)
             filled[field] = str(value)
     if filled:

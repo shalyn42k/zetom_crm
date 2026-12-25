@@ -1,0 +1,6 @@
+{% load i18n unfold_list %}
+{% comment %}claude — Unfold's own, without the technical name of the model.{% endcomment %}
+{% if pagination_required %}
+  {% for i in page_range %}<div class="pr-4">{% paginator_number cl i %}</div>{% endfor %}
+{% endif %}
+<div class="py-4">{% blocktranslate with count=cl.result_count %}Found: {{ count }}{% endblocktranslate %}</div>

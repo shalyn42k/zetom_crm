@@ -1,0 +1,101 @@
+{% extends "admin/change_list.html" %}
+{% load i18n static shell %}
+{% comment %}
+claude — the list of requests (admin/request_list.py): what to take up now.
+A page of its own; the shared list of the admin is templates/admin/change_list.html.
+Filters are a plain GET form, so the list works without a script too.
+{% endcomment %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'zetom/css/request_list.css' %}?v={% now "U" %}">
+{% endblock extrastyle %}
+
+{% block object-tools-items %}{% if has_add_permission %}<a class="z-btn z-btn--main" href="{% url "admin:zetom_requestmain_add" %}">{% trans "New request" %}</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div id="content-main" class="rl">
+  {% if list.has_open or list.elsewhere %}
+    <p class="z-note">{% if list.urgent %}<b>{% trans "Urgent:" %} {{ list.urgent }}.</b> {{ list.urgent_text }}.{% else %}<b>{% trans "Nothing is urgent." %}</b>{% if list.has_open %} {% trans "Go on with the requests where the next step is ours." %}{% endif %}{% endif %}
+      {% if list.elsewhere %}<a href="{{ list.elsewhere_url }}">{% trans "Urgent for others:" %} {{ list.elsewhere }}</a>{% endif %}</p>
+  {% endif %}
+
+  <form class="rl-tools" method="get" data-tools role="search" aria-label="{% trans "Requests" %}">
+    <input type="hidden" name="czyje" value="{{ list.scope }}">
+    {% for name, value in list.kept %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+    <nav class="rl-whose" aria-label="{% trans "Whose requests" %}">
+      {% for scope in list.scopes %}<a href="{{ scope.url }}"{% if scope.current %} aria-current="true"{% endif %}>{{ scope.name }} <b>{{ scope.number }}</b></a>{% endfor %}
+    </nav>
+    <div class="rl-find"><label for="rl-q">{% trans "Find in this list" %}</label>
+      <input class="z-input" type="search" id="rl-q" name="q" value="{{ cl.query }}" autocomplete="off" placeholder="{% trans "company, person, NIP, phone or number" %}"></div>
+    <div class="rl-order"><label for="rl-order">{% trans "Order" context "sorting" %}</label>
+      <select class="z-input" id="rl-order" name="kolej">{% for option in list.orders %}<option value="{{ option.value }}"{% if option.current %} selected{% endif %}>{{ option.name }}</option>{% endfor %}</select></div>
+    <noscript><button type="submit" class="z-btn">{% trans "Show" %}</button></noscript>
+    <details class="rl-more" aria-controls="rl-fields"{% if list.chosen %} open{% endif %}><summary class="z-btn">{% trans "Filters" %}{% if list.chosen %}: {{ list.chosen }}{% endif %}</summary></details>
+    {% for chip in list.chips %}<a class="z-quiet" href="{{ chip.url }}">{{ chip.name }}<span aria-hidden="true">&nbsp;×</span><span class="rl-read">, {% trans "remove this filter" %}</span></a>{% endfor %}
+    {% if list.narrow %}<a class="z-quiet" href="{{ list.clear_url }}">{% trans "Clear" %}</a>{% endif %}
+    {% if has_delete_permission and list.bodies %}<button type="button" class="z-quiet" data-select hidden>{% trans "Select several" %}</button>{% endif %}
+    <div class="rl-fields" id="rl-fields">
+      {% for field in list.fields %}
+        <div><label for="rl-{{ field.name }}">{{ field.label }}</label>
+          <select class="z-input" id="rl-{{ field.name }}" name="{{ field.name }}"><option value="">{% trans "all" context "filter" %}</option>{% for option in field.options %}<option value="{{ option.value }}"{% if option.current %} selected{% endif %}>{{ option.name }}</option>{% endfor %}</select></div>
+      {% endfor %}
+    </div>
+  </form>
+
+  {% if has_delete_permission %}
+    <div class="z-note rl-picked" data-picked hidden><b role="status">{% trans "Selected:" %} <span data-count>0</span></b>
+      <span><button type="button" class="z-btn" data-all>{% trans "Select all on this page" %}</button>
+      <button type="button" class="z-btn" data-open="rl-trash" data-trash disabled>{% trans "Move to trash" %}</button>
+      <button type="button" class="z-quiet" data-stop>{% trans "Stop selecting" %}</button></span></div>
+  {% endif %}
+
+  <section class="z-card rl-card" aria-label="{% trans "Requests" %}">
+    {% if list.bodies %}
+      <table class="rl-table">
+        <thead><tr>
+          <th scope="col">{% trans "Client" %}</th><th scope="col">{% trans "State and next step" %}</th><th scope="col">{% trans "Reminder" %}</th><th scope="col">{% trans "Main person" %}</th>
+          <th scope="col" aria-sort="{% if list.sort == "nowe" %}descending{% elif list.sort == "stare" %}ascending{% else %}none{% endif %}"><a href="{{ list.sort_url }}">{% trans "Received" %}{% if list.sort == "nowe" %}<span aria-hidden="true"> ↓</span>{% elif list.sort == "stare" %}<span aria-hidden="true"> ↑</span>{% endif %}</a></th>
+          <th scope="col" class="rl-net">{% trans "Net value" %}</th></tr></thead>
+        {% for body in list.bodies %}
+          <tbody{% if body.name %} data-group="{{ body.name }}"{% endif %}>
+            {% if body.title %}
+              <tr class="rl-group"><th colspan="6" scope="rowgroup"><div><b>{{ body.title }} {{ body.number }}</b><span>{{ body.text }}</span>
+                {% if body.show_url %}<a class="z-quiet" href="{{ body.show_url }}">{% trans "Show" %}</a>{% elif body.hide_url %}<a class="z-quiet" href="{{ body.hide_url }}">{% trans "Hide" %}</a>{% endif %}</div></th></tr>
+            {% endif %}
+            {% for row in body.rows %}{% include "admin/zetom/requestmain/_partials/_list_row.html" %}{% endfor %}
+          </tbody>
+        {% endfor %}
+      </table>
+    {% else %}
+      <p class="rl-none">{% if list.narrow %}{% trans "No request matches this search." %}
+        {% if list.scope == "moje" %}<a class="z-btn" href="{{ list.all_url }}">{% trans "Search in all requests" %}</a>{% endif %}
+        <a class="z-quiet" href="{{ list.clear_url }}">{% trans "Clear the search" %}</a>
+      {% elif list.scope == "moje" %}{% trans "You do not work on any request now." %} <a class="z-btn" href="{{ list.all_url }}">{% trans "Show all" %}</a>
+      {% else %}{% trans "There are no requests yet." %}{% endif %}</p>
+    {% endif %}
+  </section>
+
+  <div class="rl-foot">
+    <span role="status">{% if list.pages > 1 %}{% blocktrans with first=list.first last=list.last total=list.listed %}Shown: {{ first }}–{{ last }} of {{ total }}{% endblocktrans %}{% else %}{% trans "Shown:" %} {{ list.listed }}{% endif %}</span>
+    {% if list.pages > 1 %}<nav aria-label="{% trans "Pages" %}">
+      {% if list.before %}<a class="z-btn" rel="prev" href="{{ list.before }}">{% trans "Previous 50" %}</a>{% endif %}
+      {% if list.after %}<a class="z-btn" rel="next" href="{{ list.after }}">{% trans "Next 50" %}</a>{% endif %}</nav>{% endif %}
+    {% if archive_url %}<a class="z-link" href="{{ archive_url }}">{% trans "Cancelled requests are in the archive" %}</a>{% endif %}
+  </div>
+  {% if has_add_permission %}<div class="rl-bar"><a class="z-btn z-btn--main" href="{% url "admin:zetom_requestmain_add" %}">{% trans "New request" %}</a></div>{% endif %}
+</div>
+
+{% if has_delete_permission %}
+  {% trans "Move to trash" as trash %}
+  {% dialog "rl-trash" trash action=request.get_full_path main=trash danger=True mark="data-json" %}
+    <input type="hidden" name="action" value="delete_selected">
+    <p>{% trans "The requests and their documents move to the trash. You can restore them there." %}</p>
+    <ul class="z-list rl-names" data-names></ul>
+    <div class="z-field"><label for="rl-reason">{% trans "Reason, one for all of them" %}<span class="z-need">{% trans "required" %}</span></label>
+      <textarea id="rl-reason" name="reason" rows="3" data-required="{% trans "Write why" %}"></textarea></div>
+  {% enddialog %}
+{% endif %}
+<script src="{% static 'zetom/js/request_list.js' %}?v={% now "U" %}" defer></script>
+{% endblock content %}
+{% block footer %}{% endblock footer %}

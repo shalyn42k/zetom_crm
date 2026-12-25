@@ -145,10 +145,8 @@ class MainAdminActionTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Wniosek.objects.filter(from_main=self.main).count(), 1)
 
-    @patch("crm.zetom.admin.requestmain.user_has_perm")
+    @patch("crm.zetom.admin.request_card.user_has_perm")
     def test_cancel_button_hidden_without_change_status_perm(self, perm_mock, _):
-        # "Cancel request" sits next to Delete in the submit row (see
-        # submit_line.html) and is gated by can_change_request_status.
         perm_mock.side_effect = lambda user, perm: perm != "change_request_status"
         url = reverse("admin:zetom_requestmain_change", args=[self.main.pk])
         response = self.client.get(url)

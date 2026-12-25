@@ -11,75 +11,82 @@ from django.contrib import admin, messages
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.http import HttpResponseForbidden, JsonResponse
 from django.shortcuts import redirect, render
 from django.urls import path, reverse
-from django.utils.translation import gettext, gettext_lazy as _, gettext_noop
-from unfold.decorators import display
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import gettext_noop
 
-from crm.users.services.hierarchy import pickable_users_for
-from crm.clients.models import Client
+from crm.clients.models import Client, Company
 from crm.clients.services import create_person_with_company
 from crm.notification.services.inapp_service import (
     dismiss_pending_review_requests,
 )
 from crm.status_manager.models import StatusHistory
 from crm.status_manager.services.statuses import RequestStatus
+from crm.users.services.hierarchy import pickable_users_for
 from crm.users.utils import user_has_perm
 from crm.zetom.admin.card_requests import card_requests_for
-from crm.zetom.admin.filters import AssigneeFilter
+from crm.zetom.admin.filters import (
+    AssigneeFilter,
+    ClosedWeekFilter,
+    DepartmentFilter,
+    OpenFilter,
+    ReceivedWeekFilter,
+    StageFilter,
+)
 from crm.zetom.forms import AddRequestFormMain
 from crm.zetom.models import (
-    Department, Oferta, RequestAttachment, RequestClientLink, RequestMain,
-    RequestSource, Wniosek, Zlecenie, department_choices,
+    CancelledRequest,
+    Department,
+    Oferta,
+    RequestAttachment,
+    RequestClientLink,
+    RequestMain,
+    RequestSource,
+    Wniosek,
+    Zlecenie,
+    department_choices,
 )
 from crm.zetom.services.duplicate_matcher import find_candidates
 from crm.zetom.services.history_labels import (
-    history_field_label, history_value_label,
+    history_field_label,
 )
 from crm.zetom.services.per_req_perms import (
-    can_assign_anyone, can_assign_target, can_change_documents_of,
-    can_manage_owners, can_resolve_review, can_unassign_target, is_owner_of_req,
+    can_assign_target,
+    can_manage_owners,
+    can_unassign_target,
+    is_on_documents_team,
 )
 from crm.zetom.services.request_duplicate_finder import find_request_duplicates
+from crm.zetom.services.request_list import by_number
 from crm.zetom.services.request_service import (
-    approve_oferta_action, approve_wniosek_action, approve_zlecenie_action,
+    approve_oferta_action,
+    approve_wniosek_action,
+    approve_zlecenie_action,
 )
 from crm.zetom.services.status_orchestration import (
     apply_status_change,
 )
 from crm.zetom.services.uploads import upload_errors
 from crm.zetom.services.visibility import visible_requests_for
+from crm.zetom.window_answer import window_answer
 
 from .base import BaseRequestAdmin, ReasonForm
 from .concurrency import OptimisticLockMixin
+from .day_actions import DayActionsMixin
+from .document_window import form_errors
+from .reminder_actions import ReminderActionsMixin
+from .request_card import DOCUMENTS_TEAM_TEXT, card_context
+from .request_list import RequestList
 from .requestmain_mail import RequestMailMixin
-from .requestmain_resolve_review import (
-    RequestResolveReviewMixin, latest_open_review,
-)
+from .requestmain_resolve_review import RequestResolveReviewMixin
 from .requestmain_review import RequestReviewMixin
 
 # claude — JSON 403 body for the client-link endpoints; was a bare
 # "permission" code that requestmain_client_link.js shows verbatim.
 _NO_PERMISSION = _("You do not have permission to perform this action.")
-
-
-# claude — fields of the "Client information" card on an existing request.
-_CLIENT_CARD_FIELDS = (
-    "first_name", "last_name", "company_name", "company_nip",
-    "email", "phone", "address", "message",
-)
-
-
-def _show_client_data_read_only(form, obj):
-    """View-only user: Django drops the model fields from the admin form and
-    leaves the declared ones unfilled, so the card lost the name and showed
-    empty inputs. Put every card field back, filled from obj and disabled."""
-    for name in _CLIENT_CARD_FIELDS:
-        if name not in form.fields:
-            form.fields[name] = RequestMain._meta.get_field(name).formfield()
-        form.fields[name].disabled = True
-        form.initial[name] = getattr(obj, name)
 
 
 @admin.register(RequestMain)
@@ -88,23 +95,29 @@ class RequestMainAdmin(
     RequestMailMixin,
     RequestReviewMixin,
     RequestResolveReviewMixin,
+    ReminderActionsMixin,
+    DayActionsMixin,
     BaseRequestAdmin,
 ):
     
     form = AddRequestFormMain
     change_form_template = "admin/zetom/requestmain/change_form.html"
-    list_display = (
-        "created_at", "updated_at", "company_name",
-        "display_departments", "assignees_display", "colored_status", "source",
-    )
+    add_form_template = "admin/zetom/requestmain/add_form.html"
+    # the columns are in change_list.html, the rows in request_list.py
+    change_list_template = "admin/zetom/requestmain/change_list.html"
+    list_display = ("company_name",)
+    list_per_page = 50
     search_fields = (
       "first_name",
       "last_name",
       "company_name",
       "company_nip",
       "email",
+      "phone",
     )
-    list_filter = ("source", "status", AssigneeFilter)
+    list_filter = (
+        "source", AssigneeFilter, DepartmentFilter, OpenFilter, StageFilter, ReceivedWeekFilter, ClosedWeekFilter,
+    )
     fields = (
         "first_name",
         "last_name",
@@ -142,43 +155,65 @@ class RequestMainAdmin(
        qs = super().get_queryset(request)
        return qs.exclude(status__in=[RequestStatus.cancelled, RequestStatus.deleted])
 
-    # claude — Fix-round: BaseRequestAdmin.colored_status (base.py) is
-    # shared by every admin in this module, but its `label` dict only has
-    # keys for the child-doc Status enum (new/in_progress/waiting/done) —
-    # RequestMain uses the entirely different RequestStatus enum
-    # (active/open/closed/inactive/cancelled/deleted), none of which match,
-    # so every row silently fell through unfold's default (gray) badge
-    # regardless of status. Same bug hit the display TEXT too: it did
-    # `Status(obj.status).label if obj.status in Status.values else
-    # obj.status` — since a RequestStatus value is never in Status.values,
-    # every row showed the raw lowercase code, not a real translated label.
-    # This override replaces both for RequestMain specifically.
-    #
-    # claude — every RequestStatus value MUST have a dict entry, even the
-    # ones meant to render as the plain gray badge ("secondary" below isn't
-    # one of label.html's recognised keywords — info/danger/warning/
-    # success/primary — so it falls through to gray same as an absent key
-    # would). Found the hard way: unfold.utils.display_for_label does
-    # `label[value[0]]` in a try/except, and on KeyError it doesn't just
-    # skip the color — it also replaces the display text with the RAW
-    # value[0] (the lowercase status code) instead of the translated
-    # value[1] this method returns. Omitting "closed" here reproduced
-    # exactly that: an untranslated "closed" badge sitting next to properly
-    # colored, properly translated "Aktywne"/"Otwarte" ones.
-    @display(
-        label={
-            RequestStatus.active: "success",
-            RequestStatus.open: "warning",
-            RequestStatus.cancelled: "danger",
-            RequestStatus.closed: "secondary",
-            RequestStatus.inactive: "secondary",
-            RequestStatus.deleted: "secondary",
-        },
-        description=_("Status"),
-    )
-    def colored_status(self, obj):
-        return obj.status, str(RequestStatus(obj.status).label)
+    # claude — the list: groups, the next step and one page of 50 (request_list.py)
+    def get_changelist(self, request, **kwargs):
+        return RequestList
 
+    # claude — also a telephone written with spaces, REQ-2026-0042 and the
+    # numbers of the documents
+    def get_search_results(self, request, queryset, search_term):
+        found, repeats = super().get_search_results(request, queryset, search_term)
+        if not search_term.strip():
+            return found, repeats
+        same = Q(pk__in=found.order_by().values("pk"))
+        return queryset.filter(same | by_number(search_term)), repeats
+
+    # claude — the action of Django asks for no reason; ours is _trash_picked
+    def get_actions(self, request):
+        actions = super().get_actions(request)
+        actions.pop("delete_selected", None)
+        return actions
+
+    # claude — several requests go to the trash with one reason for all of them
+    @transaction.atomic
+    def _trash_picked(self, request, picked):
+        if not self.has_delete_permission(request):
+            return HttpResponseForbidden(_NO_PERMISSION)
+        back = redirect(request.get_full_path())
+        if not request.POST.get("reason", "").strip():
+            messages.error(request, _("Reason is required."))
+            return back
+        numbers = [pk for pk in picked if pk.isdecimal()]
+        chosen = self.get_queryset(request).filter(pk__in=numbers)
+        moved = len(chosen)
+        if not moved:
+            messages.error(request, _("These requests are not on the list any more."))
+            return back
+        self.log_deletions(request, chosen)
+        self.delete_queryset(request, chosen)
+        messages.success(
+            request,
+            _("Moved to trash, requests: %(n)s. You can restore them from the archive.") % {"n": moved},
+        )
+        return back
+
+    # claude
+    @window_answer
+    def changelist_view(self, request, extra_context=None):
+        if "delete_selected" in request.POST.getlist("action"):
+            return self._trash_picked(request, request.POST.getlist("_selected_action"))
+        response = super().changelist_view(request, extra_context)
+        cl = getattr(response, "context_data", None) and response.context_data.get("cl")
+        if cl:
+            response.context_data.update(
+                list=cl.panel(request),
+                has_delete_permission=self.has_delete_permission(request),
+            )
+            archive = self.admin_site.get_model_admin(CancelledRequest)
+            if archive.has_view_permission(request):
+                url = reverse("admin:zetom_cancelledrequest_changelist")
+                response.context_data["archive_url"] = url
+        return response
 
     def get_changeform_initial_data(self, request):
         # claude — keep the default source, plus client prefill from BaseRequestAdmin.
@@ -322,11 +357,13 @@ class RequestMainAdmin(
         # the "deleted" status, so a queryset delete after the flip found
         # nothing and left the request and its documents half-deleted.
         for obj in queryset:
+            obj._delete_reason = request.POST.get("reason", "").strip()
             self.delete_model(request, obj)
 
     # claude — bottom "Delete" button on the change form now goes through
     # the same reason-form flow as the right-side Status → Delete action,
     # instead of silently using "Deleted via admin" as the reason.
+    @window_answer
     def delete_view(self, request, object_id, extra_context=None):
         obj = self.get_object(request, object_id)
         if obj is None or not self.has_delete_permission(request, obj):
@@ -362,222 +399,53 @@ class RequestMainAdmin(
 
     # ---------- Custom layout context ----------
 
+    # claude — a new request and the card of an existing one are two pages
     def render_change_form(self, request, context, *args, **kwargs):
         obj = context.get("original")
-
-        adminform = context.get("adminform")
-        if adminform is not None:
-            form = adminform.form
-            helper = FormHelper()
-            helper.form_tag = False
-            helper.disable_csrf = True
-            # claude — the request's own copy of the client data: prefilled
-            # from the linked client / company, edited here, saved only on
-            # this request (never written back to the client base), and
-            # copied into Oferta / Zlecenie / Wniosek when one is created.
-            if obj is not None and obj.pk:
-                if not self.has_change_permission(request, obj):
-                    _show_client_data_read_only(form, obj)
-                helper.layout = Layout(
-                    Row(
-                        Column("first_name", css_class="rm-col-6"),
-                        Column("last_name", css_class="rm-col-6"),
-                        css_class="rm-row",
-                    ),
-                    Row(
-                        Column("company_name", css_class="rm-col-6"),
-                        Column("company_nip", css_class="rm-col-6"),
-                        css_class="rm-row",
-                    ),
-                    Row(
-                        Column("email", css_class="rm-col-6"),
-                        Column("phone", css_class="rm-col-6"),
-                        css_class="rm-row",
-                    ),
-                    Field("address"),
-                    Field("message"),
-                )
-            else:
-                helper.layout = Layout(
-                    Row(
-                        Column("email", css_class="rm-col-6"),
-                        Column("phone", css_class="rm-col-6"),
-                        css_class="rm-row",
-                    ),
-                    Field("address"),
-                    Field("message"),
-                )
-            form.helper = helper
-            context["form"] = form
-
-        context["status_choices"] = [(RequestStatus.cancelled, RequestStatus.cancelled.label)]
-        has_obj = obj is not None and obj.pk is not None
-        context["attachments"] = (
-            list(obj.attachments.order_by("-uploaded_at")) if has_obj else []
-        )
-        context["ofertas"] = obj.oferta_set.order_by("-created_at") if has_obj else []
-        context["zlecenia"] = obj.zlecenie_set.order_by("-created_at") if has_obj else []
-        context["wnioski"] = obj.wniosek_set.order_by("-created_at") if has_obj else []
-        # claude — whether "Send email → Document" may be used here
-        context["can_change_documents"] = has_obj and can_change_documents_of(request.user, obj)
-        # claude — total for the Documents card header.
-        context["docs_count"] = (
-            len(context["ofertas"]) + len(context["zlecenia"]) + len(context["wnioski"])
-        )
-        context["history_entries"] = (
-            list(obj.status_history.select_related("changed_by").order_by("-changed_at"))
-            if has_obj else []
-        )
-        # claude — system reasons are stored as their English msgid
-        # (gettext_noop at every write site) and translated here, at render
-        # time, so a row reads in the viewer's language rather than in the
-        # language of whoever clicked the button. Free-text reasons typed by
-        # users have no catalog entry and pass through unchanged.
-        for entry in context["history_entries"]:
-            entry.reason_display = gettext(entry.reason) if entry.reason else ""
-        # БАГ-2: полная история изменений полей через django-simple-history.
-        # Диффы считаем здесь — в шаблоне нельзя вызывать методы с аргументами.
-        if has_obj:
-            field_history = []
-            records = list(
-                obj.history.select_related("history_user").order_by("-history_date")[:50]
-            )
-            for i, record in enumerate(records):
-                changes = []
-                # claude — records are newest-first, so the previous version
-                # is the next item; record.prev_record was one query per row.
-                prev = records[i + 1] if i + 1 < len(records) else record.prev_record
-                if prev:
-                    delta = record.diff_against(prev)
-                    changes = [
-                        {
-                            "field": history_field_label(c.field),
-                            "old": history_value_label(c.field, c.old),
-                            "new": history_value_label(c.field, c.new),
-                        }
-                        for c in delta.changes
-                    ]
-                field_history.append({
-                    "history_type": record.history_type,
-                    "history_user": record.history_user,
-                    "history_date": record.history_date,
-                    "changes": changes,
-                })
-            context["field_history"] = field_history
-        else:
-            context["field_history"] = []
-        if has_obj:
-            assigned_ids = obj.assigned_to.values_list("id", flat=True)
-            context["available_users"] = (
-                pickable_users_for(request.user, User.objects.filter(is_active=True))
-                .exclude(id__in=assigned_ids)
-                .order_by("username")
-            )
-            assigned_codes = list(obj.departments or [])
-            dept_labels = dict(department_choices())
-            context["assigned_departments"] = [
-                (code, dept_labels.get(code, code)) for code in assigned_codes
-            ]
-            context["available_departments"] = [
-                (code, label) for code, label in department_choices()
-                if code not in assigned_codes
-            ]
-        else:
-            context["available_users"] = User.objects.none()
-            context["assigned_departments"] = []
-            context["available_departments"] = []
-        profile = getattr(request.user, "profile", None)
-        # claude — было user_department (одиночка). Стало списком, шаблон
-        # подсвечивает «свои» чипы через `{% if code in user_departments %}`.
-        context["user_departments"] = profile.departments if profile else []
-        context["source_display"] = obj.get_source_display() if has_obj else ""
-
-        # claude — picker для "Request review". default = каскад owners →
-        # dep_heads → admins, фильтрованный правилом «sender может слать
-        # target'у». extras = все active dep_heads + admins, которых нет в
-        # default. owners-из-default рендерятся read-only в шаблоне.
-        if has_obj:
-            from crm.notification.services.recipients import (
-                review_candidates_for,
-            )
-            review_default, review_extras = review_candidates_for(obj, request.user)
-            req_owner_ids = set(obj.owners.values_list("id", flat=True))
-            owner_ids_in_default = {u.pk for u in review_default if u.pk in req_owner_ids}
-            context["review_default_locked"] = [u for u in review_default if u.pk in owner_ids_in_default]
-            context["review_default_optional"] = [u for u in review_default if u.pk not in owner_ids_in_default]
-            context["review_extras"] = review_extras
-        else:
-            context["review_default_locked"] = []
-            context["review_default_optional"] = []
-            context["review_extras"] = []
-
-        # claude — гейтинг "Resolve review" в actions_card:
-        #   can_resolve_review — per-Req пермишена (роль resolve_review ИЛИ owner);
-        #   open_review        — Notification(REVIEW_REQUEST) если открыт, иначе None.
-        # Сам Notification пробрасываем в шаблон, чтобы модалка показала
-        # автора, дату и комментарий специалиста до принятия решения.
-        context["can_resolve_review"] = (
-            has_obj and can_resolve_review(request.user, obj)
-        )
-        context["open_review"] = latest_open_review(obj) if has_obj else None
-        context["has_open_review"] = context["open_review"] is not None
-        context["can_change_request_status"] = user_has_perm(
-            request.user, "change_request_status"
-        )
-
-        # claude — контекст для assigned_users.html: per-Req флаги owner +
-        # права на управление списком. Список assigned сортируем owners-first,
-        # потом по username, чтобы UI был стабильным.
-        if has_obj:
-            owner_ids = set(obj.owners.values_list("id", flat=True))
-            assigned = list(
-                obj.assigned_to.select_related("profile__role").order_by("username")
-            )
-            assigned.sort(key=lambda u: (u.id not in owner_ids, u.username))
-            context["assigned_users_ordered"] = assigned
-            context["owner_ids"] = owner_ids
-            context["can_manage_owners"] = can_manage_owners(request.user, obj)
-            context["can_assign_anyone"] = can_assign_anyone(request.user, obj)
-            context["is_owner_self"] = is_owner_of_req(request.user, obj)
-            # Per-юзер права на × unassign (нужно в шаблоне на каждую строку).
-            context["assign_target_rights"] = {
-                u.pk: {
-                    "can_unassign": can_unassign_target(request.user, u, obj),
-                }
-                for u in assigned
-            }
-            # Доступные для add: и фильтруем по can_assign_target на каждом.
-            context["assignable_users"] = [
-                u for u in context["available_users"]
-                if can_assign_target(request.user, u, obj)
-            ]
-        else:
-            context["assigned_users_ordered"] = []
-            context["owner_ids"] = set()
-            context["can_manage_owners"] = False
-            context["can_assign_anyone"] = False
-            context["is_owner_self"] = False
-            context["assign_target_rights"] = {}
-            context["assignable_users"] = []
-
-        # claude — linked clients (M2M) + suggestions when none linked.
-        # Add view: eligible_users_popup + departments_choices for popup step 04.
-        if has_obj:
-            context["linked_clients"] = list(obj.clients.all())
-            # Show client suggestions in card only when no client linked yet.
-            if not context["linked_clients"]:
-                context["suggested_clients"] = find_candidates(obj)
-            else:
-                context["suggested_clients"] = []
-        else:
-            context["linked_clients"] = []
-            context["suggested_clients"] = []
-            # Add-form popup step 04 needs users + departments.
-            from crm.zetom.admin.requestnull_validate import _eligible_users
-            context["eligible_users_popup"] = _eligible_users(request.user)
-            context["departments_choices"] = department_choices()
-
+        if obj is None or not obj.pk:
+            self._new_request_context(request, context)
+            return super().render_change_form(request, context, *args, **kwargs)
+        # claude — a refused form has already written what was typed into the
+        # object; the card shows what is saved, the window what was typed
+        if request.method == "POST":
+            obj = RequestMain.objects.get(pk=obj.pk)
+        can_change = self.has_change_permission(request, obj)
+        context.update(self._build_step_notes_context(obj, request))
+        context.update(card_context(
+            obj, request.user, can_change,
+            notes=context["step_notes"], reminders=context["step_notes_open_reminders"],
+        ))
+        context["card"] = obj
+        if can_change:
+            form = context["adminform"].form
+            # the request's own copy of the client data: never written back to
+            # the client base, copied into a new document
+            context["data_form"] = form
+            context["form_errors"] = form_errors(context) if form.is_bound else []
+            context["other_errors"] = form.non_field_errors()
         return super().render_change_form(request, context, *args, **kwargs)
+
+    # claude
+    def _new_request_context(self, request, context):
+        from crm.zetom.admin.requestnull_validate import _eligible_users
+
+        form = context["adminform"].form
+        form.helper = FormHelper()
+        form.helper.form_tag = False
+        form.helper.disable_csrf = True
+        form.helper.layout = Layout(
+            Row(
+                Column("email", css_class="rm-col-6"),
+                Column("phone", css_class="rm-col-6"),
+                css_class="rm-row",
+            ),
+            Field("address"),
+            Field("message"),
+        )
+        context["form"] = form
+        # step 04 of the duplicates window
+        context["eligible_users_popup"] = _eligible_users(request.user)
+        context["departments_choices"] = department_choices()
 
     # ---------- Custom URL endpoints ----------
 
@@ -713,7 +581,8 @@ class RequestMainAdmin(
         if request.method != "POST":
             return JsonResponse({"ok": False}, status=405)
         obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
-        if denied or not user_has_perm(request.user, "view_clients"):
+        # claude — the same rights as the window that offers it
+        if denied or not all(user_has_perm(request.user, code) for code in ("view_requests", "view_clients")):
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
         cl = Client.objects.filter(pk=client_id).first()
         if not cl:
@@ -728,6 +597,11 @@ class RequestMainAdmin(
         # this client and its company; the page puts them into the form too.
         from crm.zetom.services.client_snapshot import fill_empty_from_client
         filled = fill_empty_from_client(obj, cl)
+        text = (_("Linked: %(name)s.") if created else _("Already linked: %(name)s.")) % {"name": cl.short_label()}
+        if filled:
+            fields = ", ".join(history_field_label(name).lower() for name in filled)
+            text += " " + _("Filled in from the client base: %(fields)s.") % {"fields": fields}
+        messages.success(request, text)
         return JsonResponse({
             "ok": True, "created": created, "label": str(cl), "pk": cl.pk, "nip": company.nip if company else "",
             # claude — contact line on the linked-client row
@@ -742,6 +616,7 @@ class RequestMainAdmin(
         if denied:
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
         RequestClientLink.objects.filter(request=obj, client_id=client_id).delete()
+        messages.success(request, _("Unlinked."))
         return JsonResponse({"ok": True})
 
     def create_client_json(self, request, object_id):
@@ -750,6 +625,12 @@ class RequestMainAdmin(
         obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
         if denied or not user_has_perm(request.user, "edit_clients"):
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
+        # claude — a company picked in the window: its new person, no other company
+        company_id, chosen = request.POST.get("company_id", ""), None
+        if company_id:
+            chosen = Company.objects.filter(pk=company_id).first() if company_id.isdecimal() else None
+            if chosen is None:
+                return JsonResponse({"ok": False, "error": _("not found")}, status=404)
         # claude — phase 3c: person + deduped Company + link (Client.company_*
         # dropped). Company data comes from the request's own snapshot.
         cl, company = create_person_with_company(
@@ -761,8 +642,10 @@ class RequestMainAdmin(
             company_nip=obj.company_nip or None,
             address=obj.address or "",
             linked_by=request.user,
+            company=chosen,
         )
         RequestClientLink.objects.create(request=obj, client=cl, linked_by=request.user)
+        messages.success(request, _("Created and linked: %(name)s.") % {"name": cl.short_label()})
         return JsonResponse({
             "ok": True, "label": str(cl), "pk": cl.pk, "nip": company.nip if company else "",
             # claude — contact line on the linked-client row
@@ -825,6 +708,7 @@ class RequestMainAdmin(
                 "first_name", "last_name", "phone", "email", "address",
             ])
             company = self._client_company(cl)
+            messages.success(request, _("Client updated."))
             return JsonResponse({
                 "ok": True,
                 "pk": cl.pk,
@@ -1036,6 +920,7 @@ class RequestMainAdmin(
 
     # ---------- Department actions ----------
 
+    @window_answer
     def add_department_action(self, request, object_id):
         if request.method != "POST":
             return redirect("admin:zetom_requestmain_change", object_id)
@@ -1083,6 +968,7 @@ class RequestMainAdmin(
     # claude — per-Req пермишена: admin/dep_head-of-Req могут любого,
     # owner может только specialist'ов. Подробно см.
     # memory/project_per_req_permissions.md.
+    @window_answer
     def assign_user_action(self, request, object_id):
         if request.method != "POST":
             return redirect("admin:zetom_requestmain_change", object_id)
@@ -1094,22 +980,31 @@ class RequestMainAdmin(
         if not (user_id.isascii() and user_id.isdigit()):  # empty or not a number: no 500
             messages.error(request, _("No user selected."))
             return redirect("admin:zetom_requestmain_change", object_id)
+        # claude — "Choose the main person" takes somebody from the team too
+        lead = request.POST.get("owner") == "1"
+        in_team = lead and obj.assigned_to.filter(pk=user_id).exists()
+        people = User.objects.filter(is_active=True)
         try:
-            user = pickable_users_for(request.user, User.objects.filter(is_active=True)).get(pk=user_id)
+            user = (people if in_team else pickable_users_for(request.user, people)).get(pk=user_id)
         except User.DoesNotExist:
             messages.error(request, _("User not found."))
             return redirect("admin:zetom_requestmain_change", object_id)
 
-        if not can_assign_target(request.user, user, obj):
+        if not in_team and not can_assign_target(request.user, user, obj):
             messages.error(request, _("You can't assign this user."))
+            return redirect("admin:zetom_requestmain_change", object_id)
+        if lead and not can_manage_owners(request.user, obj):
+            messages.error(request, _("You don't have permission for this action."))
             return redirect("admin:zetom_requestmain_change", object_id)
 
         obj._actor = request.user  # claude — skip self in the assignment notification
         obj.assigned_to.add(user)
-        messages.success(
-            request,
-            _("Assigned %(name)s.") % {"name": user.get_full_name() or user.username},
-        )
+        name = {"name": user.get_full_name() or user.username}
+        if lead:
+            obj.owners.add(user)
+            messages.success(request, _("%(name)s is now the main person.") % name)
+        else:
+            messages.success(request, _("Assigned %(name)s.") % name)
         return redirect("admin:zetom_requestmain_change", object_id)
 
     def unassign_user_action(self, request, object_id, user_id):
@@ -1155,12 +1050,12 @@ class RequestMainAdmin(
             return redirect("admin:zetom_requestmain_change", object_id)
         # Owner ⊆ assigned — нельзя сделать овнером того, кого нет в assigned.
         if not obj.assigned_to.filter(pk=user.pk).exists():
-            messages.error(request, _("User must be assigned before becoming owner."))
+            messages.error(request, _("Add this person to the team first."))
             return redirect("admin:zetom_requestmain_change", object_id)
         obj.owners.add(user)
         messages.success(
             request,
-            _("%(name)s is now an owner.") % {"name": user.get_full_name() or user.username},
+            _("%(name)s is now the main person.") % {"name": user.get_full_name() or user.username},
         )
         return redirect("admin:zetom_requestmain_change", object_id)
 
@@ -1181,7 +1076,7 @@ class RequestMainAdmin(
         obj.owners.remove(user)
         messages.success(
             request,
-            _("%(name)s is no longer an owner.") % {"name": user.get_full_name() or user.username},
+            _("%(name)s is not the main person any more.") % {"name": user.get_full_name() or user.username},
         )
         return redirect("admin:zetom_requestmain_change", object_id)
 
@@ -1190,6 +1085,7 @@ class RequestMainAdmin(
     # claude — "Cancel request" button lives next to Delete in the submit
     # row (submit_line.html override). Same shape as delete_view: GET shows
     # the reason form, POST processes it and lands on the Cancelled archive.
+    @window_answer
     def cancel_view(self, request, object_id):
         obj, denied = self._get_req_for_action(
             request, object_id, "change_request_status"
@@ -1227,6 +1123,7 @@ class RequestMainAdmin(
 
     # ---------- Document creation actions ----------
 
+    @window_answer
     def oferta_action(self, request, object_id):
         if request.method != "POST":
             return redirect("admin:zetom_requestmain_change", object_id)
@@ -1238,24 +1135,45 @@ class RequestMainAdmin(
         # claude — straight into the new document, data already copied over
         return redirect("admin:zetom_oferta_change", doc.pk)
 
+    # claude — a new order closes an offer and a new application closes the
+    # orders, so adding them takes the people who may change the documents
+    def _get_req_for_new_document(self, request, object_id):
+        obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
+        if denied is None and not is_on_documents_team(request.user, obj):
+            messages.error(request, DOCUMENTS_TEAM_TEXT)
+            return None, redirect("admin:zetom_requestmain_change", object_id)
+        return obj, denied
+
+    @window_answer
     def zlecenie_action(self, request, object_id):
         if request.method != "POST":
             return redirect("admin:zetom_requestmain_change", object_id)
-        _obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
+        _obj, denied = self._get_req_for_new_document(request, object_id)
         if denied is not None:
             return denied
-        doc = approve_zlecenie_action(object_id, user=request.user)
+        try:
+            doc = approve_zlecenie_action(object_id, request.user, request.POST.get("from_oferta"))
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+            return redirect("admin:zetom_requestmain_change", object_id)
         messages.success(request, _("Order created."))
         # claude — straight into the new document, data already copied over
         return redirect("admin:zetom_zlecenie_change", doc.pk)
 
+    @window_answer
     def wniosek_action(self, request, object_id):
         if request.method != "POST":
             return redirect("admin:zetom_requestmain_change", object_id)
-        _obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
+        _obj, denied = self._get_req_for_new_document(request, object_id)
         if denied is not None:
             return denied
-        doc = approve_wniosek_action(object_id, user=request.user)
+        # claude — the window names the order in its address, the button in a field
+        order = request.POST.get("from_zlecenie") or request.GET.get("from_zlecenie")
+        try:
+            doc = approve_wniosek_action(object_id, request.user, order)
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+            return redirect("admin:zetom_requestmain_change", object_id)
         messages.success(request, _("Application created."))
         # claude — straight into the new document, data already copied over
         return redirect("admin:zetom_wniosek_change", doc.pk)

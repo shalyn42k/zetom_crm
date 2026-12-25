@@ -1,0 +1,254 @@
+/* claude
+   Parts every screen is built from: card, button, field, message, menu,
+   dialog, list. A screen adds only its own layout under its root class and
+   makes no copies of these. Colours and radii come from tokens.css; text is
+   16px, secondary text 14px, controls are 44px high. */
+
+/* ---- card ------------------------------------------------------------- */
+.z-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); color: var(--text); font-size: 16px; line-height: 1.45; }
+.z-card__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 48px; padding: 6px 16px; border-bottom: 1px solid var(--border); }
+.z-card__head h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.35; color: var(--text); }
+.z-card__body { padding: 16px; }
+.z-card h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; color: var(--text); }
+.z-card h3:not(:first-child) { margin-top: 20px; }
+
+/* ---- button and link --------------------------------------------------- */
+.z-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 16px; font: 600 16px/1.2 var(--font); color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-md); white-space: nowrap; cursor: pointer; text-decoration: none; }
+.z-btn:hover { background: var(--hover); }
+.z-btn--main { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+.z-btn--main:hover { background: var(--accent-hover); }
+.z-btn--plain { font-weight: 400; padding: 0 12px; }
+.z-btn[disabled] { color: var(--text-muted); background: var(--surface-soft); cursor: default; }
+/* what happens in place is a quiet button; what leads to another page or file is an underlined link */
+.z-quiet, .z-more > summary { display: inline-flex; align-items: center; min-height: 36px; padding: 0 12px; font: 400 16px/1.3 var(--font); color: var(--text); background: var(--hover); border: 0; border-radius: var(--r-md); cursor: pointer; text-align: left; }
+:is(.z-quiet, .z-more > summary):hover { background: var(--surface-inset); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.z-quiet[disabled] { color: var(--text-muted); cursor: default; box-shadow: none; }
+.z-quiet--danger:hover { color: var(--red); }
+:is(.z-btn, .z-quiet, .z-menu summary, .z-more summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---- field ------------------------------------------------------------- */
+.z-fields { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.z-field { grid-column: span 2; min-width: 0; }
+.z-field--quarter { grid-column: span 1; }
+.z-field--wide { grid-column: 1 / -1; }
+.z-field > label, .z-label { display: block; margin-bottom: 4px; font-size: 16px; font-weight: 600; line-height: 1.4; color: var(--text); }
+.z-hint { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--text-muted); }
+.z-error { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--red); }
+/* #main: Unfold's own widget classes set width, height and colour */
+#main .z-input, #main :is(.z-field, .z-dialog) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) { width: 100%; max-width: none; min-width: 0; min-height: 44px; margin: 0; padding: 0 12px; font: 400 16px/1.4 var(--font); color: var(--text); background: var(--input-bg); border: 1px solid var(--input-border); border-radius: var(--r-md); box-shadow: none; }
+#main :is(.z-field, .z-dialog) textarea:not([type="hidden"]) { padding: 10px 12px; resize: vertical; }
+#main :is(.z-input, .z-field input, .z-field select, .z-field textarea, .z-dialog input, .z-dialog select, .z-dialog textarea):focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+#main :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--red); outline: 1px solid var(--red); outline-offset: -2px; }
+#main :is(.z-field, .z-dialog) :is(input, textarea)::placeholder { color: var(--text-muted); opacity: 1; }
+.z-check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; cursor: pointer; }
+.z-check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+.z-check small { font-size: 14px; color: var(--text-muted); }
+
+/* ---- messages ----------------------------------------------------------- */
+.z-note { margin: 0; padding: 10px 16px; font-size: 16px; line-height: 1.45; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.z-note b { font-weight: 600; }
+.z-note a { color: var(--link); text-decoration: underline 1px var(--input-border); text-underline-offset: 4px; }
+.z-note p { margin: 4px 0 0; }
+.z-note--warn { border-color: var(--input-border); border-left: 4px solid var(--text); }
+.z-note--error { border: 2px solid var(--red); }
+.z-note--error h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+.z-note--error ul { margin: 0; padding-left: 20px; list-style: disc; }
+
+.z-link { color: var(--link); text-decoration: underline 1px var(--input-border); text-underline-offset: 4px; }
+:is(.z-link, .z-note a, .z-list a:not(.z-btn)):hover { text-decoration: underline 2px currentColor; }
+
+/* ---- facts: label and value --------------------------------------------- */
+.z-facts { display: grid; grid-template-columns: minmax(110px, 25%) minmax(0, 1fr); gap: 4px 16px; margin: 0; }
+.z-facts dt { color: var(--text-muted); }
+.z-facts dd { margin: 0; overflow-wrap: anywhere; }
+
+/* ---- list --------------------------------------------------------------- */
+.z-list { list-style: none; margin: 0; padding: 0; }
+.z-list > li { display: flex; align-items: center; justify-content: space-between; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.z-list > li:last-child { border-bottom: 0; }
+.z-list a:not(.z-btn) { color: var(--link); text-decoration: underline 1px var(--input-border); text-underline-offset: 4px; overflow-wrap: anywhere; }
+.z-list small { display: block; font-size: 14px; color: var(--text-muted); }
+.z-list .z-btn { flex: none; }
+.z-list form { margin: 0; flex: none; }
+@media (pointer: coarse) { .z-quiet, .z-more > summary { min-height: 44px; } }
+
+/* ---- "show more" and menu: <details>, work without a script -------------- */
+.z-more > summary { list-style: none; }
+.z-more > summary::-webkit-details-marker, .z-menu > summary::-webkit-details-marker { display: none; }
+.z-more[open] > summary { margin-bottom: 8px; }
+.z-quote { margin: 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--border-strong); white-space: pre-line; overflow-wrap: anywhere; }
+.z-menu { position: relative; }
+.z-menu > summary { list-style: none; }
+.z-menu > summary::after { content: ""; width: 7px; height: 7px; margin: -4px 0 0 4px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.z-menu__list { position: absolute; right: 0; top: calc(100% + 4px); z-index: 30; min-width: 240px; padding: 6px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-md); }
+.z-menu__list form { margin: 0; }
+.z-menu__list :is(a, button) { display: flex; align-items: center; width: 100%; min-height: 44px; padding: 0 10px; font: 400 16px/1.3 var(--font); color: var(--text); background: none; border: 0; border-radius: var(--r-md); text-align: left; cursor: pointer; }
+.z-menu__list :is(a, button):hover { background: var(--hover); }
+.z-menu__list .z-menu__danger { color: var(--red); }
+
+/* ---- window ---------------------------------------------------------------
+   {% dialog %}: templates/admin/_dialog.html, behaviour static/js/dialog.js.
+   s a question, m a short form or a choice, l and xl two columns */
+.z-dialog { width: min(560px, calc(100% - 32px)); max-width: none; max-height: calc(100% - 32px); margin: auto; padding: 0; overflow: hidden; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-lg); font-size: 16px; line-height: 1.45; }
+.z-dialog--s { width: min(440px, calc(100% - 32px)); }
+.z-dialog--l { width: min(880px, calc(100% - 32px)); }
+.z-dialog--xl { width: min(1120px, calc(100% - 64px)); }
+.z-dialog[open], .z-dialog form { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.z-dialog[open] { margin: auto; }
+.z-dialog::backdrop { background: rgb(21 23 26 / .5); }
+.z-dialog__head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 8px 12px 16px; border-bottom: 1px solid var(--border); }
+.z-dialog__head > div { min-width: 0; padding-top: 4px; }
+.z-dialog__head h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.z-dialog__head h2:focus { outline: none; }
+.z-dialog__head p { margin: 2px 0 0; font-size: 14px; color: var(--text-muted); overflow-wrap: anywhere; }
+.z-dialog__x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -4px 0; padding: 0; border: 0; border-radius: var(--r-md); background: transparent; color: var(--text-muted); cursor: pointer; }
+.z-dialog__x:hover { background: var(--hover); color: var(--text); }
+.z-dialog__x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.z-dialog__body { flex: 0 1 auto; display: grid; align-content: start; gap: 16px; min-height: 0; padding: 16px; overflow: auto; overscroll-behavior: contain; }
+.z-dialog__body p:not(.de-paper p) { max-width: none; margin: 0; }
+:is(.z-dialog__body, .z-two > div) > .z-field { grid-column: auto; }
+.z-dialog fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.z-dialog__say { flex: none; margin: 0; padding: 10px 16px 0; border-top: 1px solid var(--border); font-size: 14px; font-weight: 600; color: var(--red); }
+.z-dialog__foot, .z-dialog__drop { flex: none; padding: 12px 16px; border-top: 1px solid var(--border); }
+.z-dialog__say:not([hidden]) + .z-dialog__foot { border-top: 0; }
+.z-dialog__foot, .z-dialog__drop > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.z-dialog__drop p { margin: 0 0 10px; }
+.z-dialog :is(.z-dialog__foot, .z-dialog__drop)[hidden] { display: none; }
+.z-dialog [aria-disabled="true"] { cursor: progress; opacity: .75; }
+.z-btn--danger, .z-btn--danger:hover { color: var(--surface); background: var(--red); border-color: var(--red); }
+.z-btn--danger:hover { box-shadow: inset 0 0 0 2px var(--surface); }
+/* "required" as a word by the name of the field */
+.z-need { margin-left: 8px; font-size: 14px; font-weight: 400; color: var(--text-muted); }
+/* what will happen: one calm sentence */
+.z-fact { padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-soft); }
+/* a choice: rows, so that they do not look like fields */
+.z-pick-list { display: grid; }
+.z-pick-list--long { max-height: min(332px, 40vh); overflow: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: var(--r-md); }
+.z-row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--border); cursor: pointer; }
+.z-row:first-child { border-top: 0; }
+.z-row:hover { background: var(--hover); }
+.z-row:has(input:checked) { background: var(--surface-soft); }
+.z-row:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-md); }
+.z-row input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); outline: none; }
+.z-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.z-pick-list--box { border: 1px solid var(--border); border-radius: var(--r-md); }
+.z-pick-list--found { margin-top: 12px; }
+.z-dialog [hidden] { display: none; }
+.z-pick-list--two { grid-template-columns: 1fr 1fr; }
+.z-pick-list--two .z-row:nth-child(2) { border-top: 0; }
+.z-pick-list--two .z-row:nth-child(even) { border-left: 1px solid var(--border); }
+.z-with-btn { display: flex; gap: 8px; }
+.z-with-btn .z-btn { flex: none; }
+.z-row small { display: block; font-size: 14px; color: var(--text-muted); }
+/* what the client wrote: to read, not to change */
+.z-dialog p.z-hint { margin: 0; }
+p.z-row { cursor: default; color: var(--text-muted); }
+p.z-row:hover { background: none; }
+.z-words h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+.z-words blockquote { margin: 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--border-strong); white-space: pre-line; overflow-wrap: anywhere; }
+/* on the left I write, on the right I read; the right one scrolls on its own */
+.z-two, .z-two > div { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 16px; min-width: 0; }
+@media (min-width: 861px) {
+  .z-two { grid-template-columns: minmax(0, 1fr) minmax(0, .72fr); gap: 24px; }
+  .z-two > .z-words { display: flex; flex-direction: column; gap: 0; height: 0; min-height: 100%; }
+  .z-words blockquote { min-height: 0; overflow: auto; }
+}
+.z-words > .z-field { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+#main .z-dialog .z-words > .z-field textarea { flex: 1; min-height: 120px; }
+/* hints from the client base: in the right column or in the flow under the field */
+.z-nip-row { display: grid; grid-column: 1 / -1; grid-template-columns: 150px minmax(0, 1fr); gap: 0 16px; }
+.z-nip-row > .z-field { grid-column: auto; }
+.z-nip-row > .z-hint { grid-column: 1 / -1; }
+.z-words.is-hinting > :not(.z-hints) { display: none; }
+.z-hints { display: flex; flex-direction: column; min-height: 0; }
+.z-hints h3 { flex: none; margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+.z-hints [role="listbox"] { position: relative; min-height: 0; overflow: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: var(--r-md); }
+.z-hints [role="option"] { padding: 10px 12px; border-top: 1px solid var(--border); overflow-wrap: anywhere; cursor: pointer; }
+.z-hints [role="option"]:first-child { border-top: 0; }
+.z-hints .z-hints__person { padding-left: 28px; border-top: 0; }
+.z-hints [role="option"]:hover { background: var(--hover); }
+.z-hints [aria-selected="true"] { background: var(--surface-soft); box-shadow: inset 3px 0 0 var(--accent); }
+.z-hints b { font-weight: 600; }
+.z-hints small { display: block; font-size: 14px; color: var(--text-muted); }
+.z-hints mark { color: inherit; background: none; text-decoration: underline; text-underline-offset: 3px; }
+.z-hints [role="listbox"] > p { padding: 10px 12px; color: var(--text-muted); }
+.z-hints [role="option"] + p { border-top: 1px solid var(--border); }
+.z-hints--under { margin-top: 8px; }
+.z-hints--under h3 { display: none; }
+.z-hints--under [role="listbox"] { max-height: 270px; }
+.z-hints-done { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; color: var(--text-muted); }
+.z-hints-done span { flex: 1 1 200px; }
+@media (max-width: 860px) { .z-nip-row { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+@media (max-width: 860px) { .z-two .z-words blockquote { max-height: 178px; overflow: auto; } }
+@media (min-width: 1900px) { .z-dialog--xl { width: 1280px; } }
+@media (max-width: 640px) {
+  .z-dialog, .z-dialog[open] { width: 100%; max-height: calc(100% - 24px); margin: auto 0 0; border-width: 1px 0 0; border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  .z-dialog :is(.z-dialog__foot, .z-dialog__drop > div) .z-btn { flex: 1 1 0; min-height: 44px; padding: 6px 10px; white-space: normal; }
+  .z-dialog :is(.z-dialog__foot, .z-dialog__drop > div) :is(.z-btn--main, .z-btn--danger) { flex-grow: 1.6; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .z-dialog[open] { animation: z-in 120ms ease-out; }
+  @keyframes z-in { from { opacity: 0; } }
+}
+
+@media (max-width: 640px) {
+  .z-field, .z-field--wide { grid-column: 1 / -1; }
+  .z-field--quarter { grid-column: span 2; }
+  .z-facts { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .z-facts dd { margin-bottom: 8px; }
+  .z-card__body { padding: 12px; }
+  .z-card__head { padding: 6px 12px; }
+}
+
+/* ---- older screens --------------------------------------------------------
+   They keep their own class names until each is rebuilt from the parts above;
+   here those names get the same look. #main outweighs the screens' own files.
+   Delete a name when its screen is rebuilt. */
+#main :is(.rm-btn, .rm-dupe-btn, .rm-modal__cancel, .rm-modal__save, .vw-btn, .btn-review, .mbtn, .nb-btn, .up-btn, .ns-btn, .btn, .cc-action-btn):not([hidden]) { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 0 14px !important; font: 600 16px/1.2 var(--font); color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-md); box-shadow: none; transform: none; white-space: nowrap; text-decoration: none; cursor: pointer; }
+#main :is(.rm-btn, .rm-dupe-btn, .rm-modal__cancel, .vw-btn, .btn-review, .mbtn, .nb-btn, .up-btn, .ns-btn, .btn, .cc-action-btn):hover { background: var(--hover); border-color: var(--border-strong); color: var(--text); transform: none; }
+#main :is(.rm-dupe-btn.link, .rm-modal__save, .vw-btn.primary, .nb-btn--primary, .up-btn--primary, .ns-btn--primary, .btn.primary):not([hidden]) { color: var(--accent-ink); background: var(--accent); border-color: var(--accent); }
+#main :is(.rm-dupe-btn.link, .rm-modal__save, .vw-btn.primary, .nb-btn--primary, .up-btn--primary, .ns-btn--primary, .btn.primary):hover { color: var(--accent-ink); background: var(--accent-hover); border-color: var(--accent-hover); }
+#main :is(.rm-btn--danger, .vw-btn.danger-ghost, .mbtn.del, .btn.danger-ghost):not([hidden]) { color: var(--red); }
+#main .vw-btn.danger:not([hidden]) { color: var(--surface); background: var(--red); border-color: var(--red); }
+#main :is(.rm-btn--sm, .mbtn, .nb-btn--sm, .up-btn--sm, .ns-btn--sm):not([hidden]) { min-height: 36px; padding: 0 12px !important; }
+/* the attribute three times: above the main and the red button, hover too */
+#main :is(.rm-btn, .rm-dupe-btn, .rm-modal__save, .vw-btn, .mbtn, .nb-btn, .up-btn, .ns-btn, .btn)[disabled][disabled][disabled] { color: var(--text-muted); background: var(--surface-soft); border-color: var(--border); opacity: 1; cursor: default; }
+/* a sign without a word */
+#main :is(.up-iconbtn, .nb-act, .rm-linked-x, .rm-linked-edit, .cc-stage .opbtn, .cc-stage .edit-btn, .nb-pager__btn) { min-width: 36px; width: auto; height: 36px; border-radius: var(--r-md); }
+@media (pointer: coarse) { #main :is(.rm-btn, .vw-btn, .mbtn, .nb-btn, .up-btn, .ns-btn, .btn, .up-iconbtn, .nb-act, .opbtn, .edit-btn):not([hidden]) { min-height: 44px; min-width: 44px; } }
+
+/* fields: one height, one frame */
+#content-main :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"], [type="submit"], [type="button"]), select:not([multiple])):not(.zt-search-box *), #main .cc-stage select.dropdown { min-height: 40px; font-size: 16px; }
+
+/* an address of a page is an underlined link, also in a list */
+#main :is(#result_list tbody a, .who-nm .nm a, .req-title, .rm-linked-client__name, .rm-dupe-open, .nb-main__title a, .nb-link, .ns-link) { color: var(--link); border-bottom: 0; text-decoration: underline 1px var(--input-border); text-underline-offset: 4px; }
+#main :is(#result_list tbody a, .who-nm .nm a, .req:hover .req-title, .rm-linked-client__name, .rm-dupe-open, .nb-main__title a, .nb-link, .ns-link):hover { text-decoration: underline 2px currentColor; }
+
+/* people and companies: one quiet square instead of coloured ones */
+#main .cc-stage .ava { color: var(--text); background: var(--surface-inset); }
+
+/* a file field that is only its label: "Add files" opens the choice and sends it */
+.z-pick { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.z-pick:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* a title of the screen's own: the size and the mark of .zs-head h1 */
+#main :is(.rm-h1, .vw-head h1) { display: flex; flex-wrap: wrap; align-items: center; font-size: 27px; font-weight: 700; line-height: 1.3; }
+#main :is(.rm-h1, .vw-head h1)::before { content: ""; display: inline-block; width: 8px; height: 24px; margin-right: 12px; background: linear-gradient(var(--mark-lime) 33.3%, var(--text) 33.3% 66.6%, var(--mark-green) 66.6%); }
+#main .vw-head h1::before { margin-right: 2px; }
+#main #result_list td span.uppercase { font-size: 14px; letter-spacing: 0; text-transform: none; }
+#main button.font-medium { font-weight: 600; }
+#main .role-hint code { font-family: inherit; font-size: 14px; }
+.z-stack { display: grid; gap: 16px; }
+@media (max-width: 760px) { #main :is(.rm-h1, .vw-head h1) { font-size: 22px; } }
+#main .cc-stage .panel-h { flex-wrap: wrap; }
+#main .rm-linked-field__value { min-width: 0; }
+#main .rm-linked-field__value input { max-width: 100%; }
+/* secondary text is muted by its colour, not by transparency */
+#main :is(.cc-stage .zgcount.zero, .up-strip__dates) { color: var(--text-muted); opacity: 1; }
+#main .oav { color: var(--text); background: var(--surface-inset); }
+#main :is(.asteriskField, .text-red-600) { color: var(--red); }
+#main #result_list td span.uppercase { color: var(--text); }
+#main :is(.bg-primary-600, .bg-white):is(a, button) { font-weight: 600; }
+#main .nb-n { font-size: 14px; }
+/* signs that mean something: 3:1 and more */
+#main .material-symbols-outlined:is(.text-base-400, .text-base-400 *) { color: var(--text-muted); }

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:09+0100\n"
+"POT-Creation-Date: 2026-12-25 17:35+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -19,6 +19,8 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: crm/zetom/admin/base.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Reason"
 msgstr ""
 
@@ -27,19 +29,18 @@ msgid "Kind"
 msgstr "Kind"
 
 #: crm/zetom/admin/base.py crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_document_client.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Note"
 msgstr "Note"
 
 #: crm/zetom/admin/base.py crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_document_client.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Channel"
 msgstr "Channel"
 
 #: crm/zetom/admin/base.py crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Contacted at"
 msgstr "Contact date"
 
@@ -48,7 +49,10 @@ msgid "Next client contact at"
 msgstr "Next contact"
 
 #: crm/zetom/admin/base.py crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_people.html
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Person"
 msgstr ""
 
@@ -60,7 +64,7 @@ msgstr "Contact person"
 #: crm/zetom/forms.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_team.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
 msgid "Departments"
@@ -75,10 +79,11 @@ msgid "Request not found."
 msgstr ""
 
 #: crm/zetom/admin/base.py crm/zetom/admin/children.py
-#: crm/zetom/admin/deletedrequest.py
+#: crm/zetom/admin/day_actions.py crm/zetom/admin/deletedrequest.py
 #: crm/zetom/admin/deletedvalidationrequest.py
 #: crm/zetom/admin/document_window.py crm/zetom/admin/oferta_verification.py
-#: crm/zetom/admin/requestmain.py crm/zetom/admin/requestmain_mail.py
+#: crm/zetom/admin/reminder_actions.py crm/zetom/admin/requestmain.py
+#: crm/zetom/admin/requestmain_mail.py
 #: crm/zetom/admin/requestmain_resolve_review.py
 #: crm/zetom/admin/requestmain_review.py
 #: crm/zetom/admin/requestnull_validate.py
@@ -111,34 +116,37 @@ msgstr "Note not found."
 msgid "Could not close reminder: %(error)s"
 msgstr "Could not close reminder: %(error)s"
 
-#: crm/zetom/admin/base.py
+#: crm/zetom/admin/base.py crm/zetom/admin/reminder_actions.py
 msgid "Reminder closed."
 msgstr "Reminder closed."
 
-#: crm/zetom/admin/base.py
+#: crm/zetom/admin/base.py crm/zetom/admin/dashboard_page.py
+#: crm/zetom/admin/request_card.py
+#: crm/zetom/templates/admin/zetom/dashboard/_row.html
+#: crm/zetom/templates/admin/zetom/dashboard/_table_head.html
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
-#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
 msgid "Request"
 msgstr ""
 
 #: crm/zetom/admin/base.py crm/zetom/admin/children.py
-#: crm/zetom/admin/document_window.py crm/zetom/models.py
+#: crm/zetom/admin/dashboard_page.py crm/zetom/admin/document_window.py
+#: crm/zetom/admin/request_card.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/documents.html
 msgid "Offer"
 msgstr ""
 
 #: crm/zetom/admin/base.py crm/zetom/admin/children.py
-#: crm/zetom/admin/document_window.py crm/zetom/models.py
+#: crm/zetom/admin/document_window.py crm/zetom/admin/request_card.py
+#: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/documents.html
 msgid "Order"
 msgstr ""
 
 #: crm/zetom/admin/base.py crm/zetom/admin/children.py
-#: crm/zetom/admin/document_window.py crm/zetom/models.py
+#: crm/zetom/admin/document_window.py crm/zetom/admin/request_card.py
+#: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/documents.html
 msgid "Application"
 msgstr ""
 
@@ -151,7 +159,7 @@ msgstr ""
 msgid "Assigned"
 msgstr ""
 
-#: crm/zetom/admin/base.py crm/zetom/admin/requestmain.py
+#: crm/zetom/admin/base.py
 msgid "Status"
 msgstr ""
 
@@ -160,6 +168,7 @@ msgid "Restored from cancelled"
 msgstr ""
 
 #: crm/zetom/admin/children.py
+#: crm/zetom/templates/admin/zetom/shared/_document_form.html
 msgid "Client data on the document"
 msgstr ""
 
@@ -176,7 +185,8 @@ msgid "Reason is required."
 msgstr ""
 
 #: crm/zetom/admin/children.py
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Delete document"
 msgstr ""
 
@@ -205,6 +215,7 @@ msgid "More options"
 msgstr ""
 
 #: crm/zetom/admin/children.py
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
 msgid "Internal note"
 msgstr ""
 
@@ -239,6 +250,352 @@ msgid ""
 "Reload the page to see the current data, or press Save again to overwrite it."
 msgstr ""
 
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "since %(day)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "returned: %(note)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "returned"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Correct the offer %(number)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Correct"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "approved, the client is waiting"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Send the offer %(number)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Send"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "asks: %(person)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "asked for verification"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Check the offer %(number)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Check"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Check the new request"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Check the new requests: %(number)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "the oldest: %(name)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "nobody checked them"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Choose who leads the request"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "nobody leads it"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "request of %(day)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Choose"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py crm/zetom/admin/request_list.py
+#, python-format
+msgid "%(n)s day late"
+msgid_plural "%(n)s days late"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crm/zetom/admin/dashboard_page.py
+#: crm/zetom/templates/admin/zetom/dashboard/_month.html
+msgid "today"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Task"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "from: %(person)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "no date"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "will e-mail the client"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "your reminder"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "for your information"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py crm/zetom/admin/request_list.py
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Reminder"
+msgstr "Reminder"
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "received %(days)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "closed %(days)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "now"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py crm/zetom/admin/filters.py
+msgid "Unassigned"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "List of all requests"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "List of my requests"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "List of open requests"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "List of late requests"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Received and closed"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Stages"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgctxt "those who work here"
+msgid "People"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Requests in charts"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Where my requests are"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Where the requests are"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py crm/zetom/admin/request_list.py
+#, python-format
+msgid "%(n)s late"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgctxt "a narrow cell"
+msgid "%(n)s late"
+msgid_plural "%(n)s late"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "%(n)s to do"
+msgid_plural "%(n)s to do"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Mon"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Tue"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Wed"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Thu"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Fri"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Sat"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Sun"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Waiting for you"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Late"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Show those late by more than 30 days: %(n)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "For today"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Show those with no date: %(n)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Hello, %(name)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "Show more: %(n)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Late by more than 30 days"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "No date"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "tomorrow"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "yesterday"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "days from today: %(n)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+#, python-format
+msgid "days ago: %(n)s"
+msgstr ""
+
+#: crm/zetom/admin/dashboard_page.py
+msgid "Dashboard"
+msgstr ""
+
+#: crm/zetom/admin/day_actions.py
+msgid "Invalid date."
+msgstr ""
+
+#: crm/zetom/admin/day_actions.py
+msgid "Fill in what has to be done and the day."
+msgstr ""
+
+#: crm/zetom/admin/day_actions.py
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Choose a request from the list"
+msgstr ""
+
+#: crm/zetom/admin/day_actions.py crm/zetom/admin/reminder_actions.py
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Pick a date and a time."
+msgstr ""
+
+#: crm/zetom/admin/day_actions.py crm/zetom/services/step_notes.py
+msgid "Pick a time that has not passed yet."
+msgstr ""
+
+#: crm/zetom/admin/day_actions.py
+msgid "The reminder was saved."
+msgstr ""
+
+#: crm/zetom/admin/day_actions.py
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Choose a person from the list"
+msgstr ""
+
+#: crm/zetom/admin/day_actions.py
+msgid "Choose today or a later day"
+msgstr ""
+
+#: crm/zetom/admin/day_actions.py
+#, python-format
+msgid "Task given to: %(person)s"
+msgstr ""
+
 #: crm/zetom/admin/deletedrequest.py
 msgid "Restored from trash"
 msgstr ""
@@ -252,6 +609,7 @@ msgid "Request restored to the Validation Window."
 msgstr ""
 
 #: crm/zetom/admin/department.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "People"
 msgstr ""
 
@@ -263,6 +621,49 @@ msgstr ""
 msgid ""
 "You can add people only to departments whose requests you see; nobody new "
 "was added."
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+msgid "Removed:"
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+#: crm/zetom/templates/admin/zetom/dashboard/_done.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Undo"
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+msgid "no name yet"
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+msgid "Enter a name first."
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+msgid "Items pasted:"
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+msgid "offer items"
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+msgid "price of item"
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+msgid "Calendar"
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+msgid "Ready to send"
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+#, python-format
+msgid "Item %(number)s: "
 msgstr ""
 
 #: crm/zetom/admin/document_window.py
@@ -314,12 +715,21 @@ msgstr ""
 
 #: crm/zetom/admin/document_window.py
 #, python-format
+msgid "Sent to %(email)s."
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+#, python-format
 msgid "Document sent to the client: %(subject)s"
 msgstr ""
 
 #: crm/zetom/admin/document_window.py
 #, python-format
 msgid "Sent to %(email)s. Status: waiting for the client."
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+msgid "Inbox"
 msgstr ""
 
 #: crm/zetom/admin/filters.py crm/zetom/models.py
@@ -330,8 +740,41 @@ msgstr ""
 msgid "Me"
 msgstr ""
 
+#: crm/zetom/admin/filters.py crm/zetom/admin/request_list.py
+#: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Department"
+msgstr ""
+
+#: crm/zetom/admin/filters.py crm/zetom/admin/request_list.py
+msgid "Stage"
+msgstr ""
+
 #: crm/zetom/admin/filters.py
-msgid "Unassigned"
+msgid "Open or late"
+msgstr ""
+
+#: crm/zetom/admin/filters.py
+msgid "Open"
+msgstr ""
+
+#: crm/zetom/admin/filters.py
+msgid "Open and late"
+msgstr ""
+
+#: crm/zetom/admin/filters.py
+#, python-format
+msgid "week from %(day)s"
+msgstr ""
+
+#: crm/zetom/admin/filters.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Received"
+msgstr ""
+
+#: crm/zetom/admin/filters.py crm/zetom/admin/request_list.py
+msgid "Closed"
 msgstr ""
 
 #: crm/zetom/admin/log.py
@@ -355,8 +798,458 @@ msgstr ""
 msgid "The offer changed after verification. It needs to be verified again."
 msgstr ""
 
+#: crm/zetom/admin/reminder_actions.py
+msgid ""
+"This reminder sends an e-mail to the client. Confirm that the e-mail is not "
+"to be sent."
+msgstr ""
+
+#: crm/zetom/admin/reminder_actions.py
+msgid ""
+"The e-mail to the client could not be sent: the mail server refused it. The "
+"reminder is closed, write to the client yourself."
+msgstr ""
+
+#: crm/zetom/admin/reminder_actions.py
+msgid ""
+"The e-mail to the client was already sent, so it cannot be called off. The "
+"reminder is closed."
+msgstr ""
+
+#: crm/zetom/admin/reminder_actions.py
+msgid "The reminder was moved."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid ""
+"Only the people working on this request add orders and applications. The "
+"head of its department, its main person or an administrator can add you to "
+"the team."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The offer is missing."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The order is missing."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The application is missing."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+#, python-format
+msgid "%(name)s asks you to check the offer."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+#, python-format
+msgid "The offer is being checked by: %(names)s."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Another person has to check the offer."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "You will get a notification with the answer."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+#, python-format
+msgid "The offer came back with a remark: “%(note)s”"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The team is preparing the offer."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Finish the offer, then ask another person to check it."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The offer is checked and can go to the client."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The client has the offer. When the client agrees, create the order."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The offer is closed and has no order."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The work is ordered. Fill in the order and send it."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The client has the order. Next comes the application."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The order is closed. Next comes the application."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Fill in the application and send it."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "When it is settled, mark it as done."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The documents of this row are done."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Someone"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Create another offer"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Create the order?"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+#, python-format
+msgid "The offer %(number)s will be closed."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Create the order"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Create the application?"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+#, python-format
+msgid "These orders will be closed: %(numbers)s."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Mark the application as done?"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "It will not be possible to change it back here."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Mark as done"
+msgstr "Mark as done"
+
+#: crm/zetom/admin/request_card.py crm/zetom/admin/request_list.py
+#: crm/zetom/services/request_stage.py
+msgid "No offer yet"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Everything is done, the request is closed."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "A new offer opens it again."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Nobody leads this request yet."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Choose the main person, that person takes care of the offer."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The documents are done, but the request is still open."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "It closes when an offer, an order and an application are done."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "There is no offer yet."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid ""
+"Read the client message, then create the offer. Client details fill in by "
+"themselves."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "The team will prepare it."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "without an offer"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+#: crm/zetom/templates/admin/zetom/dashboard/_row.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+msgid "none"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "after the client agrees"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "after the order"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Check it yourself"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Nothing is closed."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "With the client details of this request"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+#, python-format
+msgid "Order from the offer %(number)s"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "This offer will be closed."
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "Order without an offer"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+#, python-format
+msgid "Application from the order %(number)s"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+msgid "in the team"
+msgstr ""
+
+#: crm/zetom/admin/request_card.py
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Requests"
+msgstr ""
+
+#: crm/zetom/admin/request_feed.py
+#, python-format
+msgid "Status changed to: %(status)s"
+msgstr ""
+
+#: crm/zetom/admin/request_feed.py
+msgid "automatically"
+msgstr ""
+
+#: crm/zetom/admin/request_feed.py
+msgid "Asked to check the offer"
+msgstr ""
+
+#: crm/zetom/admin/request_feed.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+msgid "Question"
+msgstr ""
+
+#: crm/zetom/admin/request_feed.py
+#, python-format
+msgid "to: %(names)s"
+msgstr ""
+
+#: crm/zetom/admin/request_feed.py
+msgid "The offer was checked"
+msgstr ""
+
+#: crm/zetom/admin/request_feed.py
+msgid "The offer was returned"
+msgstr ""
+
+#: crm/zetom/admin/request_feed.py
+msgid "Answer: approved"
+msgstr ""
+
+#: crm/zetom/admin/request_feed.py
+msgid "Answer: rejected"
+msgstr ""
+
+#: crm/zetom/admin/request_feed.py
+#, python-format
+msgid "Request added, source: %(source)s"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "Urgent"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "late, due today or waiting for a decision"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "Our move"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "the next step is ours"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "Waiting for others"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "for the client or for a check"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "the offer, the order and the application are done"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "most urgent first"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "newest first"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "oldest first"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "recently changed"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py crm/zetom/services/request_way.py
+msgid "Finish the offer"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "Send it to the client"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "The client decides"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "Create another offer or cancel the request"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "Fill in and send the order"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py crm/zetom/services/request_way.py
+msgid "Create the application"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "Fill in and send the application"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py crm/zetom/services/request_way.py
+msgid "Mark the application as done"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+#, python-format
+msgid "%(n)s due today"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+#, python-format
+msgid "%(n)s waiting for a decision"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "Mine"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "All"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Show"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "Who works on it"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "Where it came from"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "Nobody leads it yet"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py crm/zetom/services/request_way.py
+msgid "Create the offer"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+#, python-format
+msgid "%(name)s asks you to check it"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+#, python-format
+msgid "Checked by: %(names)s"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+msgid "Another person has to check it"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+#, python-format
+msgid "Remark: %(note)s"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+#, python-format
+msgid "Late, today %(time)s"
+msgstr ""
+
+#: crm/zetom/admin/request_list.py
+#, python-format
+msgid "Today %(time)s"
+msgstr ""
+
 #: crm/zetom/admin/requestmain.py
 msgid "You do not have permission to perform this action."
+msgstr ""
+
+#: crm/zetom/admin/requestmain.py
+msgid "These requests are not on the list any more."
+msgstr ""
+
+#: crm/zetom/admin/requestmain.py
+#, python-format
+msgid "Moved to trash, requests: %(n)s. You can restore them from the archive."
 msgstr ""
 
 #: crm/zetom/admin/requestmain.py
@@ -382,6 +1275,34 @@ msgstr ""
 
 #: crm/zetom/admin/requestmain.py
 msgid "not found"
+msgstr ""
+
+#: crm/zetom/admin/requestmain.py
+#, python-format
+msgid "Linked: %(name)s."
+msgstr ""
+
+#: crm/zetom/admin/requestmain.py
+#, python-format
+msgid "Already linked: %(name)s."
+msgstr ""
+
+#: crm/zetom/admin/requestmain.py
+#, python-format
+msgid "Filled in from the client base: %(fields)s."
+msgstr ""
+
+#: crm/zetom/admin/requestmain.py
+msgid "Unlinked."
+msgstr ""
+
+#: crm/zetom/admin/requestmain.py
+#, python-format
+msgid "Created and linked: %(name)s."
+msgstr ""
+
+#: crm/zetom/admin/requestmain.py
+msgid "Client updated."
 msgstr ""
 
 #: crm/zetom/admin/requestmain.py
@@ -436,6 +1357,11 @@ msgstr ""
 
 #: crm/zetom/admin/requestmain.py
 #, python-format
+msgid "%(name)s is now the main person."
+msgstr ""
+
+#: crm/zetom/admin/requestmain.py
+#, python-format
 msgid "Assigned %(name)s."
 msgstr ""
 
@@ -449,17 +1375,12 @@ msgid "Removed %(name)s."
 msgstr ""
 
 #: crm/zetom/admin/requestmain.py
-msgid "User must be assigned before becoming owner."
+msgid "Add this person to the team first."
 msgstr ""
 
 #: crm/zetom/admin/requestmain.py
 #, python-format
-msgid "%(name)s is now an owner."
-msgstr ""
-
-#: crm/zetom/admin/requestmain.py
-#, python-format
-msgid "%(name)s is no longer an owner."
+msgid "%(name)s is not the main person any more."
 msgstr ""
 
 #: crm/zetom/admin/requestmain.py
@@ -471,7 +1392,8 @@ msgid "Request cancelled."
 msgstr ""
 
 #: crm/zetom/admin/requestmain.py
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
 #: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
 msgid "Cancel request"
 msgstr ""
@@ -501,11 +1423,36 @@ msgid "Document must be in progress to send."
 msgstr ""
 
 #: crm/zetom/admin/requestmain_mail.py
-msgid "Mail sent. Document moved to waiting."
+msgid "Mail sent to staff."
 msgstr ""
 
 #: crm/zetom/admin/requestmain_mail.py
 msgid "Subject and body are required."
+msgstr ""
+
+#: crm/zetom/admin/requestmain_mail.py
+msgid ""
+"The request has no email address. Add it in the client information first."
+msgstr ""
+
+#: crm/zetom/admin/requestmain_mail.py
+msgid "This letter was just sent."
+msgstr ""
+
+#: crm/zetom/admin/requestmain_mail.py
+msgid ""
+"This letter is being sent, or the sending was cut off. Check the email log "
+"before sending it again."
+msgstr ""
+
+#: crm/zetom/admin/requestmain_mail.py
+#, python-format
+msgid "Letter to the client: %(subject)s"
+msgstr ""
+
+#: crm/zetom/admin/requestmain_mail.py
+msgid ""
+"The letter was sent, but it is not in the contact log. Add the entry by hand."
 msgstr ""
 
 #: crm/zetom/admin/requestmain_mail.py
@@ -545,11 +1492,12 @@ msgid "Invalid recipient selection."
 msgstr ""
 
 #: crm/zetom/admin/requestmain_review.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Pick at least one recipient."
 msgstr ""
 
 #: crm/zetom/admin/requestmain_review.py
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "No reviewers available to notify."
 msgstr ""
 
@@ -567,9 +1515,14 @@ msgstr ""
 msgid "Provide at least a phone or email for the new client."
 msgstr ""
 
+#: crm/zetom/admin/requestnull_validate.py
+msgid "a phone number or an email is required"
+msgstr ""
+
 #: crm/zetom/admin/requestnull_validate.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
 msgid "First name"
@@ -586,6 +1539,7 @@ msgstr ""
 #: crm/zetom/admin/requestnull_validate.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
 msgid "Last name"
@@ -595,8 +1549,10 @@ msgstr ""
 #: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Phone"
 msgstr ""
 
@@ -604,13 +1560,19 @@ msgstr ""
 msgid "E.164 format"
 msgstr ""
 
+#: crm/zetom/admin/requestnull_validate.py
+msgid "not given"
+msgstr ""
+
 #: crm/zetom/admin/requestnull_validate.py crm/zetom/forms.py
 #: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Email"
 msgstr "Email"
 
@@ -619,13 +1581,16 @@ msgid "valid"
 msgstr ""
 
 #: crm/zetom/admin/requestnull_validate.py
-msgid "required, invalid"
+msgid "not given, letters to the client will not go out"
 msgstr ""
 
 #: crm/zetom/admin/requestnull_validate.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Company"
 msgstr ""
 
@@ -637,8 +1602,8 @@ msgstr ""
 #: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Message"
 msgstr ""
 
@@ -660,6 +1625,10 @@ msgstr ""
 
 #: crm/zetom/admin/requestnull_validate.py
 msgid "No duplicate clients found · email domain looks fine"
+msgstr ""
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "No duplicate clients found"
 msgstr ""
 
 #: crm/zetom/admin/requestnull_validate.py
@@ -749,12 +1718,17 @@ msgid "Company NIP"
 msgstr ""
 
 #: crm/zetom/forms.py
+msgid "Give a phone number or an email address."
+msgstr ""
+
+#: crm/zetom/forms.py
 msgid "Additional information or notes about the request"
 msgstr ""
 
 #: crm/zetom/forms.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Address"
 msgstr ""
 
@@ -820,10 +1794,6 @@ msgid "Department name"
 msgstr ""
 
 #: crm/zetom/models.py
-msgid "Department"
-msgstr ""
-
-#: crm/zetom/models.py
 msgid "Site"
 msgstr ""
 
@@ -836,7 +1806,7 @@ msgid "Manual"
 msgstr ""
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Other"
 msgstr "Other"
 
@@ -853,7 +1823,6 @@ msgid "Updated at"
 msgstr "Updated at"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/requestnull/validate.html
 msgid "Validation Window"
 msgstr ""
 
@@ -869,11 +1838,11 @@ msgstr "From main"
 msgid "Offer number"
 msgstr ""
 
-#: crm/zetom/models.py
+#: crm/zetom/models.py crm/zetom/templates/admin/zetom/shared/_oferta_form.html
 msgid "Offer date"
 msgstr ""
 
-#: crm/zetom/models.py
+#: crm/zetom/models.py crm/zetom/templates/admin/zetom/shared/_oferta_form.html
 msgid "Regarding"
 msgstr ""
 
@@ -902,6 +1871,7 @@ msgid "Inquiry date"
 msgstr ""
 
 #: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Additional costs (net)"
 msgstr ""
 
@@ -910,18 +1880,22 @@ msgid "VAT rate (%)"
 msgstr ""
 
 #: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Place of work"
 msgstr ""
 
 #: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Completion date"
 msgstr ""
 
 #: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Confirming document"
 msgstr ""
 
 #: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
 msgid "Payment terms"
 msgstr ""
 
@@ -934,6 +1908,7 @@ msgid "Waiting for verification"
 msgstr ""
 
 #: crm/zetom/models.py
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
 msgid "Verified"
 msgstr ""
 
@@ -942,7 +1917,6 @@ msgid "Verification rejected"
 msgstr ""
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
 msgid "Verification"
 msgstr ""
 
@@ -955,7 +1929,7 @@ msgid "Verification requested at"
 msgstr ""
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
 msgid "Verified by"
 msgstr ""
 
@@ -1033,7 +2007,7 @@ msgid "Attachment"
 msgstr ""
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/add_form.html
 msgid "Attachments"
 msgstr ""
 
@@ -1062,27 +2036,22 @@ msgid "Wniosek client links"
 msgstr ""
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Contact"
 msgstr "Contact"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Reminder"
-msgstr "Reminder"
-
-#: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Call"
 msgstr "Call"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Meeting"
 msgstr "Meeting"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Chat"
 msgstr "Chat"
 
@@ -1091,7 +2060,7 @@ msgid "Author"
 msgstr "Author"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "What was done"
 msgstr "What was done"
 
@@ -1104,7 +2073,7 @@ msgid "Done at"
 msgstr "Done at"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Colleagues"
 msgstr ""
 
@@ -1117,7 +2086,7 @@ msgid "Client by email"
 msgstr ""
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Remind whom"
 msgstr ""
 
@@ -1146,9 +2115,6 @@ msgid "Step note"
 msgstr "Step note"
 
 #: crm/zetom/models.py
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Step notes"
 msgstr "Work log"
 
@@ -1260,6 +2226,7 @@ msgid "This offer is already waiting for verification or verified."
 msgstr ""
 
 #: crm/zetom/services/oferta_verification.py
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Pick at least one person who can verify the offer."
 msgstr ""
 
@@ -1268,13 +2235,28 @@ msgid "Unknown decision."
 msgstr ""
 
 #: crm/zetom/services/oferta_verification.py
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Write what has to be corrected: the author has to know."
+msgstr ""
+
+#: crm/zetom/services/oferta_verification.py
 msgid "You can't verify this offer."
+msgstr ""
+
+#: crm/zetom/services/oferta_verification.py
+msgid "The offer is closed, so there is nothing to decide any more."
 msgstr ""
 
 #: crm/zetom/services/oferta_verification.py
 msgid ""
 "The offer changed after you opened this page. Check the current version and "
 "decide again."
+msgstr ""
+
+#: crm/zetom/services/per_req_perms.py
+msgid ""
+"The request is cancelled, so its documents are read-only. Restore the "
+"request to change them."
 msgstr ""
 
 #: crm/zetom/services/reminder_targets.py
@@ -1312,15 +2294,117 @@ msgid ""
 "we would like to remind you about %(code)s."
 msgstr ""
 
+#: crm/zetom/services/request_service.py
+msgid "This offer is not on the request any more. Choose again."
+msgstr ""
+
+#: crm/zetom/services/request_service.py
+msgid ""
+"The request has several open offers. Choose the one the order comes from."
+msgstr ""
+
+#: crm/zetom/services/request_service.py
+msgid "This order is not on the request any more. Choose again."
+msgstr ""
+
+#: crm/zetom/services/request_stage.py
+msgid "Offer in preparation"
+msgstr ""
+
+#: crm/zetom/services/request_stage.py
+msgid "Offer being checked"
+msgstr ""
+
+#: crm/zetom/services/request_stage.py
+msgid "Offer ready to send"
+msgstr ""
+
+#: crm/zetom/services/request_stage.py
+msgid "Client decides"
+msgstr ""
+
+#: crm/zetom/services/request_stage.py
+msgid "Work in progress"
+msgstr ""
+
+#: crm/zetom/services/request_stage.py
+msgid "Documents closed"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+msgid "Offer to correct"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+msgid "Offer closed"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+msgid "Order in progress"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+msgid "Order sent"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+msgid "Order closed"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+msgid "Application in progress"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+msgid "Application sent"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+msgid "Check the offer"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+msgid "Correct the offer"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+msgid "Send the offer to the client"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+msgid "Client agreed, create the order"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+msgid "Open the order"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+msgid "Open the application"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Choose the main person"
+msgstr ""
+
+#: crm/zetom/services/request_way.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_documents.html
+msgid "Add a document"
+msgstr ""
+
 #: crm/zetom/services/step_notes.py
 msgid "Unknown recipient type."
 msgstr ""
 
 #: crm/zetom/services/step_notes.py
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Choose at least one colleague."
 msgstr ""
 
 #: crm/zetom/services/step_notes.py
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "Choose at least one role."
 msgstr ""
 
@@ -1331,6 +2415,10 @@ msgstr ""
 #: crm/zetom/services/step_notes.py
 msgid "Only reminders can be marked done."
 msgstr "Only reminders can be marked done."
+
+#: crm/zetom/services/step_notes.py
+msgid "This reminder is already closed."
+msgstr ""
 
 #: crm/zetom/services/uploads.py
 #, python-format
@@ -1352,18 +2440,232 @@ msgstr ""
 msgid "Restore to Validation Window"
 msgstr ""
 
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "Opens the list:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "received"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "closed"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "last 8 weeks, without the unchecked requests"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "each request is at one stage"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgctxt "requests"
+msgid "open"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "open requests"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "with a late reminder"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "one request can have several people"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "Next people:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "First people"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "late"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "No open requests."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_done.html
+msgid "Task done:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_month.html
+msgid "My entries"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_month.html
+msgid "Previous month"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_month.html
+msgid "Next month"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_month.html
+msgid "Opens the day"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_month.html
+msgid "my entries:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_month.html
+msgid "entries:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_row.html
+#: crm/zetom/templates/admin/zetom/dashboard/_table_head.html
+msgid "Why"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_row.html
+#: crm/zetom/templates/admin/zetom/dashboard/_table_head.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "When"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_row.html
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Move"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_row.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+msgctxt "button"
+msgid "Done"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_table_head.html
+msgid "What to do"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_table_head.html
+msgid "Button"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "The e-mail will not go out"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Done, do not send"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+msgid ""
+"This reminder sends an e-mail to the client by itself. If you mark it as "
+"done now, the client gets nothing."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Move the reminder"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "New day and time"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "required"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Choose the day"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "If the reminder is an e-mail to the client, it goes out at this time."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "in a week"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Add to this day"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Add"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "What do you want to add"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "a reminder about a request"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "a task for a person"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "For whom"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "What has to be done"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Write what has to be done"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Day"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Time"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "No such request"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "Find a request"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "company, person or number"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_windows.html
+msgid "without a request"
+msgstr ""
+
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 msgid "This request is in the trash. Use Restore to bring it back."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
 msgid "Client"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
 #: crm/zetom/templates/admin/zetom/shared/document_paper.html
@@ -1390,7 +2692,6 @@ msgid "No departments."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/documents.html
 msgid "Documents"
 msgstr ""
 
@@ -1407,365 +2708,648 @@ msgstr ""
 msgid "Validation Window lead"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-msgid "Add"
+#: crm/zetom/templates/admin/zetom/department/submit_line.html
+msgid "Delete this department?"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html
-msgid "Not created"
+#: crm/zetom/templates/admin/zetom/department/submit_line.html
+msgid "It cannot be brought back."
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
-msgid "History"
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+msgid "This did not work. Reload the page and try again."
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Review"
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+msgid "This did not work. Everything you wrote is still here, try again."
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Resolve review"
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+msgid "Edit in this request"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Request review"
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Client message"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Send email"
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+msgid "source:"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "More actions"
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "There is no message in this request."
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Delete"
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+msgid "The message as it came"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Save"
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "In the client base"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
-#: crm/zetom/templates/admin/zetom/requestnull/validate.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Close"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Send mail"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Document"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Free message"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid ""
-"Documents of this request are sent by the people assigned to it or the head "
-"of its department."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid ""
-"The selected document will be e-mailed to staff. Its status will flip from "
-"In progress → Waiting."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Document type"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Order (Zlecenie)"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "none yet"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Offer (Oferta)"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Application (Wniosek)"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Pick order"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Pick offer"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Pick application"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-#: crm/zetom/templates/admin/zetom/requestmain/reason_form.html
-#: crm/zetom/templates/admin/zetom/requestnull/validate.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-#: crm/zetom/templates/admin/zetom/shared/reason_form.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Cancel"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Send to staff"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#, python-format
-msgid ""
-"\n"
-"              Message will be sent to client: <strong>%(email)s</strong>\n"
-"            "
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Subject"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Send to client"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Unknown specialist"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#, python-format
-msgid "Document: %(doc)s"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "(no comment provided)"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid ""
-"Notification will be sent in-app to the specialist who requested this review."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Decision"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid "Approve"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid "Reject"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid "Comment (optional)"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Anything the requester should know?"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Submit decision"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid ""
-"Owners are notified automatically. You can also add or remove other "
-"recipients below."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Always notified (owners)"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
-msgid "Owner"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Default recipients"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Additional recipients"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "What needs reviewing?"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
-msgid "Send request"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
-msgid "Team"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
-msgid "Remove owner status"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
-msgid "Make owner"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
-msgid "Remove user"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
-msgid "No users assigned yet."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Search for a person…"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/assigned_users.html
-msgid "Nobody matches"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Linked."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Unlinked."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Already linked."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Created and linked."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Client updated."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Error."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Error loading client data"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Error saving client:"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Unknown error"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Edit"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Unlink"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Unlink this client from the request?"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Link a client"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Linked clients"
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_item.html
+msgid "Edit"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "No clients linked yet."
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+msgid "Unlink this client from the request?"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Suggested matches"
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+msgid ""
+"The client stays in the client base, and the data of the request does not "
+"change."
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+msgid "Unlink"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+msgid "Not linked yet. Similar clients:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+msgid "Not linked yet."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+msgid "match"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+msgid "Link this client with the request?"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Empty fields of the request are filled in from the client."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_client.html
 msgid "Link"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+msgid "Write to the client"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Send to client"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Sending…"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#, python-format
+msgid "The letter goes to %(email)s."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "It will be kept in the contact log."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Subject"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Write the subject of the letter"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Write the message"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Your signature is added below"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Send a document"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "It has its own letter, with the sheet next to it."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "What the client wrote"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_documents.html
+msgid "Send to staff"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid ""
+"The document goes by e-mail to the main people of the request. Without them "
+"it goes to the heads of its departments, and without those to the "
+"administrators. The client gets nothing and the status of the document does "
+"not change."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Pick a document"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Which document"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid ""
+"Only a document in progress can be sent to staff, and this request has none. "
+"A new document gets there with its first save."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Answer the question"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Send the answer"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Unknown specialist"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "(no comment provided)"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Pick a decision"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Decision"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Approve"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Reject"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Comment (optional)"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid ""
+"The person who asked gets your decision and the comment in a notification."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_team.html
+msgid "Ask a question"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Send the question"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Always notified (main people)"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Who else gets a notification"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Who gets a notification"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Your question"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "What needs reviewing?"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Do not cancel"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid ""
+"The request moves to the archive. Its documents can only be read, and "
+"reminders to the client are not mailed. You can restore it there."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Write why"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Move to trash"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid ""
+"The request and its documents move to the trash. You can restore them there."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Linking…"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Find a client"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Type a surname, company or NIP and pick a person from the list."
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Write at least 2 letters or 3 digits"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "or"
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Surname, company, NIP or phone"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
-msgid "Create a new client from this request"
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Pick a client"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Edit Client"
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#, python-brace-format
+msgid "Found: people {p}, companies {c}"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
-msgid "Remove department"
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Suggested matches"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
-msgid "No departments assigned yet."
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Client base"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Nobody like that in the client base."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Companies"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Already linked."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#, python-brace-format
+msgid "Requests: {n}, last one {d}"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "No requests yet"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "nobody is added yet"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Add a new person here"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Type to search the client base."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Only the first 60 are shown. Write more to narrow the results."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Show more"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "New client from this request"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "A new person with the saved data of the request, in its company"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Edit client"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+msgid "Save"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "This changes the client in the client base, for every request."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Create the document"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Creating…"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_team.html
+msgid "Add a person"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_team.html
+msgid "Make main"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_team.html
+msgid "Add a department"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "People from this department will see the request."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Pick a department"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Search for a department…"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "No matching departments"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Client details in this request"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid ""
+"Changes only this request. Offers already made and the client base stay as "
+"they are."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Type at least 2 letters or 3 digits to search the client base"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "The words of the client, nobody changes them here."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "What the client said"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Typed in by our staff, so it can be corrected."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Not in the client base. Write the details by hand."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "There are more. Write more to narrow the results."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Filled in from the base:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Emptied, the base has none:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "The same is already here."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_documents.html
+msgid "Offers, orders, applications"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_documents.html
+msgid "net"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_documents.html
+msgid "created"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_documents.html
+msgid "Offer, then order, then application. The first step is the offer."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+msgid "Contacts and history"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "New entry"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+msgid "Question without a text"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+msgid "Question from"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+msgid "Answer"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+msgid "overdue"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "sent"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+msgid "Mark the reminder as done?"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_files.html
+msgid "Show all:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+msgid "Changes in the data"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_feed.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+msgid "empty"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_file_row.html
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "Delete this attachment?"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_file_row.html
+msgid "The file is removed for good."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_file_row.html
+#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "Delete"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_files.html
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "Files"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_files.html
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "Add files"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_files.html
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "Upload"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_files.html
+msgid "No files yet."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_files.html
+msgid ""
+"A file stays where it was added, there are no copies. New files go to the "
+"request."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgid "Select"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgid "More reminders:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgctxt "reminder"
+msgid "none"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Main person"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgid "you"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+#, python-format
+msgid "no main person, %(n)s in the team"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgid "nobody"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgid "also"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgid "no amount yet"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_list_row.html
+msgid "no offer"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_people.html
+msgid "Pick a person"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_people.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Search for a person…"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_people.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Nobody matches"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_team.html
+msgid "Team"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_team.html
+msgid "main person"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_team.html
+msgid "Remove main role"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_team.html
+msgid "Remove from the team"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_team.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_item.html
+msgid "Remove"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_team.html
+msgid "Nobody yet."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_team.html
+msgid "No departments assigned yet."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
@@ -1843,6 +3427,13 @@ msgid "Resolve duplicates and choose a client before this request is saved."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+#: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Close"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
 msgid "Duplicate Check"
 msgstr ""
 
@@ -1881,6 +3472,10 @@ msgstr ""
 msgid ""
 "Select one or more clients to attach to this request. Matches are proposed "
 "by the same detector."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
+msgid "Create a new client from this request"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/dupe_popup.html
@@ -1924,99 +3519,182 @@ msgstr ""
 msgid "Save request"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-msgid "Files"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-msgid "All / add"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-#, python-format
-msgid "+ %(n)s more"
-msgid_plural "+ %(n)s more"
-msgstr[0] ""
-msgstr[1] ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-msgid "No files yet."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Delete this attachment?"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Choose files"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Upload"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
-msgid "Status changes"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
-msgid "Status changed to"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
-msgid "No status changes yet."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
-msgid "Field changes"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
-msgid "Created"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
-msgid "Changed"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/history_card.html
-msgid "Deleted"
-msgstr ""
-
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/source_picker.html
 msgid "How was this request received?"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/add_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
 msgid "New request"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
-#, python-format
-msgid ""
-"\n"
-"        Originated from validation window: <strong>%(ref)s</strong>\n"
-"      "
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
-msgid "This request is soft-deleted. Restore it before editing."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/add_form.html
 msgid "Drop files here or click to browse"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/add_form.html
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
 msgid "Clear"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "To correct:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "No client email. Automatic letters to the client are not sent."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+msgid "All changes"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Urgent:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Nothing is urgent."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Go on with the requests where the next step is ours."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Urgent for others:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Whose requests"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Find in this list"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "company, person, NIP, phone or number"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgctxt "sorting"
+msgid "Order"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Filters"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "remove this filter"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Select several"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgctxt "filter"
+msgid "all"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Selected:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Select all on this page"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Stop selecting"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "State and next step"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Net value"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Hide"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "No request matches this search."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Search in all requests"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Clear the search"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "You do not work on any request now."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Show all"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "There are no requests yet."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+#, python-format
+msgid "Shown: %(first)s–%(last)s of %(total)s"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Shown:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Pages"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Previous 50"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Next 50"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Cancelled requests are in the archive"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid ""
+"The requests and their documents move to the trash. You can restore them "
+"there."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_list.html
+msgid "Reason, one for all of them"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/reason_form.html
 #: crm/zetom/templates/admin/zetom/shared/reason_form.html
 msgid "Confirm"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/reason_form.html
+#: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#: crm/zetom/templates/admin/zetom/shared/reason_form.html
+#: crm/zetom/templatetags/shell.py
+msgid "Cancel"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/submit_line.html
@@ -2057,10 +3735,6 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
 msgid "source"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestnull/validate.html
-msgid "empty"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
@@ -2220,6 +3894,7 @@ msgid ""
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_item.html
 msgid "Done"
 msgstr ""
 
@@ -2243,70 +3918,562 @@ msgstr ""
 msgid "Approve & create RequestMain"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Print / PDF"
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+msgid "Print and more"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+msgid "Print the sheet"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
 msgid "Download PDF"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Mark as done"
-msgstr "Mark as done"
-
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Create document"
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+msgid "Save the PDF to files"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Files and team notes"
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+msgid "History"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "No files yet. Attach drafts, scans or internal notes for the team."
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+msgid "Return with a remark"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Approve offer"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+msgid "Ask for verification again"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_actions.html
+msgid "Ask for verification"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_client.html
 msgid "Where is the new client data from?"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid ""
-"You changed the client data on this document. Note the source: it goes to "
-"the work log."
+#: crm/zetom/templates/admin/zetom/shared/_document_client.html
+msgid "Fill in when you change the client data. It goes to the contact log."
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_client.html
+msgid "Choose where the change came from."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_client.html
 msgid "Who gave the data"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+#: crm/zetom/templates/admin/zetom/shared/_document_client.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
 msgid "e.g. Anna from accounting"
 msgstr "e.g. Anna from accounting"
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Sending…"
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Verification by a second person"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Save and ask"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid ""
+"The people you tick get a notification. The first answer counts: approved, "
+"or returned to you with a remark. The offer does not go to the client yet."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Who should verify"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Superuser"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid ""
+"Nobody can verify this offer yet. Ask an administrator to grant the review "
+"permission."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Approve this offer?"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid ""
+"The author gets a notification and can send the offer to the client. If "
+"anyone changes the offer later, it has to be verified again."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Return the offer for correction"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Return offer"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "The author gets your remark in a notification. The client gets nothing."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "What has to be corrected"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "e.g. Item 2: please check the price."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid ""
 "The message goes with your signature, the document as an attached file. "
 "Afterwards the status is “waiting”: sent, waiting for the client."
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "To"
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Write the address"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Check the text and tick the box"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "I have checked the text of the offer and of the message."
 msgstr ""
 
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "What the client gets"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Enlarge the sheet"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "The PDF opens in a new tab"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid ""
+"The document disappears from its request and from the lists. There is no "
+"button to bring it back."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 #: crm/zetom/templates/admin/zetom/shared/document_change_form.html
-msgid "Send"
+msgid "Sheet"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Smaller"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
+msgid "Larger"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+#, python-format
+msgid "%(name)s asks for verification of this offer."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "This offer waits for verification."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid ""
+"Go through the four points below, then approve it or return it with a remark."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "You were not asked, but you can check it too: the first answer counts."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "Message from the author:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "Waiting for verification by another person."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "Asked:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid ""
+"If you save a change, the verification is cancelled and has to be asked for "
+"again."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid ""
+"The offer can go to the client. If you save a change, it has to be verified "
+"again."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "returned the offer for correction."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "Correct it and ask for verification again."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "Still missing:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid "Everything is filled in."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_next.html
+msgid ""
+"Next, ask another person to verify the offer. Only then can it go to the "
+"client."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "What to check"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "What is in the document"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "Edit offer"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "read only"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "Is this what the client asked for?"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "The request has no message from the client."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "Do the quantities match the request? Any mistakes in the prices?"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "No."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Name"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Qty"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Net, each"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_item.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Total"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "The offer has no items."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Total net"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Client pays with VAT (not printed)"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "Can we keep this time and these terms?"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_read.html
+msgid "Will it go to the right person?"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "Files and team notes"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "the client never sees this"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "No files yet. Attach drafts, scans or internal notes for the team."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "Files of the request:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
+msgid "Contact log"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "No entries yet. Write down calls and e-mails with the client."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_document_team.html
+msgid "Whole log"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Client and request"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "filled in from the request"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Inquiry"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Show client message"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Edit client, dates, subject"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "What the offer is for. Printed at the top of the sheet."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Time and terms"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid ""
+"When the work will be done. That the offer is valid for 3 months is already "
+"on the sheet."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Fill in:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Usual terms"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Edit number, place, document, payment, VAT"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Leave empty and the CRM gives the number."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "What the client gets after the work."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_form.html
+msgid "Only for the team, the client never sees it."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_item.html
+msgid "Duplicate"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_item.html
+msgid "Move up"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_item.html
+msgid "Move down"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Items and prices"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "click what you want to change"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Add item"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "Items:"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid ""
+"moves on; after the price it adds an item. From Excel: copy the columns "
+"name, quantity, price and paste them into Name."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "e.g. travel to the client. One amount, a separate line on the sheet"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_oferta_items.html
+msgid "VAT"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "New entry in the contact log"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Add entry"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "What to write down"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "A conversation that already took place"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "What has to be done later"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+#, python-format
+msgid "The entry goes to the card of %(person)s."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "not chosen"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Write when it was"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "not in the client base"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Not in the list?"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Open the client list"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Or type a name"
+msgstr "Or type a name"
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "e.g. Called client, clarified deadline"
+msgstr "e.g. Called client, clarified deadline"
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Note for colleagues"
+msgstr "Note for colleagues"
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Next client contact at (optional)"
+msgstr "Next contact (optional)"
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Remind at"
+msgstr "Remind at"
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Write when to remind"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "On this request"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Roles"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Client address"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Email subject"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "Email text"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid ""
+"Ready-made text, edit as needed. The email goes out at the reminder time."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "What to remind"
+msgstr "What to remind"
+
+#: crm/zetom/templates/admin/zetom/shared/_step_note_new.html
+msgid "e.g. Follow up on the offer"
+msgstr "e.g. Follow up on the offer"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Save the changes first: this uses the saved version."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "Enlarge"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "This is exactly what the client gets."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "The client gets this page. Click a line to edit it."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/document_paper.html
@@ -2374,154 +4541,9 @@ msgstr ""
 msgid "In the print dialog choose “Save as PDF” to get a file."
 msgstr ""
 
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid ""
-"Every offer must be checked by another person before it is sent to the "
-"client."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid "Requested by"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid "Rejected by"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid ""
-"Waiting for another person to verify. You can't verify your own request."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid "Who should verify"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid "Superuser"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid "Request verification"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/oferta_verification_card.html
-msgid ""
-"Nobody can verify this offer yet. Ask an administrator to grant the review "
-"permission."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Work log"
-msgstr "Contact log"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-#, python-format
-msgid ""
-"\n"
-"              Timeline for: <strong>%(target)s</strong>\n"
-"            "
-msgstr ""
-"\n"
-"              Timeline for: <strong>%(target)s</strong>\n"
-"            "
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Entry type"
-msgstr "Entry type"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Log a conversation that already happened"
-msgstr "Log a conversation that already happened"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Plan a future contact"
-msgstr "Plan a future contact"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "— not in the client base —"
-msgstr "— not in the client base —"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Or type a name"
-msgstr "Or type a name"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Not in the list?"
-msgstr "Not in the list?"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Open the client list"
-msgstr "Open the client list"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "e.g. Called client, clarified deadline"
-msgstr "e.g. Called client, clarified deadline"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Note for colleagues"
-msgstr "Note for colleagues"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Add context for the next employee working on this case"
-msgstr "Add context for the next employee working on this case"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Next client contact at (optional)"
-msgstr "Next contact (optional)"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Remind at"
-msgstr "Remind at"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Assigned to this request"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "★ = assigned to this request."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Roles"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Client address"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Pick a suggested address or type another one."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "What to remind"
-msgstr "What to remind"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Email subject"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "e.g. Follow up on the offer"
-msgstr "e.g. Follow up on the offer"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Email text"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid ""
-"Ready-made text, edit as needed. The email goes out at the reminder time."
-msgstr ""
-
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Scheduled"
 msgstr "Scheduled"
-
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "sent"
-msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
 msgid "Next client contact at:"
@@ -2531,6 +4553,6 @@ msgstr "Next contact:"
 msgid "No notes yet."
 msgstr "No notes yet."
 
-#: crm/zetom/templates/admin/zetom/shared/step_notes_modal.html
-msgid "Add note"
-msgstr "Add note"
+#: crm/zetom/templatetags/shell.py
+msgid "Saving…"
+msgstr ""

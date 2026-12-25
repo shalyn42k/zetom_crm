@@ -1,0 +1,60 @@
+{% load i18n oferta_format %}
+{% comment %}claude — the document to read: for the person who verifies an offer, as four questions, and for everyone who may see the document but not change it.{% endcomment %}
+{% with v=doc_window.verification %}
+<section class="z-card">
+  <div class="z-card__head">
+    <h2>{% if v.can_resolve %}{% trans "What to check" %}{% else %}{% trans "What is in the document" %}{% endif %}</h2>
+    {% if doc_window.can_change %}<a class="z-btn" href="?edit=1">{% trans "Edit offer" %}</a>
+    {% else %}<span class="z-hint">{% trans "read only" %}</span>{% endif %}
+  </div>
+  {% if v %}
+  <ol class="doc-ask">
+    <li>
+      <h3>1. {% trans "Is this what the client asked for?" %}</h3>
+      {% if original.from_main.message %}<blockquote class="z-quote">{{ original.from_main.message }}</blockquote>
+      {% else %}<p class="z-hint">{% trans "The request has no message from the client." %}</p>{% endif %}
+    </li>
+    <li>
+      <h3>2. {% trans "Do the quantities match the request? Any mistakes in the prices?" %}</h3>
+      <table class="doc-table">
+        <thead><tr><th scope="col">{% trans "No." %}</th><th scope="col">{% trans "Name" %}</th><th scope="col" class="it-num">{% trans "Qty" %}</th><th scope="col" class="it-num it-price">{% trans "Net, each" %}</th><th scope="col" class="it-num">{% trans "Total" %}</th></tr></thead>
+        <tbody>
+          {% for item in original.items.all %}
+            <tr><td>{{ forloop.counter }}.</td><td>{{ item.name }}{% if item.details or item.norm %}<small>{{ item.details }}{% if item.details and item.norm %}, {% endif %}{{ item.norm }}</small>{% endif %}</td><td class="it-num">{{ item.quantity }}</td><td class="it-num it-price">{{ item.unit_price|pl_amount|default:"—" }}</td><td class="it-num"><b>{{ item.line_total|pl_amount }}</b></td></tr>
+          {% empty %}
+            <tr><td colspan="5">{% trans "The offer has no items." %}</td></tr>
+          {% endfor %}
+          {% if original.extra_costs %}<tr><td></td><td>{% trans "Additional costs (net)" %}</td><td></td><td class="it-price"></td><td class="it-num"><b>{{ original.extra_costs|pl_amount }}</b></td></tr>{% endif %}
+        </tbody>
+      </table>
+      <dl class="doc-sum">
+        <dt class="is-big">{% trans "Total net" %}</dt><dd class="is-big">{{ original.net_total|pl_amount }} zł</dd>
+        <dt>{% trans "Client pays with VAT (not printed)" %}</dt><dd>{{ original.gross_total|pl_amount }} zł</dd>
+      </dl>
+    </li>
+    <li>
+      <h3>3. {% trans "Can we keep this time and these terms?" %}</h3>
+      <dl class="z-facts">
+        <dt>{% trans "Completion date" %}</dt><dd>{{ original.completion_term|default:"—" }}</dd>
+        <dt>{% trans "Place of work" %}</dt><dd>{{ original.place_of_work|default:"—" }}</dd>
+        <dt>{% trans "Confirming document" %}</dt><dd>{{ original.confirmation_document|default:"—" }}</dd>
+        <dt>{% trans "Payment terms" %}</dt><dd>{{ original.payment_terms|default:"—" }}</dd>
+      </dl>
+    </li>
+    <li>
+      <h3>4. {% trans "Will it go to the right person?" %}</h3>
+      <dl class="z-facts">
+        <dt>{% trans "Company" %}</dt><dd>{{ original.company_name|default:"—" }}</dd>
+        <dt>{% trans "Person" %}</dt><dd>{{ original.first_name|default:"" }} {{ original.last_name|default:"" }}</dd>
+        <dt>{% trans "Email" %}</dt><dd>{{ original.email }}</dd>
+        <dt>{% trans "Phone" %}</dt><dd>{{ original.phone|default:"—" }}</dd>
+      </dl>
+    </li>
+  </ol>
+  {% else %}
+  <div class="z-card__body">
+    <dl class="z-facts">{% for label, value in doc_window.facts %}<dt>{{ label }}</dt><dd>{{ value|default:"—"|linebreaksbr }}</dd>{% endfor %}</dl>
+  </div>
+  {% endif %}
+</section>
+{% endwith %}

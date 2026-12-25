@@ -1,0 +1,13 @@
+{% load admin_urls i18n %}
+{% comment %}
+  claude — Unfold's round "+" with a word on it, and only on the list: on a
+  form the main button is "Save".
+{% endcomment %}
+{% if cl and cl.model_admin.show_add_link %}
+  {% url cl.opts|admin_urlname:"add" as add_url %}
+  {% if add_url %}
+    <a class="zs-add addlink" href="{% add_preserved_filters add_url is_popup to_field %}">
+      <span class="material-symbols-outlined" aria-hidden="true">add</span>{% trans "Add" %}
+    </a>
+  {% endif %}
+{% endif %}

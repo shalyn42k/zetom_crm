@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:09+0100\n"
+"POT-Creation-Date: 2026-12-25 15:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -25,8 +25,8 @@ msgid "Invalid date."
 msgstr "Nieprawidłowa data."
 
 #: crm/users/activity_views.py
-msgid "My activity calendar"
-msgstr "Mój kalendarz aktywności"
+msgid "Day"
+msgstr "Dzień"
 
 #: crm/users/admin/_dept_actions.py crm/users/admin/user.py
 msgid "Permission denied"
@@ -770,6 +770,19 @@ msgid "Revoke head status for this department?"
 msgstr "Cofnąć status kierownika dla tego działu?"
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Revoke"
+msgstr "Odbierz"
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+#, python-format
+msgid ""
+"%(department)s: the person stays in it, but is no longer its head. You can "
+"grant it again."
+msgstr ""
+"%(department)s: osoba zostaje w dziale, ale przestaje nim kierować. Można "
+"nadać tę funkcję ponownie."
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
 msgid "Revoke head status"
 msgstr "Cofnij status kierownika"
 
@@ -780,6 +793,19 @@ msgstr "Nadaj status kierownika"
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
 msgid "Demote this department from primary?"
 msgstr "Obniżyć rangę tego działu z głównego?"
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Demote"
+msgstr "Zmień na dodatkowy"
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+#, python-format
+msgid ""
+"%(department)s stays among the departments of this person. You can make it "
+"primary again."
+msgstr ""
+"%(department)s zostaje wśród działów tej osoby. Można go znowu ustawić jako "
+"główny."
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
 msgid "Demote from primary"
@@ -804,6 +830,19 @@ msgstr "Nie można usunąć działu głównego. Najpierw odbierz status kierowni
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
 msgid "Remove user from this department?"
 msgstr "Usunąć użytkownika z tego działu?"
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Remove"
+msgstr "Usuń"
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+#, python-format
+msgid ""
+"%(department)s: the person may stop seeing its requests. You can add the "
+"department again."
+msgstr ""
+"%(department)s: osoba może przestać widzieć zgłoszenia tego działu. Dział "
+"można dodać ponownie."
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
 msgid "Remove from department"
@@ -1030,26 +1069,49 @@ msgstr ""
 "można cofnąć."
 
 #: crm/users/templates/admin/auth/user/submit_line.html
-msgid ""
-"Deactivate this user? They will be signed out everywhere immediately and "
-"will not be able to log in. Role, departments and history are kept. You can "
-"reactivate them at any time."
-msgstr ""
-"Dezaktywować tego użytkownika? Zostanie natychmiast wylogowany wszędzie i "
-"nie będzie mógł się zalogować. Rola, działy i historia zostają zachowane. W "
-"każdej chwili możesz przywrócić mu dostęp."
+msgid "Deactivate this user?"
+msgstr "Dezaktywować tego użytkownika?"
 
 #: crm/users/templates/admin/auth/user/submit_line.html
 msgid "Deactivate user"
 msgstr "Dezaktywuj użytkownika"
 
 #: crm/users/templates/admin/auth/user/submit_line.html
+msgid ""
+"They will be signed out everywhere immediately and will not be able to log "
+"in. Role, departments and history are kept. You can reactivate them at any "
+"time."
+msgstr ""
+"Zostanie od razu wylogowany ze wszystkich urządzeń i nie będzie mógł się "
+"zalogować. Rola, działy i historia zostają. Konto można w każdej chwili "
+"aktywować ponownie."
+
+#: crm/users/templates/admin/auth/user/submit_line.html
 msgid "Reactivate user"
 msgstr "Przywróć użytkownika"
+
+#: crm/users/templates/admin/users/role/submit_line.html
+msgid "Delete this role?"
+msgstr "Usunąć tę rolę?"
+
+#: crm/users/templates/admin/users/role/submit_line.html
+msgid ""
+"Nobody has this role, so nobody loses access. It cannot be brought back."
+msgstr ""
+"Nikt nie ma tej roli, więc nikt nie straci dostępu. Roli nie da się "
+"przywrócić."
 
 #: crm/users/templates/admin/users/task/change_form.html
 msgid "Mark as done"
 msgstr "Oznacz jako wykonane"
+
+#: crm/users/templates/admin/users/task/submit_line.html
+msgid "Delete this task?"
+msgstr "Usunąć to zadanie?"
+
+#: crm/users/templates/admin/users/task/submit_line.html
+msgid "It disappears for the person who has it too. It cannot be brought back."
+msgstr "Zniknie też u osoby, która je dostała. Zadania nie da się przywrócić."
 
 #: crm/users/templates/users/_partials/back_to_login.html
 msgid "Back to login"
@@ -1124,14 +1186,6 @@ msgstr ""
 "aś) telefon? Użyj jednego z kodów zapasowych."
 
 #: crm/users/templates/users/user_profile_edit.html
-msgid "Back"
-msgstr "Wstecz"
-
-#: crm/users/templates/users/user_profile_edit.html
-msgid "My profile"
-msgstr "Mój profil"
-
-#: crm/users/templates/users/user_profile_edit.html
 msgid "Choose photo"
 msgstr "Wybierz zdjęcie"
 
@@ -1178,6 +1232,10 @@ msgstr "Sob"
 #: crm/users/templatetags/admin_dashboard.py
 msgid "Sun"
 msgstr "Nie"
+
+#: crm/users/views.py
+msgid "My profile"
+msgstr "Mój profil"
 
 #: crm/users/views.py
 msgid "Profile updated."

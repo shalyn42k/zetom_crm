@@ -7,53 +7,9 @@
 {% endblock extrastyle %}
 
 {% block content %}
-<div class="p-6 max-w-2xl mx-auto">
-
-    {% comment %}
-      claude — обычной "стрелки назад" из header_back_button.html тут нет:
-      она завязана на object/opts/adminform (обычная смена в админке), а
-      сюда попадают с аватарки в шапке (userlinks.html), у которой нет
-      "родительского" changelist. Раньше был history.back() — сломан
-      после Save: форма шлёт POST на этот же /users/me/, сервер отвечает
-      redirect на тот же урл, и в истории браузера подряд оказываются ДВА
-      входа на /users/me/ (до и после сохранения) — один history.back()
-      просто перескакивал на другой /users/me/, а не уходил со страницы,
-      поэтому требовалось нажать "назад" дважды. Вместо этого запоминаем
-      настоящий referrer в sessionStorage при первом (не пост-сейв) заходе
-      и всегда переходим на него напрямую — Save-редирект на тот же урл
-      referrer'ом даёт сам /users/me/, поэтому не перезаписывает уже
-      сохранённое значение.
-    {% endcomment %}
-    <a href="{% url 'admin:index' %}" id="zt-profile-back"
-       class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-font-subtle-light hover:text-font-important-light dark:text-font-subtle-dark dark:hover:text-font-important-dark">
-        <span class="material-symbols-outlined md-18">arrow_back</span>
-        {% trans "Back" %}
-    </a>
-    <script>
-        (function () {
-            var key = "zt_profile_back_url";
-            var here = window.location.href.split("#")[0];
-            var ref = document.referrer;
-
-            if (ref && ref.indexOf(window.location.origin) === 0 && ref.split("#")[0] !== here) {
-                sessionStorage.setItem(key, ref);
-            }
-
-            document.getElementById("zt-profile-back").addEventListener("click", function (e) {
-                var stored = sessionStorage.getItem(key);
-                if (stored) {
-                    e.preventDefault();
-                    sessionStorage.removeItem(key);
-                    window.location.href = stored;
-                }
-            });
-        })();
-    </script>
-
-    <h1 class="text-2xl font-bold mb-6 text-font-important-light dark:text-font-important-dark">{% trans "My profile" %}</h1>
-
+<div class="max-w-2xl">
     <div class="zt-list-panel p-6">
-        <form method="post" enctype="multipart/form-data" class="space-y-4" x-data="{ preview: null, fileName: '' }">
+        <form method="post" enctype="multipart/form-data" class="z-stack" x-data="{ preview: null, fileName: '' }">
             {% csrf_token %}
             {{ form.non_field_errors }}
 

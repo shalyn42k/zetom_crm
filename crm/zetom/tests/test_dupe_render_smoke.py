@@ -49,7 +49,7 @@ class DupeRenderSmokeTests(TestCase):
         url = reverse("admin:zetom_requestmain_change", args=[req.pk])
         resp = self.client.get(url)
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, "Linked clients")
+        self.assertContains(resp, "In the client base")
 
     def test_requestmain_add_renders_dupe_popup_shell(self, _perm):
         url = reverse("admin:zetom_requestmain_add")

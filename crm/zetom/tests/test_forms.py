@@ -71,11 +71,13 @@ class AddRequestFormNullTests(TestCase):
         self.assertFalse(form.is_valid())
         self.assertIn("last_name", form.errors)
 
-    def test_missing_email_fails(self):
-        data = {k: v for k, v in self.VALID.items() if k != "email"}
-        form = AddRequestFormNull(data=data)
+    def test_phone_or_email_is_enough_but_one_is_required(self):
+        for missing in ("email", "phone"):
+            data = {k: v for k, v in self.VALID.items() if k != missing}
+            self.assertTrue(AddRequestFormNull(data=data).is_valid(), missing)
+        form = AddRequestFormNull(data={**self.VALID, "phone": "", "email": ""})
         self.assertFalse(form.is_valid())
-        self.assertIn("email", form.errors)
+        self.assertIn("phone", form.errors)
 
     def test_invalid_email_fails(self):
         form = AddRequestFormNull(data={**self.VALID, "email": "not-an-email"})
@@ -112,7 +114,7 @@ class AddRequestFormNullTests(TestCase):
 class AddRequestFormMainTests(TestCase):
     """Форма полной заявки (создаётся в Django admin).
 
-    Обязательные: phone, email, company_nip, source.
+    Обязательные: source и телефон или почта (хотя бы одно).
     Опциональные: first_name, last_name, address, message, company_name.
     """
 
@@ -248,10 +250,10 @@ class AddChildFormsTests(TestCase):
                 self.assertFalse(form.is_valid())
                 self.assertIn("source", form.errors)
 
-    def test_missing_email_fails_for_all_child_forms(self):
-        data = {k: v for k, v in self._base().items() if k != "email"}
+    def test_child_forms_need_a_phone_or_an_email(self):
         for FormClass in (AddOferta, AddZlecenie, AddWniosek):
             with self.subTest(form=FormClass.__name__):
-                form = FormClass(data=data)
+                self.assertTrue(FormClass(data={**self._base(), "email": ""}).is_valid())
+                form = FormClass(data={**self._base(), "email": "", "phone": ""})
                 self.assertFalse(form.is_valid())
-                self.assertIn("email", form.errors)
+                self.assertIn("phone", form.errors)

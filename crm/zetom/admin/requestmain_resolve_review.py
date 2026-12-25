@@ -20,6 +20,7 @@ from crm.notification.services import inapp_service
 from crm.zetom.admin.card_requests import card_requests_for
 from crm.zetom.models import RequestMain
 from crm.zetom.services.per_req_perms import can_resolve_review
+from crm.zetom.window_answer import window_answer
 
 REVIEW_RESOLVED_TEMPLATE = "notification/inapp/staff/review_resolved.txt"
 
@@ -90,6 +91,7 @@ class RequestResolveReviewMixin:
         ]
         return custom + urls
 
+    @window_answer
     def resolve_review_action(self, request, object_id):
         if request.method != "POST":
             return redirect("admin:zetom_requestmain_change", object_id)

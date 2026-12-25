@@ -1,0 +1,19 @@
+{% load i18n %}
+{% comment %}claude — every file of the request and of its documents (services/request_files.py).{% endcomment %}
+<section class="z-card" id="files" aria-labelledby="rq-files">
+  <div class="z-card__head"><h2 id="rq-files">{% trans "Files" %}</h2>
+    {% if has_change_permission %}
+      <form method="post" action="{% url 'admin:zetom_requestmain_upload_attachment' card.pk %}" enctype="multipart/form-data" data-upload>{% csrf_token %}
+        <input class="z-pick" id="rq-file-input" type="file" name="attachments" multiple>
+        <label for="rq-file-input" class="z-quiet">{% trans "Add files" %}</label>
+        <noscript><button type="submit" class="z-quiet">{% trans "Upload" %}</button></noscript></form>
+    {% endif %}</div>
+  {% if files %}
+    <ul class="rq-rows">{% for row in files %}{% include "admin/zetom/requestmain/_partials/_file_row.html" %}{% endfor %}</ul>
+    {% if files_rest %}
+      <details class="z-more rq-rest"><summary>{% trans "Show all:" %}&nbsp;{{ files_count }}</summary>
+        <ul class="rq-rows">{% for row in files_rest %}{% include "admin/zetom/requestmain/_partials/_file_row.html" %}{% endfor %}</ul></details>
+    {% endif %}
+  {% else %}<p class="rq-none">{% trans "No files yet." %}</p>{% endif %}
+  {% if has_change_permission %}<p class="rq-foot">{% trans "A file stays where it was added, there are no copies. New files go to the request." %}</p>{% endif %}
+</section>

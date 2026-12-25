@@ -1,0 +1,25 @@
+{% load i18n oferta_format %}
+{% comment %}claude — items of the offer. One line per item, one item open at a time: document_form.js. Without a script every item is open and "Remove" is a tick.{% endcomment %}
+<section class="z-card" data-items="{{ formset.prefix }}">
+  <div class="z-card__head"><h2>{% trans "Items and prices" %}</h2><span class="z-hint">{% trans "click what you want to change" %}</span></div>
+  {{ formset.management_form }}
+  {% for error in formset.non_form_errors %}<p class="z-error">{{ error }}</p>{% endfor %}
+  <div class="it-head" aria-hidden="true">
+    <span>{% trans "No." %}</span><span>{% trans "Name" %}</span><span></span><span class="it-num">{% trans "Qty" %}</span><span class="it-num">{% trans "Net, each" %}</span><span class="it-num">{% trans "Total" %}</span>
+  </div>
+  <div data-list>{% for form in formset.forms %}{% include "admin/zetom/shared/_oferta_item.html" %}{% endfor %}</div>
+  <template data-new>{% include "admin/zetom/shared/_oferta_item.html" with form=formset.empty_form %}</template>
+  <div class="it-foot">
+    <button type="button" class="z-btn" data-add hidden>{% trans "Add item" %}</button>
+    <span class="it-say" data-say role="status"></span>
+    <span>{% trans "Items:" %} <span data-count>{{ formset.initial_form_count }}</span><b><span data-sum="items">{{ original.items_total|pl_amount }}</span> zł</b></span>
+  </div>
+  <p class="z-hint it-help" data-help hidden><kbd>Enter</kbd> {% trans "moves on; after the price it adds an item. From Excel: copy the columns name, quantity, price and paste them into Name." %}</p>
+  <dl class="doc-sum">
+    <dt><label for="{{ adminform.form.extra_costs.id_for_label }}">{{ adminform.form.extra_costs.label }}<span class="z-hint">{% trans "e.g. travel to the client. One amount, a separate line on the sheet" %}</span></label></dt>
+    <dd class="z-field">{{ adminform.form.extra_costs }}{% for error in adminform.form.extra_costs.errors %}<span class="z-error">{{ error }}</span>{% endfor %}</dd>
+    <dt class="is-big">{% trans "Total net" %}</dt><dd class="is-big"><span data-sum="net">{{ original.net_total|pl_amount }}</span> zł</dd>
+    <dt>{% trans "VAT" %} <span data-vat>{{ original.vat_rate }}</span> %</dt><dd><span data-sum="vat">{{ original.vat_amount|pl_amount }}</span> zł</dd>
+    <dt>{% trans "Client pays with VAT (not printed)" %}</dt><dd><span data-sum="gross">{{ original.gross_total|pl_amount }}</span> zł</dd>
+  </dl>
+</section>

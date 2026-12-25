@@ -37,7 +37,7 @@ none. Restore brings it back into the Validation Window.
 
   <header class="rm-header">
     <div class="rm-header__title">
-      <h1 class="rm-h1">{% trans "Validation Window lead" %} — {{ original.company_name|default:"—" }}</h1>
+      <h1 class="rm-h1 zs-own-title">{% trans "Validation Window lead" %} — {{ original.company_name|default:"—" }}</h1>
       <span class="rm-tag">NULL-{{ original.pk }}</span>
       {% if source_display %}
         <span class="rm-tag rm-tag--source">{{ source_display }}</span>

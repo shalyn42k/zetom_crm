@@ -113,15 +113,7 @@ class PersonCardStepNotesTest(TestCase):
 
         self.assertContains(resp, "Zadzwonić do klienta")
 
-    # claude — Final-fix-round: a note (here a closed reminder, which lands
-    # in "Historia kontaktów" per spec §5.3) carrying both action and text
-    # must render both — action as the lead line, text below.
-    #
-    # count=2, not just assertContains: the same note also feeds the shared
-    # work-log modal's (already-correct) hidden timeline included at the
-    # bottom of this panel, which already renders entry.action. A plain
-    # assertContains would pass on that alone even before this fix — count=2
-    # pins that the *visible* "Historia kontaktów" row renders it too.
+    # claude — the history panel shows both the action and the note
     def test_person_card_history_note_with_action_and_text_renders_both(self):
         note = create_step_note(
             author=self.user, kind=StepNote.Kind.REMINDER,
@@ -133,8 +125,8 @@ class PersonCardStepNotesTest(TestCase):
 
         resp = self.client.get(self.url, HTTP_HOST="127.0.0.1")
 
-        self.assertContains(resp, "Ustalono termin", count=2)
-        self.assertContains(resp, "Klient prosi o kontakt jutro", count=2)
+        self.assertContains(resp, "Ustalono termin", count=1)
+        self.assertContains(resp, "Klient prosi o kontakt jutro", count=1)
 
     # claude — Final-fix-round: regression guard — a plain contact note with
     # only text (no action, the pre-fix-round shape of every note) must keep

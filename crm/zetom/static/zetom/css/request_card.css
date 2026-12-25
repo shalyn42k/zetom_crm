@@ -1,0 +1,80 @@
+/* claude
+   The card of a request: only its layout, the parts are in static/css/ui.css
+   and the squares by the states in static/css/shell.css. */
+.rq { display: flex; flex-direction: column; gap: 16px; padding-bottom: 24px; }
+.rq form { margin: 0; }
+.rq small { display: block; font-size: 14px; line-height: 1.4; color: var(--text-muted); }
+.rq-grid { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; align-items: start; }
+.rq-col { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.rq-do, .rq-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rq-tools { gap: 8px 12px; }
+.rq-none { margin: 0; padding: 16px; color: var(--text-muted); }
+.rq-foot { margin: 0; padding: 10px 16px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text-muted); }
+.z-card label.z-quiet { margin: 0; }
+
+/* ---- rows: history, files, people --------------------------------------- */
+.rq-rows { list-style: none; margin: 0; padding: 0; }
+/* a long name keeps its line, the buttons go under it */
+.rq-rows > li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+.rq-rows > li:last-child { border-bottom: 0; }
+.rq-rows > li > div:first-child, .rq-mark + div { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
+.rq-rows > li > :is(form, button, .rq-do) { flex: none; }
+.rq-rows p { margin: 2px 0 0; }
+.rq-rows b { font-weight: 600; }
+.rq-rows small b { color: var(--text); }
+.rq-rows small .rq-late { color: var(--red); }
+.rq-rows > .rq-waits { background: var(--surface-soft); border-bottom: 1px solid var(--border); }
+.rq-mark { flex: none; width: 12px; height: 12px; background: var(--text); }
+.rq-mark--wait { background: var(--input-border); }
+.rq-mark--late { background: none; border: 2px solid var(--red); }
+.rq-rows--plain > li { padding: 4px 0; border: 0; }
+.rq-rows--plain > .rq-none { padding: 4px 0; }
+.rq-rest { padding: 0; border-top: 1px solid var(--border); }
+.rq-rest > summary { margin: 8px 16px; }
+.rq-rest[open] > summary { display: none; }
+.z-card .rq-rest h3 { margin: 0; padding: 14px 16px 6px; border-top: 1px solid var(--border); }
+
+/* ---- a part of a card under its own small title --------------------------- */
+.rq-part { padding: 8px 16px 14px; border-top: 1px solid var(--border); }
+.rq-part__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 40px; }
+.z-card .rq-part h3 { margin: 0; }
+.rq-part > .z-quiet { margin-top: 8px; }
+.rq .z-facts { grid-template-columns: 84px minmax(0, 1fr); }
+.rq-from { margin: 14px 0 4px; font-size: 14px; color: var(--text-muted); }
+.rq-message { max-height: 340px; margin-bottom: 8px; overflow: auto; white-space: pre-line; overflow-wrap: anywhere; }
+
+/* ---- offer, order, application ---------------------------------------------- */
+.rq-chain { padding: 14px 16px; }
+.rq-chain + .rq-chain { border-top: 1px solid var(--border-strong); }
+.rq-net { margin: 0 0 8px; text-align: right; font-variant-numeric: tabular-nums; }
+.rq-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; list-style: none; margin: 0; padding: 0; }
+.rq-cell { position: relative; display: grid; align-content: start; justify-items: start; gap: 2px; min-width: 0; padding: 10px 12px; border: 1px solid var(--border-strong); border-radius: var(--r-md); }
+.rq-cell a { font-weight: 600; overflow-wrap: anywhere; }
+.rq-cell .zs-state { font-weight: 400; align-items: baseline; }
+.rq-cell .zs-state::before { flex: none; }
+.rq-cell--empty { border-style: dashed; color: var(--text-muted); }
+.rq-cell + .rq-cell::before { content: "→"; position: absolute; left: -22px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+.rq-say { display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; margin-top: 10px; }
+.rq-say p { flex: 1; min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.rq-say :is(form, .z-btn) { flex: none; }
+
+/* ---- the main button at the bottom of a narrow screen -------------------------- */
+.rq-bar { display: none; }
+@media (min-width: 1700px) { .rq-grid { grid-template-columns: minmax(0, 1fr) 520px; } }
+@media (max-width: 1160px) { .rq-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .rq { padding-bottom: 0; }
+  .rq-bar { position: sticky; bottom: 0; z-index: 5; display: block; margin: 0 -12px; padding: 10px 12px; background: var(--surface); border-top: 1px solid var(--border-strong); }
+  .rq-bar .z-btn { width: 100%; white-space: normal; }
+  body:has(.rq-bar) .zs-head__actions { display: none; }
+  .rq-cells { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .rq-cell + .rq-cell::before { content: "↓"; left: 50%; top: -24px; transform: none; }
+  .rq-say { flex-wrap: wrap; }
+  .rq-say p { flex: 1 0 100%; }
+  .rq-rows > li { padding: 10px 12px; }
+  .rq-rows--plain > li { padding: 4px 0; }
+  .rq-rows > li > div:first-child, .rq-mark + div { flex: 1 1 60%; }
+  .rq-chain, .rq-none { padding: 12px; }
+  .rq-foot { padding: 10px 12px; }
+  .rq-part { padding: 8px 12px 12px; }
+}

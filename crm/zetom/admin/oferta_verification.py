@@ -15,6 +15,7 @@ from django.utils.translation import gettext_lazy as _
 
 from crm.zetom.models import Oferta
 from crm.zetom.services import oferta_verification as verification
+from crm.zetom.window_answer import window_answer
 
 User = get_user_model()
 V = Oferta.Verification
@@ -32,28 +33,44 @@ class OfertaVerificationMixin:
 
     # ---- actions ----------------------------------------------------------
 
+    @window_answer
     def request_verification_action(self, request, object_id):
         if request.method != "POST":
             return redirect(self._change_url(object_id))
         obj, allowed = self._get_doc(request, object_id, change=True)
         if not allowed:
             return HttpResponseForbidden(_("You don't have permission for this action."))
+        self._ask(request, obj, request.POST.getlist("reviewer_ids"), request.POST.get("note"))
+        return redirect(self._change_url(obj))
+
+    # claude — shared by the plain request and by "save and ask" (response_change)
+    def _ask(self, request, obj, reviewer_ids, note):
         try:
-            ids = {int(x) for x in request.POST.getlist("reviewer_ids") if x}
+            ids = {int(x) for x in reviewer_ids if x}
         except ValueError:
             ids = set()
         reviewers = list(User.objects.filter(pk__in=ids, is_active=True))
         try:
             sent_to = verification.request_verification(
-                obj, request.user, reviewers, note=(request.POST.get("note") or "").strip()[:1000],
+                obj, request.user, reviewers, note=(note or "").strip()[:1000],
             )
         except ValidationError as exc:
             messages.error(request, " ".join(exc.messages))
-            return redirect(self._change_url(obj))
+            return
         names = ", ".join(u.get_full_name() or u.username for u in sent_to)
         messages.success(request, _("Verification requested from: %(names)s") % {"names": names})
-        return redirect(self._change_url(obj))
 
+    # claude — "Ask for verification" with unsaved edits: one press saves the
+    # offer and then asks (document_form.js sends both in the admin form). An
+    # offer that does not pass the check comes back with its errors, unasked.
+    def response_change(self, request, obj):
+        response = super().response_change(request, obj)
+        if request.POST.get("_ask_verification") and response.status_code == 302:
+            obj.refresh_from_db()
+            self._ask(request, obj, request.POST.getlist("ask_reviewer_ids"), request.POST.get("ask_note"))
+        return response
+
+    @window_answer
     def resolve_verification_action(self, request, object_id):
         if request.method != "POST":
             return redirect(self._change_url(object_id))
@@ -84,7 +101,7 @@ class OfertaVerificationMixin:
         if not change:
             return
         edited = bool(form.changed_data) or any(fs.has_changed() for fs in formsets)
-        if edited and verification.invalidate(form.instance):
+        if edited and verification.invalidate(form.instance, editor=request.user):
             messages.warning(request, _("The offer changed after verification. It needs to be verified again."))
 
     def send_blocked_reason(self, obj):
@@ -95,6 +112,7 @@ class OfertaVerificationMixin:
         can_change = self.has_change_permission(request, obj)
         status = obj.verification_status
         can_request = can_change and status in (V.NONE, V.REJECTED)
+        people, message = verification.asked(obj) if status == V.PENDING else ([], "")
         return {
             "verification": {
                 "status": status,
@@ -110,6 +128,12 @@ class OfertaVerificationMixin:
                 "request_url": reverse("admin:zetom_oferta_request_verification", args=[obj.pk]),
                 "can_resolve": verification.can_verify(user, obj),
                 "resolve_url": reverse("admin:zetom_oferta_resolve_verification", args=[obj.pk]),
+                "asked": people,
+                "asked_note": message,
+                "asked_me": user in people,
+                # what the dialog held when the save it came with was refused
+                "chosen_ids": request.POST.getlist("ask_reviewer_ids"),
+                "chosen_note": request.POST.get("ask_note", ""),
                 "is_own_request": status == V.PENDING and obj.verification_requested_by_id == user.pk,
             },
         }

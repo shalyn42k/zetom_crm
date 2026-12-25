@@ -44,6 +44,7 @@ SKELETON_HTML = (
 # уже есть в tokens.css); --rm-st-* отображены на статусные токены
 # (--rm-st-closed — на --text-subtle, у него нет статусного аналога).
 MIGRATED_FILES = [
+    "static/css/shell.css",
     "static/admin/css/custom_admin.css",
     "crm/clients/static/clients/css/company_card.css",
     "crm/zetom/static/zetom/css/validation_window.css",

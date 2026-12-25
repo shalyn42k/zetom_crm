@@ -104,8 +104,9 @@ def get_client_request_summary(client: Client, user) -> dict:
 # Дедуп фирмы повторяет логику backfill: по NIP, иначе по имени.
 def create_person_with_company(
     *, first_name="", last_name="", phone=None, email="",
-    company_name="", company_nip=None, address="", linked_by=None,
+    company_name="", company_nip=None, address="", linked_by=None, company=None,
 ):
+    # `company`: the person goes into this one, the other company data is not used
     client = Client.objects.create(
         first_name=first_name or None,
         last_name=last_name or None,
@@ -122,15 +123,16 @@ def create_person_with_company(
     # itself, so the value the operator typed stays visible there. Here it just
     # means "dedupe this firm by name instead".
     nip = None
-    if company_nip:
+    if company_nip and company is None:
         try:
             nip = normalize_nip(company_nip)
             validate_nip(nip)
         except ValidationError:
             nip = None
 
-    company = None
-    if nip:
+    if company is not None:
+        pass
+    elif nip:
         company, _created = Company.objects.get_or_create(
             nip=nip,
             defaults={"name": company_name or nip, "comments": address or ""},

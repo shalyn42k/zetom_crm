@@ -1,0 +1,8 @@
+{% load i18n shell %}
+<li><div><a class="z-link" href="{{ row.file.download_url }}" target="_blank" rel="noopener">{{ row.file.display_name }}</a>
+  <small><b>{{ row.place }}</b>. {{ row.file.uploaded_by|person }}, {{ row.file.uploaded_at|date:"d.m.Y H:i" }}</small></div>
+  {% if row.delete %}
+    <form method="post" action="{{ row.delete }}" data-ask="{% trans "Delete this attachment?" %}" data-ask-note="{% trans "The file is removed for good." %}" data-ask-main="{% trans "Delete" %}">{% csrf_token %}
+      <input type="hidden" name="back" value="request">
+      <button type="submit" class="z-quiet z-quiet--danger" aria-label="{% trans "Delete" %} {{ row.file.display_name }}">{% trans "Delete" %}</button></form>
+  {% endif %}</li>

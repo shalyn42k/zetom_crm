@@ -32,7 +32,7 @@
 
   <header class="rm-header">
     <div class="rm-header__title">
-      <h1 class="rm-h1">{% trans "Request" %} — {{ original.company_name|default:"—" }}</h1>
+      <h1 class="rm-h1 zs-own-title">{% trans "Request" %} — {{ original.company_name|default:"—" }}</h1>
       <span class="rm-tag">REQ-{{ original.created_at|date:"Y" }}-{{ original.pk|stringformat:"04d" }}</span>
       <span class="rm-status-pill rm-status-pill--{{ original.status }}">
         <span class="rm-dot rm-dot--{{ original.status }}"></span>

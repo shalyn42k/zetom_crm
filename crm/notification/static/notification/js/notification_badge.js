@@ -1,7 +1,7 @@
 // claude — live unread-count для admin-шапки.
 // Polls /notifications/unread-count/ и обновляет:
 //   1) <title> вкладки: префикс "(N) " когда N > 0
-//   2) все ссылки на /notifications/ (sidebar Inbox + ACCOUNT dropdown) —
+//   2) все ссылки на /notifications/ (пункт меню Inbox) —
 //      добавляет/обновляет pill-бейдж .js-unread-badge.
 // При 401/302/HTML-ответе (сессия истекла) polling останавливается, чтобы не
 // долбить логин-страницу.
@@ -41,7 +41,7 @@
     }
 
     function updateBadges(count) {
-        var links = document.querySelectorAll("a[href]");
+        var links = document.querySelectorAll("#nav-sidebar a[href]");
         for (var i = 0; i < links.length; i++) {
             if (isInboxLink(links[i])) {
                 setBadgeOnLink(links[i], count);

@@ -10,6 +10,7 @@ is a thin RunPython wrapper.
 from __future__ import annotations
 
 from django.core.exceptions import ValidationError
+from django.db import transaction
 from django.db.models import F, Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -112,6 +113,21 @@ def mark_reminder_done(note: StepNote, user) -> StepNote:
         note.done_at = timezone.now()
         note.full_clean()
         note.save(update_fields=["done_at"])
+    return note
+
+
+# claude
+def move_reminder(note: StepNote, when) -> StepNote:
+    """Another time for a reminder; it will remind again even if it already has.
+    The row is locked: the scheduler may be sending it right now."""
+    if when <= timezone.now():
+        raise ValidationError(_("Pick a time that has not passed yet."))
+    with transaction.atomic():
+        note = StepNote.objects.select_for_update().get(pk=note.pk)
+        if note.kind != StepNote.Kind.REMINDER or note.done_at is not None:
+            raise ValidationError(_("This reminder is already closed."))
+        note.next_contact_at, note.reminder_sent_at = when, None
+        note.save(update_fields=["next_contact_at", "reminder_sent_at"])
     return note
 
 

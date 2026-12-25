@@ -3,7 +3,7 @@ from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
 from django.db.models import Q
-from django.http import JsonResponse
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
 from django.utils.decorators import method_decorator
@@ -13,6 +13,8 @@ from django.views.decorators.http import require_POST
 from phonenumber_field.phonenumber import to_python as phone_to_python
 
 from crm.clients.models import Client, Company, CompanyPersonLink, SupplierType
+from crm.clients.services import readable_requests_for
+from crm.clients.services_lookup import company_address as _company_address, lookup
 from crm.clients.validators import normalize_nip, validate_nip
 from crm.status_manager.services.statuses import RequestStatus
 from crm.users.utils import user_has_perm
@@ -25,7 +27,6 @@ from crm.zetom.models import (
 from crm.zetom.services.duplicate_matcher import (
     _email_domain, _norm, _phone_str,
 )
-from crm.zetom.services.visibility import visible_requests_for
 
 # claude — JSON 403 body; was a bare "forbidden" code that the client cards
 # show verbatim in their error banner. JsonResponse's DjangoJSONEncoder
@@ -43,17 +44,6 @@ _NO_PERMISSION = gettext_lazy("You do not have permission to perform this action
 # RedirectView because the target carries a query string.
 def company_changelist_redirect(request):
     return redirect(f"{reverse('admin:clients_client_changelist')}?rodzaj=firmy")
-
-
-# claude — Company keeps its postal address in street/post_code/city/country;
-# `comments` only holds the free-text address the pre-normalization backfill
-# dumped there (migration 0007). Prefer the structured fields, fall back to
-# the backfilled blob so old rows still autofill something sensible.
-def _company_address(company) -> str:
-    city_line = " ".join(filter(None, (company.post_code, company.city)))
-    parts = (company.street, city_line, company.country)
-    address = ", ".join(p.strip() for p in parts if p and p.strip())
-    return address or company.comments or ""
 
 
 # claude — раньше эти эндпоинты отвечали без аутентификации (URL смонтирован
@@ -125,6 +115,26 @@ class ClientSearchView(View):
         return JsonResponse({"results": results})
 
 
+# claude — the search of the windows: see services_lookup. `request` is the
+# request a client is being linked to; it has to be one this user works with.
+@login_required
+def client_lookup(request):
+    if not user_has_perm(request.user, "view_clients"):
+        return JsonResponse({"error": _NO_PERMISSION}, status=403)
+    target = None
+    if request.GET.get("request"):
+        from crm.zetom.admin.card_requests import card_requests_for
+
+        pk = request.GET["request"]
+        if pk.isdecimal() and user_has_perm(request.user, "view_requests"):
+            target = card_requests_for(request.user).filter(pk=pk).first()
+        if target is None:
+            raise Http404
+    offset = request.GET.get("offset", "")
+    offset = int(offset) if offset.isdecimal() else 0
+    return JsonResponse(lookup(request.GET.get("q", ""), request.user, target, offset))
+
+
 # claude — то же, что для ClientSearchView: autofill раньше работал
 # анонимно. Закрываем тем же permission'ом (view_clients).
 @login_required
@@ -161,6 +171,13 @@ def client_autofill(request):
 #
 # Empty is always allowed (every field guarded here is optional); only a
 # non-empty invalid value is rejected.
+def _no_name_error(data):
+    if (data.get("first_name") or "").strip() or (data.get("last_name") or "").strip():
+        return None
+    return gettext("Podaj imię lub nazwisko.")
+
+
+# claude
 def _invalid_email_error(email: str):
     if not email:
         return None
@@ -241,7 +258,7 @@ def company_person_add(request, pk):
     is_primary = bool(request.POST.get("is_primary"))
     email = request.POST.get("email", "").strip()
     phone = request.POST.get("phone", "").strip()
-    error = _invalid_email_error(email) or _invalid_phone_error(phone)
+    error = _no_name_error(request.POST) or _invalid_email_error(email) or _invalid_phone_error(phone)
     if error:
         return JsonResponse({"ok": False, "error": error}, status=400)
 
@@ -275,7 +292,7 @@ def company_person_edit(request, pk, link_pk):
     is_primary = bool(request.POST.get("is_primary"))
     email = request.POST.get("email", "").strip()
     phone = request.POST.get("phone", "").strip()
-    error = _invalid_email_error(email) or _invalid_phone_error(phone)
+    error = _no_name_error(request.POST) or _invalid_email_error(email) or _invalid_phone_error(phone)
     if error:
         return JsonResponse({"ok": False, "error": error}, status=400)
 
@@ -394,7 +411,7 @@ def person_save(request, pk):
     person = get_object_or_404(Client, pk=pk)
     email = request.POST.get("email", "").strip()
     phone = request.POST.get("phone", "").strip()
-    error = _invalid_email_error(email) or _invalid_phone_error(phone)
+    error = _no_name_error(request.POST) or _invalid_email_error(email) or _invalid_phone_error(phone)
     if error:
         return JsonResponse({"ok": False, "error": error}, status=400)
 
@@ -544,10 +561,11 @@ def _req_result(obj, type_key, badge, match=None) -> dict:
 # extra_permissions, without view_requests) could enumerate every other
 # department's requests/orders/applications by name through this picker.
 def _live_qs(model, user):
-    qs = visible_requests_for(user, model.objects.all())
+    qs = readable_requests_for(user, model.objects.all())
     if model is RequestMain:
-        qs = qs.exclude(status__in=[RequestStatus.cancelled, RequestStatus.deleted])
-    return qs
+        return qs.exclude(status__in=[RequestStatus.cancelled, RequestStatus.deleted])
+    # claude — the documents of a cancelled request are read-only
+    return qs.exclude(from_main__status__in=[RequestStatus.cancelled, RequestStatus.deleted])
 
 
 # claude — which contact field matched, mirroring the duplicate matcher's
@@ -727,7 +745,7 @@ def client_create(request):
     else:
         email = request.POST.get("email", "").strip()
         phone = request.POST.get("phone", "").strip()
-        error = _invalid_email_error(email) or _invalid_phone_error(phone)
+        error = _no_name_error(request.POST) or _invalid_email_error(email) or _invalid_phone_error(phone)
         if error:
             return JsonResponse({"ok": False, "error": error}, status=400)
         values = {
@@ -736,10 +754,6 @@ def client_create(request):
             "email": email or None,
             "phone": phone or None,
         }
-        if not (values["first_name"] or values["last_name"]):
-            return JsonResponse(
-                {"ok": False, "error": gettext("Podaj imię lub nazwisko.")}, status=400,
-            )
 
     with transaction.atomic():
         if kind == "firma":

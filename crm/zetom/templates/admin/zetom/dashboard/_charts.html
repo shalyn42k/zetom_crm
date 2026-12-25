@@ -1,0 +1,39 @@
+{% load i18n %}
+{% trans "Opens the list:" as opens %}
+<section class="z-card db-charts" aria-labelledby="db-charts-title">
+  <div class="z-card__head">
+    <h2 id="db-charts-title"{% if charts.leads %} class="db-hide"{% endif %}>{{ charts.title }}</h2>
+    {% if charts.leads %}<div class="db-tabs" role="tablist" aria-labelledby="db-charts-title">
+      {% for tab in charts.tabs %}<a role="tab" id="db-tab-{{ tab.key }}" aria-controls="db-chart-{{ tab.key }}" aria-selected="{{ tab.on|yesno:"true,false" }}" tabindex="{{ tab.on|yesno:"0,-1" }}" data-chart="{{ tab.key }}" href="?chart={{ tab.key }}">{{ tab.name }}</a>{% endfor %}
+    </div>{% endif %}
+    {% for tab in charts.tabs %}<a class="z-link" data-list-of="{{ tab.key }}" href="{{ tab.list.url }}"{% if not tab.on %} hidden{% endif %}>{{ tab.list.name }}</a>{% endfor %}
+  </div>
+  {% for tab in charts.tabs %}
+  <div class="db-chart" id="db-chart-{{ tab.key }}"{% if charts.leads %} role="tabpanel" aria-labelledby="db-tab-{{ tab.key }}"{% endif %}{% if not tab.on %} hidden{% endif %}>
+    {% if tab.key == "weeks" %}
+      <p class="db-legend"><span><i class="db-received"></i>{% trans "received" %}: {{ tab.data.received }}</span><span><i class="db-closed"></i>{% trans "closed" %}: {{ tab.data.closed }}</span><span class="db-muted">{% trans "last 8 weeks, without the unchecked requests" %}</span></p>
+      <ol class="db-weeks">{% for c in tab.data.columns %}<li><div>
+        {% for b in c.bars %}{% if b.url %}<a href="{{ b.url }}" data-tip="{{ opens }} {{ b.text }} ({{ b.number }})" aria-label="{{ opens }} {{ b.text }} ({{ b.number }})"><b>{{ b.number }}</b><i class="db-{{ b.kind }}" style="--h:{{ b.height }}"></i></a>{% else %}<span><b aria-hidden="true">0</b><span class="db-hide">{{ b.text }}: 0</span></span>{% endif %}{% endfor %}
+      </div><small>{{ c.name }}</small></li>{% endfor %}</ol>
+    {% elif tab.key == "stages" %}
+      <p class="db-legend"><span class="db-muted">{% trans "each request is at one stage" %}</span></p>
+      <div class="db-ring">
+        <div class="db-ring__round"><svg viewBox="0 0 200 200" aria-hidden="true">
+          {% for s in tab.data.stages %}{% if s.piece %}<a href="{{ s.url }}" tabindex="-1" data-tip="{{ opens }} {{ s.name }} ({{ s.number }})"><path class="db-s{{ s.index }}" d="{{ s.piece.path }}"/>{% if s.piece.wide %}<text class="db-i{{ s.index }}" x="{{ s.piece.x }}" y="{{ s.piece.y }}">{{ s.number }}</text>{% endif %}</a>{% endif %}{% endfor %}
+          {% if not tab.data.total %}<circle cx="100" cy="100" r="78"/>{% endif %}
+        </svg><p><b>{{ tab.data.total }}</b>{% trans "open" context "requests" %}</p></div>
+        <ol class="db-stages">{% for s in tab.data.stages %}<li>{% if s.url %}<a href="{{ s.url }}" data-tip="{{ opens }} {{ s.name }} ({{ s.number }})"><i class="db-s{{ s.index }}"></i><span>{{ s.name }}</span><b>{{ s.number }}</b></a>{% else %}<span><i class="db-s{{ s.index }}"></i><span>{{ s.name }}</span><b>0</b></span>{% endif %}</li>{% endfor %}</ol>
+      </div>
+    {% else %}
+      <p class="db-legend"><span><i class="db-received"></i>{% trans "open requests" %}</span><span><i class="db-overdue"></i>{% trans "with a late reminder" %}</span><span class="db-muted">{% trans "one request can have several people" %}</span><button type="button" class="z-quiet" data-people data-next="{% trans "Next people:" %}" data-first="{% trans "First people" %}" hidden></button></p>
+      <ol class="db-people" style="--shown:{{ tab.data.rows|length|default:1 }}">{% for p in tab.data.rows %}<li>
+        <a class="db-people__name" href="{{ p.url }}" data-tip="{{ opens }} {{ p.name }}, {% trans "open" context "requests" %} ({{ p.number }})">{{ p.name }}</a>
+        <div><div style="width:{{ p.width }}%">
+          {% if p.late %}<a class="db-overdue" style="flex-grow:{{ p.late }}" href="{{ p.late_url }}" data-tip="{{ opens }} {{ p.name }}, {% trans "late" %} ({{ p.late }})" aria-label="{{ opens }} {{ p.name }}, {% trans "late" %} ({{ p.late }})">{{ p.late }}</a>{% endif %}
+          {% if p.rest %}<a class="db-received" style="flex-grow:{{ p.rest }}" href="{{ p.url }}" tabindex="-1" aria-hidden="true" data-tip="{{ opens }} {{ p.name }}, {% trans "open" context "requests" %} ({{ p.number }})"></a>{% endif %}
+        </div></div><b>{{ p.number }}</b></li>
+        {% empty %}<li class="db-muted">{% trans "No open requests." %}</li>{% endfor %}</ol>
+    {% endif %}
+  </div>
+  {% endfor %}
+</section>

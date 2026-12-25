@@ -138,13 +138,8 @@ class StepNoteModalTest(TestCase):
 
         self.assertNotIn(unrelated, context["step_notes_persons"])
 
-    # claude — Fix round (coordinator review): the original version of this
-    # test only checked the two toggle-branch descriptions, which would
-    # still pass with the .cc-stage wrapper missing (unstyled modal), wrong
-    # field `name`s (silent data loss on submit), or a broken :disabled
-    # binding (cross-branch field clobbering — see the template's own
-    # comment on why that binding exists). Broadened to actually hold the
-    # modal to its contract.
+    # claude — the window of a new entry holds every field of the form, and the
+    # part that is not picked is switched off: the two share field names.
     @override_settings(STORAGES=_SIMPLE_STATIC)
     def test_modal_renders_kind_toggle(self):
         now = timezone.now()
@@ -163,16 +158,15 @@ class StepNoteModalTest(TestCase):
             next_contact_at=now + timedelta(days=1),
         )
 
+        RequestClientLink.objects.create(
+            request=self.main, client=Client.objects.create(first_name="Anna", last_name="Testowa"),
+        )
         self.client.force_login(self.user)
         url = reverse("admin:zetom_requestmain_change", args=[self.main.pk])
 
         resp = self.client.get(url)
 
         self.assertEqual(resp.status_code, 200)
-
-        # claude — every cc-* rule in company_card.css is scoped under
-        # .cc-stage; without the wrapper the whole modal renders unstyled.
-        self.assertContains(resp, 'class="cc-stage"')
 
         # claude — StepNoteCreateForm's eight fields must all reach the DOM
         # under their exact names, or create_step_note() silently never
@@ -183,17 +177,12 @@ class StepNoteModalTest(TestCase):
         ):
             self.assertContains(resp, f'name="{field_name}"')
 
-        # claude — both toggle branches, plus the :disabled binding that
-        # keeps the inactive branch's same-named inputs from clobbering
-        # the active branch's values on submit.
-        self.assertContains(resp, "Log a conversation that already happened")
-        self.assertContains(resp, "Plan a future contact")
-        self.assertContains(resp, ':disabled="kind !== \'contact\'"')
-        self.assertContains(resp, ':disabled="kind !== \'reminder\'"')
+        self.assertContains(resp, '<fieldset class="z-fields" data-when="kind:contact">')
+        self.assertContains(resp, '<fieldset class="z-fields" data-when="kind:reminder" hidden disabled>')
 
         # claude — overdue modifier: present once (the past reminder),
         # absent for the future one.
-        self.assertContains(resp, "hev overdue", count=1)
+        self.assertContains(resp, "rq-mark--late", count=1)
 
         # claude — no inline "add person" control (explicit brief
         # requirement): the only clients-app link in the modal must be the
@@ -253,7 +242,7 @@ class StepNoteTimelineTimestampTest(TestCase):
 
         self.assertEqual(resp.status_code, 200)
         self.assertContains(
-            resp, timezone.localtime(contacted).strftime("%Y-%m-%d %H:%M"),
+            resp, timezone.localtime(contacted).strftime("%d.%m.%Y %H:%M"),
         )
 
     def test_timeline_falls_back_to_created_at(self):

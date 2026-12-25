@@ -26,6 +26,10 @@
 
 {% block extrastyle %}
   {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/fonts.css' %}?v={% now "U" %}">
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v={% now "U" %}">
   <link rel="stylesheet" href="{% static 'admin/css/custom_admin.css' %}?v={% now "U" %}">
+  <link rel="stylesheet" href="{% static 'css/shell.css' %}?v={% now "U" %}">
+  <link rel="stylesheet" href="{% static 'css/ui.css' %}?v={% now "U" %}">
+  <script src="{% static 'js/dialog.js' %}?v={% now "U" %}" defer></script>
 {% endblock %}

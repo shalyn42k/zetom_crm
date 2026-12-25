@@ -1,0 +1,86 @@
+{% load i18n shell %}
+{% comment %}claude — the windows of the document screen, after the admin form: each posts its own.{% endcomment %}
+{% with v=doc_window.verification about=dialog_about %}
+{% if v.can_request %}
+  {% trans "Verification by a second person" as ask_title %}{% trans "Save and ask" as ask_main %}
+  {% if v.candidates %}
+    {% dialog "doc-ask" ask_title action=v.request_url main=ask_main about=about mark="data-ask-verification data-json" %}
+      <p>{% trans "The people you tick get a notification. The first answer counts: approved, or returned to you with a remark. The offer does not go to the client yet." %}</p>
+      <fieldset data-required="{% trans "Pick at least one person who can verify the offer." %}">
+        <legend class="z-label">{% trans "Who should verify" %}<span class="z-need">{% trans "required" %}</span></legend>
+        <div class="z-pick-list{% if v.candidates|length > 6 %} z-pick-list--long{% endif %}">
+          {% for person in v.candidates %}
+            <label class="z-row"><input type="checkbox" name="reviewer_ids" value="{{ person.pk }}"{% if person.pk|stringformat:"s" in v.chosen_ids %} checked{% endif %}>
+              <span>{{ person|person }}
+              {% comment %}a superuser keeps whatever role is on the profile (often "Specialist") but can do everything{% endcomment %}
+              <small>{% if person.is_superuser %}{% trans "Superuser" %}{% elif person.profile.role %}{% trans person.profile.role.name %}{% endif %}</small></span></label>
+          {% endfor %}
+        </div></fieldset>
+      <div class="z-field"><label for="doc-ask-note">{% trans "Comment (optional)" %}</label>
+        <textarea id="doc-ask-note" name="note" rows="2" maxlength="1000">{{ v.chosen_note }}</textarea></div>
+    {% enddialog %}
+  {% else %}
+    {% dialog "doc-ask" ask_title about=about %}
+      <p>{% trans "Nobody can verify this offer yet. Ask an administrator to grant the review permission." %}</p>
+    {% enddialog %}
+  {% endif %}
+{% endif %}
+
+{% if v.can_resolve %}
+  {% trans "Approve this offer?" as approve_title %}{% trans "Approve offer" as approve_main %}
+  {% dialog "doc-approve" approve_title action=v.resolve_url main=approve_main about=about mark="data-json" %}
+    <input type="hidden" name="seen" value="{{ v.seen }}"><input type="hidden" name="decision" value="approved">
+    <p>{% trans "The author gets a notification and can send the offer to the client. If anyone changes the offer later, it has to be verified again." %}</p>
+    <div class="z-field"><label for="doc-approve-note">{% trans "Comment (optional)" %}</label>
+      <textarea id="doc-approve-note" name="note" rows="2" maxlength="1000"></textarea></div>
+  {% enddialog %}
+  {% trans "Return the offer for correction" as return_title %}{% trans "Return offer" as return_main %}
+  {% dialog "doc-return" return_title action=v.resolve_url main=return_main about=about mark="data-json" %}
+    <input type="hidden" name="seen" value="{{ v.seen }}"><input type="hidden" name="decision" value="rejected">
+    <p>{% trans "The author gets your remark in a notification. The client gets nothing." %}</p>
+    <div class="z-field"><label for="doc-return-note">{% trans "What has to be corrected" %}<span class="z-need">{% trans "required" %}</span></label>
+      <textarea id="doc-return-note" name="note" rows="3" maxlength="1000" data-required="{% trans "Write what has to be corrected: the author has to know." %}" placeholder="{% trans "e.g. Item 2: please check the price." %}"></textarea></div>
+  {% enddialog %}
+{% endif %}
+
+{% if doc_window.can_send and not doc_window.send_blocked %}
+  {% trans "Send to client" as send_title %}{% trans "Send" as send_main %}{% trans "Sending…" as sending %}
+  {% dialog "doc-send" send_title action=doc_window.send_url main=send_main about=about size="xl" busy=sending mark="data-json" %}
+    <div class="z-two">
+      <div>
+        <p>{% trans "The message goes with your signature, the document as an attached file. Afterwards the status is “waiting”: sent, waiting for the client." %}</p>
+        <div class="z-field"><label for="doc-send-to">{% trans "To" %}<span class="z-need">{% trans "required" %}</span></label>
+          {% comment %}suggests the client's known addresses, any other address can be typed{% endcomment %}
+          <input id="doc-send-to" type="email" name="to" list="doc-send-emails" data-required="{% trans "Write the address" %}" autocomplete="off" value="{{ doc_window.client_emails.0|default:'' }}" placeholder="nazwa@firma.pl">
+          <datalist id="doc-send-emails">{% for email in doc_window.client_emails %}<option value="{{ email }}"></option>{% endfor %}</datalist></div>
+        <div class="z-field"><label for="doc-send-subject">{% trans "Subject" %}<span class="z-need">{% trans "required" %}</span></label>
+          <input id="doc-send-subject" type="text" name="subject" maxlength="255" value="{{ doc_window.send_subject }}" data-required="{% trans "Write the subject of the letter" %}"></div>
+        <div class="z-field"><label for="doc-send-message">{% trans "Message" %}</label>
+          <textarea id="doc-send-message" name="message" rows="7">{{ doc_window.send_message }}</textarea></div>
+        {% if doc_window.send_warning %}
+          <div class="z-note z-note--warn"><p>{{ doc_window.send_warning }}</p>
+            <div><label class="z-check"><input type="checkbox" name="text_checked" value="1" data-required="{% trans "Check the text and tick the box" %}"> <span>{% trans "I have checked the text of the offer and of the message." %}</span></label></div></div>
+        {% endif %}
+      </div>
+      <section class="z-words" aria-labelledby="doc-send-sheet"><h3 id="doc-send-sheet">{% trans "What the client gets" %}</h3>
+        <div class="de-preview" data-send-sheet tabindex="0" role="region" aria-labelledby="doc-send-sheet"></div>
+        <p><a class="z-link" href="{{ doc_window.download_pdf_url }}?inline" target="_blank" rel="noopener">{% trans "Enlarge the sheet" %}</a> <small class="z-hint">{% trans "The PDF opens in a new tab" %}</small></p></section>
+    </div>
+  {% enddialog %}
+{% endif %}
+
+{% if doc_window.delete_url %}
+  {% trans "Delete document" as delete_title %}
+  {% dialog "doc-delete" delete_title action=doc_window.delete_url main=delete_title about=about danger=True mark="data-json" %}
+    <p>{% trans "The document disappears from its request and from the lists. There is no button to bring it back." %}</p>
+    <div class="z-field"><label for="doc-delete-reason">{% trans "Reason" %}<span class="z-need">{% trans "required" %}</span></label>
+      <textarea id="doc-delete-reason" name="reason" rows="3" data-required="{% trans "Write why" %}"></textarea></div>
+  {% enddialog %}
+{% endif %}
+{% endwith %}
+
+<dialog class="z-dialog doc-enlarged" id="doc-sheet" aria-labelledby="doc-sheet-title">
+  <div class="z-card__head"><h2 id="doc-sheet-title">{% trans "Sheet" %}</h2>
+    <div><button type="button" class="z-btn z-btn--plain" data-zoom="-1">{% trans "Smaller" %}</button><button type="button" class="z-btn z-btn--plain" data-zoom="1">{% trans "Larger" %}</button><button type="button" class="z-btn" data-close>{% trans "Close" %}</button></div></div>
+  <div class="de-preview" data-sheet-here tabindex="0"></div>
+</dialog>

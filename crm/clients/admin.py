@@ -1,3 +1,5 @@
+import json
+
 from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -18,6 +20,7 @@ from crm.zetom.models import (
     Wniosek, WniosekClientLink, Zlecenie, ZlecenieClientLink, department_choices,
 )
 from crm.zetom.services.step_notes import create_step_note, mark_reminder_done
+from crm.zetom.window_answer import window_answer
 
 from . import views
 from .models import Client, Company, CompanyPersonLink, SupplierType
@@ -27,7 +30,6 @@ from .services import (
 from .services_contacts import (
     contact_rows_for_company, contact_rows_for_person,
     reminder_rows_for_company, reminder_rows_for_person,
-    timeline_notes_for_company, timeline_notes_for_person,
 )
 
 
@@ -44,6 +46,16 @@ def _link_count(link_qs):
         .values("client").annotate(n=Count("pk")).values("n")
     )
     return Coalesce(Subquery(counted, output_field=IntegerField()), 0)
+
+
+# claude — a row of the contact people of a company; `fill` is what its
+# "Edytuj" button puts into the window (data-fill, static/js/dialog.js).
+def _contact_row(link):
+    row = views.company_person_row(link)
+    return {**row, "fill": json.dumps({
+        "first_name": row["imie"], "last_name": row["nazwisko"], "phone": row["telefon"],
+        "email": row["email"], "position": row["stanowisko"], "is_primary": row["glowny"],
+    })}
 
 
 # claude — Phase 3a Task 3: RequestStatus → the four status-badge CSS classes
@@ -170,7 +182,7 @@ def _person_zgloszenia_rows(client, user) -> list[dict]:
 # claude — Task 9: "log a contact / plan a reminder" form for
 # ClientAdmin.step_note_create_action. Mirrors zetom's StepNoteCreateForm
 # (crm/zetom/admin/base.py) field for field, because both are posted by the
-# very same shared modal (admin/zetom/shared/step_notes_modal.html) — which
+# very same shared window (admin/zetom/shared/_step_note_new.html) — which
 # sends `kind` along with either the contact-mode fields (channel,
 # contacted_at, contact_person) or the reminder-mode ones (next_contact_at,
 # action, text).
@@ -425,6 +437,7 @@ class ClientAdmin(admin.ModelAdmin):
     # A reminder with no next_contact_at fails StepNote's invariant inside
     # create_step_note() and surfaces as messages.error — the reason this
     # method must not pre-fill or "repair" anything itself.
+    @window_answer
     def step_note_create_action(self, request, pk):
         if request.method != "POST":
             return redirect(self._client_change_url(pk))
@@ -754,6 +767,7 @@ class ClientAdmin(admin.ModelAdmin):
                     "stanowisko": link.position,
                     "is_primary": link.is_primary,
                     "url": reverse("admin:clients_company_change", args=[link.company_id]),
+                    "fill": json.dumps({"position": link.position, "is_primary": link.is_primary}),
                 }
                 for link in links
             ],
@@ -771,20 +785,7 @@ class ClientAdmin(admin.ModelAdmin):
             # claude — Task 7: open reminders ("Zaplanowane"), sorted by
             # next_contact_at ascending.
             "zaplanowane": reminder_rows_for_person(client, request.user),
-            # claude — Task 9: seeds for the shared work-log modal
-            # (crm/zetom/templates/admin/zetom/shared/step_notes_modal.html),
-            # same four keys _build_step_notes_context hands the zetom-side
-            # cards (crm/zetom/admin/base.py). The Person card always logs
-            # against itself, so the create url and the person list are both
-            # fixed to `client` — no picker needed here (that's the Company
-            # card's job, below).
-            "step_notes_enabled": True,
-            # claude — Fix-round: `step_notes` was missing, so the modal's
-            # timeline rendered "No notes yet." forever, even on a person with
-            # a full history. Same notes and order as `historia` above, just
-            # as StepNote objects (which is what the shared template's loop
-            # reads) instead of row dicts.
-            "step_notes": timeline_notes_for_person(client, request.user),
+            # claude — the window of a new entry (shared/_step_note_new.html)
             "step_notes_create_url": reverse(
                 "admin:clients_client_step_note_create", args=[client.pk],
             ),
@@ -930,10 +931,8 @@ class CompanyAdmin(admin.ModelAdmin):
                 "email": company.email,
                 "telefon": company.phone,
             },
-            # claude — seeds for the two "Edytuj" modals. Keys are the model
-            # field names on purpose: the modal posts them straight through and
-            # views._COMPANY_SECTIONS reads them by the same names, so there is
-            # no PL↔model translation layer to keep in sync.
+            # claude — values for the two "Edytuj" windows, by the names of the
+            # model fields that views._COMPANY_SECTIONS reads.
             "dane_podstawowe_form": {
                 "name": company.name,
                 "nip": company.nip or "",
@@ -950,17 +949,14 @@ class CompanyAdmin(admin.ModelAdmin):
                 "phone": company.phone.as_international if company.phone else "",
             },
             "supplier_types": SupplierType.choices,
-            # claude — Osoby kontaktowe panel (Task 2). The table itself is
-            # rendered client-side by Alpine (see the template's personPanel()),
-            # so we hand it the same row shape the add/edit endpoints return
-            # (views.company_person_row) as a JSON blob; `osoby` is kept only
-            # to build `osoby_data` below (not read directly by the template).
+            # claude — Osoby kontaktowe panel: the rows of the table; `osoby` is
+            # kept only to build them.
             "osoby": (osoby := list(
                 company.person_links.select_related("person").order_by(
                     "-is_primary", "person__last_name",
                 )
             )),
-            "osoby_data": [views.company_person_row(link) for link in osoby],
+            "osoby_data": [_contact_row(link) for link in osoby],
             # claude — Powiązane zgłoszenia (Task 3). Real RequestMain rows,
             # newest first; whole `.req` row links to the standard admin
             # change view (see change_form.html). Cancelled/deleted excluded,
@@ -990,23 +986,12 @@ class CompanyAdmin(admin.ModelAdmin):
             # claude — Task 7: open reminders ("Zaplanowane") of every person
             # linked to this company, sorted by next_contact_at ascending.
             "zaplanowane": reminder_rows_for_company(company, request.user),
-            # claude — Task 9: seeds for the shared work-log modal, same four
-            # keys the Person card supplies above. The Company card has no
-            # step-note urls of its own (see ClientAdmin.get_urls) — its
-            # "Dodaj kontakt" flow has to pick one of `step_notes_persons`
-            # first, then post to that person's own create url. So the base
-            # url here carries a `0` placeholder pk for the person id,
-            # exactly like `linkBase` in person_card.html's firmyPanel(): the
-            # future modal's JS does `.replace(/0\/create\/$/, personPk +
-            # '/create/')` rather than round-tripping to the server per pick.
-            "step_notes_enabled": True,
-            # claude — Fix-round: see the Person card above — without this the
-            # modal's timeline was permanently empty. Mirrors `historia`:
-            # every linked person's notes, newest conversation first.
-            "step_notes": timeline_notes_for_company(company, request.user),
+            # claude — the window of a new entry: an entry belongs to a person,
+            # so the address is the first person's; the choice in the window
+            # changes it (data-action, static/js/dialog.js).
             "step_notes_create_url": reverse(
-                "admin:clients_client_step_note_create", args=[0],
-            ),
+                "admin:clients_client_step_note_create", args=[osoby[0].person_id],
+            ) if osoby else "",
             "step_notes_target_label": company.name,
             "step_notes_persons": [link.person for link in osoby],
         }

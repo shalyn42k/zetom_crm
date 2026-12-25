@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 04:09+0100\n"
+"POT-Creation-Date: 2026-12-25 15:16+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -23,8 +23,8 @@ msgid "Invalid date."
 msgstr "Invalid date."
 
 #: crm/users/activity_views.py
-msgid "My activity calendar"
-msgstr "My activity calendar"
+msgid "Day"
+msgstr ""
 
 #: crm/users/admin/_dept_actions.py crm/users/admin/user.py
 msgid "Permission denied"
@@ -744,6 +744,17 @@ msgid "Revoke head status for this department?"
 msgstr ""
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Revoke"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+#, python-format
+msgid ""
+"%(department)s: the person stays in it, but is no longer its head. You can "
+"grant it again."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
 msgid "Revoke head status"
 msgstr ""
 
@@ -753,6 +764,17 @@ msgstr ""
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
 msgid "Demote this department from primary?"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Demote"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+#, python-format
+msgid ""
+"%(department)s stays among the departments of this person. You can make it "
+"primary again."
 msgstr ""
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
@@ -777,6 +799,17 @@ msgstr ""
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
 msgid "Remove user from this department?"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Remove"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+#, python-format
+msgid ""
+"%(department)s: the person may stop seeing its requests. You can add the "
+"department again."
 msgstr ""
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
@@ -988,10 +1021,7 @@ msgid ""
 msgstr ""
 
 #: crm/users/templates/admin/auth/user/submit_line.html
-msgid ""
-"Deactivate this user? They will be signed out everywhere immediately and "
-"will not be able to log in. Role, departments and history are kept. You can "
-"reactivate them at any time."
+msgid "Deactivate this user?"
 msgstr ""
 
 #: crm/users/templates/admin/auth/user/submit_line.html
@@ -999,12 +1029,36 @@ msgid "Deactivate user"
 msgstr ""
 
 #: crm/users/templates/admin/auth/user/submit_line.html
+msgid ""
+"They will be signed out everywhere immediately and will not be able to log "
+"in. Role, departments and history are kept. You can reactivate them at any "
+"time."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/submit_line.html
 msgid "Reactivate user"
+msgstr ""
+
+#: crm/users/templates/admin/users/role/submit_line.html
+msgid "Delete this role?"
+msgstr ""
+
+#: crm/users/templates/admin/users/role/submit_line.html
+msgid ""
+"Nobody has this role, so nobody loses access. It cannot be brought back."
 msgstr ""
 
 #: crm/users/templates/admin/users/task/change_form.html
 msgid "Mark as done"
 msgstr "Mark as done"
+
+#: crm/users/templates/admin/users/task/submit_line.html
+msgid "Delete this task?"
+msgstr ""
+
+#: crm/users/templates/admin/users/task/submit_line.html
+msgid "It disappears for the person who has it too. It cannot be brought back."
+msgstr ""
 
 #: crm/users/templates/users/_partials/back_to_login.html
 msgid "Back to login"
@@ -1073,14 +1127,6 @@ msgid ""
 msgstr ""
 
 #: crm/users/templates/users/user_profile_edit.html
-msgid "Back"
-msgstr ""
-
-#: crm/users/templates/users/user_profile_edit.html
-msgid "My profile"
-msgstr ""
-
-#: crm/users/templates/users/user_profile_edit.html
 msgid "Choose photo"
 msgstr ""
 
@@ -1124,6 +1170,10 @@ msgstr ""
 
 #: crm/users/templatetags/admin_dashboard.py
 msgid "Sun"
+msgstr ""
+
+#: crm/users/views.py
+msgid "My profile"
 msgstr ""
 
 #: crm/users/views.py

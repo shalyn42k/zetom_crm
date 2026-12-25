@@ -11,7 +11,7 @@ from crm.clients.fields import ClientField
 from crm.clients.validators import normalize_nip, validate_nip
 # Zetom app imports
 from crm.zetom.models import (
-    Department, Oferta, RequestMain, RequestNull, Wniosek, Zlecenie,
+    Department, Oferta, RequestMain, RequestNull, RequestSource, Wniosek, Zlecenie,
     department_choices,
 )
 
@@ -105,7 +105,7 @@ class TemplateForm(forms.ModelForm):
     phone = PhoneNumberField(
         label=_("Phone"),
         region="PL",
-        required=True,
+        required=False,  # see clean(): a phone number or an email address
         widget=forms.TextInput(attrs={"placeholder": "+48 501 600 300"}),
     )
 
@@ -116,7 +116,7 @@ class TemplateForm(forms.ModelForm):
 
     email = forms.EmailField(
         label=_("Email"),
-        required=True, widget=forms.TextInput(attrs={"placeholder": "email@gmail.com"})
+        required=False, widget=forms.TextInput(attrs={"placeholder": "email@gmail.com"})
     )
 
     # claude
@@ -134,6 +134,15 @@ class TemplateForm(forms.ModelForm):
         if not value:
             return value
         return normalize_nip(value)
+
+    # claude — one way to reach the client is enough. A form that shows only
+    # one of the two fields (or none) can't judge, so it doesn't.
+    def clean(self):
+        cleaned = super().clean()
+        contacts = ("phone", "email")
+        if all(name in self.fields and name not in self.errors and not cleaned.get(name) for name in contacts):
+            self.add_error("phone", _("Give a phone number or an email address."))
+        return cleaned
 
     message = forms.CharField(
         label=_("Message"),
@@ -225,6 +234,10 @@ class AddRequestFormMain(TemplateForm):
             self.fields["first_name"].widget.attrs.setdefault("placeholder", "Jan")
         if "last_name" in self.fields:
             self.fields["last_name"].widget.attrs.setdefault("placeholder", "Kowalski")
+        # claude — a message from the website is the client's own words; the
+        # others were typed in by the staff and can be corrected
+        if self.instance.pk and self.instance.source == RequestSource.SITE and "message" in self.fields:
+            self.fields["message"].disabled = True
 
 
 class AddOferta(TemplateForm):

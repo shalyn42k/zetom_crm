@@ -35,10 +35,14 @@ def activity_calendar(request):
     else:
         selected = timezone.localdate()
 
+    # claude — the day page: what is to be done comes from zetom, the entries from here
+    from crm.zetom.admin.dashboard_page import day_context
+
+    activity = calendar_activity(request.user, selected, selected)
     context = {
         **site.each_context(request),
-        "title": _("My activity calendar"),
-        "month_options": [date(selected.year, month, 1) for month in range(1, 13)],
-        **calendar_activity(request.user, selected, selected),
+        "title": _("Day"),
+        **activity,
+        **day_context(request, selected, activity),
     }
     return render(request, "admin/activity_calendar.html", context)

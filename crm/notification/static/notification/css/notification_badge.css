@@ -23,6 +23,6 @@
     font-weight: 600;
     line-height: 1;
     background-color: var(--accent);
-    color: white;
+    color: var(--accent-ink);
     white-space: nowrap;
 }

@@ -1,0 +1,37 @@
+{% load i18n shell %}
+{% comment %}
+  claude — the menu. Replaces Unfold's: no icons, the user's own links
+  are in the header. A group folds; the choice is kept in this browser, and
+  the group of the open page is always unfolded. On a narrow screen the "Menu" button of the
+  header opens it (sidebarMobileOpen is Unfold's own state on <body>).
+{% endcomment %}
+<div class="zs-side" id="nav-sidebar" x-bind:class="{'is-open': sidebarMobileOpen}" x-on:keydown.escape.window="sidebarMobileOpen = false">
+  {% include "unfold/helpers/site_logo.html" %}
+  <nav aria-label="{% trans "Main menu" %}">
+    {% for group in sidebar_navigation %}
+      {% with items=group.items|permitted %}{% if items %}
+        {% if group.title %}
+          <details class="zs-group" data-nav="{{ group.name }}"{% if not group.folded or items|has_current %} open{% endif %}>
+            <summary><h2>{{ group.title }}</h2><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg></summary>
+            {% include "admin/_nav_items.html" %}
+          </details>
+        {% else %}
+          {% include "admin/_nav_items.html" %}
+        {% endif %}
+      {% endif %}{% endwith %}
+    {% endfor %}
+  </nav>
+  <script>
+    (function () {
+      document.querySelectorAll("#nav-sidebar [data-nav]").forEach(function (group) {
+        var key = "zetom-menu-" + group.dataset.nav, kept = null;
+        try { kept = localStorage.getItem(key); } catch (e) { /* storage is off: the menu starts as usual */ }
+        if (kept && !group.querySelector("[aria-current]")) group.open = kept === "1";
+        group.querySelector("summary").addEventListener("click", function () {
+          try { localStorage.setItem(key, group.open ? "0" : "1"); } catch (e) { /* not kept */ }
+        });
+      });
+    })();
+  </script>
+</div>
+<div class="zs-shade" x-cloak x-show="sidebarMobileOpen" x-on:click="sidebarMobileOpen = false"></div>

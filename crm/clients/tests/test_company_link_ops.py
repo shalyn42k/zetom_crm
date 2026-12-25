@@ -88,5 +88,7 @@ class CompanyLinkOpsTest(TestCase):
             reverse("admin:clients_client_change", args=[self.person.pk]),
             HTTP_HOST="127.0.0.1",
         )
-        self.assertContains(resp, f"openEdit({self.link.pk}")
-        self.assertContains(resp, f"detach({self.link.pk})")
+        for action in ("save", "detach"):
+            self.assertContains(resp, reverse(
+                f"admin:clients_client_company_link_{action}", args=[self.person.pk, self.link.pk],
+            ))

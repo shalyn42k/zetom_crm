@@ -9,8 +9,10 @@ from django.urls import reverse
 
 from crm.notification.models import Notification, NotificationKind
 from crm.status_manager.services.statuses import Status
+from crm.users.models import Role
 from crm.zetom.admin.children import OfertaAdmin
 from crm.zetom.models import Oferta, RequestAttachment
+from crm.zetom.services.oferta_verification import reviewer_candidates
 
 User = get_user_model()
 V = Oferta.Verification
@@ -88,13 +90,12 @@ class OfertaVerificationTests(TestCase):
         self.oferta.refresh_from_db()
         self.assertEqual(self.oferta.status, Status.new)
 
-    def test_window_shows_disabled_send_button_and_no_send_dialog(self):
+    def test_window_offers_to_ask_not_to_send_before_the_verification(self):
         self._as(self.author)
         html = self.client.get(self.url).content.decode()
-        self.assertIn('id="de-send-blocked"', html)
-        self.assertIn("disabled", html)
-        self.assertNotIn("data-de-send-open", html)
-        self.assertNotIn("data-de-send-overlay", html)
+        self.assertIn('data-open="doc-ask"', html)
+        self.assertNotIn("data-send>", html)
+        self.assertNotIn('id="doc-send"', html)
         self.assertIn(self.request_url, html)
 
     def test_pending_offer_cannot_be_sent(self):
@@ -126,7 +127,9 @@ class OfertaVerificationTests(TestCase):
         self.assertFalse(self._notifications(NotificationKind.REVIEW_REQUEST, self.checker).filter(is_read=False).exists())
 
         self._as(self.author)
-        self.assertIn("data-de-send-open", self.client.get(self.url).content.decode())
+        html = self.client.get(self.url).content.decode()
+        self.assertIn("data-send>", html)
+        self.assertIn('id="doc-send"', html)
         self._send()
         self.assertEqual(len(mail.outbox), 1)
         self.oferta.refresh_from_db()
@@ -149,6 +152,21 @@ class OfertaVerificationTests(TestCase):
         self.assertIn(self.checker, candidates)
         self.assertNotIn(self.author, candidates)
         self.assertNotIn(self.outsider, candidates)
+
+    # claude
+    def test_only_people_who_can_open_the_offer_are_asked(self):
+        away = User.objects.create_user("away", "away@zetom.pl", "x", is_staff=True)
+        away.profile.role = Role.objects.get(code="department_head")
+        away.profile.head_of_departments = ["DEPARTMENT_9"]
+        away.profile.save()
+        away = User.objects.get(pk=away.pk)
+        self.assertNotIn(away, reviewer_candidates(self.oferta, self.author))
+        self.client.force_login(self.author)
+        self._request(away)
+        self.oferta.refresh_from_db()
+        self.assertNotEqual(self.oferta.verification_status, Oferta.Verification.PENDING)
+        self.oferta.assigned_to.add(away)  # now it opens for them
+        self.assertIn(away, reviewer_candidates(self.oferta, self.author))
 
     def test_request_needs_an_eligible_reviewer(self):
         self._as(self.author)
@@ -199,6 +217,15 @@ class OfertaVerificationTests(TestCase):
         self._as(self.checker)
         self._resolve("approved")
         self._as(self.author)
+
+    # claude
+    def test_phone_of_the_client_is_in_the_summary_and_at_the_check(self):
+        phone = str(self.oferta.phone)
+        self._as(self.author)
+        self.assertContains(self.client.get(self.url), f"jan@acme.pl, {phone}</dd>")
+        self._request(self.checker)
+        self._as(self.checker)
+        self.assertContains(self.client.get(self.url), f"<dt>Phone</dt><dd>{phone}</dd>")
 
     def test_editing_after_approval_needs_new_verification(self):
         self._approve()

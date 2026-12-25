@@ -1,0 +1,8 @@
+{% comment %}claude — a step of a request: a link, a window or a form that asks first. `main` is the one main button of the page.{% endcomment %}
+{% if step.url %}<a class="z-btn{% if main %} z-btn--main{% endif %}" href="{{ step.url }}">{{ step.label }}</a>
+{% elif step.open %}<button type="button" class="z-btn{% if main %} z-btn--main{% endif %}" data-open="{{ step.open }}">{{ step.label }}</button>
+{% elif step.post %}
+<form method="post" action="{{ step.post }}" data-once{% if step.ask %} data-ask="{{ step.ask }}" data-ask-note="{{ step.note }}" data-ask-main="{{ step.yes }}"{% endif %}>{% csrf_token %}
+  {% for name, value in step.fields.items %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endfor %}
+  <button type="submit" class="z-btn{% if main %} z-btn--main{% endif %}">{{ step.label }}</button></form>
+{% endif %}

@@ -1,36 +1,46 @@
 # Django imports
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404
+from django.utils.translation import gettext_lazy as _
 
 from crm.status_manager.services.status_service import update_parent
+from crm.status_manager.services.statuses import Status
 # Zetom app imports
 from crm.zetom.models import (
     Oferta, RequestMain, RequestNull, RequestSource, Wniosek, Zlecenie,
 )
+from crm.zetom.services.per_req_perms import CLOSED_REQUEST
 from crm.zetom.services.status_orchestration import (
     close_oferta_on_zlecenie, close_zlecenie_on_wniosek,
 )
 
 
+# claude — the request remembers its lead: when the client wrote is there.
+# Moving the lead to the trash clears the link (safedelete runs SET_NULL on a
+# soft delete too), so the link is set after it.
+@transaction.atomic
 def approve_null_action(null_id):
     null_obj = get_object_or_404(RequestNull, pk=null_id)
+    # a lead brought back from the trash and approved again makes a new request;
+    # the first one stays as people left it, without the link
+    RequestMain.all_objects.filter(from_null=null_obj).update(from_null=None)
 
-    main_obj, created = RequestMain.objects.update_or_create(
-        from_null=null_obj,
-        defaults={
-            "first_name": null_obj.first_name,
-            "last_name": null_obj.last_name,
-            "phone": null_obj.phone,
-            "company_name": null_obj.company_name,
-            "company_nip": null_obj.company_nip,
-            "email": null_obj.email,
-            "message": null_obj.message,
-            "departments": [],
-            "source": null_obj.source,
-        },
+    main_obj = RequestMain.objects.create(
+        first_name=null_obj.first_name,
+        last_name=null_obj.last_name,
+        phone=null_obj.phone,
+        company_name=null_obj.company_name,
+        company_nip=null_obj.company_nip,
+        email=null_obj.email,
+        message=null_obj.message,
+        departments=[],
+        source=null_obj.source,
     )
 
     null_obj.delete()
+    main_obj.from_null = null_obj
+    main_obj.save(update_fields=["from_null"])
 
     return main_obj
 
@@ -46,7 +56,9 @@ def _approve_child(model, main_id, **extra):
     # a user (or a flood of raw concurrent POSTs) choosing to create many.
     with transaction.atomic():
         main_obj = get_object_or_404(
-            RequestMain.objects.select_for_update(), pk=main_id
+            # cancelled meanwhile: no document, and update_parent() must not
+            # bring the request back to life
+            RequestMain.objects.select_for_update().exclude(status__in=CLOSED_REQUEST), pk=main_id
         )
         # claude — the whole "Client information" copy goes over (names were
         # missing), and so do the linked client records; the document's own
@@ -92,31 +104,55 @@ def approve_oferta_action(main_id):
     return _approve_child(Oferta, main_id, price=0)
 
 
-# claude — Fix-round: reinstated after a Fix-round that stripped this too
-# far — the user only asked to remove the per-document "create next" chain
-# buttons living ON Oferta/Zlecenie's own change forms (children.py), not
-# this RequestMain-page path. Opening a zlecenie closes every not-yet-done
-# oferta on this request, same rule as before.
-# claude — from_oferta records which offer this order grew out of (was
-# modeled but never set). The button creates the order at the RequestMain
-# level, not from a specific offer, so when several offers exist the most
-# recently created one is taken as "the" offer — it's still closed below
-# like every other not-yet-done offer on this request, this only adds the
-# traceability link.
-def approve_zlecenie_action(main_id, user=None):
-    main_obj = get_object_or_404(RequestMain, pk=main_id)
-    latest_oferta = main_obj.oferta_set.order_by("-id").first()
-    zlecenie = _approve_child(Zlecenie, main_id, price=0, from_oferta=latest_oferta)
-    for oferta in zlecenie.from_main.oferta_set.all():
-        close_oferta_on_zlecenie(oferta, user)
+NO_OFFER = "none"  # "an order without an offer", said on purpose
+
+
+# claude
+def _offer_for_order(offers, named):
+    """The offer an order grows out of: the one that was named, or the only
+    open one. Two open offers and no name is a question for a person."""
+    if named == NO_OFFER:
+        return None
+    if named:
+        offer = next((o for o in offers if str(o.pk) == str(named)), None)
+        if offer is None:
+            raise ValidationError(_("This offer is not on the request any more. Choose again."))
+        return offer
+    still_open = [o for o in offers if o.status != Status.done]
+    if len(still_open) > 1:
+        raise ValidationError(_("The request has several open offers. Choose the one the order comes from."))
+    if still_open:
+        return still_open[0]
+    return offers[0] if len(offers) == 1 else None
+
+
+# claude — only the offer the order grew out of (from_oferta) is closed; the
+# other offers of the request stay as they are and are closed by hand.
+@transaction.atomic
+def approve_zlecenie_action(main_id, user=None, oferta_id=None):
+    # the offers are read under the lock of the request
+    main_obj = get_object_or_404(RequestMain.objects.select_for_update(), pk=main_id)
+    oferta = _offer_for_order(list(main_obj.oferta_set.order_by("pk")), oferta_id)
+    zlecenie = _approve_child(Zlecenie, main_id, price=0, from_oferta=oferta)
+    if oferta:
+        # read again: its request was loaded before the document was added
+        close_oferta_on_zlecenie(Oferta.objects.get(pk=oferta.pk), user)
+        zlecenie.refresh_from_db()
     return zlecenie
 
 
-# claude — same from_zlecenie traceability as approve_zlecenie_action above.
-def approve_wniosek_action(main_id, user=None):
-    main_obj = get_object_or_404(RequestMain, pk=main_id)
-    latest_zlecenie = main_obj.zlecenie_set.order_by("-id").first()
-    wniosek = _approve_child(Wniosek, main_id, from_zlecenie=latest_zlecenie)
+# claude — closes every order of the request: an order has no button of its own.
+# It follows the order that was named; with none named, the newest one.
+@transaction.atomic
+def approve_wniosek_action(main_id, user=None, zlecenie_id=None):
+    # the orders are read under the lock of the request
+    main_obj = get_object_or_404(RequestMain.objects.select_for_update(), pk=main_id)
+    orders = list(main_obj.zlecenie_set.order_by("-id"))
+    if zlecenie_id:
+        orders = [z for z in orders if str(z.pk) == str(zlecenie_id)]
+        if not orders:
+            raise ValidationError(_("This order is not on the request any more. Choose again."))
+    wniosek = _approve_child(Wniosek, main_id, from_zlecenie=orders[0] if orders else None)
     for zlecenie in wniosek.from_main.zlecenie_set.all():
         close_zlecenie_on_wniosek(zlecenie, user)
     return wniosek

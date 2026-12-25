@@ -1,0 +1,82 @@
+{% load admin_dashboard i18n shell static unfold %}
+{% get_current_language as LANGUAGE_CODE %}
+{% get_available_languages as LANGUAGES %}
+{% comment %}
+  claude — the header of every page and, under it, the title of the page.
+  Replaces Unfold's header, welcomemsg and userlinks. What a page puts into
+  Unfold's own places (buttons, actions, nav-global-side) goes by the title.
+{% endcomment %}
+{% if not is_popup %}
+  <header class="zs-top">
+    <button type="button" class="zs-btn zs-burger" aria-controls="nav-sidebar"
+            x-on:click="sidebarMobileOpen = !sidebarMobileOpen" x-bind:aria-expanded="sidebarMobileOpen">
+      <span class="material-symbols-outlined" aria-hidden="true">menu</span>{% trans "Menu" %}
+    </button>
+
+    {% has_crm_perm request.user "view_requests" as can_search %}
+    {% if can_search %}
+      <form class="zs-search" role="search" action="{% url "admin:zetom_requestmain_changelist" %}">
+        <span class="material-symbols-outlined" aria-hidden="true">search</span>
+        <input type="search" name="q" aria-label="{% trans "Search requests" %}"
+               placeholder="{% trans "Search requests: company, person, NIP, e-mail" %}"
+               x-data x-on:keydown.window="if (($event.ctrlKey || $event.metaKey) &amp;&amp; $event.key.toLowerCase() === 'k') { $event.preventDefault(); $el.focus() }">
+        <kbd>Ctrl K</kbd>
+      </form>
+    {% endif %}
+
+    <div class="zs-tools">
+      <form class="zs-lang" method="post" action="{% url "set_language" %}" role="group" aria-label="{% trans "Language" %}">
+        {% csrf_token %}
+        {% for code, name in LANGUAGES %}
+          <button type="submit" name="language" value="{{ code }}" title="{{ name }}"{% if code == LANGUAGE_CODE %} aria-pressed="true"{% endif %}>{{ code|upper }}</button>
+        {% endfor %}
+      </form>
+
+      <button type="button" class="zs-btn zs-theme"
+              x-on:click="switchTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark')">
+        <span class="zs-theme__dark"><span class="material-symbols-outlined" aria-hidden="true">dark_mode</span>{% trans "Dark" %}</span>
+        <span class="zs-theme__light"><span class="material-symbols-outlined" aria-hidden="true">light_mode</span>{% trans "Light" %}</span>
+      </button>
+
+      {% if request.user.is_authenticated %}
+        <div class="zs-user" x-data="{ open: false }" x-on:click.outside="open = false" x-on:keydown.escape="open = false">
+          <button type="button" class="zs-user__btn" x-on:click="open = !open" x-bind:aria-expanded="open">
+            <span class="zs-user__name">{{ request.user.get_full_name|default:request.user.get_username }}</span>
+            {% include "unfold/helpers/avatar.html" with user=request.user circle=True %}
+          </button>
+          <div class="zs-user__menu" x-cloak x-show="open">
+            <p class="zs-user__who">{{ request.user.get_full_name|default:request.user.get_username }}
+              {% if request.user.profile.job_title %}<small>{{ request.user.profile.job_title }}</small>
+              {% elif request.user.profile.role %}<small>{% trans request.user.profile.role.name %}</small>{% endif %}
+            </p>
+            <button type="button" class="zs-user__item" x-on:click="switchTheme('auto'); open = false">{% trans "Theme as in the system" %}</button>
+            {% include "unfold/helpers/account_links.html" %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </header>
+{% endif %}
+
+{% page_heading as heading %}
+<div class="zs-head">
+  <div class="zs-head__text">
+    {% if heading.back_url and not is_popup %}
+      <a class="zs-back" href="{{ heading.back_url }}">← {% blocktranslate with place=heading.back_title %}Back to: {{ place }}{% endblocktranslate %}</a>
+    {% endif %}
+    <h1>
+      <span class="zs-mark" aria-hidden="true"><i></i><i></i><i></i></span>{{ heading.title }}
+      {% if cl and cl.full_result_count != cl.result_count %}
+        <small>{% blocktranslate count counter=cl.result_count %}{{ counter }} result{% plural %}{{ counter }} results{% endblocktranslate %}
+          (<a href="?{% if cl.is_popup %}_popup=1{% endif %}">{% translate "Show all" %}</a>)</small>
+      {% endif %}
+    </h1>
+    {% if heading.state or heading.note %}<p class="zs-head__note">{% if heading.state %}<span class="zs-state zs-state--{{ heading.state.kind }}">{{ heading.state.label }}</span>{% endif %}{{ heading.note }}</p>{% endif %}
+  </div>
+  <div class="zs-head__actions">
+    {% if environment %}{% include "unfold/helpers/label.html" with text=environment.0 type=environment.1 %}{% endif %}
+    {% action_list %}
+    {{ nav_global_side|default:"" }}
+  </div>
+</div>
+{% include "admin/_question.html" %}

@@ -1,0 +1,54 @@
+{% load i18n shell %}
+{% comment %}claude — files of the document and of its request, and the last entries of the contact log. The whole log, is in step_notes_modal.html, a new entry in _step_note_new.html.{% endcomment %}
+<section class="z-card" id="files">
+  <div class="z-card__head"><h2>{% trans "Files and team notes" %}</h2><span class="z-hint">{% trans "the client never sees this" %}</span></div>
+  <div class="z-card__body">
+    <h3>{% trans "Files" %}</h3>
+    {% if doc_window.files %}
+      <ul class="z-list">
+        {% for att in doc_window.files %}
+          <li>
+            <span><a href="{{ att.download_url }}" target="_blank" rel="noopener">{{ att.display_name }}</a><small>{{ att.uploaded_by|person }}, {{ att.uploaded_at|date:"d.m.Y H:i" }}</small></span>
+            {% if doc_window.can_change %}
+              <form method="post" action="{{ att.delete_url }}" data-ask="{% trans "Delete this attachment?" %}" data-needs-saved>
+                {% csrf_token %}<button type="submit" class="z-quiet z-quiet--danger" aria-label="{% trans 'Delete' %} {{ att.display_name }}">{% trans "Delete" %}</button>
+              </form>
+            {% endif %}
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}<p class="z-hint">{% trans "No files yet. Attach drafts, scans or internal notes for the team." %}</p>{% endif %}
+    {% if doc_window.can_change %}
+      <form method="post" action="{{ doc_window.upload_url }}" enctype="multipart/form-data" class="doc-more" data-upload data-needs-saved>
+        {% csrf_token %}
+        <input class="z-pick" id="doc-file-input" type="file" name="files" multiple>
+        <label for="doc-file-input" class="z-btn">{% trans "Add files" %}</label>
+        <noscript><button type="submit" class="z-btn">{% trans "Upload" %}</button></noscript>
+      </form>
+    {% endif %}
+    {% if doc_window.request_files %}
+      <details class="z-more doc-more"><summary>{% trans "Files of the request:" %}&nbsp;{{ doc_window.request_files|length }}</summary>
+        <ul class="z-list">
+          {% for att in doc_window.request_files %}
+            <li><span><a href="{{ att.download_url }}" target="_blank" rel="noopener">{{ att.display_name }}</a><small>{{ att.uploaded_by|person }}, {{ att.uploaded_at|date:"d.m.Y H:i" }}</small></span></li>
+          {% endfor %}
+        </ul>
+      </details>
+    {% endif %}
+
+    {% if step_notes_enabled %}
+      <h3>{% trans "Contact log" %}</h3>
+      <ul class="z-list">
+        {% for entry in step_notes_open_reminders %}
+          <li><span><b>{% trans "Reminder" %}: {{ entry.action|default:entry.text|truncatechars:120 }}</b><small>{{ entry.next_contact_at|date:"d.m.Y H:i" }}, {{ entry.author|person }}</small></span></li>
+        {% endfor %}
+        {% for entry in step_notes|slice:":3" %}
+          <li><span>{% if entry.action %}{{ entry.action }}{% else %}{{ entry.text|truncatechars:160 }}{% endif %}<small>{% if entry.channel %}{{ entry.get_channel_display }}, {% endif %}{% if entry.contact_person %}{{ entry.contact_person }}. {% endif %}{{ entry.author|person }}, {{ entry.sort_at|date:"d.m.Y H:i" }}</small></span></li>
+        {% empty %}<li class="z-hint">{% trans "No entries yet. Write down calls and e-mails with the client." %}</li>
+        {% endfor %}
+      </ul>
+      <div class="doc-more"><button type="button" class="z-quiet" data-open="sn-log">{% trans "Whole log" %}</button>{% if step_notes_can_add %}
+        <button type="button" class="z-quiet" data-open="sn-new">{% trans "New entry" %}</button>{% endif %}</div>
+    {% endif %}
+  </div>
+</section>
