@@ -22,11 +22,10 @@ from crm.notification.models import NotificationKind
 from crm.notification.services import inapp_service
 from crm.notification.services.recipients import review_candidates_for
 from crm.users.utils import user_has_perm
-from crm.zetom.models import RequestMain
+from crm.zetom.admin.card_requests import card_requests_for
 from crm.zetom.services.per_req_perms import (
     is_owner_of_req, request_review_eligible,
 )
-from crm.zetom.services.visibility import visible_requests_for
 
 # claude
 User = get_user_model()
@@ -66,8 +65,7 @@ class RequestReviewMixin:
                 _("You don't have permission for this action.")
             )
 
-        qs = visible_requests_for(request.user, RequestMain.objects.all())
-        obj = qs.filter(pk=object_id).first()
+        obj = card_requests_for(request.user).filter(pk=object_id).first()
         if obj is None:
             return None, HttpResponseForbidden(_("Request not found."))
         return obj, None

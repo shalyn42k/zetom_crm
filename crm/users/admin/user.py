@@ -72,7 +72,7 @@ STUB_PERMISSIONS = frozenset()
 # claude
 _SKIPPED = _("Skipped %(n)s: you can change only people below your own role level who have no rights you don't have.")
 _SKIPPED_ABOVE = _("Skipped %(n)s: only people below your own role level can be switched off or on.")
-_FOREIGN_DEPARTMENTS = _("You can give only your own departments; the others were skipped.")
+_FOREIGN_DEPARTMENTS = _("You can give only departments whose requests you see; the others were skipped.")
 
 
 class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin):

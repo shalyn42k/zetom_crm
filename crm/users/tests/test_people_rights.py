@@ -8,9 +8,11 @@ from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from crm.users.models import Permission, Role
 from crm.users.services import hierarchy
+from crm.users.tests.passwords import random_password
 from crm.zetom.models import Department
 
 User = get_user_model()
+NEW = random_password()
 
 
 def _user(username, role_code=None, *, role=None, extra=(), departments=(), superuser=False):
@@ -63,7 +65,7 @@ class SameStepIsReadOnlyTests(PeopleBase):
         for tab in ("profile", "permissions", "security"):
             response = self.post(
                 self.admin2, tab, email="new@zetom.pl", otp_exempt="on",
-                new_password1="Tr0ub4dor-x9", new_password2="Tr0ub4dor-x9",
+                new_password1=NEW, new_password2=NEW,
             )
             self.assertEqual(response.status_code, 403)
         fresh = _fresh(self.admin2)
@@ -73,7 +75,7 @@ class SameStepIsReadOnlyTests(PeopleBase):
 
     def test_separate_password_page_is_closed_too(self):
         url = reverse("admin:auth_user_password_change", args=[self.admin2.pk])
-        data = {"password1": "Tr0ub4dor-x9", "password2": "Tr0ub4dor-x9", "usable_password": "true"}
+        data = {"password1": NEW, "password2": NEW, "usable_password": "true"}
         self.assertEqual(self.client.post(url, data).status_code, 403)
         self.assertTrue(_fresh(self.admin2).check_password("pass12345"))
 
@@ -97,12 +99,12 @@ class SameStepIsReadOnlyTests(PeopleBase):
     def test_admin_changes_people_below(self):
         response = self.post(
             self.head, "security", first_name="Anna",
-            new_password1="Tr0ub4dor-x9", new_password2="Tr0ub4dor-x9",
+            new_password1=NEW, new_password2=NEW,
         )
         self.assertEqual(response.status_code, 302)
         fresh = _fresh(self.head)
         self.assertEqual(fresh.first_name, "Anna")
-        self.assertTrue(fresh.check_password("Tr0ub4dor-x9"))
+        self.assertTrue(fresh.check_password(NEW))
         self.assertEqual(fresh.profile.role.code, "department_head")
 
     def test_superuser_changes_an_admin(self):
@@ -383,19 +385,20 @@ class BuiltInRolesTests(TestCase):
 
 class OwnPasswordTests(TestCase):
     def test_specialist_finds_the_page_and_needs_the_old_password(self):
-        user = User.objects.create_user("own", "own@zetom.pl", "Old-pass-02", is_staff=True)
+        old = random_password()
+        user = User.objects.create_user("own", "own@zetom.pl", old, is_staff=True)
         user.profile.role = Role.objects.get(code="specialist")
         user.profile.save()
         self.client.force_login(user)
         url = reverse("admin:password_change")
         self.assertContains(self.client.get(reverse("admin:index")), f'href="{url}"')
-        data = {"new_password1": "Brand-new-02", "new_password2": "Brand-new-02"}
+        data = {"new_password1": NEW, "new_password2": NEW}
         self.client.post(url, {"old_password": "wrong", **data})
         user.refresh_from_db()
-        self.assertTrue(user.check_password("Old-pass-02"))
-        self.client.post(url, {"old_password": "Old-pass-02", **data})
+        self.assertTrue(user.check_password(old))
+        self.client.post(url, {"old_password": old, **data})
         user.refresh_from_db()
-        self.assertTrue(user.check_password("Brand-new-02"))
+        self.assertTrue(user.check_password(NEW))
 
 
 class MoreRightsThanMineTests(PeopleBase):
@@ -408,8 +411,8 @@ class MoreRightsThanMineTests(PeopleBase):
         self.client.force_login(self.manager)
 
     def _password_changes(self, target):
-        self.post(target, "security", new_password1="Tr0ub4dor-x9", new_password2="Tr0ub4dor-x9")
-        return _fresh(target).check_password("Tr0ub4dor-x9")
+        self.post(target, "security", new_password1=NEW, new_password2=NEW)
+        return _fresh(target).check_password(NEW)
 
     def test_account_with_an_extra_permission(self):
         plain = _user("plain", role=_role("helper", 10, scope="assigned", perms=["view_users"]))
@@ -458,8 +461,8 @@ class CreatingPeopleTests(PeopleBase):
 
     def _add(self, query="", departments=()):
         self.client.post(reverse("admin:auth_user_add") + query, {
-            "username": "newbie", "email": "newbie@zetom.pl", "password": "Tr0ub4dor-x9",
-            "password_confirm": "Tr0ub4dor-x9", "role": self.helper.pk, "departments": list(departments),
+            "username": "newbie", "email": "newbie@zetom.pl", "password": NEW,
+            "password_confirm": NEW, "role": self.helper.pk, "departments": list(departments),
         })
         return User.objects.filter(username="newbie").first()
 

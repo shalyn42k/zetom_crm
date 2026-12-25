@@ -4,6 +4,7 @@ anything; restoring still works with its own right; cancelled requests are
 not reachable through the request action endpoints."""
 
 from django.contrib.auth.models import User
+from django.core import mail
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
@@ -112,6 +113,31 @@ class CancelledRequestActionsTests(TestCase):
         )
         self.admin = User.objects.create_superuser("root", "r@zetom.pl", "x")
         self.client.force_login(self.admin)
+
+    # claude — people, review and mail go through their own lookups
+    def test_people_review_and_mail_on_a_cancelled_request_are_refused(self):
+        person = User.objects.create_user("jan", "jan@example.com", "x", is_staff=True)
+        self.req.assigned_to.add(person)
+        for name, data, *extra in (
+            ("assign_user", {"user_id": self.admin.pk}),
+            ("unassign_user", {}, person.pk),
+            ("set_owner", {}, person.pk),
+            ("unset_owner", {}, person.pk),
+            ("request_review", {"note": "x", "recipient_ids": [person.pk]}),
+            ("resolve_review", {"decision": "approve"}),
+            ("mail_freeform", {"subject": "Hi", "body": "Hi"}),
+            ("mail_document", {"kind": "oferta", "document_id": 1}),
+        ):
+            with self.subTest(name):
+                response = self.client.post(
+                    reverse(f"admin:zetom_requestmain_{name}", args=[self.req.pk, *extra]), data)
+                if response.status_code == 302:
+                    self.assertEqual(response.url, reverse("admin:zetom_requestmain_changelist"))
+                else:
+                    self.assertEqual(response.status_code, 403)
+        self.assertEqual(list(self.req.assigned_to.all()), [person])
+        self.assertFalse(self.req.owners.exists())
+        self.assertEqual(mail.outbox, [])
 
     def test_actions_on_a_cancelled_request_are_refused(self):
         for name in ("oferta_action", "add_department"):

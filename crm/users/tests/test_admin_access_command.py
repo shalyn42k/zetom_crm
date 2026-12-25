@@ -10,9 +10,10 @@ from django.test import Client, TestCase
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from crm.users.models import Role, TrustedDevice
+from crm.users.tests.passwords import random_password
 
 User = get_user_model()
-NEW = "Tr0ub4dor-x9"
+NEW = random_password()
 
 
 class AdminAccessTests(TestCase):

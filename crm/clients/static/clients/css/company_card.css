@@ -395,7 +395,7 @@ html:not(.dark) .cc-stage .pager span.active { background: var(--green); border-
    (templates/admin/zetom/shared/step_notes_modal.html) sits outside
    .cc-stage (see the comment on that button) and only carried
    rm-btn/rm-btn--primary/rm-btn--sm, which are styled by
-   static/zetom/css/requestmain_detail.css — loaded solely on the
+   crm/zetom/static/zetom/css/requestmain_detail.css — loaded solely on the
    RequestMain change form, not via BaseRequestAdmin.Media (shared by
    Oferta/Zlecenie/Wniosek/RequestNull, where this button also renders).
    On those pages it had no border/background at all — read as plain

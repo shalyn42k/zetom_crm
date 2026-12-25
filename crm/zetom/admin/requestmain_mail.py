@@ -20,9 +20,9 @@ from django.utils.translation import gettext_lazy as _
 from crm.notification.services import request_mail
 from crm.status_manager.services.statuses import Status
 from crm.users.utils import user_has_perm
-from crm.zetom.models import Oferta, RequestMain, Wniosek, Zlecenie
+from crm.zetom.admin.card_requests import card_requests_for
+from crm.zetom.models import Oferta, Wniosek, Zlecenie
 from crm.zetom.services.per_req_perms import can_change_document
-from crm.zetom.services.visibility import visible_requests_for
 
 # claude
 KIND_TO_MODEL = {
@@ -64,8 +64,7 @@ class RequestMailMixin:
             return None, HttpResponseForbidden(
                 _("You don't have permission for this action.")
             )
-        qs = visible_requests_for(request.user, RequestMain.objects.all())
-        obj = qs.filter(pk=object_id).first()
+        obj = card_requests_for(request.user).filter(pk=object_id).first()
         if obj is None:
             return None, HttpResponseForbidden(_("Request not found."))
         return obj, None

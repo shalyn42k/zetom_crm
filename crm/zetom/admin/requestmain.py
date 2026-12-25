@@ -26,6 +26,7 @@ from crm.notification.services.inapp_service import (
 from crm.status_manager.models import StatusHistory
 from crm.status_manager.services.statuses import RequestStatus
 from crm.users.utils import user_has_perm
+from crm.zetom.admin.card_requests import card_requests_for
 from crm.zetom.admin.filters import AssigneeFilter
 from crm.zetom.forms import AddRequestFormMain
 from crm.zetom.models import (
@@ -127,12 +128,12 @@ class RequestMainAdmin(
             "all": ("clients/css/company_card.css",),
         }
         js = [
-            "client/client_autofill.js",
-            "client/client_search.js",
+            "clients/js/client_autofill.js",
+            "clients/js/client_search.js",
             # claude — drives the #id_client picker (see crm/clients/fields.py);
             # replaced the select-change branch that used to live in
             # client_autofill.js.
-            "client/client_picker.js",
+            "clients/js/client_picker.js",
             "zetom/js/requestmain_dupe_check.js",
             "zetom/js/requestmain_client_link.js",
         ]
@@ -960,6 +961,7 @@ class RequestMainAdmin(
                     try:
                         _cancel(obj, request.user,
                                 reason=gettext_noop("Cancelled as duplicate from the add form."))
+                        dismiss_pending_review_requests(obj.pk)
                     except ValueError as exc:
                         return str(exc)
             return None
@@ -1012,15 +1014,7 @@ class RequestMainAdmin(
         if not user_has_perm(request.user, perm):
             messages.error(request, _("You don't have permission for this action."))
             return None, redirect("admin:zetom_requestmain_change", object_id)
-        # claude — cancelled / deleted requests are not served here, same as
-        # the request list (get_queryset); they live in the archive / trash.
-        qs = visible_requests_for(
-            request.user,
-            RequestMain.objects.exclude(
-                status__in=[RequestStatus.cancelled, RequestStatus.deleted]
-            ),
-        )
-        obj = qs.filter(pk=object_id).first()
+        obj = card_requests_for(request.user).filter(pk=object_id).first()
         if obj is None:
             messages.error(request, _("Request not found."))
             return None, redirect("admin:zetom_requestmain_changelist")
@@ -1034,8 +1028,7 @@ class RequestMainAdmin(
         set/unset owner. Право решает уже сам action через
         `services.per_req_perms.*`.
         """
-        qs = visible_requests_for(request.user, RequestMain.objects.all())
-        obj = qs.filter(pk=object_id).first()
+        obj = card_requests_for(request.user).filter(pk=object_id).first()
         if obj is None:
             messages.error(request, _("Request not found."))
             return None, redirect("admin:zetom_requestmain_changelist")
@@ -1212,6 +1205,7 @@ class RequestMainAdmin(
             reason = (request.POST.get("reason") or "").strip()
             if reason:
                 apply_status_change(obj, request.user, RequestStatus.cancelled, reason=reason)
+                dismiss_pending_review_requests(obj.pk)
                 messages.success(request, _("Request cancelled."))
                 return redirect("admin:zetom_cancelledrequest_changelist")
             messages.error(request, _("Reason is required."))

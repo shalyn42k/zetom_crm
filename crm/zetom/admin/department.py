@@ -22,7 +22,7 @@ class DepartmentAdmin(UnfoldModelAdmin):
     fields = ("name", "users")
 
     class Media:
-        css = {"all": ("admin/css/department_members.css",)}
+        css = {"all": ("zetom/css/department_members.css",)}
 
     @admin.display(description=_("People"))
     def members_count(self, obj):
@@ -109,7 +109,7 @@ class DepartmentAdmin(UnfoldModelAdmin):
 
         if skipped:
             self.message_user(
-                request, _("You can add people only to your own departments; nobody new was added."), level="warning",
+                request, _("You can add people only to departments whose requests you see; nobody new was added."), level="warning",
             )
 
         # Un-assign: drop the code from everyone who has it but was unticked.

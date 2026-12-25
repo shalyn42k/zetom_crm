@@ -37,7 +37,7 @@ SKELETON_HTML = (
 # email_form.css основная часть цветов уже была на oklch(...), не hex —
 # только 5 литералов конвертированы 1:1 (rgb()/white), сами --zf-*
 # переменные не перепривязаны к общим ролям (см. комментарий в файле).
-# Задача 6: static/zetom/css/requestmain_detail.css — самый рискованный файл
+# Задача 6: crm/zetom/static/zetom/css/requestmain_detail.css — самый рискованный файл
 # (1191 строка, 175 литералов, 40% всей краски проекта). Убран шедоуинг
 # --surface/--border/--text/--green/--green-bright/--red/--amber/--blue/
 # --purple/--slate/--input-bg/--shadow-lg/--r-lg внутри .rm-scrim (эти имена
@@ -45,16 +45,16 @@ SKELETON_HTML = (
 # (--rm-st-closed — на --text-subtle, у него нет статусного аналога).
 MIGRATED_FILES = [
     "static/admin/css/custom_admin.css",
-    "static/clients/css/company_card.css",
-    "static/zetom/css/validation_window.css",
-    "static/admin/css/notification_badge.css",
+    "crm/clients/static/clients/css/company_card.css",
+    "crm/zetom/static/zetom/css/validation_window.css",
+    "crm/notification/static/notification/css/notification_badge.css",
     # claude — document window + messages panel, born on tokens.
     "crm/zetom/static/zetom/css/document_editor.css",
     "crm/notification/static/notification/css/messages.css",
     "crm/zetom/static/zetom/css/step_notes_notify.css",
-    "static/zetom/css/requestmain_toolbar.css",
+    "crm/zetom/static/zetom/css/requestmain_toolbar.css",
     "static/admin/css/combobox.css",
-    "static/zetom/css/requestmain_detail.css",
+    "crm/zetom/static/zetom/css/requestmain_detail.css",
 ]
 
 # Hex-литерал цвета: #fff, #ffffff, #ffffffcc и т.п. rgba(...) сюда не
@@ -94,7 +94,7 @@ def _non_exempt_rgb_matches(content):
 
 # claude — fix-round (Task 5): RGB_LITERAL_RE was enforced only on the
 # three files Task 5 owned — static/admin/css/custom_admin.css (Task 3) and
-# static/clients/css/company_card.css / client_pages.css (Task 4) carried
+# crm/clients/static/clients/css/company_card.css / client_pages.css (Task 4) carried
 # pre-existing non-exempt literal rgba() tints that predated this stricter
 # check, named at the time as follow-up debt rather than fixed on the spot
 # (out of Task 5's file scope).
@@ -111,10 +111,10 @@ def _non_exempt_rgb_matches(content):
 # regex or shrinking the file list.
 RGB_STRICT_FILES = [
     "static/admin/css/custom_admin.css",
-    "static/clients/css/company_card.css",
-    "static/zetom/css/validation_window.css",
-    "static/admin/css/notification_badge.css",
-    "static/zetom/css/requestmain_detail.css",
+    "crm/clients/static/clients/css/company_card.css",
+    "crm/zetom/static/zetom/css/validation_window.css",
+    "crm/notification/static/notification/css/notification_badge.css",
+    "crm/zetom/static/zetom/css/requestmain_detail.css",
 ]
 
 # claude — Task 7: RGB_STRICT_FILES above now equals MIGRATED_FILES (every

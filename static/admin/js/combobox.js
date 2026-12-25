@@ -4,7 +4,7 @@
 // filtered list; the <select> stays in the DOM (hidden) and keeps the value,
 // so form posts, formaction buttons and server code don't change at all.
 // Keyboard: ↑/↓ move, Enter picks, Esc closes. Styles: static/admin/css/combobox.css.
-// The client picker (crm/clients/static/client/client_picker.js) uses the same
+// The client picker (crm/clients/static/clients/js/client_picker.js) uses the same
 // list markup via window.zetomCombobox.renderList.
 (function () {
   "use strict";

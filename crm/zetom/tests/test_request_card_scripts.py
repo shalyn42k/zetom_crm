@@ -7,7 +7,7 @@ import re
 from django.conf import settings
 from django.test import SimpleTestCase
 
-JS = settings.BASE_DIR / "static" / "zetom" / "js"
+JS = settings.BASE_DIR / "crm" / "zetom" / "static" / "zetom" / "js"
 
 
 class RequestCardScriptsTests(SimpleTestCase):

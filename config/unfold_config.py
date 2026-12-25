@@ -57,13 +57,13 @@ UNFOLD = {
     # sidebar/account-dropdown + префикс "(N) " в title вкладки.
     "STYLES": [
         lambda request: static("admin/css/clickable_rows.css"),
-        lambda request: static("admin/css/notification_badge.css"),
+        lambda request: static("notification/css/notification_badge.css"),
         # claude — searchable dropdowns (client picker, <select data-combobox>)
         lambda request: static("admin/css/combobox.css"),
     ],
     "SCRIPTS": [
         lambda request: static("admin/js/clickable_rows.js"),
-        lambda request: static("admin/js/notification_badge.js"),
+        lambda request: static("notification/js/notification_badge.js"),
         lambda request: static("admin/js/combobox.js"),
     ],
 

@@ -1,0 +1,1147 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 04:09+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: crm/users/activity_views.py
+msgid "Invalid date."
+msgstr "Invalid date."
+
+#: crm/users/activity_views.py
+msgid "My activity calendar"
+msgstr "My activity calendar"
+
+#: crm/users/admin/_dept_actions.py crm/users/admin/user.py
+msgid "Permission denied"
+msgstr ""
+
+#: crm/users/admin/_dept_actions.py
+msgid "Invalid department code"
+msgstr ""
+
+#: crm/users/admin/_dept_actions.py
+msgid "Demote this department from primary before removing."
+msgstr ""
+
+#: crm/users/admin/_dept_actions.py
+msgid "Revoke head status for this department before removing."
+msgstr ""
+
+#: crm/users/admin/_dept_actions.py
+msgid "User does not belong to this department"
+msgstr ""
+
+#: crm/users/admin/_dept_actions.py
+msgid "Only admins can grant head status"
+msgstr ""
+
+#: crm/users/admin/_dept_actions.py
+msgid "Only admins can revoke head status"
+msgstr ""
+
+#: crm/users/admin/_dept_actions.py
+msgid "Missing view_users permission"
+msgstr ""
+
+#: crm/users/admin/otp.py crm/users/models.py
+msgid "User"
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "The user this device belongs to."
+msgstr ""
+
+#: crm/users/admin/otp.py crm/users/admin/role.py crm/users/models.py
+msgid "Name"
+msgstr "Name"
+
+#: crm/users/admin/otp.py
+msgid "A readable name for this device."
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Confirmed"
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Is this device ready for use?"
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Last failed attempt"
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid ""
+"Time of the last failed verification; empty if the last attempt succeeded."
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Failed attempts in a row"
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Number of successive failed attempts."
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Created at"
+msgstr "Created at"
+
+#: crm/users/admin/otp.py
+msgid "When this device was added."
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Last used at"
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "When this device was last used."
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Secret key"
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Hex-encoded secret key, up to 40 bytes."
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Time step"
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Length of one time step in seconds."
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Start time"
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Unix time at which step counting begins."
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Digits"
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Number of digits in a code."
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Tolerance"
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "How many time steps before or after the current one are accepted."
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Clock drift"
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "How many time steps the device's clock differs from ours."
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Last time step"
+msgstr ""
+
+#: crm/users/admin/otp.py
+msgid "Time step of the last accepted code; the next code must be later."
+msgstr ""
+
+#: crm/users/admin/role.py crm/users/models.py
+#: crm/users/templates/admin/auth/user/_partials/tabs_nav.html
+msgid "Permissions"
+msgstr ""
+
+#: crm/users/admin/role.py
+#, python-format
+msgid "The role must be below your own level (%(level)s)."
+msgstr ""
+
+#: crm/users/admin/role.py
+#, python-format
+msgid "The role can't see more requests than you do (%(scope)s)."
+msgstr ""
+
+#: crm/users/admin/role.py
+#, python-format
+msgid "You can't give permissions you don't have yourself: %(names)s"
+msgstr ""
+
+#: crm/users/admin/role.py
+msgid "Built-in role: it can't be changed here. Create your own role instead."
+msgstr ""
+
+#: crm/users/admin/role.py crm/users/models.py
+msgid "Visible requests"
+msgstr ""
+
+#: crm/users/admin/role.py crm/users/models.py
+msgid "Requests of own departments and assigned to them"
+msgstr ""
+
+#: crm/users/admin/role.py
+msgid "Requests of headed departments and assigned to them"
+msgstr ""
+
+#: crm/users/admin/role.py crm/users/models.py
+msgid "All requests"
+msgstr ""
+
+#: crm/users/admin/task.py
+msgid "You don't have permission for this action."
+msgstr ""
+
+#: crm/users/admin/task.py
+msgid "Task marked as done."
+msgstr ""
+
+#: crm/users/admin/task.py
+msgid "Task reopened."
+msgstr ""
+
+#: crm/users/admin/task.py crm/users/models.py
+msgid "For whom"
+msgstr ""
+
+#: crm/users/admin/task.py crm/users/models.py
+msgid "Given by"
+msgstr ""
+
+#: crm/users/admin/task.py crm/users/models.py
+msgid "Due date"
+msgstr ""
+
+#: crm/users/admin/task.py crm/users/models.py
+msgid "Status"
+msgstr ""
+
+#: crm/users/admin/task.py crm/users/models.py
+msgid "Done"
+msgstr ""
+
+#: crm/users/admin/task.py
+#: crm/users/templates/admin/users/task/change_form.html
+msgid "Reopen"
+msgstr ""
+
+#: crm/users/admin/user.py crm/users/apps.py
+msgid "Users"
+msgstr ""
+
+#: crm/users/admin/user.py crm/users/models.py
+msgid "Roles"
+msgstr ""
+
+#: crm/users/admin/user.py
+msgid "Requests"
+msgstr ""
+
+#: crm/users/admin/user.py
+msgid "Clients"
+msgstr ""
+
+#: crm/users/admin/user.py crm/users/forms.py crm/users/models.py
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+#: crm/users/templates/admin/auth/user/_partials/tabs_nav.html
+msgid "Departments"
+msgstr ""
+
+#: crm/users/admin/user.py
+#: crm/users/templates/admin/auth/user/_partials/tabs_nav.html
+#: crm/users/templates/users/user_profile_edit.html
+msgid "Notifications"
+msgstr ""
+
+#: crm/users/admin/user.py
+msgid "Logs"
+msgstr ""
+
+#: crm/users/admin/user.py
+#, python-format
+msgid ""
+"Skipped %(n)s: you can change only people below your own role level who have "
+"no rights you don't have."
+msgstr ""
+
+#: crm/users/admin/user.py
+#, python-format
+msgid ""
+"Skipped %(n)s: only people below your own role level can be switched off or "
+"on."
+msgstr ""
+
+#: crm/users/admin/user.py
+msgid ""
+"You can give only departments whose requests you see; the others were "
+"skipped."
+msgstr ""
+
+#: crm/users/admin/user.py
+msgid "Personal info"
+msgstr ""
+
+#: crm/users/admin/user.py
+msgid "Access"
+msgstr ""
+
+#: crm/users/admin/user.py
+msgid "Other"
+msgstr "Other"
+
+#: crm/users/admin/user.py crm/users/forms.py crm/users/models.py
+msgid "Role"
+msgstr ""
+
+#: crm/users/admin/user.py crm/users/forms.py crm/users/models.py
+msgid "Job title"
+msgstr ""
+
+#: crm/users/admin/user.py
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "Active"
+msgstr ""
+
+#: crm/users/admin/user.py
+#, python-format
+msgid "%(name)s was deactivated and signed out."
+msgstr ""
+
+#: crm/users/admin/user.py
+#, python-format
+msgid "%(name)s can log in again."
+msgstr ""
+
+#: crm/users/admin/user.py
+msgid "Reset 2FA (delete OTP devices)"
+msgstr ""
+
+#: crm/users/admin/user.py
+msgid "No permission."
+msgstr ""
+
+#: crm/users/admin/user.py
+#, python-format
+msgid "2FA reset for %(n)s user(s). They will set it up again on next login."
+msgstr ""
+
+#: crm/users/admin/user.py
+msgid "Deactivate selected users"
+msgstr ""
+
+#: crm/users/admin/user.py
+msgid "Reactivate selected users"
+msgstr ""
+
+#: crm/users/admin/user.py
+#, python-format
+msgid "Reactivated %(n)s user(s)."
+msgstr ""
+
+#: crm/users/admin/user.py
+#, python-format
+msgid ""
+"Deactivated %(n)s user(s). Their sessions and trusted browsers were revoked."
+msgstr ""
+
+#: crm/users/forms.py
+msgid "Password"
+msgstr ""
+
+#: crm/users/forms.py
+msgid "Password confirmation"
+msgstr ""
+
+#: crm/users/forms.py
+msgid "A user with this username already exists."
+msgstr ""
+
+#: crm/users/forms.py
+msgid "This email is already in use."
+msgstr ""
+
+#: crm/users/forms.py
+msgid "Passwords don't match."
+msgstr ""
+
+#: crm/users/forms.py
+#, python-format
+msgid "The image is too large (maximum %(mb)d MB)."
+msgstr ""
+
+#: crm/users/forms.py crm/users/models.py
+msgid "Avatar"
+msgstr ""
+
+#: crm/users/forms.py crm/users/models.py
+msgid "2FA exempt"
+msgstr ""
+
+#: crm/users/forms.py crm/users/models.py
+msgid "If enabled, this user is not required to use two-factor authentication."
+msgstr ""
+
+#: crm/users/forms.py
+msgid "New password"
+msgstr ""
+
+#: crm/users/forms.py
+msgid "New password confirmation"
+msgstr ""
+
+#: crm/users/forms.py
+msgid "Enter the same password as before, for verification."
+msgstr ""
+
+#: crm/users/forms.py
+msgid "The two password fields didn’t match."
+msgstr ""
+
+#: crm/users/management/commands/admin_access.py
+msgid "Zetom CRM: access to your account was restored"
+msgstr ""
+
+#: crm/users/management/commands/admin_access.py
+msgid ""
+"The password of your account was changed on the server and two-factor "
+"authentication was reset. If you didn't ask for this, contact the "
+"administrator right away."
+msgstr ""
+
+#: crm/users/models.py crm/users/templates/users/otp_verify.html
+msgid "Code"
+msgstr ""
+
+#: crm/users/models.py
+msgid "Category"
+msgstr ""
+
+#: crm/users/models.py
+msgid "Permission"
+msgstr ""
+
+#: crm/users/models.py
+msgid "Level"
+msgstr ""
+
+#: crm/users/models.py
+msgid ""
+"Higher sees lower. Administrator 100, department head 50, specialist 10."
+msgstr ""
+
+#: crm/users/models.py
+msgid "Only requests assigned to them"
+msgstr ""
+
+#: crm/users/models.py
+msgid "Built-in"
+msgstr ""
+
+#: crm/users/models.py
+msgid "Main departments"
+msgstr ""
+
+#: crm/users/models.py
+msgid "Head of departments"
+msgstr ""
+
+#: crm/users/models.py
+msgid "Extra permissions"
+msgstr ""
+
+#: crm/users/models.py
+msgid "User profile"
+msgstr ""
+
+#: crm/users/models.py
+msgid "User profiles"
+msgstr ""
+
+#: crm/users/models.py
+msgid ""
+"A department can be marked as main only if the user already belongs to it."
+msgstr ""
+
+#: crm/users/models.py
+msgid ""
+"A department can be marked as head-of only if the user already belongs to it."
+msgstr ""
+
+#: crm/users/models.py
+msgid "Trusted device"
+msgstr ""
+
+#: crm/users/models.py
+msgid "Trusted devices"
+msgstr ""
+
+#: crm/users/models.py
+msgid "To do"
+msgstr ""
+
+#: crm/users/models.py
+msgid "What to do"
+msgstr ""
+
+#: crm/users/models.py
+msgid "Details"
+msgstr ""
+
+#: crm/users/models.py
+msgid "Request"
+msgstr ""
+
+#: crm/users/models.py
+msgid "Created"
+msgstr ""
+
+#: crm/users/models.py
+msgid "Done at"
+msgstr "Done at"
+
+#: crm/users/models.py
+msgid "Task"
+msgstr ""
+
+#: crm/users/models.py
+msgid "Tasks"
+msgstr ""
+
+#: crm/users/services/activity_calendar.py
+msgid "Request created"
+msgstr "Request created"
+
+#: crm/users/services/activity_calendar.py
+msgid "Request updated"
+msgstr "Request updated"
+
+#: crm/users/services/activity_calendar.py
+msgid "Request deleted"
+msgstr "Request deleted"
+
+#: crm/users/services/activity_calendar.py
+msgid "Status changed"
+msgstr "Status changed"
+
+#: crm/users/services/activity_calendar.py
+msgid "Reminder created"
+msgstr "Reminder created"
+
+#: crm/users/services/activity_calendar.py
+msgid "Contact recorded"
+msgstr "Contact recorded"
+
+#: crm/users/services/activity_calendar.py
+msgid "Request administration"
+msgstr "Request administration"
+
+#: crm/users/services/activity_calendar.py
+msgid "Document activity"
+msgstr "Document activity"
+
+#: crm/users/services/activity_calendar.py
+msgid "Document deleted"
+msgstr "Document deleted"
+
+#: crm/users/services/tasks.py
+msgid "You can't give a task to this person."
+msgstr ""
+
+#: crm/users/signals.py
+msgid "View users"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Edit users (profile fields)"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "View roles"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Assign role and individual permissions to users"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Create and edit roles"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Give tasks to employees"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "View requests"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Edit requests"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Delete requests"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "View logs"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Change request status"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Send document emails (oferta/zlecenie/wniosek)"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Assign/unassign users to requests"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Grant/revoke department head"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Request review from a higher role"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Resolve review (approve/reject)"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Set/unset owner on a request"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Open the in-app notifications inbox"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "View the in-app notification audit log (admin)"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "View the email notification audit log (admin)"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "View clients"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Edit/create clients"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Delete clients"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Send emails and reminders to clients"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Send messages and reminders to other users"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Send messages to everyone with a role"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Change other users' notification settings"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Administrator"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Department Head"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Specialist"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "Auditor"
+msgstr ""
+
+#: crm/users/signals.py
+msgid "All Seeing"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/_dept_search_results.html
+msgid "Add"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/_dept_search_results.html
+msgid "All departments already assigned."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/header_strip.html
+msgid "Inactive"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/header_strip.html
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "Staff"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/header_strip.html
+msgid "Joined"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/header_strip.html
+msgid "Last login"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "My departments"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Primary"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Secondary"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Head"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Revoke head status for this department?"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Revoke head status"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Grant head status"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Demote this department from primary?"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Demote from primary"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Primary department cannot be removed. Demote it first."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Cannot remove"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Promote to primary"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Head department cannot be removed. Revoke head status first."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Remove user from this department?"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Remove from department"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "No departments assigned."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Search departments"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Search department by name or code…"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "You can view these departments but not change them."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid ""
+"Primary marks the user's main department. Head status is granted separately "
+"by an admin and identifies the department lead."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Team in your departments"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Departments and members"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "primary"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "You"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "No other members in this department."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_departments.html
+msgid "Add a department on the left to see teammates."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_notifications.html
+msgid "Notification preferences"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_notifications.html
+msgid ""
+"Choose what reaches this user. Review requests always arrive because they "
+"need a decision."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_notifications.html
+msgid "Save notification settings"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_notifications.html
+msgid "You can't change another user's notification settings."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "Permissions & roles"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "Role & access"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "Account status"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "You cannot deactivate your own account."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "Unchecking ends all their sessions and revokes trusted browsers."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "Access to the admin site"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "Superuser"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "All permissions without explicit grants"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "Permissions Dashboard"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "From role (locked)"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "Individual (editable)"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "Not implemented yet"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid ""
+"You can view permissions but not change them. The 'edit_roles' permission is "
+"required to assign roles and individual permissions."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "from role"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "Permission is seeded but no code checks it yet."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "From role"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "Not implemented"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_permissions.html
+msgid "No permissions available."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_profile.html
+msgid "Personal information"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_security.html
+#: crm/users/templates/admin/auth/user/_partials/tabs_nav.html
+msgid "Security"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_security.html
+msgid ""
+"This account is deactivated: the user cannot log in. Use “Reactivate user” "
+"at the bottom of the page to restore access. Role and departments are still "
+"in place, only 2FA has to be set up again."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_security.html
+msgid "Two-factor authentication:"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_security.html
+msgid "configured"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_security.html
+msgid "not configured yet"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_security.html
+msgid "lost device? use “Reset 2FA” in the Users list."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_security.html
+msgid "Skips the 2FA requirement for this user only."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tab_security.html
+msgid "Leave empty to keep the current password."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tabs_nav.html
+msgid "User profile sections"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/_partials/tabs_nav.html
+msgid "Profile"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/change_form.html
+msgid ""
+"View only: you can change only people below your own role level who have no "
+"rights you don't have."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/delete_confirmation.html
+msgid "This permanently destroys the audit trail for this user."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/delete_confirmation.html
+msgid ""
+"Their Activity Log entries and in-app notifications are deleted along with "
+"the account and cannot be restored. If you only need to revoke access, "
+"cancel and use “Deactivate” instead. That keeps the history and can be "
+"undone."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/submit_line.html
+msgid ""
+"Deactivate this user? They will be signed out everywhere immediately and "
+"will not be able to log in. Role, departments and history are kept. You can "
+"reactivate them at any time."
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/submit_line.html
+msgid "Deactivate user"
+msgstr ""
+
+#: crm/users/templates/admin/auth/user/submit_line.html
+msgid "Reactivate user"
+msgstr ""
+
+#: crm/users/templates/admin/users/task/change_form.html
+msgid "Mark as done"
+msgstr "Mark as done"
+
+#: crm/users/templates/users/_partials/back_to_login.html
+msgid "Back to login"
+msgstr ""
+
+#: crm/users/templates/users/otp_backup_codes.html
+msgid "Last step"
+msgstr ""
+
+#: crm/users/templates/users/otp_backup_codes.html
+msgid "Save your backup codes"
+msgstr ""
+
+#: crm/users/templates/users/otp_backup_codes.html
+msgid ""
+"This is the only time these codes will be shown. Save them somewhere safe. "
+"Each one works once, if you ever lose your phone."
+msgstr ""
+
+#: crm/users/templates/users/otp_backup_codes.html
+msgid "Download as a file"
+msgstr ""
+
+#: crm/users/templates/users/otp_backup_codes.html
+msgid "I've saved them, continue"
+msgstr ""
+
+#: crm/users/templates/users/otp_setup.html
+msgid "Set up"
+msgstr ""
+
+#: crm/users/templates/users/otp_setup.html
+msgid "Two-factor authentication"
+msgstr ""
+
+#: crm/users/templates/users/otp_setup.html
+msgid ""
+"Scan this code with Google Authenticator, Authy or 1Password, then enter the "
+"6-digit code it shows."
+msgstr ""
+
+#: crm/users/templates/users/otp_setup.html
+msgid "Can't scan? Enter this code manually:"
+msgstr ""
+
+#: crm/users/templates/users/otp_setup.html
+msgid "Code from the app"
+msgstr ""
+
+#: crm/users/templates/users/otp_setup.html
+msgid "Confirm"
+msgstr ""
+
+#: crm/users/templates/users/otp_verify.html
+msgid "Verify"
+msgstr ""
+
+#: crm/users/templates/users/otp_verify.html
+msgid "Enter your authentication code"
+msgstr ""
+
+#: crm/users/templates/users/otp_verify.html
+msgid ""
+"Open your authenticator app and enter the current 6-digit code. Lost your "
+"phone? Use one of your backup codes instead."
+msgstr ""
+
+#: crm/users/templates/users/user_profile_edit.html
+msgid "Back"
+msgstr ""
+
+#: crm/users/templates/users/user_profile_edit.html
+msgid "My profile"
+msgstr ""
+
+#: crm/users/templates/users/user_profile_edit.html
+msgid "Choose photo"
+msgstr ""
+
+#: crm/users/templates/users/user_profile_edit.html
+msgid "No file chosen"
+msgstr ""
+
+#: crm/users/templates/users/user_profile_edit.html
+msgid "Save"
+msgstr ""
+
+#: crm/users/templates/users/user_profile_edit.html
+msgid ""
+"Choose what reaches you. Review requests always arrive because they need "
+"your decision."
+msgstr ""
+
+#: crm/users/templatetags/admin_dashboard.py
+msgid "Mon"
+msgstr ""
+
+#: crm/users/templatetags/admin_dashboard.py
+msgid "Tue"
+msgstr ""
+
+#: crm/users/templatetags/admin_dashboard.py
+msgid "Wed"
+msgstr ""
+
+#: crm/users/templatetags/admin_dashboard.py
+msgid "Thu"
+msgstr ""
+
+#: crm/users/templatetags/admin_dashboard.py
+msgid "Fri"
+msgstr ""
+
+#: crm/users/templatetags/admin_dashboard.py
+msgid "Sat"
+msgstr ""
+
+#: crm/users/templatetags/admin_dashboard.py
+msgid "Sun"
+msgstr ""
+
+#: crm/users/views.py
+msgid "Profile updated."
+msgstr ""
+
+#: crm/users/views.py
+msgid "This setup has expired. Scan the new code."
+msgstr ""
+
+#: crm/users/views.py
+msgid "Two-factor authentication is already set up for this account."
+msgstr ""
+
+#: crm/users/views.py
+msgid "Invalid code. Please try again."
+msgstr ""
+
+#: crm/users/views.py
+msgid "Invalid code."
+msgstr ""

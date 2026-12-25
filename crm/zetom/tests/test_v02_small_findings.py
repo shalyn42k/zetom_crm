@@ -123,6 +123,7 @@ class RemoveDuplicateTests(TestCase):
         user.profile.departments = user.profile.head_of_departments = ["DEPARTMENT_1"]
         user.profile.save()
         self.client.force_login(user)
+        self.user = user
 
     def _state(self):
         self.main.refresh_from_db()
@@ -146,6 +147,22 @@ class RemoveDuplicateTests(TestCase):
         self.assertIn(f"delete_existing:null:{self.other.pk}", html)
         self.client.post(self.window, {"__action": "delete_all_dupes"})
         self.assertEqual(self._state(), (False, False))
+
+    def test_cancelling_closes_the_open_review_request(self):
+        self._login("department_head")
+        cancel = reverse("admin:zetom_requestmain_cancel", args=[self.main.pk])
+        for url, data in (
+            (cancel, {"reason": "x"}),
+            (self.popup, {"action": f"delete_existing:main:{self.main.pk}"}),
+            (self.window, {"__action": f"delete_existing:main:{self.main.pk}"}),
+        ):
+            with self.subTest(url):
+                RequestMain.objects.filter(pk=self.main.pk).update(status=RequestStatus.active)
+                note = Notification.objects.create(
+                    recipient=self.user, kind=NotificationKind.REVIEW_REQUEST, target=self.main)
+                self.client.post(url, data)
+                note.refresh_from_db()
+                self.assertEqual((self._state()[0], note.is_read), (True, True))
 
     def test_head_cancels_a_duplicate_request(self):
         for url, data in (

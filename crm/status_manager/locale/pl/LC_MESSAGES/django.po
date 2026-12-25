@@ -1,0 +1,85 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the PACKAGE package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: PACKAGE VERSION\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-25 04:09+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n==1 ? 0 : (n%10>=2 && n%10<=4) && "
+"(n%100<12 || n%100>14) ? 1 : n!=1 && (n%10>=0 && n%10<=1) || (n%10>=5 && "
+"n%10<=9) || (n%100>=12 && n%100<=14) ? 2 : 3);\n"
+
+#: crm/status_manager/apps.py crm/status_manager/models.py
+msgid "Status history"
+msgstr "Historia statusów"
+
+#: crm/status_manager/models.py
+msgid "Status history entry"
+msgstr "Wpis historii statusów"
+
+#: crm/status_manager/models.py
+msgid "Child document deletion"
+msgstr "Usunięcie dokumentu podrzędnego"
+
+#: crm/status_manager/models.py
+msgid "Child document deletions"
+msgstr "Usunięcia dokumentów podrzędnych"
+
+#: crm/status_manager/services/status_service.py
+msgid "Invalid status transition."
+msgstr "Niedozwolona zmiana statusu."
+
+#: crm/status_manager/services/status_service.py
+msgid "Automatic transition based on child document statuses."
+msgstr "Automatyczne przejście na podstawie statusów dokumentów podrzędnych."
+
+#: crm/status_manager/services/statuses.py
+msgid "New"
+msgstr "Nowy"
+
+#: crm/status_manager/services/statuses.py
+msgid "In Progress"
+msgstr "W realizacji"
+
+#: crm/status_manager/services/statuses.py
+msgid "Waiting"
+msgstr "Oczekujące"
+
+#: crm/status_manager/services/statuses.py
+msgid "Done"
+msgstr "Gotowe"
+
+#: crm/status_manager/services/statuses.py
+msgid "Active"
+msgstr "Aktywne"
+
+#: crm/status_manager/services/statuses.py
+msgid "Open"
+msgstr "Otwarte"
+
+#: crm/status_manager/services/statuses.py
+msgid "Closed"
+msgstr "Zamknięte"
+
+#: crm/status_manager/services/statuses.py
+msgid "Inactive"
+msgstr "Nieaktywne"
+
+#: crm/status_manager/services/statuses.py
+msgid "Cancelled"
+msgstr "Anulowane"
+
+#: crm/status_manager/services/statuses.py
+msgid "Deleted"
+msgstr "Usunięte"
