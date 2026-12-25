@@ -324,7 +324,7 @@ company_card.css.
           event the modal listens for, so trigger placement and DOM
           ancestry don't need to match.
           {% endcomment %}
-          {% include "admin/zetom/shared/step_notes_modal.html" with step_notes_hide_inline_trigger=True %}
+          {% include "admin/zetom/shared/step_notes_modal.html" with step_notes_hide_inline_trigger=True step_notes_can_add=can_edit %}
         </div>
       </div>
     </div>
