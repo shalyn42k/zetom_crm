@@ -135,6 +135,19 @@ class ShellTests(TestCase):
         self.assertNotIn(other, self.get(
             reverse("admin:zetom_requestmain_changelist") + "?q=Acme").context["cl"].queryset)
 
+    def test_groups_of_the_menu_fold(self):
+        def unfolded(url):
+            page = self.get(url).content.decode()
+            return {name for name, attrs in re.findall(r'data-nav="(\w+)"([^>]*)>', page) if "open" in attrs}
+
+        self.assertEqual(unfolded(reverse("admin:index")), {"sales", "clients"})
+        # the group of the open page is never folded
+        self.assertEqual(unfolded(reverse("admin:users_role_changelist")), {"sales", "clients", "administration"})
+        self.assertEqual(
+            unfolded(reverse("admin:auth_user_change", args=[self.specialist.pk])),
+            {"sales", "clients", "administration"},
+        )
+
     def test_the_menu_is_translated(self):
         html = self.get(reverse("admin:index"), language="pl").content.decode()
         for text in ("Pulpit", "Nowe zgłoszenia", "Sprzedaż", "Administracja"):

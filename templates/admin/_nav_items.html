@@ -1,0 +1,10 @@
+<ul>
+  {% for item in items %}
+    <li>
+      <a href="{{ item.link }}"{% if item.active %} aria-current="page"{% endif %}>
+        <span>{{ item.title }}</span>
+        {% if item.badge_callback %}<span class="zs-count">{{ item.badge_callback }}</span>{% endif %}
+      </a>
+    </li>
+  {% endfor %}
+</ul>

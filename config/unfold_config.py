@@ -141,9 +141,12 @@ UNFOLD = {
                 ],
             },
 
-            # claude — рабочие сущности в порядке workflow: Null -> Main -> документы
+            # claude — a group with a title folds in the menu (nav_sidebar.html):
+            # "name" keeps the reader's choice, "folded" is how it starts.
+            # Рабочие сущности в порядке workflow: Null -> Main -> документы
             {
                 "title": _("Sales"),
+                "name": "sales",
                 "items": [
                     {
                         "title": _("New requests"),
@@ -191,6 +194,7 @@ UNFOLD = {
 
             {
                 "title": _("Clients"),
+                "name": "clients",
                 "items": [
                     {
                         "title": _("Clients"),
@@ -211,6 +215,8 @@ UNFOLD = {
             # надо закрыть `delete_requests` отдельно. Пока — `view_requests`.
             {
                 "title": _("Archive"),
+                "name": "archive",
+                "folded": True,
                 "items": [
                     {
                         "title": _("Cancelled"),
@@ -233,6 +239,8 @@ UNFOLD = {
 
             {
                 "title": _("Administration"),
+                "name": "administration",
+                "folded": True,
                 "items": [
                     {
                         "title": _("Users"),

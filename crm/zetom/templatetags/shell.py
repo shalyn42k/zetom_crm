@@ -56,3 +56,9 @@ def page_heading(context):
     if context["request"].path == link:
         return {"title": item["title"]}
     return {"title": title or item["title"], "back_url": link, "back_title": item["title"]}
+
+
+# claude — the group of the menu that holds the open page
+@register.filter
+def has_current(items):
+    return any(item.get("active") for item in items)

@@ -14,7 +14,16 @@ body.login #page { background: var(--page-bg); }
 .zs-brand svg { height: 28px; width: auto; }
 .zs-side nav { padding: 8px 10px 20px; }
 .zs-side ul { list-style: none; margin: 0; padding: 0; }
-.zs-group__title { margin: 14px 10px 4px; font-size: 14px; font-weight: 600; line-height: 1.5; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+/* a group: its name is quiet, its pages are moved to the right, a line between groups */
+.zs-group { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+.zs-group summary { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 4px 10px; border-radius: var(--r-md); color: var(--text-muted); cursor: pointer; list-style: none; }
+.zs-group summary::-webkit-details-marker { display: none; }
+.zs-group summary:hover { background: var(--hover); }
+.zs-group summary:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.zs-group h2 { margin: 0; font-size: 14px; font-weight: 400; line-height: 20px; }
+.zs-group svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; }
+.zs-group:not([open]) svg { transform: rotate(-90deg); }
+.zs-side .zs-group li a { padding-left: 26px; }
 .zs-side li a { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 4px 10px; border-radius: var(--r-md); color: var(--text); font-size: 16px; line-height: 1.3; }
 .zs-side li a:hover { background: var(--hover); }
 .zs-side li a[aria-current] { background: var(--selected); font-weight: 600; box-shadow: inset 3px 0 0 var(--accent); }
