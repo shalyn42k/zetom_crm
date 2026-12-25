@@ -192,6 +192,19 @@ class AddRequestFormMain(TemplateForm):
             "source",
         )
 
+    # claude — the admin adds "departments" to this form as a free text list;
+    # only codes from the department list are accepted.
+    def clean_departments(self):
+        codes = self.cleaned_data.get("departments") or []
+        known = set(Department.objects.values_list("code", flat=True))
+        unknown = [code for code in codes if code not in known]
+        if unknown:
+            raise forms.ValidationError(
+                _("Unknown department: %(codes)s"),
+                params={"codes": ", ".join(unknown)},
+            )
+        return codes
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if "first_name" in self.fields:

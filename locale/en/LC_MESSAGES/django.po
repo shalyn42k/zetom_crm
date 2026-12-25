@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:34+0100\n"
+"POT-Creation-Date: 2026-12-24 18:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2176,6 +2176,11 @@ msgstr ""
 msgid "Passwords don't match."
 msgstr ""
 
+#: crm/users/forms.py
+#, python-format
+msgid "The image is too large (maximum %(mb)d MB)."
+msgstr ""
+
 #: crm/users/forms.py crm/users/models.py
 msgid "Avatar"
 msgstr ""
@@ -3138,6 +3143,15 @@ msgid "The offer changed after verification. It needs to be verified again."
 msgstr ""
 
 #: crm/zetom/admin/requestmain.py
+msgid "Clients were not linked: you don't have permission to view clients."
+msgstr ""
+
+#: crm/zetom/admin/requestmain.py
+msgid ""
+"A new client was not created: you don't have permission to edit clients."
+msgstr ""
+
+#: crm/zetom/admin/requestmain.py
 msgid "Deleted via admin"
 msgstr ""
 
@@ -3469,6 +3483,11 @@ msgstr ""
 
 #: crm/zetom/forms.py
 msgid "Additional information or notes about the request"
+msgstr ""
+
+#: crm/zetom/forms.py
+#, python-format
+msgid "Unknown department: %(codes)s"
 msgstr ""
 
 #: crm/zetom/forms.py crm/zetom/models.py

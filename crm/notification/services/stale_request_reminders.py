@@ -19,6 +19,7 @@ from crm.notification.services import inapp_service
 from crm.status_manager.services.statuses import RequestStatus
 from crm.users.utils import user_has_perm
 from crm.zetom.models import RequestMain, StepNote
+from crm.zetom.services.visibility import visible_requests_for
 
 TEMPLATE_NAME = "notification/inapp/staff/stale_request.txt"
 
@@ -47,7 +48,7 @@ def process_stale_requests(now=None):
         ).values_list("target_object_id", flat=True)
     )
 
-    candidates = (
+    candidates = list(
         RequestMain.objects.filter(created_at__lte=threshold, created_at__gte=epoch)
         .exclude(status__in=_TERMINAL_STATUSES)
         .exclude(pk__in=already_reminded)
@@ -55,12 +56,27 @@ def process_stale_requests(now=None):
         .filter(owners__isnull=True)
     )
 
-    recipients = _resolve_recipients()
-    if not recipients:
+    staff = _resolve_recipients()
+    if not staff or not candidates:
         return 0
+
+    # claude — a person is reminded only about requests visible to them:
+    # one query per person over the candidate ids, not one per request.
+    candidate_ids = [r.pk for r in candidates]
+    seen_by = {
+        u.pk: set(
+            visible_requests_for(
+                u, RequestMain.objects.filter(pk__in=candidate_ids)
+            ).values_list("pk", flat=True)
+        )
+        for u in staff
+    }
 
     created_reminders = 0
     for request in candidates:
+        recipients = [u for u in staff if request.pk in seen_by[u.pk]]
+        if not recipients:
+            continue
         if _remind_once(request, recipients, now, request_ct):
             created_reminders += 1
 

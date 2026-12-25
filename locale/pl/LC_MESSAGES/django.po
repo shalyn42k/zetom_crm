@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 17:34+0100\n"
+"POT-Creation-Date: 2026-12-24 18:47+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2211,6 +2211,11 @@ msgstr "Ten adres e-mail jest już używany."
 msgid "Passwords don't match."
 msgstr "Hasła nie są zgodne."
 
+#: crm/users/forms.py
+#, python-format
+msgid "The image is too large (maximum %(mb)d MB)."
+msgstr "Obraz jest za duży (maksymalnie %(mb)d MB)."
+
 #: crm/users/forms.py crm/users/models.py
 msgid "Avatar"
 msgstr "Awatar"
@@ -3217,6 +3222,15 @@ msgid "The offer changed after verification. It needs to be verified again."
 msgstr "Oferta zmieniła się po weryfikacji. Wymaga ponownej weryfikacji."
 
 #: crm/zetom/admin/requestmain.py
+msgid "Clients were not linked: you don't have permission to view clients."
+msgstr "Nie powiązano klientów: brak uprawnień do przeglądania klientów."
+
+#: crm/zetom/admin/requestmain.py
+msgid ""
+"A new client was not created: you don't have permission to edit clients."
+msgstr "Nie utworzono nowego klienta: brak uprawnień do edycji klientów."
+
+#: crm/zetom/admin/requestmain.py
 msgid "Deleted via admin"
 msgstr "Usunięte przez administratora"
 
@@ -3553,6 +3567,11 @@ msgstr "NIP firmy"
 #: crm/zetom/forms.py
 msgid "Additional information or notes about the request"
 msgstr "Dodatkowe informacje lub uwagi dotyczące zgłoszenia"
+
+#: crm/zetom/forms.py
+#, python-format
+msgid "Unknown department: %(codes)s"
+msgstr "Nieznany dział: %(codes)s"
 
 #: crm/zetom/forms.py crm/zetom/models.py
 msgid "Price"

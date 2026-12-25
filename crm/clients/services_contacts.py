@@ -18,11 +18,13 @@ leaves "Zaplanowane" but stays visible in the log). Reminders = open
 """
 from __future__ import annotations
 
-from django.db.models import QuerySet
+from django.contrib.contenttypes.models import ContentType
+from django.db.models import Q, QuerySet
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
+from crm.clients.services import readable_requests_for
 from crm.zetom.models import Oferta, RequestMain, StepNote, Wniosek, Zlecenie
 # claude — Fix-round: contact notes OR closed reminders (spec §5.3). The rule
 # moved to crm/zetom/services/step_notes.py so the document card's work-log
@@ -39,6 +41,20 @@ _TARGET_TYPE_LABEL = {
     Zlecenie: _("Zlecenie"),
     Wniosek: _("Wniosek"),
 }
+
+
+# claude — a note aimed at a request or document is listed only when that
+# target is visible to the user; a note without a target (on the client
+# itself) is always listed.
+def _visible_notes(base_qs: QuerySet, user) -> QuerySet:
+    q = Q(target_content_type__isnull=True) | Q(target_object_id__isnull=True)
+    for model in (RequestMain, Oferta, Zlecenie, Wniosek):
+        ids = readable_requests_for(user, model.all_objects.all()).values("pk")
+        q |= Q(
+            target_content_type=ContentType.objects.get_for_model(model),
+            target_object_id__in=ids,
+        )
+    return base_qs.filter(q)
 
 
 def _target_label(model: type, target) -> str:
@@ -127,15 +143,19 @@ def _history_notes(base_qs: QuerySet) -> list[StepNote]:
     )
 
 
-def contact_rows_for_person(client) -> list[dict]:
-    notes = _history_notes(StepNote.objects.filter(person=client))
+def contact_rows_for_person(client, user) -> list[dict]:
+    notes = _history_notes(
+        _visible_notes(StepNote.objects.filter(person=client), user)
+    )
     labels = _target_labels(notes)
     return [_history_row(note, labels) for note in notes]
 
 
-def contact_rows_for_company(company) -> list[dict]:
+def contact_rows_for_company(company, user) -> list[dict]:
     notes = _history_notes(
-        StepNote.objects.filter(person__company_links__company=company).distinct()
+        _visible_notes(
+            StepNote.objects.filter(person__company_links__company=company), user,
+        ).distinct()
     )
     labels = _target_labels(notes)
     return [_history_row(note, labels) for note in notes]
@@ -167,16 +187,20 @@ def _open_reminder_notes(base_qs: QuerySet) -> list[StepNote]:
     )
 
 
-def reminder_rows_for_person(client) -> list[dict]:
-    notes = _open_reminder_notes(StepNote.objects.filter(person=client))
+def reminder_rows_for_person(client, user) -> list[dict]:
+    notes = _open_reminder_notes(
+        _visible_notes(StepNote.objects.filter(person=client), user)
+    )
     labels = _target_labels(notes)
     now = timezone.now()
     return [_reminder_row(note, labels, now) for note in notes]
 
 
-def reminder_rows_for_company(company) -> list[dict]:
+def reminder_rows_for_company(company, user) -> list[dict]:
     notes = _open_reminder_notes(
-        StepNote.objects.filter(person__company_links__company=company).distinct()
+        _visible_notes(
+            StepNote.objects.filter(person__company_links__company=company), user,
+        ).distinct()
     )
     labels = _target_labels(notes)
     now = timezone.now()
@@ -205,11 +229,15 @@ def _timeline_notes(notes: list[StepNote]) -> list[StepNote]:
     return notes
 
 
-def timeline_notes_for_person(client) -> list[StepNote]:
-    return _timeline_notes(_history_notes(StepNote.objects.filter(person=client)))
-
-
-def timeline_notes_for_company(company) -> list[StepNote]:
+def timeline_notes_for_person(client, user) -> list[StepNote]:
     return _timeline_notes(_history_notes(
-        StepNote.objects.filter(person__company_links__company=company).distinct()
+        _visible_notes(StepNote.objects.filter(person=client), user)
+    ))
+
+
+def timeline_notes_for_company(company, user) -> list[StepNote]:
+    return _timeline_notes(_history_notes(
+        _visible_notes(
+            StepNote.objects.filter(person__company_links__company=company), user,
+        ).distinct()
     ))

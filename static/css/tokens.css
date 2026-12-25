@@ -34,8 +34,9 @@
 
    claude — Task 7 fix-round (root cause): Unfold only injects its
    `--color-base-*`/`--color-primary-*` custom properties inside a
-   ModelAdmin changeform's rendered DOM. Any page outside that (a bare
-   `render()` call, not a ModelAdmin view) never gets those properties defined at all, so every role above
+   ModelAdmin changeform's rendered DOM. Any page outside that (a view
+   rendered by a bare `render()` call, not a ModelAdmin view) never gets
+   those properties defined at all, so every role above
    was resolving to nothing there — not "the wrong colour", literally an
    empty computed value, which cascades to "no background", "no border",
    etc. for anything consuming a role.

@@ -205,6 +205,12 @@ class BaseRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
         from crm.users.services.hierarchy import can_pick_user
         if any(not can_pick_user(request.user, u) for u in form.cleaned_data["notify_users"]):
             return HttpResponseForbidden(_("You don't have permission for this action."))
+        # claude — the chosen contact must belong to this request's thread.
+        person = form.cleaned_data["person"]
+        if person is not None and person.pk not in {
+            p.pk for p in self._step_note_persons(obj)
+        }:
+            return HttpResponseForbidden(_("You don't have permission for this action."))
         client_email = form.cleaned_data["client_email"] or ""
         # claude — known addresses are only suggestions; StepNoteCreateForm's
         # EmailField already rejects anything that isn't a valid address.
@@ -511,7 +517,8 @@ class BaseRequestAdmin(DepartmentsDisplayMixin, ModelAdmin):
     def get_changeform_initial_data(self, request):
         initial = super().get_changeform_initial_data(request)
         client_id = request.GET.get("client")
-        if client_id:
+        # claude — the snapshot is shown only to users who may view clients.
+        if client_id and user_has_perm(request.user, "view_clients"):
             from crm.clients.models import Client
             client = Client.objects.filter(pk=client_id).first()
             if client:

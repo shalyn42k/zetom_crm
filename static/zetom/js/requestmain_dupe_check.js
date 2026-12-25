@@ -38,6 +38,26 @@
 
   function el(tag, cls) { var e = document.createElement(tag); if (cls) e.className = cls; return e; }
 
+  // claude — every value from the check-duplicates JSON goes into the page
+  // as text (textContent), never as HTML: names, phones, e-mails and NIPs
+  // come from outside and may contain markup.
+  function textEl(tag, cls, text) { var e = el(tag, cls); e.textContent = text; return e; }
+
+  function scoreBox(cls, score) {
+    var n = Math.max(0, Math.min(100, parseInt(score, 10) || 0));
+    var box = el("div", cls);
+    var num = el("span", "n");
+    num.appendChild(textEl("strong", null, String(n)));
+    num.appendChild(document.createTextNode("/100"));
+    var bar = el("span", "bar");
+    var fill = el("i");
+    fill.style.width = n + "%";
+    bar.appendChild(fill);
+    box.appendChild(num);
+    box.appendChild(bar);
+    return box;
+  }
+
   function mb(b) {
     // b = [kind, label]
     var s = el("span", "mb " + b[0]);
@@ -68,7 +88,8 @@
       var top = el("div", "dup-top");
       var nm = el("span", "dup-name"); nm.textContent = name; top.appendChild(nm);
       if (it.company_name) { var co = el("span", "dup-co"); co.textContent = it.company_name; top.appendChild(co); }
-      if (it.url) {
+      // claude — only links inside this site ("/…", not "//host")
+      if (typeof it.url === "string" && it.url.charAt(0) === "/" && it.url.charAt(1) !== "/") {
         var a = el("a", "dup-open"); a.href = it.url; a.target = "_blank"; a.title = t("tOpenNewTab", "Open in new tab");
         a.innerHTML = '<svg class="i i-sm"><use href="#rmi-external"/></svg>';
         top.appendChild(a);
@@ -80,10 +101,7 @@
       li.appendChild(main);
 
       var right = el("div", "dup-right");
-      var score = el("div", "dup-score" + (it.score < 50 ? " weak" : ""));
-      score.innerHTML = '<span class="n"><strong>' + it.score + '</strong>/100</span>'
-        + '<span class="bar"><i style="width:' + it.score + '%"></i></span>';
-      right.appendChild(score);
+      right.appendChild(scoreBox("dup-score" + (it.score < 50 ? " weak" : ""), it.score));
       var btns = el("div", "dup-btns");
 
       var pull = el("button", "mbtn"); pull.type = "button";
@@ -152,22 +170,24 @@
 
       var main = el("div", "cli-main");
       var top = el("div", "cli-top");
-      top.innerHTML = '<span class="cli-name"></span>'
-        + (it.company_name ? '<span class="cli-co"></span>' : '')
-        + '<span class="cli-id mono">C-' + it.pk + '</span>';
-      top.querySelector(".cli-name").textContent = name;
-      if (it.company_name) top.querySelector(".cli-co").textContent = it.company_name;
+      top.appendChild(textEl("span", "cli-name", name));
+      if (it.company_name) top.appendChild(textEl("span", "cli-co", it.company_name));
+      top.appendChild(textEl("span", "cli-id mono", "C-" + it.pk));
       main.appendChild(top);
 
       var fields = el("div", "cli-fields");
       function f(k, v, on) {
-        if (!v) return "";
-        return '<div class="cli-f"><span class="k">' + k + '</span><span class="v mono">'
-          + (on ? '<span class="hl">' + v + '</span>' : v) + '</span></div>';
+        if (!v) return;
+        var row = el("div", "cli-f");
+        row.appendChild(textEl("span", "k", k));
+        var val = el("span", "v mono");
+        val.appendChild(on ? textEl("span", "hl", v) : document.createTextNode(v));
+        row.appendChild(val);
+        fields.appendChild(row);
       }
-      fields.innerHTML = f(t("tPhone", "phone"), it.phone, hl.phone)
-        + f(t("tEmail", "email"), it.email, hl.email)
-        + f("NIP", it.company_nip, hl.company_nip);
+      f(t("tPhone", "phone"), it.phone, hl.phone);
+      f(t("tEmail", "email"), it.email, hl.email);
+      f("NIP", it.company_nip, hl.company_nip);
       main.appendChild(fields);
 
       var badges = el("div", "match-row");
@@ -175,10 +195,7 @@
       main.appendChild(badges);
       label.appendChild(main);
 
-      var sc = el("div", "cli-score");
-      sc.innerHTML = '<span class="n"><strong>' + it.score + '</strong>/100</span>'
-        + '<span class="bar"><i style="width:' + it.score + '%"></i></span>';
-      label.appendChild(sc);
+      label.appendChild(scoreBox("cli-score", it.score));
       box.appendChild(label);
     });
   }

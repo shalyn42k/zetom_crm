@@ -1,12 +1,14 @@
 from django.contrib import admin
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
 
+from crm.users.forms import UserProfileAdminForm
 from crm.users.models import UserProfile
 from crm.users.utils import user_has_perm
 
 
 @admin.register(UserProfile)
 class AdminUserProfile(UnfoldModelAdmin):
+    form = UserProfileAdminForm  # claude — avatar size limit
     list_display = ("user", "role", "departments", "job_title")
     search_fields = ("user__username", "user__email", "role__name")
 
