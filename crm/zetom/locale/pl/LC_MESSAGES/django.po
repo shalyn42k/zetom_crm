@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:37+0100\n"
+"POT-Creation-Date: 2026-12-25 14:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -265,6 +265,7 @@ msgid "Request restored to the Validation Window."
 msgstr "Zgłoszenie przywrócono do okna walidacji."
 
 #: crm/zetom/admin/department.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "People"
 msgstr "Osoby"
 
@@ -1771,16 +1772,21 @@ msgid "Find a client"
 msgstr "Znajdź klienta"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
-msgid "Surname, company or NIP"
-msgstr "Nazwisko, firma albo NIP"
+msgid "Write at least 2 letters or 3 digits"
+msgstr "Wpisz co najmniej 2 litery lub 3 cyfry"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Surname, company, NIP or phone"
+msgstr "Nazwisko, firma, NIP lub telefon"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Pick a client"
 msgstr "Wybierz klienta"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
-msgid "Found"
-msgstr "Znalezione"
+#, python-brace-format
+msgid "Found: people {p}, companies {c}"
+msgstr "Znalezione: osoby {p}, firmy {c}"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Suggested matches"
@@ -1795,8 +1801,38 @@ msgid "Nobody like that in the client base."
 msgstr "Nie ma takiej osoby w bazie klientów."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Companies"
+msgstr "Firmy"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Already linked."
+msgstr "Już powiązany."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#, python-brace-format
+msgid "Requests: {n}, last one {d}"
+msgstr "Zgłoszenia: {n}, ostatnie {d}"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "No requests yet"
+msgstr "Jeszcze bez zgłoszeń"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Add a new person here"
+msgstr "Dodaj tu nową osobę"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Type to search the client base."
 msgstr "Zacznij pisać, aby szukać w bazie klientów."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Only the first 60 are shown. Write more to narrow the results."
+msgstr "Pokazano pierwsze 60. Wpisz więcej, aby zawęzić wyniki."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Show more"
+msgstr "Pokaż więcej"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "New client from this request"
@@ -1923,10 +1959,6 @@ msgstr "Powiązano."
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 msgid "Unlinked."
 msgstr "Odłączono."
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Already linked."
-msgstr "Już powiązany."
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 msgid "Created and linked."

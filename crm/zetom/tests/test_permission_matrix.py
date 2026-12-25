@@ -251,6 +251,7 @@ def _routes(f):
     add("admin:clients_company_person_search", [co], "get", "view_clients")
     add("admin:clients_company_person_attach", [co], "post", "edit_clients")
     add("clients:search", [], "get", "view_clients")
+    add("clients:lookup", [], "get", "view_clients")
     add("clients:autofill", [], "get", "view_clients")
     add("clients:nip_lookup", [], "get", "view_clients")
 

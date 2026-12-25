@@ -120,8 +120,9 @@
 
       form.addEventListener("submit", function (e) {
         e.preventDefault();
-        var pk = form.querySelector("[name=client]:checked").value;
-        send(linkDialog, pk === "new" ? card.dataset.createUrl : address("link", pk), {}, function (d) {
+        var pk = form.querySelector("[name=client]:checked").value, company = pk.indexOf("company-") ? "" : pk.slice(8);
+        if (company) pk = "new";
+        send(linkDialog, pk === "new" ? card.dataset.createUrl : address("link", pk), company ? { company_id: company } : {}, function (d) {
           applyFilled(d.filled);
           var old = list.querySelector('[data-client-pk="' + d.pk + '"]');
           if (!old) list.insertBefore(buildLinkedRow(d, card), empty);
@@ -133,26 +134,64 @@
         });
       });
 
-      var show = function (html, name) { found.innerHTML = html; legend.textContent = name; found.scrollTop = 0; };
+      var more = form.querySelector("[data-more]"), narrow = form.querySelector("[data-narrow]");
+      var hint = document.getElementById("rm-link-hint"), hintText = hint.textContent, words = found.dataset;
+      var people, companies, next, shown;
+
+      var show = function (html, name) {
+        found.innerHTML = html; legend.textContent = name; found.scrollTop = 0;
+        more.hidden = narrow.hidden = true; hint.textContent = hintText;
+      };
+      var row = function (value, name, lines) {
+        return '<label class="z-row"><input type="radio" name="client" value="' + escapeHtml(value) + '"><span>' + escapeHtml(name) +
+          lines.filter(Boolean).map(function (l) { return "<small>" + escapeHtml(l) + "</small>"; }).join("") + "</span></label>";
+      };
+      var line = function (parts) { return parts.filter(Boolean).join(" · "); };
+      var personRow = function (p, c) {
+        if (shown[p.id]) return "";  // a person of two companies is one row
+        shown[p.id] = true;
+        return row(p.id, line([[p.first_name, p.last_name].filter(Boolean).join(" ") || p.email || p.phone, c && c.name]), [
+          line([c && c.nip && "NIP " + c.nip, c && c.city, p.phone, p.email]),
+          p.linked ? words.linked : p.requests
+            ? words.requests.replace("{n}", p.requests).replace("{d}", p.last.split("-").reverse().join(".")) : words.noRequests
+        ]);
+      };
+      var group = function (name, rows) { return rows ? '<p class="z-row">' + escapeHtml(name) + "</p>" + rows : ""; };
+
+      // one page of answers; `offset` 0 starts the list anew
+      function load(q, offset) {
+        var mine = ++asked;
+        fetch(search.dataset.searchUrl + "&q=" + encodeURIComponent(q) + "&offset=" + offset)
+          .then(function (r) { if (!r.ok) throw r; return r.json(); })
+          .then(function (d) {
+            if (mine !== asked) return;  // an answer to what was typed before
+            if (d.short) { show(suggested, suggestedName); hint.textContent = hint.dataset.short; return; }
+            if (!offset) { people = companies = ""; shown = {}; }
+            var picked = form.querySelector("[name=client]:checked"), top = found.scrollTop;
+            d.companies.forEach(function (c) {
+              c.people.forEach(function (p) { people += personRow(p, c); });
+              if (words.newHere) companies += row("company-" + c.id, c.name, [line([c.nip && "NIP " + c.nip, c.city]), words.newHere]);
+            });
+            d.people.forEach(function (p) { people += personRow(p); });
+            show(group(words.people, people) + group(words.companies, companies) || '<p class="z-row">' + escapeHtml(words.nobody) + "</p>",
+              legend.dataset.found.replace("{p}", d.found.people).replace("{c}", d.found.companies));
+            next = offset + 20;
+            more.hidden = !d.more;
+            narrow.hidden = d.more || !d.capped;
+            if (!offset) return;
+            found.scrollTop = top;
+            form.querySelectorAll("[name=client]").forEach(function (i) { if (picked && i.value === picked.value) i.checked = true; });
+          })
+          .catch(function () { if (mine === asked) zDialog.say(linkDialog, t("tNoAnswer", "Error.")); });
+      }
       search.addEventListener("input", function () {
         clearTimeout(timer);
-        var q = search.value.trim(), mine = ++asked;
+        asked++;
+        var q = search.value.trim();
         if (!q) { show(suggested, suggestedName); return; }
-        timer = setTimeout(function () {
-          fetch(search.dataset.searchUrl + "?q=" + encodeURIComponent(q))
-            .then(function (r) { return r.json(); })
-            .then(function (d) {
-              if (mine !== asked) return;  // an answer to what was typed before
-              show(d.results.map(function (c) {
-                var name = [c.first_name, c.last_name].filter(Boolean).join(" ") || c.label;
-                var about = [c.company_name !== name && c.company_name, c.company_nip && "NIP " + c.company_nip, c.email, c.phone];
-                return '<label class="z-row"><input type="radio" name="client" value="' + escapeHtml(c.id) + '"><span>' +
-                  escapeHtml(name) + "<small>" + escapeHtml(about.filter(Boolean).join(" · ")) + "</small></span></label>";
-              }).join("") || '<p class="z-row">' + escapeHtml(found.dataset.nobody) + "</p>", legend.dataset.found);
-            })
-            .catch(function () { if (mine === asked) zDialog.say(linkDialog, t("tNoAnswer", "Error.")); });
-        }, 200);
+        timer = setTimeout(function () { load(q, 0); }, 200);
       });
+      more.addEventListener("click", function () { load(search.value.trim(), next); });
       // Enter in the search does not link: the first match is only picked
       search.addEventListener("keydown", function (e) {
         if (e.key !== "Enter") return;

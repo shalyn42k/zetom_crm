@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:37+0100\n"
+"POT-Creation-Date: 2026-12-25 14:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -257,6 +257,7 @@ msgid "Request restored to the Validation Window."
 msgstr ""
 
 #: crm/zetom/admin/department.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "People"
 msgstr ""
 
@@ -1719,7 +1720,11 @@ msgid "Find a client"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
-msgid "Surname, company or NIP"
+msgid "Write at least 2 letters or 3 digits"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Surname, company, NIP or phone"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
@@ -1727,7 +1732,8 @@ msgid "Pick a client"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
-msgid "Found"
+#, python-brace-format
+msgid "Found: people {p}, companies {c}"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
@@ -1743,7 +1749,37 @@ msgid "Nobody like that in the client base."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Companies"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
+msgid "Already linked."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+#, python-brace-format
+msgid "Requests: {n}, last one {d}"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "No requests yet"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Add a new person here"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
 msgid "Type to search the client base."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Only the first 60 are shown. Write more to narrow the results."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
+msgid "Show more"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_dialogs.html
@@ -1870,10 +1906,6 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
 msgid "Unlinked."
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html
-msgid "Already linked."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/client_card.html

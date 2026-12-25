@@ -18,7 +18,7 @@ from django.utils.translation import gettext, gettext_lazy as _, gettext_noop
 from unfold.decorators import display
 
 from crm.users.services.hierarchy import pickable_users_for
-from crm.clients.models import Client
+from crm.clients.models import Client, Company
 from crm.clients.services import create_person_with_company
 from crm.notification.services.inapp_service import (
     dismiss_pending_review_requests,
@@ -792,6 +792,12 @@ class RequestMainAdmin(
         obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
         if denied or not user_has_perm(request.user, "edit_clients"):
             return JsonResponse({"ok": False, "error": _NO_PERMISSION}, status=403)
+        # claude — a company picked in the window: its new person, no other company
+        company_id, chosen = request.POST.get("company_id", ""), None
+        if company_id:
+            chosen = Company.objects.filter(pk=company_id).first() if company_id.isdecimal() else None
+            if chosen is None:
+                return JsonResponse({"ok": False, "error": _("not found")}, status=404)
         # claude — phase 3c: person + deduped Company + link (Client.company_*
         # dropped). Company data comes from the request's own snapshot.
         cl, company = create_person_with_company(
@@ -803,6 +809,7 @@ class RequestMainAdmin(
             company_nip=obj.company_nip or None,
             address=obj.address or "",
             linked_by=request.user,
+            company=chosen,
         )
         RequestClientLink.objects.create(request=obj, client=cl, linked_by=request.user)
         return JsonResponse({

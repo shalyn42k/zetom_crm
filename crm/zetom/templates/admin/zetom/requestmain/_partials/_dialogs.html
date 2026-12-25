@@ -113,14 +113,19 @@
   {% trans "Link a client" as link_title %}{% trans "Linking…" as linking %}
   {% dialog "rm-link" link_title action="#" main=link_title about=request_about busy=linking %}
     <div class="z-field"><label for="rm-link-q">{% trans "Find a client" %}</label>
-      <input id="rm-link-q" type="search" autocomplete="off" data-search-url="{% url 'clients:search' %}">
-      <span class="z-hint">{% trans "Surname, company or NIP" %}</span></div>
-    <fieldset data-required="{% trans "Pick a client" %}"><legend class="z-label" data-found="{% trans "Found" %}">{% if suggested_clients %}{% trans "Suggested matches" %}{% else %}{% trans "Client base" %}{% endif %}</legend>
-      <div class="z-pick-list z-pick-list--long" data-found-here data-nobody="{% trans "Nobody like that in the client base." %}">
+      <input id="rm-link-q" type="search" autocomplete="off" data-search-url="{% url 'clients:lookup' %}?request={{ original.pk }}" aria-describedby="rm-link-hint">
+      <span class="z-hint" id="rm-link-hint" data-short="{% trans "Write at least 2 letters or 3 digits" %}">{% trans "Surname, company, NIP or phone" %}</span></div>
+    <fieldset data-required="{% trans "Pick a client" %}"><legend class="z-label" data-found="{% trans "Found: people {p}, companies {c}" %}">{% if suggested_clients %}{% trans "Suggested matches" %}{% else %}{% trans "Client base" %}{% endif %}</legend>
+      <div class="z-pick-list z-pick-list--long" data-found-here data-nobody="{% trans "Nobody like that in the client base." %}"
+           data-people="{% trans "People" %}" data-companies="{% trans "Companies" %}" data-linked="{% trans "Already linked." %}"
+           data-requests="{% trans "Requests: {n}, last one {d}" %}" data-no-requests="{% trans "No requests yet" %}"
+           {% if can_edit_clients %}data-new-here="{% trans "Add a new person here" %}: {{ original.first_name }} {{ original.last_name }}"{% endif %}>
         {% for c in suggested_clients %}
           <label class="z-row"><input type="radio" name="client" value="{{ c.client.pk }}"><span>{{ c.client.short_label }}<small>{% if c.client.email %}{{ c.client.email }}{% endif %}{% if c.client.email and c.client.phone %} · {% endif %}{{ c.client.phone|default:"" }}{% for b in c.badges %} · {{ b.label }}{% endfor %}</small></span></label>
         {% empty %}<p class="z-row">{% trans "Type to search the client base." %}</p>{% endfor %}
       </div>
+      <p class="z-hint" data-narrow hidden>{% trans "Only the first 60 are shown. Write more to narrow the results." %}</p>
+      <div><button type="button" class="z-btn z-quiet" data-more hidden>{% trans "Show more" %}</button></div>
       {% if can_edit_clients %}
         <label class="z-row"><input type="radio" name="client" value="new"><span>{% trans "New client from this request" %}<small>{% trans "A new person with the saved data of the request, in its company" %}</small></span></label>
       {% endif %}
