@@ -36,10 +36,14 @@ from django.utils.text import capfirst, slugify
 from django.utils.translation import gettext_lazy as _
 
 from crm.notification.services.request_mail import document_code
-from crm.status_manager.services.statuses import Status
+from crm.status_manager.services.statuses import RequestStatus, Status
 from crm.users.utils import user_has_perm
 from crm.zetom.models import RequestAttachment, StepNote
+from crm.zetom.services.per_req_perms import (
+    DOCUMENTS_CLOSED_TEXT, documents_closed,
+)
 from crm.zetom.services.reminder_targets import client_email_choices
+from crm.zetom.services.status_orchestration import lock_request_of
 from crm.zetom.services.uploads import upload_errors
 
 logger = logging.getLogger(__name__)
@@ -240,6 +244,12 @@ def email_css():
 
         _EMAIL_CSS = resolve_all(read("zetom/css/document_editor.css"))
     return _EMAIL_CSS
+
+
+# claude — a cancelled request lives in the archive, its card does not open
+def _request_url(parent):
+    page = "cancelledrequest" if parent.status == RequestStatus.cancelled else "requestmain"
+    return reverse(f"admin:zetom_{page}_change", args=[parent.pk])
 
 
 # claude
@@ -508,10 +518,16 @@ class DocumentWindowMixin:
         # and stops. The document is read again under the lock, and the block
         # is checked again: an edit saved a moment ago takes the approval back,
         # and the client must get the current text.
+        # The row of the request comes first: cancelling it waits for the send,
+        # and a request cancelled a moment ago stops it.
         with transaction.atomic():
+            lock_request_of(type(obj), obj.pk)
             obj = type(obj).objects.select_for_update().filter(pk=obj.pk).first()
             if obj is None:
                 raise Http404
+            if documents_closed(obj):
+                messages.error(request, DOCUMENTS_CLOSED_TEXT)
+                return redirect(self._change_url(obj))
             blocked = self.send_blocked_reason(obj)
             if blocked:
                 messages.error(request, blocked)
@@ -666,7 +682,8 @@ class DocumentWindowMixin:
             "status_label": obj.get_status_display(),
             # claude — the offer's own number leads the header when it has one
             "title_number": getattr(obj, "offer_number", "") or "",
-            "parent_url": reverse("admin:zetom_requestmain_change", args=[parent.pk]) if parent else "",
+            "parent_url": _request_url(parent) if parent else "",
+            "closed": DOCUMENTS_CLOSED_TEXT if documents_closed(obj) else "",
             "parent_code": f"REQ-{parent.created_at.year}-{parent.pk:04d}" if parent else "",
             "print_url": reverse(f"{prefix}_print", args=[obj.pk]),
             "mark_done_url": (

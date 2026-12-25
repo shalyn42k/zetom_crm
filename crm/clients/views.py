@@ -546,8 +546,9 @@ def _req_result(obj, type_key, badge, match=None) -> dict:
 def _live_qs(model, user):
     qs = visible_requests_for(user, model.objects.all())
     if model is RequestMain:
-        qs = qs.exclude(status__in=[RequestStatus.cancelled, RequestStatus.deleted])
-    return qs
+        return qs.exclude(status__in=[RequestStatus.cancelled, RequestStatus.deleted])
+    # claude — the documents of a cancelled request are read-only
+    return qs.exclude(from_main__status__in=[RequestStatus.cancelled, RequestStatus.deleted])
 
 
 # claude — which contact field matched, mirroring the duplicate matcher's

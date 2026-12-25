@@ -11,6 +11,19 @@ from crm.status_manager.services.status_service import (
     cancel_request, handle_child_change, update_parent,
 )
 from crm.status_manager.services.statuses import RequestStatus, Status
+from crm.zetom.models import RequestMain
+
+
+# claude — every change of a document ends in update_parent(), which writes the
+# whole request row. Lock that row first and read the document after it, or a
+# request cancelled in between comes back to life. The order is always the
+# request, then the document. Needs a transaction.
+def lock_request_of(model, document_id):
+    if not str(document_id).isdigit():  # the page answers for a broken address
+        return
+    parent_id = model.objects.filter(pk=document_id).values_list("from_main_id", flat=True).first()
+    if parent_id:
+        RequestMain.objects.select_for_update().filter(pk=parent_id).first()
 
 
 class ReasonRequired(Exception):

@@ -1,7 +1,9 @@
 {% load i18n shell %}
 {% comment %}claude — one line on top: what state the document is in and what comes next.{% endcomment %}
 {% with v=doc_window.verification %}
-{% if v.can_resolve and doc_window.reading %}
+{% if doc_window.closed %}
+  <div class="z-note z-note--warn">{{ doc_window.closed }}</div>
+{% elif v.can_resolve and doc_window.reading %}
   <div class="z-note"><b>{% if v.requested_by %}{% blocktrans with name=v.requested_by|person %}{{ name }} asks for verification of this offer.{% endblocktrans %}{% else %}{% trans "This offer waits for verification." %}{% endif %}</b>
     {% if v.asked_me %}{% trans "Go through the four points below, then approve it or return it with a remark." %}
     {% else %}{% trans "You were not asked, but you can check it too: the first answer counts." %}{% endif %}

@@ -24,7 +24,7 @@ from crm.notification.services.request_mail import document_code
 from crm.users.utils import user_has_perm
 from crm.zetom.models import Oferta
 from crm.zetom.services.per_req_perms import (
-    is_admin, is_dep_head_of_req, is_owner_of_req,
+    DOCUMENTS_CLOSED_TEXT, documents_closed, is_admin, is_dep_head_of_req, is_owner_of_req,
 )
 from crm.zetom.services.visibility import visible_requests_for
 
@@ -49,7 +49,7 @@ def _may_review(user, oferta):
 
 def can_verify(user, oferta):
     """May `user` approve/reject this offer right now?"""
-    if oferta.verification_status != V.PENDING:
+    if oferta.verification_status != V.PENDING or documents_closed(oferta):
         return False
     if user.pk == oferta.verification_requested_by_id:
         return False
@@ -152,6 +152,8 @@ def _close_open_requests(oferta):
 
 @transaction.atomic
 def request_verification(oferta, requester, reviewers, note=""):
+    if documents_closed(oferta):
+        raise ValidationError(DOCUMENTS_CLOSED_TEXT)
     if oferta.verification_status in (V.PENDING, V.APPROVED):
         raise ValidationError(_("This offer is already waiting for verification or verified."))
     allowed = {u.pk for u in reviewer_candidates(oferta, requester)}
@@ -205,6 +207,8 @@ def resolve_verification(oferta, reviewer, decision, note="", *, seen):
     oferta = Oferta.objects.select_for_update().get(pk=oferta.pk)
     if not _may_review(reviewer, oferta):
         raise PermissionDenied(_("You can't verify this offer."))
+    if documents_closed(oferta):  # the question waits: it is back with the request
+        raise ValidationError(DOCUMENTS_CLOSED_TEXT)
     edited = oferta.verification_status == V.NONE  # an edit cancelled the request
     if edited or (oferta.verification_status == V.PENDING and seen != seen_version(oferta)):
         raise ValidationError(_("The offer changed after you opened this page. Check the current version and decide again."))

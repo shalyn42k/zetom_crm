@@ -265,7 +265,7 @@ user actually filled in on submit.
                   modal is also included from the zetom change_form templates,
                   which have no sprite at all.
                   {% endcomment %}
-                  {% if step_notes_can_add %}
+                  {% if step_notes_can_close %}
                   <form method="post" action="{{ entry.done_url }}" class="hdone">
                     {% csrf_token %}
                     <button type="submit" class="opbtn" title="{% trans 'Mark as done' %}">✓</button>

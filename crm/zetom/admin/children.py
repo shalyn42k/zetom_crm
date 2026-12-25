@@ -40,9 +40,11 @@ from crm.zetom.forms import AddOferta, AddWniosek, AddZlecenie
 from crm.zetom.models import (
     DepartmentsVariants, Oferta, OfertaItem, Wniosek, Zlecenie,
 )
-from crm.zetom.services.per_req_perms import can_change_document
+from crm.zetom.services.per_req_perms import (
+    can_change_document, is_on_documents_team,
+)
 from crm.zetom.services.status_orchestration import (
-    bump_new_to_in_progress, mark_child_done,
+    bump_new_to_in_progress, lock_request_of, mark_child_done,
 )
 from crm.zetom.templatetags.oferta_format import parse_amount, pl_amount
 
@@ -80,6 +82,21 @@ class DocumentPermissionMixin:
             obj is None or can_change_document(request.user, obj)
         )
 
+    # claude — ticking a reminder off is not a change of the document: it stays
+    # possible when the request is cancelled
+    def can_close_reminder(self, request, obj):
+        return super().has_change_permission(request, obj) and is_on_documents_team(
+            request.user, obj.from_main or obj,
+        )
+
+    # claude
+    def changeform_view(self, request, object_id=None, form_url="", extra_context=None):
+        if request.method != "POST" or not object_id:
+            return super().changeform_view(request, object_id, form_url, extra_context)
+        with transaction.atomic():
+            lock_request_of(self.model, object_id)
+            return super().changeform_view(request, object_id, form_url, extra_context)
+
     def get_queryset(self, request):
         return super().get_queryset(request).prefetch_related("from_main__assigned_to")
 
@@ -109,7 +126,10 @@ def _get_child_for_action(admin_instance, request, object_id, perm):
 # page "Delete selected" action) has no per-object form to hang a reason
 # on, so it falls back to a generic label, same as RequestMain's bulk path.
 class ChildDeleteReasonMixin:
+    @transaction.atomic
     def delete_view(self, request, object_id, extra_context=None):
+        if request.method == "POST":
+            lock_request_of(self.model, object_id)
         obj = self.get_object(request, object_id)
         if obj is None or not self.has_delete_permission(request, obj):
             return super().delete_view(request, object_id, extra_context)
@@ -171,11 +191,13 @@ class MarkDoneActionMixin:
         ]
         return custom + urls
 
+    @transaction.atomic
     def mark_done_action(self, request, object_id):
         opts = self.model._meta
         change_url = f"admin:{opts.app_label}_{opts.model_name}_change"
         if request.method != "POST":
             return redirect(change_url, object_id)
+        lock_request_of(self.model, object_id)
         obj, denied = _get_child_for_action(self, request, object_id, "edit_requests")
         if denied is not None:
             return denied
