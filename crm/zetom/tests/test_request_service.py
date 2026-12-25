@@ -12,6 +12,7 @@
 # ──────────────────────────────────────────────────────────────────────────────
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.http import Http404
 from django.test import TestCase
 
@@ -164,7 +165,7 @@ class ApproveChildActionTests(TestCase):
     def test_approve_zlecenie_leaves_the_other_offers_alone(self):
         other = approve_oferta_action(self.main.pk)
         own = approve_oferta_action(self.main.pk)
-        order = approve_zlecenie_action(self.main.pk)
+        order = approve_zlecenie_action(self.main.pk, oferta_id=own.pk)
         other.refresh_from_db()
         own.refresh_from_db()
         self.assertEqual(order.from_oferta, own)
@@ -206,11 +207,13 @@ class ApproveChildActionTests(TestCase):
         zlec = approve_zlecenie_action(self.main.pk)
         self.assertIsNone(zlec.from_oferta)
 
-    def test_approve_zlecenie_links_most_recent_oferta(self):
+    # claude — it used to take the newest one
+    def test_approve_zlecenie_does_not_guess_between_open_offers(self):
         approve_oferta_action(self.main.pk)
-        latest_oferta = approve_oferta_action(self.main.pk)
-        zlec = approve_zlecenie_action(self.main.pk)
-        self.assertEqual(zlec.from_oferta, latest_oferta)
+        approve_oferta_action(self.main.pk)
+        with self.assertRaises(ValidationError):
+            approve_zlecenie_action(self.main.pk)
+        self.assertFalse(Zlecenie.objects.exists())
 
     def test_approve_wniosek_records_from_zlecenie(self):
         zlec = approve_zlecenie_action(self.main.pk)

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 12:25+0100\n"
+"POT-Creation-Date: 2026-12-25 12:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -354,6 +354,11 @@ msgstr ""
 
 #: crm/zetom/admin/document_window.py crm/zetom/admin/requestmain_mail.py
 msgid "The email could not be sent. See the email log."
+msgstr ""
+
+#: crm/zetom/admin/document_window.py
+#, python-format
+msgid "Sent to %(email)s."
 msgstr ""
 
 #: crm/zetom/admin/document_window.py
@@ -1332,6 +1337,10 @@ msgid "You can't verify this offer."
 msgstr ""
 
 #: crm/zetom/services/oferta_verification.py
+msgid "The offer is closed, so there is nothing to decide any more."
+msgstr ""
+
+#: crm/zetom/services/oferta_verification.py
 msgid ""
 "The offer changed after you opened this page. Check the current version and "
 "decide again."
@@ -1376,6 +1385,15 @@ msgid ""
 "Hello,\n"
 "\n"
 "we would like to remind you about %(code)s."
+msgstr ""
+
+#: crm/zetom/services/request_service.py
+msgid "This offer is not on the request any more. Choose again."
+msgstr ""
+
+#: crm/zetom/services/request_service.py
+msgid ""
+"The request has several open offers. Choose the one the order comes from."
 msgstr ""
 
 #: crm/zetom/services/step_notes.py
@@ -1479,6 +1497,18 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/departments.html
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
 msgid "Add"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html
+msgid "Which offer is the order for? That offer will be closed."
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html
+msgid "Without an offer"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html
+msgid "Nothing is closed"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html

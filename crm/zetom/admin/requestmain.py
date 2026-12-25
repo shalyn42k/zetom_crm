@@ -1244,7 +1244,11 @@ class RequestMainAdmin(
         _obj, denied = self._get_req_for_action(request, object_id, "edit_requests")
         if denied is not None:
             return denied
-        doc = approve_zlecenie_action(object_id, user=request.user)
+        try:
+            doc = approve_zlecenie_action(object_id, request.user, request.POST.get("from_oferta"))
+        except ValidationError as exc:
+            messages.error(request, " ".join(exc.messages))
+            return redirect("admin:zetom_requestmain_change", object_id)
         messages.success(request, _("Order created."))
         # claude — straight into the new document, data already copied over
         return redirect("admin:zetom_zlecenie_change", doc.pk)

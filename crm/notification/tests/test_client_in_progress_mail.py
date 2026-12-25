@@ -1,12 +1,15 @@
 # claude
 """The automatic letter "we are working on your request": one per request, sent
-by the first save of its first document, in the client's language."""
+by the first save of its first document, in CLIENT_EMAIL_LANGUAGE."""
+
+from datetime import timedelta
 
 from django.core import mail
 from django.test import TestCase, override_settings
-from django.utils import translation
+from django.utils import timezone, translation
 
 from crm.notification.models import EmailNotification, EmailStatus
+from crm.notification.services.request_mail import DOCUMENT_TO_CLIENT_TEMPLATE
 from crm.status_manager.services.status_service import handle_child_change
 from crm.status_manager.services.statuses import Status
 from crm.zetom.models import Oferta, RequestMain, Wniosek, Zlecenie
@@ -24,8 +27,12 @@ class ClientInProgressMailTests(TestCase):
 
     def _start(self, model, main=None):
         document = model.objects.create(**BASE, from_main=main or self.main)
-        handle_child_change(document, Status.in_progress, reason=None, user=None)
+        self._to_work(document)
         return document
+
+    def _to_work(self, document):
+        with self.captureOnCommitCallbacks(execute=True):  # the letter leaves after the commit
+            handle_child_change(document, Status.in_progress, reason=None, user=None)
 
     def test_every_kind_of_document_says_the_same_in_polish(self):
         for model in (Oferta, Zlecenie, Wniosek):
@@ -53,7 +60,8 @@ class ClientInProgressMailTests(TestCase):
             Status.done,
             Status.in_progress,
         ):  # taken back to work
-            handle_child_change(first, status, reason=None, user=None)
+            with self.captureOnCommitCallbacks(execute=True):
+                handle_child_change(first, status, reason=None, user=None)
         self.assertEqual(len(mail.outbox), 1)
         self._start(Oferta, RequestMain.objects.create(**BASE))
         self.assertEqual(len(mail.outbox), 2)
@@ -64,7 +72,30 @@ class ClientInProgressMailTests(TestCase):
         self._start(Zlecenie)
         self.assertEqual(len(mail.outbox), 2)
 
+    def test_a_letter_cut_off_half_way_does_not_block_for_ever(self):
+        self._start(Oferta)
+        EmailNotification.objects.update(status=EmailStatus.PENDING)
+        self._start(Zlecenie)
+        self.assertEqual(len(mail.outbox), 1)
+        EmailNotification.objects.update(created_at=timezone.now() - timedelta(minutes=11))
+        self._start(Wniosek)
+        self.assertEqual(len(mail.outbox), 2)
+
+    def test_a_document_mailed_before_letters_named_their_request(self):
+        first = Oferta.objects.create(**BASE, from_main=self.main)
+        EmailNotification.objects.create(
+            recipient_email=BASE["email"], status=EmailStatus.SENT, template_name=DOCUMENT_TO_CLIENT_TEMPLATE,
+            payload={"document_id": first.pk, "document_kind": "Oferta"},
+        )
+        self._start(Zlecenie)
+        self.assertEqual(mail.outbox, [])
+
+    def test_a_blocked_address_closes_the_reservation(self):
+        with override_settings(EMAIL_ALLOWED_RECIPIENTS=""):
+            self._start(Oferta)
+        self.assertEqual(EmailNotification.objects.get().status, EmailStatus.FAILED)
+
     def test_a_document_without_a_request(self):
         document = Oferta.objects.create(**BASE)
-        handle_child_change(document, Status.in_progress, reason=None, user=None)
+        self._to_work(document)
         self.assertIn("pracujemy nad Twoim zgłoszeniem", mail.outbox[0].body)

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 12:25+0100\n"
+"POT-Creation-Date: 2026-12-25 12:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -370,6 +370,11 @@ msgstr ""
 #: crm/zetom/admin/document_window.py crm/zetom/admin/requestmain_mail.py
 msgid "The email could not be sent. See the email log."
 msgstr "Nie udało się wysłać e-maila. Sprawdź dziennik e-maili."
+
+#: crm/zetom/admin/document_window.py
+#, python-format
+msgid "Sent to %(email)s."
+msgstr "Wysłano na adres %(email)s."
 
 #: crm/zetom/admin/document_window.py
 #, python-format
@@ -1354,6 +1359,10 @@ msgid "You can't verify this offer."
 msgstr "Nie możesz zweryfikować tej oferty."
 
 #: crm/zetom/services/oferta_verification.py
+msgid "The offer is closed, so there is nothing to decide any more."
+msgstr "Oferta jest zamknięta, nie ma już czego sprawdzać."
+
+#: crm/zetom/services/oferta_verification.py
 msgid ""
 "The offer changed after you opened this page. Check the current version and "
 "decide again."
@@ -1365,7 +1374,9 @@ msgstr ""
 msgid ""
 "The request is cancelled, so its documents are read-only. Restore the "
 "request to change them."
-msgstr "Zgłoszenie jest anulowane, dlatego jego dokumenty są tylko do odczytu. Aby je zmienić, przywróć zgłoszenie."
+msgstr ""
+"Zgłoszenie jest anulowane, dlatego jego dokumenty są tylko do odczytu. Aby "
+"je zmienić, przywróć zgłoszenie."
 
 #: crm/zetom/services/reminder_targets.py
 #, python-format
@@ -1416,6 +1427,15 @@ msgstr ""
 "Dzień dobry,\n"
 "\n"
 "uprzejmie przypominamy o %(code)s."
+
+#: crm/zetom/services/request_service.py
+msgid "This offer is not on the request any more. Choose again."
+msgstr "Tej oferty nie ma już w zgłoszeniu. Wybierz jeszcze raz."
+
+#: crm/zetom/services/request_service.py
+msgid ""
+"The request has several open offers. Choose the one the order comes from."
+msgstr "Zgłoszenie ma kilka otwartych ofert. Wybierz tę, której dotyczy zlecenie."
 
 #: crm/zetom/services/step_notes.py
 msgid "Unknown recipient type."
@@ -1519,6 +1539,18 @@ msgstr "Zgłoszenie okna walidacji"
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/files_compact.html
 msgid "Add"
 msgstr "Dodaj"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html
+msgid "Which offer is the order for? That offer will be closed."
+msgstr "Której oferty dotyczy zlecenie? Ta oferta zostanie zamknięta."
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html
+msgid "Without an offer"
+msgstr "Bez oferty"
+
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html
+msgid "Nothing is closed"
+msgstr "Nic się nie zamyka"
 
 #: crm/zetom/templates/admin/zetom/requestmain/_partials/_doc_group.html
 msgid "Not created"
@@ -2456,7 +2488,9 @@ msgstr "Weryfikacja przez drugą osobę"
 msgid ""
 "The people you tick get a notification. The first answer counts: approved, "
 "or returned to you with a remark. The offer does not go to the client yet."
-msgstr "Zaznaczone osoby dostaną powiadomienie. Liczy się pierwsza odpowiedź: zatwierdzenie albo zwrot z uwagą. Oferta nie trafia jeszcze do klienta."
+msgstr ""
+"Zaznaczone osoby dostaną powiadomienie. Liczy się pierwsza odpowiedź: "
+"zatwierdzenie albo zwrot z uwagą. Oferta nie trafia jeszcze do klienta."
 
 #: crm/zetom/templates/admin/zetom/shared/_document_dialogs.html
 msgid "Who should verify"

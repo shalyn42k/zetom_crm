@@ -317,6 +317,7 @@ def _routes(f):
         "admin:zetom_requestmain_request_review": lambda f: {
             "recipient_ids": [f["boss2"].pk]
         },
+        "admin:zetom_requestmain_zlecenie_action": lambda f: {"from_oferta": f["oferta"].pk},
         "admin:zetom_oferta_request_verification": lambda f: {
             "reviewer_ids": [f["boss2"].pk]
         },
