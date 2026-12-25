@@ -1,13 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.2 "Security", 2026-12-25
+
+To-do lines 2, 4, 21, 22, 35, 36, 43, 47, 48, 51, 53, 79, 97, 101, 111, 123. PRs #193, #196, #197, #198, approved by Litivan1.
+**Before deploying:** set `EMAIL_ALLOWED_RECIPIENTS` in `.env`, otherwise no mail is sent.
 
 ### Security
 - The website intake `/zetom/api/site-request/` has limits: body up to 32 KB (413), a rate limit after repeated wrong tokens from one address (429, only when the Cloudflare address header is trusted), and at most 60 site requests per hour (429). Wrong tokens are written to the log.
 - The anonymous request form `/zetom/email/` is removed: leads come from the website intake (token) and manual entry. Its per-IP limit and the `PUBLIC_FORM_*` settings went with it.
 - Opening, linking, creating and editing a client record from the request card needs client rights (`view_clients` to read and link, `edit_clients` to create and edit); reading and editing work only for clients linked to that request; client and company cards, their counters and the unowned-request reminder show only requests the user can see, and none without the right to view requests.
 - Offers, orders and applications follow their request: whoever sees the request sees them, and only the people assigned to it, the head of its department and the roles that see every request can change, send or delete them (within the rights of the role). The list of people copied onto a document when it is created no longer gives access. Deleting a request still follows the rights on the request and takes its documents to the trash. Downloading a PDF needs only the right to view. The lists and the signature on the sheet use the people assigned to the request now, reminders and the calendar its owners first. Without the right to change a document its work log is read-only.
-- Trash and cancelled archives are read-only; restoring keeps its own right. Request card actions no longer apply to cancelled or deleted requests.
+- Trash and cancelled archives are read-only; restoring keeps its own right. Request card actions (creating documents, people, review, mail, departments) no longer apply to cancelled or deleted requests; cancelling a request closes its open review request.
 - A request accepts department codes only from the department list; a stored code the list does not know can still be removed from the request card.
 - Approving or rejecting an offer applies to the version the reviewer had open; after an edit and a new request the old page is refused. Sending reads the offer again and checks the approval once more right before the mail.
 - People are changed only from a higher step, and only if they hold no right the editor lacks: the account, password, 2FA, role, permissions, departments and status of someone on the same step are read-only, so an administrator's account is changed by a superuser or on the server. Permissions, roles and departments can be given only out of one's own; nobody lifts the 2FA requirement from themselves or adds themselves to a department (administrators still can do the latter). The separate profile page of the admin is gone: the user card covers it, except the photo, which everyone changes in their own profile.
@@ -17,25 +20,6 @@
 - Mail leaves only to addresses and domains listed in `EMAIL_ALLOWED_RECIPIENTS` (`*` is everyone); without the setting nothing is sent, so a test installation can't write to strangers.
 - Small hardening of links, the intake token, staff mail texts and logs.
 - The request card scripts insert client data as text. Avatar uploads are limited to 2 MB on the profile page and in the admin.
-
-### Tests
-- Tests of the client card addresses of a request (`*_json`): refusal without the right or on a request the user cannot see; unlinking removes only that link.
-- `crm/zetom/tests/test_docs.py` checks the docs against the code: environment names vs `.env.example`, system roles, levels and permission count vs the architecture, the modules table, the `manage.py` commands and the "checked on code" mark in every doc.
-- Permission tests for 91 of 110 service URLs and 13 admin screens: with the permission code the action runs, without it it is refused (88 URLs both ways, 3 only the refusal); request actions decided by owner and department rules; the 2FA backup codes page.
-- Tests that a reminder can be addressed to a colleague or a client only with the matching permission.
-
-### Configuration
-- `.env.example` lists every setting the code reads: added the reminder settings (`FOLLOWUP_REMINDERS_AUTOSTART`, `FOLLOWUP_REMINDERS_INTERVAL_SECONDS`, `STALE_REQUEST_REMINDER_DAYS`, `STALE_REQUEST_REMINDER_EPOCH`, `CLIENT_EMAIL_LANGUAGE`) and the e-mail signature (`COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_WWW`), commented out with their defaults.
-
-### Cleanup
-- Removed unused code in the users and status modules: the old `/users/` screens (list, create, edit, deactivate, detail) with their templates, the `/users/activity-calendar/` redirect and the unused `delete_request` service; users are managed in the admin, and requests are deleted through the admin delete view (to-do 56).
-- Removed dead code: the unused `client_pages.css`; four request admin URLs nothing called (`link-client`, `create-client`, `unlink-client`, `apply-status`; the client card uses the `*-json` URLs, cancelling uses `cancel/`); `config/unfold_sidebar.py` with the `SIDEBAR["filter"]` and `EXTENSIONS["modeltranslation"]` keys; the unused `python-stdnum` dependency.
-
-### Trash
-- Requests and leads in the trash can no longer be deleted permanently by hand; the trash screens offer only "Restore". Automatic clean-up comes later (to-do 112).
-
-### Dependencies
-- 20 packages updated (minor and patch versions), among them `django-otp` 1.8.1 with security fixes; `actions/checkout` and `actions/setup-python` v7 in CI.
 
 ### Fixes
 - An administrator can save their own card again, and saving a card no longer fails when the person has a role the editor can't give.
@@ -51,6 +35,44 @@
 - Reminder e-mails go out after the reminder is saved, not inside its transaction.
 - Failed notifications on restore and approve, and a broken link target in the inbox, are written to the log instead of being swallowed.
 - The reminder scheduler waits for migrations before its first run and logs a failed run instead of hiding it.
+- Requests and leads in the trash can no longer be deleted permanently by hand; the trash screens offer only "Restore". Automatic clean-up comes later (to-do 112).
+
+- Polish texts call a request "zgłoszenie" everywhere; in 21 places it was "zlecenie", which means an order.
+
+### Tests
+- Passwords in the new tests are random for every run, so secret scanners have nothing to report.
+- Tests of the client card addresses of a request (`*_json`): refusal without the right or on a request the user cannot see; unlinking removes only that link.
+- Permission tests for 91 of 110 service URLs and 13 admin screens: with the permission code the action runs, without it it is refused (88 URLs both ways, 3 only the refusal); request actions decided by owner and department rules; the 2FA backup codes page.
+- Tests that a reminder can be addressed to a colleague or a client only with the matching permission.
+
+### Dependencies
+- 20 packages updated (minor and patch versions), among them `django-otp` 1.8.1 with security fixes; `actions/checkout` and `actions/setup-python` v7 in CI.
+
+### Documentation
+- `docs/architecture.md` and both READMEs were read against the code in full: 24 statements corrected.
+- `docs/to-do.md`: done items leave their version section for a "Done" table at the top (number, what, who, when, PR); a version with nothing open is removed. CI no longer runs on the old `django/test` branch.
+
+## 0.1 "Order", 2026-12-25
+
+To-do lines 3, 34, 55, 56, 59, 73-76, 80-88, 96, 102, 107. PRs #173, #174, #176-#178, #190-#193, approved by Litivan1 and bildd11. Went to `test` together with 0.2, without a tag of its own.
+
+### Offer sheet
+- The offer sheet follows the customer's form OF-01 (services column, items table, terms, signature), with a "Download PDF" button in the document window.
+- The sheet fills a full A4 page and its footer sits at the bottom of every PDF page; a long offer continues on the next page without cutting or tearing a position row.
+- Amounts are written as `1.250,00` (dot between thousands, comma before grosze), the same in the live preview and in the PDF.
+- The company details in the footer include the Facebook address (`COMPANY_FACEBOOK`, default `www.facebook.com/zetomkatowice`; empty hides it).
+- The "www.pca.gov.pl" link on the sheet is underlined.
+- Places for the round mark, the three PCA marks and the form number line are left empty until the customer sends them.
+
+### Cleanup
+- Removed unused code in the users and status modules: the old `/users/` screens (list, create, edit, deactivate, detail) with their templates, the `/users/activity-calendar/` redirect and the unused `delete_request` service; users are managed in the admin, and requests are deleted through the admin delete view (to-do 56).
+- Removed dead code: the unused `client_pages.css`; four request admin URLs nothing called (`link-client`, `create-client`, `unlink-client`, `apply-status`; the client card uses the `*-json` URLs, cancelling uses `cancel/`); `config/unfold_sidebar.py` with the `SIDEBAR["filter"]` and `EXTENSIONS["modeltranslation"]` keys; the unused `python-stdnum` dependency.
+
+### Tests
+- `crm/zetom/tests/test_docs.py` checks the docs against the code: environment names vs `.env.example`, system roles, levels and permission count vs the architecture, the modules table, the `manage.py` commands and the "checked on code" mark in every doc.
+
+### Configuration
+- `.env.example` lists every setting the code reads: added the reminder settings (`FOLLOWUP_REMINDERS_AUTOSTART`, `FOLLOWUP_REMINDERS_INTERVAL_SECONDS`, `STALE_REQUEST_REMINDER_DAYS`, `STALE_REQUEST_REMINDER_EPOCH`, `CLIENT_EMAIL_LANGUAGE`) and the e-mail signature (`COMPANY_NAME`, `COMPANY_ADDRESS`, `COMPANY_WWW`), commented out with their defaults.
 
 ### Build
 - `.dockerignore` excluded `DOCS`, but the folder is `docs`: the documentation no longer goes into the image.
@@ -62,16 +84,9 @@
 - Django 5.2.19 → 5.2.20, certifi 2026.2.25 → 2026.10.18, sqlparse 0.6.0 → 0.6.1 (security releases).
 
 ### Documentation
-- `docs/to-do.md`: done items leave their version section for a "Done" table at the top (number, what, who, when, PR); a version with nothing open is removed. CI no longer runs on the old `django/test` branch.
 - One source of truth: `docs/architecture.md` (design, permissions, release rules, how to write code), `docs/to-do.md` (to-do by version), `docs/README.md` and `docs/README.ru.md`; short `CLAUDE.md`. Old module READMEs, `CONTRIBUTING.md`, `rbac.md`, the WordPress guide, business requirements and diagrams are absorbed and removed.
 
-### Offer sheet
-- The offer sheet follows the customer's form OF-01 (services column, items table, terms, signature), with a "Download PDF" button in the document window.
-- The sheet fills a full A4 page and its footer sits at the bottom of every PDF page; a long offer continues on the next page without cutting or tearing a position row.
-- Amounts are written as `1.250,00` (dot between thousands, comma before grosze), the same in the live preview and in the PDF.
-- The company details in the footer include the Facebook address (`COMPANY_FACEBOOK`, default `www.facebook.com/zetomkatowice`; empty hides it).
-- The "www.pca.gov.pl" link on the sheet is underlined.
-- Places for the round mark, the three PCA marks and the form number line are left empty until the customer sends them.
+> Versions up to 0.8.0 were beta builds. Numbering started again from 0.1 with the plan for release 1.0, so 0.1 and 0.2 are newer than 0.8.0.
 
 ## 0.8.0 (beta), 2026-11-27
 
