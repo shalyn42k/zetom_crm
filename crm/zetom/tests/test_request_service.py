@@ -151,8 +151,7 @@ class ApproveChildActionTests(TestCase):
         self.assertEqual(oferta.status, Status.done)
 
     def test_approve_zlecenie_closes_oferta_in_other_statuses_too(self):
-        # new/in_progress ofertas get force-closed too, not just waiting —
-        # opening a zlecenie always supersedes every not-yet-done oferta.
+        # new/in_progress ofertas get force-closed too, not just waiting.
         oferta = approve_oferta_action(self.main.pk)
         self.assertEqual(oferta.status, Status.new)
 
@@ -160,6 +159,16 @@ class ApproveChildActionTests(TestCase):
 
         oferta.refresh_from_db()
         self.assertEqual(oferta.status, Status.done)
+
+    # claude
+    def test_approve_zlecenie_leaves_the_other_offers_alone(self):
+        other = approve_oferta_action(self.main.pk)
+        own = approve_oferta_action(self.main.pk)
+        order = approve_zlecenie_action(self.main.pk)
+        other.refresh_from_db()
+        own.refresh_from_db()
+        self.assertEqual(order.from_oferta, own)
+        self.assertEqual((other.status, own.status), (Status.new, Status.done))
 
     def test_approve_wniosek_closes_open_zlecenie(self):
         zlec = approve_zlecenie_action(self.main.pk)

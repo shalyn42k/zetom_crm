@@ -7,6 +7,7 @@ from crm.status_manager.services.status_service import update_parent
 from crm.zetom.models import (
     Oferta, RequestMain, RequestNull, RequestSource, Wniosek, Zlecenie,
 )
+from crm.zetom.services.per_req_perms import CLOSED_REQUEST
 from crm.zetom.services.status_orchestration import (
     close_oferta_on_zlecenie, close_zlecenie_on_wniosek,
 )
@@ -46,7 +47,9 @@ def _approve_child(model, main_id, **extra):
     # a user (or a flood of raw concurrent POSTs) choosing to create many.
     with transaction.atomic():
         main_obj = get_object_or_404(
-            RequestMain.objects.select_for_update(), pk=main_id
+            # cancelled meanwhile: no document, and update_parent() must not
+            # bring the request back to life
+            RequestMain.objects.select_for_update().exclude(status__in=CLOSED_REQUEST), pk=main_id
         )
         # claude — the whole "Client information" copy goes over (names were
         # missing), and so do the linked client records; the document's own
@@ -92,27 +95,21 @@ def approve_oferta_action(main_id):
     return _approve_child(Oferta, main_id, price=0)
 
 
-# claude — Fix-round: reinstated after a Fix-round that stripped this too
-# far — the user only asked to remove the per-document "create next" chain
-# buttons living ON Oferta/Zlecenie's own change forms (children.py), not
-# this RequestMain-page path. Opening a zlecenie closes every not-yet-done
-# oferta on this request, same rule as before.
-# claude — from_oferta records which offer this order grew out of (was
-# modeled but never set). The button creates the order at the RequestMain
-# level, not from a specific offer, so when several offers exist the most
-# recently created one is taken as "the" offer — it's still closed below
-# like every other not-yet-done offer on this request, this only adds the
-# traceability link.
+# claude — the button lives on the request, so the newest offer is taken as the
+# one the order grew out of (from_oferta). Only that offer is closed; the other
+# offers of the request stay as they are and are closed by hand.
+@transaction.atomic
 def approve_zlecenie_action(main_id, user=None):
     main_obj = get_object_or_404(RequestMain, pk=main_id)
     latest_oferta = main_obj.oferta_set.order_by("-id").first()
     zlecenie = _approve_child(Zlecenie, main_id, price=0, from_oferta=latest_oferta)
-    for oferta in zlecenie.from_main.oferta_set.all():
-        close_oferta_on_zlecenie(oferta, user)
+    if zlecenie.from_oferta:
+        close_oferta_on_zlecenie(zlecenie.from_oferta, user)
     return zlecenie
 
 
-# claude — same from_zlecenie traceability as approve_zlecenie_action above.
+# claude — closes every order of the request: an order has no button of its own.
+@transaction.atomic
 def approve_wniosek_action(main_id, user=None):
     main_obj = get_object_or_404(RequestMain, pk=main_id)
     latest_zlecenie = main_obj.zlecenie_set.order_by("-id").first()
