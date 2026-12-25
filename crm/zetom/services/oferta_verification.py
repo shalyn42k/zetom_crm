@@ -159,7 +159,10 @@ def resolve_verification(oferta, reviewer, decision, note="", *, seen):
     if decision not in DECISIONS:
         raise ValidationError(_("Unknown decision."))
     oferta = Oferta.objects.select_for_update().get(pk=oferta.pk)
-    if oferta.verification_status == V.PENDING and seen != seen_version(oferta):
+    if not _may_review(reviewer, oferta):
+        raise PermissionDenied(_("You can't verify this offer."))
+    edited = oferta.verification_status == V.NONE  # an edit cancelled the request
+    if edited or (oferta.verification_status == V.PENDING and seen != seen_version(oferta)):
         raise ValidationError(_("The offer changed after you opened this page. Check the current version and decide again."))
     if not can_verify(reviewer, oferta):
         raise PermissionDenied(_("You can't verify this offer."))

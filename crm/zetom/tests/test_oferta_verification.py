@@ -46,6 +46,7 @@ class OfertaVerificationTests(TestCase):
     def _request(self, *reviewers, note=""):
         return self.client.post(self.request_url, {"reviewer_ids": [u.pk for u in reviewers], "note": note})
 
+    # claude
     def _seen(self):
         """What the page opened right now would post as the version it shows."""
         self.oferta.refresh_from_db()
@@ -271,6 +272,18 @@ class OfertaVerificationTests(TestCase):
         self._resolve("approved")
         self.oferta.refresh_from_db()
         self.assertEqual(self.oferta.verification_status, V.APPROVED)
+
+    # claude
+    def test_decision_after_an_edit_without_a_new_request_explains_why(self):
+        self._as(self.author)
+        self._request(self.checker)
+        old_page = self._seen()
+        self._save_offer(subject="inna usługa")
+        self._as(self.checker)
+        response = self._resolve("approved", seen=old_page)
+        self.assertRedirects(response, self.url, fetch_redirect_response=False)
+        self.oferta.refresh_from_db()
+        self.assertEqual(self.oferta.verification_status, V.NONE)
 
     # claude
     def test_decision_without_a_version_is_refused(self):
