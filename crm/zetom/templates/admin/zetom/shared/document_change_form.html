@@ -40,6 +40,7 @@ plain admin form.
 {% if doc_window %}
   <div class="doc-stage{% if not doc_window.reading %} doc-stage--form{% endif %}" data-document data-form="{{ opts.model_name }}_form">
     {% include "admin/zetom/shared/_document_next.html" %}
+    {% if doc_window.no_client_email %}<p class="z-note z-note--warn" role="note">{% trans "No client email. Automatic letters to the client are not sent." %}</p>{% endif %}
     <div class="z-note z-note--warn" data-unsaved role="status" hidden>{% trans "Save the changes first: this uses the saved version." %}</div>
     <div class="doc-grid">
       <div class="doc-col">

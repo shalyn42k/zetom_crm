@@ -74,6 +74,10 @@ Bottom row = child documents. See handoff/CLAUDE.md for the full spec.
     {% endif %}
   </header>
 
+  {% if original.pk and not original.email %}
+    <p class="z-note z-note--warn" role="note">{% trans "No client email. Automatic letters to the client are not sent." %}</p>
+  {% endif %}
+
   {% if original.deleted %}
     <p class="rm-callout rm-callout--danger">
       {% trans "This request is soft-deleted. Restore it before editing." %}

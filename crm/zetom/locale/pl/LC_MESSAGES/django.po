@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:40+0100\n"
+"POT-Creation-Date: 2026-12-25 15:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -818,7 +818,9 @@ msgstr ""
 msgid ""
 "The e-mail to the client could not be sent: the mail server refused it. The "
 "reminder is closed, write to the client yourself."
-msgstr "E-maila do klienta nie udało się wysłać: serwer poczty go odrzucił. Przypomnienie jest zamknięte, napisz do klienta samodzielnie."
+msgstr ""
+"E-maila do klienta nie udało się wysłać: serwer poczty go odrzucił. "
+"Przypomnienie jest zamknięte, napisz do klienta samodzielnie."
 
 #: crm/zetom/admin/reminder_actions.py
 msgid ""
@@ -998,8 +1000,9 @@ msgid "Subject and body are required."
 msgstr "Temat i treść są wymagane."
 
 #: crm/zetom/admin/requestmain_mail.py
-msgid "There is no client email in this request."
-msgstr "W tym zgłoszeniu nie ma adresu e-mail klienta."
+msgid ""
+"The request has no email address. Add it in the client information first."
+msgstr "Zgłoszenie nie ma adresu e-mail. Najpierw dodaj go w danych klienta."
 
 #: crm/zetom/admin/requestmain_mail.py
 msgid "This letter was just sent."
@@ -1085,6 +1088,10 @@ msgstr "Właściciele"
 msgid "Provide at least a phone or email for the new client."
 msgstr "Podaj co najmniej telefon lub e-mail dla nowego klienta."
 
+#: crm/zetom/admin/requestnull_validate.py
+msgid "a phone number or an email is required"
+msgstr "wymagany telefon lub e-mail"
+
 #: crm/zetom/admin/requestnull_validate.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
@@ -1125,6 +1132,10 @@ msgstr "Telefon"
 msgid "E.164 format"
 msgstr "Format E.164"
 
+#: crm/zetom/admin/requestnull_validate.py
+msgid "not given"
+msgstr "nie podano"
+
 #: crm/zetom/admin/requestnull_validate.py crm/zetom/forms.py
 #: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
@@ -1141,8 +1152,8 @@ msgid "valid"
 msgstr "poprawny"
 
 #: crm/zetom/admin/requestnull_validate.py
-msgid "required, invalid"
-msgstr "wymagane, nieprawidłowe"
+msgid "not given, letters to the client will not go out"
+msgstr "nie podano, wiadomości do klienta nie zostaną wysłane"
 
 #: crm/zetom/admin/requestnull_validate.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
@@ -1187,6 +1198,10 @@ msgstr ""
 #: crm/zetom/admin/requestnull_validate.py
 msgid "No duplicate clients found · email domain looks fine"
 msgstr "Nie znaleziono duplikatów · domena e-mail wygląda poprawnie"
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "No duplicate clients found"
+msgstr "Nie znaleziono duplikatów klientów"
 
 #: crm/zetom/admin/requestnull_validate.py
 msgid "Proceed by creating a new client from the snapshot data."
@@ -1275,6 +1290,10 @@ msgstr "Nazwa firmy"
 #: crm/zetom/forms.py crm/zetom/models.py
 msgid "Company NIP"
 msgstr "NIP firmy"
+
+#: crm/zetom/forms.py
+msgid "Give a phone number or an email address."
+msgstr "Podaj numer telefonu lub adres e-mail."
 
 #: crm/zetom/forms.py
 msgid "Additional information or notes about the request"
@@ -2927,6 +2946,11 @@ msgstr "Jak wpłynęło to zgłoszenie?"
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
 msgid "New request"
 msgstr "Nowe zgłoszenie"
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "No client email. Automatic letters to the client are not sent."
+msgstr "Brak adresu e-mail klienta. Automatyczne wiadomości do klienta nie są wysyłane."
 
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html
 msgid "This request is soft-deleted. Restore it before editing."

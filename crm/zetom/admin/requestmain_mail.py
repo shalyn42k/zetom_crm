@@ -144,7 +144,7 @@ class RequestMailMixin:
             if forbidden is not None:
                 return forbidden
             if not obj.email:
-                messages.error(request, _("There is no client email in this request."))
+                messages.error(request, _("The request has no email address. Add it in the client information first."))
                 return redirect("admin:zetom_requestmain_change", object_id)
             letter, is_new = request_mail.reserve_freeform(
                 request_main=obj, subject=subject, body=body, from_user=request.user,

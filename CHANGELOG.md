@@ -43,6 +43,14 @@
 - New page of a day: everything to do on it, moving a reminder, adding a reminder or a task, and one's own entries of that day. A task marked as done can be taken back at once.
 - A reminder that mails the client asks before it is called off; when the letter has already left, the CRM says so.
 
+### Requests from the site
+- A request needs a phone number or an email address, one of the two is enough: on the site intake, on the request card and on the documents. Before, a request from the site without a phone number was refused.
+- The site may send the department the client picked (`department`, a code from the department list). The request goes straight to that department; an unknown code does not refuse it.
+- A request without an email says so on its card and in its documents: automatic letters to the client are not sent.
+- Two clients without an email who send the same text are two requests, not a repeated one.
+- Merging duplicates never replaces a filled field with an empty one.
+- When no head of the department has an email address, the letter about a new request goes to the administrators.
+
 ## 0.2 "Security", 2026-12-25
 
 To-do lines 2, 4, 21, 22, 35, 36, 43, 47, 48, 51, 53, 79, 97, 101, 111, 123. PRs #193, #196, #197, #198, approved by Litivan1.

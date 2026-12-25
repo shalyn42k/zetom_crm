@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:40+0100\n"
+"POT-Creation-Date: 2026-12-25 15:52+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -970,7 +970,8 @@ msgid "Subject and body are required."
 msgstr ""
 
 #: crm/zetom/admin/requestmain_mail.py
-msgid "There is no client email in this request."
+msgid ""
+"The request has no email address. Add it in the client information first."
 msgstr ""
 
 #: crm/zetom/admin/requestmain_mail.py
@@ -1053,6 +1054,10 @@ msgstr ""
 msgid "Provide at least a phone or email for the new client."
 msgstr ""
 
+#: crm/zetom/admin/requestnull_validate.py
+msgid "a phone number or an email is required"
+msgstr ""
+
 #: crm/zetom/admin/requestnull_validate.py crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
 #: crm/zetom/templates/admin/zetom/deletedvalidationrequest/change_form.html
@@ -1093,6 +1098,10 @@ msgstr ""
 msgid "E.164 format"
 msgstr ""
 
+#: crm/zetom/admin/requestnull_validate.py
+msgid "not given"
+msgstr ""
+
 #: crm/zetom/admin/requestnull_validate.py crm/zetom/forms.py
 #: crm/zetom/models.py
 #: crm/zetom/templates/admin/zetom/deletedrequest/change_form.html
@@ -1109,7 +1118,7 @@ msgid "valid"
 msgstr ""
 
 #: crm/zetom/admin/requestnull_validate.py
-msgid "required, invalid"
+msgid "not given, letters to the client will not go out"
 msgstr ""
 
 #: crm/zetom/admin/requestnull_validate.py crm/zetom/models.py
@@ -1152,6 +1161,10 @@ msgstr ""
 
 #: crm/zetom/admin/requestnull_validate.py
 msgid "No duplicate clients found · email domain looks fine"
+msgstr ""
+
+#: crm/zetom/admin/requestnull_validate.py
+msgid "No duplicate clients found"
 msgstr ""
 
 #: crm/zetom/admin/requestnull_validate.py
@@ -1238,6 +1251,10 @@ msgstr ""
 
 #: crm/zetom/forms.py crm/zetom/models.py
 msgid "Company NIP"
+msgstr ""
+
+#: crm/zetom/forms.py
+msgid "Give a phone number or an email address."
 msgstr ""
 
 #: crm/zetom/forms.py
@@ -2847,6 +2864,11 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
 msgid "New request"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "No client email. Automatic letters to the client are not sent."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html

@@ -23,6 +23,8 @@
 .de-paper__label { margin: 0 0 2px; font-size: .78em; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .65; }
 .de-paper__strong { margin: 0; font-weight: 700; font-size: 1.08em; }
 .de-paper__line { margin: 0; }
+/* the dot stands only between an email and a phone number that are both there */
+.de-paper__line [data-de-field="email"]:not(:empty) + [data-de-field="phone"]:not(:empty)::before { content: "· "; }
 .de-paper__body { margin: 16px 0; }
 .de-paper__body p { margin: 0 0 8px; }
 .de-paper__text { white-space: pre-wrap; min-height: 3em; }

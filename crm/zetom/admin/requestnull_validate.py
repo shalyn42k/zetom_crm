@@ -124,6 +124,11 @@ class ValidationWindowForm(forms.Form):
 # View
 # ---------------------------------------------------------------------------
 
+# claude — a phone number or an email address, one of the two is enough
+def _missing_contact(other, hint):
+    return hint if other else ("err", _("a phone number or an email is required"))
+
+
 def _snapshot_fields(rn: RequestNull) -> list[dict]:
     """Build the read-only Snapshot card rows + inline validity hints.
 
@@ -149,7 +154,7 @@ def _snapshot_fields(rn: RequestNull) -> list[dict]:
         "key": "phone",
         "label": _("Phone"),
         "value": phone_str,
-        "hint": ("ok", _("E.164 format")) if phone_str else ("err", _("required, missing")),
+        "hint": ("ok", _("E.164 format")) if phone_str else _missing_contact(rn.email, ("info", _("not given"))),
         "mono": True,
     })
 
@@ -158,7 +163,8 @@ def _snapshot_fields(rn: RequestNull) -> list[dict]:
         "key": "email",
         "label": _("Email"),
         "value": email,
-        "hint": ("ok", _("valid")) if "@" in email else ("err", _("required, invalid")),
+        "hint": ("ok", _("valid")) if "@" in email
+                else _missing_contact(phone_str, ("warn", _("not given, letters to the client will not go out"))),
         "mono": True,
     })
 
@@ -183,7 +189,7 @@ def _snapshot_fields(rn: RequestNull) -> list[dict]:
 
 def _banner_state(rn: RequestNull, candidates) -> dict:
     """Pick banner colour + title based on what the matcher returned."""
-    required_ok = bool(rn.first_name and rn.last_name and rn.phone and rn.email)
+    required_ok = bool(rn.first_name and rn.last_name and (rn.phone or rn.email))
     if not required_ok:
         return {
             "kind": "warn",
@@ -193,7 +199,8 @@ def _banner_state(rn: RequestNull, candidates) -> dict:
     if not candidates:
         return {
             "kind": "info",
-            "title": _("No duplicate clients found · email domain looks fine"),
+            "title": _("No duplicate clients found · email domain looks fine") if rn.email
+                     else _("No duplicate clients found"),
             "sub": _("Proceed by creating a new client from the snapshot data."),
         }
     if len(candidates) == 1 and candidates[0].is_strong:
@@ -273,8 +280,12 @@ _DUPE_COPY_FIELDS = (
 
 
 def _copy_request_fields(src, dst) -> None:
+    # claude — an empty value never erases a filled one: a lead may come
+    # without a phone number or without an email
     for fld in _DUPE_COPY_FIELDS:
-        setattr(dst, fld, getattr(src, fld))
+        value = getattr(src, fld)
+        if value or not getattr(dst, fld):
+            setattr(dst, fld, value)
 
 
 def _resolve_dupe_target(kind: str, raw_pk: str, user):
@@ -516,6 +527,7 @@ class ValidationWindowMixin:
         else:
             form = ValidationWindowForm(
                 initial={
+                    "departments": rn.departments,
                     "new_first_name": rn.first_name or "",
                     "new_last_name": rn.last_name or "",
                     "new_phone": str(rn.phone) if rn.phone else "",
