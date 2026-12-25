@@ -22,6 +22,9 @@ import socket
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
+# Local imports
+from crm.notification.services.mail_service import is_allowed_recipient
+
 logger = logging.getLogger(__name__)
 
 
@@ -37,6 +40,12 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
+        # claude — the test letter obeys the same list as every other one
+        recipient = options.get("recipient")
+        if recipient and not is_allowed_recipient(recipient):
+            self.stdout.write(self.style.ERROR(f"{recipient} is not in EMAIL_ALLOWED_RECIPIENTS: nothing was sent."))
+            return
+
         self.stdout.write(
             self.style.HTTP_INFO("🔍 SMTP Configuration Diagnostic\n")
         )
@@ -164,7 +173,6 @@ class Command(BaseCommand):
                 )
 
             # Step 5: Test email send (optional)
-            recipient = options.get("recipient")
             if recipient:
                 self.stdout.write("")
                 self.stdout.write(

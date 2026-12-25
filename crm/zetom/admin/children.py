@@ -34,7 +34,9 @@ from crm.status_manager.services.status_service import (
 )
 from crm.users.utils import user_has_perm
 from crm.zetom.forms import AddOferta, AddWniosek, AddZlecenie
-from crm.zetom.models import Oferta, OfertaItem, Wniosek, Zlecenie
+from crm.zetom.models import (
+    DepartmentsVariants, Oferta, OfertaItem, Wniosek, Zlecenie,
+)
 from crm.zetom.services.per_req_perms import can_change_document
 from crm.zetom.services.status_orchestration import (
     bump_new_to_in_progress, mark_child_done,
@@ -260,6 +262,14 @@ class OfertaAdmin(
     )
     # dates from a calendar (native date picker)
     date_fields = ("offer_date", "inquiry_date")
+
+    # claude — the sheet and the message are worded for calibration only; the
+    # company gave no samples for its other services yet.
+    def send_warning(self, obj):
+        departments = obj.departments or (obj.from_main.departments if obj.from_main else [])
+        if DepartmentsVariants.DEPARTMENT_1 in departments:
+            return None
+        return _("The offer sheet is worded for calibration, and this offer isn't for the calibration team.")
     placeholders = {
         "offer_number": _("set automatically when empty"),
         "completion_term": "np. listopad 2025 r.",

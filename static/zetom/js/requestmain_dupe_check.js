@@ -130,7 +130,7 @@
         postForm(dupActionUrl, [["action", "delete_existing:" + it.type + ":" + it.pk]])
           .then(function (d) { if (d && d.ok) { li.remove(); afterDupeRemoved(); } });
       });
-      btns.appendChild(del);
+      if (it.can_remove !== false) btns.appendChild(del);
 
       var dismiss = el("button", "mbtn icon"); dismiss.type = "button";
       dismiss.title = t("tDismiss", "Dismiss row (keep record)");
@@ -314,9 +314,10 @@
       rows.forEach(function (r) { pairs.push(["targets", r.dataset.kind + ":" + r.dataset.pk]); });
       postForm(dupActionUrl, pairs).then(function (d) {
         if (d && d.ok) {
-          document.getElementById("rm-dupe-list").innerHTML = "";
-          document.getElementById("rm-dupe-empty").hidden = false;
-          updateSummary();
+          // claude — only what was really removed leaves the list
+          var done = d.done || [];
+          rows.forEach(function (r) { if (done.indexOf(r.dataset.kind + ":" + r.dataset.pk) !== -1) r.remove(); });
+          afterDupeRemoved();
         }
       });
     });

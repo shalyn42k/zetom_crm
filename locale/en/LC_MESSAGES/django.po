@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 02:30+0100\n"
+"POT-Creation-Date: 2026-12-25 03:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -36,6 +36,10 @@ msgstr ""
 
 #: config/unfold_config.py crm/notification/templates/notification/inbox.html
 msgid "Notification settings"
+msgstr ""
+
+#: config/unfold_config.py
+msgid "Change password"
 msgstr ""
 
 #: config/unfold_config.py templates/admin/index.html
@@ -1345,6 +1349,10 @@ msgid "Reminder: %(code)s"
 msgstr ""
 
 #: crm/notification/services/mail_service.py
+msgid "Not sent: the address is not in EMAIL_ALLOWED_RECIPIENTS."
+msgstr ""
+
+#: crm/notification/services/mail_service.py
 msgid "Connection failed:"
 msgstr ""
 
@@ -2088,6 +2096,24 @@ msgid "Logs"
 msgstr ""
 
 #: crm/users/admin/user.py
+#, python-format
+msgid ""
+"Skipped %(n)s: you can change only people below your own role level who have "
+"no rights you don't have."
+msgstr ""
+
+#: crm/users/admin/user.py
+#, python-format
+msgid ""
+"Skipped %(n)s: only people below your own role level can be switched off or "
+"on."
+msgstr ""
+
+#: crm/users/admin/user.py
+msgid "You can give only your own departments; the others were skipped."
+msgstr ""
+
+#: crm/users/admin/user.py
 msgid "Personal info"
 msgstr ""
 
@@ -2151,11 +2177,6 @@ msgid ""
 "Deactivated %(n)s user(s). Their sessions and trusted browsers were revoked."
 msgstr ""
 
-#: crm/users/admin/user.py
-#, python-format
-msgid "Skipped %(n)s (yourself or a superuser)."
-msgstr ""
-
 #: crm/users/forms.py
 msgid "Password"
 msgstr ""
@@ -2207,6 +2228,17 @@ msgstr ""
 
 #: crm/users/forms.py
 msgid "The two password fields didn’t match."
+msgstr ""
+
+#: crm/users/management/commands/admin_access.py
+msgid "Zetom CRM: access to your account was restored"
+msgstr ""
+
+#: crm/users/management/commands/admin_access.py
+msgid ""
+"The password of your account was changed on the server and two-factor "
+"authentication was reset. If you didn't ask for this, contact the "
+"administrator right away."
 msgstr ""
 
 #: crm/users/models.py crm/users/templates/users/otp_verify.html
@@ -2568,8 +2600,7 @@ msgid "Search department by name or code…"
 msgstr ""
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
-msgid ""
-"You can view departments, but you need edit_users permission to change them."
+msgid "You can view these departments but not change them."
 msgstr ""
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
@@ -2739,6 +2770,12 @@ msgstr ""
 msgid "Profile"
 msgstr ""
 
+#: crm/users/templates/admin/auth/user/change_form.html
+msgid ""
+"View only: you can change only people below your own role level who have no "
+"rights you don't have."
+msgstr ""
+
 #: crm/users/templates/admin/auth/user/delete_confirmation.html
 msgid "This permanently destroys the audit trail for this user."
 msgstr ""
@@ -2905,6 +2942,14 @@ msgid "Profile updated."
 msgstr ""
 
 #: crm/users/views.py
+msgid "This setup has expired. Scan the new code."
+msgstr ""
+
+#: crm/users/views.py
+msgid "Two-factor authentication is already set up for this account."
+msgstr ""
+
+#: crm/users/views.py
 msgid "Invalid code. Please try again."
 msgstr ""
 
@@ -3012,6 +3057,12 @@ msgid "Internal note"
 msgstr ""
 
 #: crm/zetom/admin/children.py
+msgid ""
+"The offer sheet is worded for calibration, and this offer isn't for the "
+"calibration team."
+msgstr ""
+
+#: crm/zetom/admin/children.py
 msgid "set automatically when empty"
 msgstr ""
 
@@ -3050,6 +3101,10 @@ msgstr ""
 
 #: crm/zetom/admin/department.py
 msgid "People"
+msgstr ""
+
+#: crm/zetom/admin/department.py
+msgid "You can add people only to your own departments; nobody new was added."
 msgstr ""
 
 #: crm/zetom/admin/document_window.py
@@ -3095,7 +3150,7 @@ msgstr ""
 msgid "This document was just sent. Wait a moment before sending it again."
 msgstr ""
 
-#: crm/zetom/admin/document_window.py
+#: crm/zetom/admin/document_window.py crm/zetom/admin/requestmain_mail.py
 msgid "The email could not be sent. See the email log."
 msgstr ""
 
@@ -4867,6 +4922,10 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/document_change_form.html
 msgid "To"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "I have checked the text of the offer and of the message."
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/shared/document_change_form.html

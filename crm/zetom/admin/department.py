@@ -5,7 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
 
 from crm.users.models import UserProfile
-from crm.users.services.hierarchy import visible_users_for
+from crm.users.services.hierarchy import can_give_department, can_set_departments, visible_users_for
 from crm.users.utils import user_has_perm
 from crm.zetom.forms import DepartmentForm
 from crm.zetom.models import Department
@@ -88,20 +88,32 @@ class DepartmentAdmin(UnfoldModelAdmin):
     def save_model(self, request, obj, form, change):
         # Saves the department first: a new one only gets its code here.
         super().save_model(request, obj, form, change)
-        users = form.cleaned_data["users"]
+        # claude — only people the editor may act on; whatever was sent about
+        # the others (their boxes are locked on the page) is ignored.
+        shown = form.fields["users"].queryset
+        allowed = {user.pk for user in shown if can_set_departments(request.user, user)}
+        users = [user for user in form.cleaned_data["users"] if user.pk in allowed]
 
         # Assign: add the code to everyone ticked who doesn't have it yet.
+        skipped = False
+        may_add = can_give_department(request.user, obj.code)
         for user in users:
             profile = user.profile
-            if obj.code not in profile.departments:
+            if obj.code in profile.departments:
+                continue
+            if not may_add:
+                skipped = True
+            else:
                 profile.departments.append(obj.code)
                 profile.save(update_fields=["departments"])
 
+        if skipped:
+            self.message_user(
+                request, _("You can add people only to your own departments; nobody new was added."), level="warning",
+            )
+
         # Un-assign: drop the code from everyone who has it but was unticked.
-        # claude — only among the people the editor was shown: someone higher
-        # up the ladder wasn't in the list, so isn't "unticked".
-        shown = form.fields["users"].queryset
-        for profile in UserProfile.objects.filter(departments__contains=[obj.code], user__in=shown):
+        for profile in UserProfile.objects.filter(departments__contains=[obj.code], user__in=allowed):
             if profile.user in users:
                 continue
             for field in _PROFILE_DEPT_FIELDS:

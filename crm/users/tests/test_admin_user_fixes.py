@@ -89,9 +89,11 @@ class ExtraPermissionsSelfEscalationTests(TestCase):
             "plain", "plain@zetom.pl", "pass12345", is_staff=True,
         )
         _grant(self.plain, "edit_roles", "edit_users", "view_users")
+        # an editor changes only people with no rights the editor lacks
+        self.plain.profile.extra_permissions.add(*Role.objects.get(code="specialist").permissions.all())
         self.client.force_login(self.plain)
         self.target_perm = Permission.objects.exclude(
-            code__in=["edit_roles", "edit_users", "view_users"],
+            code__in=self.plain.profile.permission_codes(),
         ).first()
 
     def _post_permissions_tab(self, user, extra_permission_ids):
@@ -129,9 +131,11 @@ class ExtraPermissionsSelfEscalationTests(TestCase):
         other = User.objects.create_user(
             "other", "other@zetom.pl", "pass12345", is_staff=True,
         )
-        self._post_permissions_tab(other, [self.target_perm.pk])
+        # claude — one of the editor's own permissions; others can't be given
+        own = Permission.objects.get(code="view_users")
+        self._post_permissions_tab(other, [own.pk, self.target_perm.pk])
         other.profile.refresh_from_db()
-        self.assertIn(self.target_perm, other.profile.extra_permissions.all())
+        self.assertEqual(list(other.profile.extra_permissions.all()), [own])
 
 
 class AddFormDepartmentsAppliedTests(TestCase):

@@ -152,6 +152,9 @@ class DeactivationAdminTest(TestCase):
     # побочные эффекты, что и bulk-action, иначе «выключенный» юзер продолжал
     # бы работать в уже открытой вкладке.
     def test_unchecking_active_in_form_revokes_session(self):
+        # the card is editable only for someone with no rights the editor lacks
+        self.target.profile.role = None
+        self.target.profile.save()
         session_client = self.client_class()
         session_client.force_login(self.target)
         self.assertTrue(

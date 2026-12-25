@@ -1,11 +1,10 @@
-import sys
-
 from django.shortcuts import redirect
 from django.urls import Resolver404, resolve, reverse
 from django.utils.http import urlencode
 from django_otp import login as otp_login
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from config.test_run import is_test_run
 from crm.users import otp_trust
 
 # claude — view_name (с неймспейсом), которые доступны без пройденной 2FA:
@@ -30,7 +29,7 @@ _EXEMPT_PATH_PREFIXES = ("/media/", "/static/")
 # 2FA (это не входит в то, что эти тесты вообще проверяют — 46 упало без
 # этого байпаса). На реальном сайте (runserver / gunicorn) sys.argv этого
 # не содержит, байпас там не срабатывает.
-_RUNNING_TESTS = "test" in sys.argv
+_RUNNING_TESTS = is_test_run()
 
 
 class Enforce2FAMiddleware:

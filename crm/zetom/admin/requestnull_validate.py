@@ -295,6 +295,13 @@ def _resolve_dupe_target(kind: str, raw_pk: str, user):
     return qs.filter(pk=pk).first()
 
 
+# claude
+def _may_remove_dupe(user, kind):
+    """Removing a duplicate request cancels it, so it needs the permission to
+    change the status; a duplicate lead only goes to the trash."""
+    return kind != "main" or user_has_perm(user, "change_request_status")
+
+
 def _soft_delete_request_dupe(target, user) -> None:
     """Soft-delete an existing duplicate request, type-aware.
 
@@ -342,7 +349,8 @@ def _dispatch_dupe_op(request, rn: RequestNull, action: str):
             # hidden duplicate gets cancelled/trashed just by showing up here.
             dupes = [
                 d for d in find_request_duplicates(rn)
-                if _resolve_dupe_target(d.kind, str(d.obj.pk), request.user) is not None
+                if _may_remove_dupe(request.user, d.kind)
+                and _resolve_dupe_target(d.kind, str(d.obj.pk), request.user) is not None
             ]
             for d in dupes:
                 _soft_delete_request_dupe(d.obj, request.user)
@@ -366,6 +374,9 @@ def _dispatch_dupe_op(request, rn: RequestNull, action: str):
 
     # Soft-delete the EXISTING duplicate → trash / cancelled, both recoverable.
     if op == "delete_existing":
+        if not _may_remove_dupe(request.user, kind):
+            messages.error(request, _("You don't have permission for this action."))
+            return redirect("admin:zetom_requestnull_validate", rn.pk)
         pk = target.pk
         _soft_delete_request_dupe(target, request.user)
         if kind == "main":
@@ -529,6 +540,7 @@ class ValidationWindowMixin:
             "banner": banner,
             "candidates": candidates,
             "request_dupes": request_dupes,
+            "can_cancel_requests": _may_remove_dupe(request.user, "main"),
             "has_strong_dupe": any(c.is_strong for c in request_dupes),
             "departments_choices": department_choices(),
             "eligible_users": eligible_users,
