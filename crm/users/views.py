@@ -1,5 +1,6 @@
 import base64
 import secrets
+from datetime import timedelta
 from io import BytesIO
 from urllib.parse import quote
 
@@ -7,11 +8,14 @@ import qrcode
 import qrcode.image.svg
 from django.contrib import messages
 from django.contrib.admin.sites import site as admin_site
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import PermissionDenied
+from django.db import transaction
 from django.shortcuts import redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext_lazy as _
 from django.views import View
@@ -130,6 +134,39 @@ def _safe_next(request):
     return reverse("admin:index")
 
 
+# claude — each session sets up its own secret; the first to confirm wins.
+_PENDING_KEY = "otp_setup_device"
+_PENDING_LIFETIME = timedelta(hours=1)
+
+
+# claude
+def _pending_device(request):
+    """(device, is_new): the unconfirmed device of this session."""
+    pending = TOTPDevice.objects.filter(user=request.user, confirmed=False)
+    pending.filter(created_at__lt=timezone.now() - _PENDING_LIFETIME).delete()
+    device = pending.filter(pk=request.session.get(_PENDING_KEY)).first()
+    if device is not None:
+        return device, False
+    device = TOTPDevice.objects.create(user=request.user, name="default", confirmed=False)
+    request.session[_PENDING_KEY] = device.pk
+    return device, True
+
+
+# claude
+@transaction.atomic
+def _confirm_device(user, device, token):
+    """True — bound, False — wrong code, None — another session was first."""
+    get_user_model().objects.select_for_update().get(pk=user.pk)
+    if TOTPDevice.objects.filter(user=user, confirmed=True).exists():
+        return None
+    if not device.verify_token(token):
+        return False
+    device.confirmed = True
+    device.save()
+    TOTPDevice.objects.filter(user=user, confirmed=False).delete()
+    return True
+
+
 @login_required
 def otp_gate(request):
     user = request.user
@@ -140,14 +177,18 @@ def otp_gate(request):
 
     # ---------- ветка A: устройства ещё нет — регистрация ----------
     if confirmed is None:
-        device, _created = TOTPDevice.objects.get_or_create(
-            user=user, confirmed=False, defaults={"name": "default"},
-        )
-        if request.method == "POST":
+        device, is_new = _pending_device(request)
+        if request.method == "POST" and is_new:
+            # claude — the code on the screen belonged to a secret that is gone
+            messages.error(request, _("This setup has expired. Scan the new code."))
+        elif request.method == "POST":
             token = request.POST.get("token", "").strip()
-            if device.verify_token(token):
-                device.confirmed = True
-                device.save()
+            bound = _confirm_device(user, device, token)
+            if bound is None:
+                # claude — someone finished the setup in another browser
+                messages.error(request, _("Two-factor authentication is already set up for this account."))
+                return render(request, "users/otp_verify.html", admin_site.each_context(request))
+            if bound:
                 codes = _generate_backup_codes(user)
                 otp_login(request, device)
                 request.session["otp_setup_codes"] = codes  # покажем один раз

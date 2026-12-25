@@ -80,6 +80,7 @@ class DocumentSourceAndSendTests(TestCase):
         # verification is covered in test_oferta_verification.py.
         self.oferta = Oferta.objects.create(first_name="Jan", last_name="Kowalski", phone="+48501600300",
                                             email="jan@acme.pl", company_name="Acme", offer_number="LTO/1/2025-10",
+                                            departments=["DEPARTMENT_1"],
                                             verification_status=Oferta.Verification.APPROVED)
         self.oferta.assigned_to.add(self.user)
         self.url = reverse("admin:zetom_oferta_change", args=[self.oferta.pk])

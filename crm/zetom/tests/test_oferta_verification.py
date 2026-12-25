@@ -25,6 +25,7 @@ class OfertaVerificationTests(TestCase):
         # field values match _save_offer(), so "save without changes" really changes nothing
         self.oferta = Oferta.objects.create(first_name="Jan", last_name="Kowalski", phone="+48501600300",
                                             email="jan@acme.pl", company_name="Acme", offer_number="LTO/1/2026-11",
+                                            departments=["DEPARTMENT_1"],
                                             subject="wzorcowania", place_of_work="", confirmation_document="",
                                             payment_terms="")
         self.oferta.assigned_to.add(self.author, self.checker)

@@ -32,6 +32,11 @@ UNFOLD = {
                 "title": _("Notification settings"),
                 "link": lambda request: reverse("user_profile_edit") + "#notifications",
             },
+            # claude — own links replace Unfold's menu, its password link included
+            {
+                "title": _("Change password"),
+                "link": lambda request: reverse("admin:password_change"),
+            },
         ],
     },
 

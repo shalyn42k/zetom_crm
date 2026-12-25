@@ -237,8 +237,10 @@ selection is deferred and written only on Approve.
                 <button type="submit" form="vw-form" name="__action" value="update_current:{{ d.kind }}:{{ d.obj.pk }}" class="mbtn" title="{% trans 'Overwrite THIS lead with the duplicate data' %}"><svg viewBox="0 0 24 24"><use href="#i-arrow-l"/></svg>{% trans "pull" %}</button>
                 <button type="submit" form="vw-form" name="__action" value="update_existing:{{ d.kind }}:{{ d.obj.pk }}" class="mbtn" title="{% trans 'Merge THIS lead into the duplicate, remove this lead' %}"
                         onclick="return confirm('{% trans "Overwrite the existing record with THIS data and remove this lead?" %}');">{% trans "push" %}<svg viewBox="0 0 24 24"><use href="#i-arrow-r"/></svg></button>
+                {% if d.kind != 'main' or can_cancel_requests %}
                 <button type="submit" form="vw-form" name="__action" value="delete_existing:{{ d.kind }}:{{ d.obj.pk }}" class="mbtn del" title="{% trans 'Soft-delete this duplicate' %}"
                         onclick="return confirm('{% trans "Move this duplicate to trash / cancel it?" %}');"><svg viewBox="0 0 24 24"><use href="#i-trash"/></svg>{% trans "del" %}</button>
+                {% endif %}
               </div>
             </div>
           </div>

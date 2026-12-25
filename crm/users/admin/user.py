@@ -11,6 +11,7 @@ from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from django.contrib.auth.admin import UserAdmin as DjangoUserAdmin
 from django.contrib.auth.models import User
+from django.db.models import Q
 from django.http import HttpResponseForbidden, HttpResponseRedirect
 from django.shortcuts import get_object_or_404
 from django.urls import path, reverse
@@ -19,10 +20,10 @@ from unfold.admin import ModelAdmin as UnfoldModelAdmin
 
 from crm.notification.models import Notification
 from crm.users.forms import CustomUserChangeForm, CustomUserCreateForm
-from crm.users.models import Permission, UserProfile
-from crm.users.services.deactivation import deactivate_user, reactivate_user
-from crm.users.services.hierarchy import can_grant_role, user_level, visible_users_for
-from crm.users.utils import PRIVILEGED_ROLE_CODES, user_has_perm
+from crm.users.models import Permission, Role, UserProfile
+from crm.users.services.deactivation import deactivate_user, reactivate_user, reset_2fa
+from crm.users.services.hierarchy import can_grant_role, can_manage_user, grantable_roles, visible_users_for
+from crm.users.utils import user_has_perm
 from crm.zetom.models import department_choices
 
 from ._dept_actions import DepartmentActionsMixin
@@ -64,6 +65,10 @@ STUB_PERMISSIONS = frozenset()
 # Если заводишь новый код в crm/users/signals.py — не забудь
 # подключить гейт в коде ИЛИ временно положить сюда, чтобы UI
 # показывал «Not implemented» бейдж.
+
+
+# claude
+_SKIPPED = _("Skipped %(n)s: only people below your own role level can be changed.")
 
 
 class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin):
@@ -156,7 +161,11 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
         # Never gated here either — plain edit_users (no edit_roles, no
         # superuser) could flip it on themselves or anyone else through
         # this same changeform. Same permission `role` requires above.
-        if "otp_exempt" in form.base_fields and not can_edit_roles:
+        # And nobody lifts the requirement from themselves.
+        if "otp_exempt" in form.base_fields and (
+            not can_edit_roles
+            or (obj is not None and obj.pk == request.user.pk and not request.user.is_superuser)
+        ):
             form.base_fields["otp_exempt"].disabled = True
 
         if not request.user.is_superuser:
@@ -164,13 +173,20 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
                 form.base_fields["is_superuser"].disabled = True
             if "role" in form.base_fields:
                 role_field = form.base_fields["role"]
-                # claude — item 12: only roles up to your own step on the ladder
-                role_field.queryset = role_field.queryset.exclude(
-                    code__in=PRIVILEGED_ROLE_CODES
-                ).filter(level__lt=user_level(request.user))
-                # Editing self: role полностью disabled — даже на не-привилегированную
-                # ставить нельзя без отдельной апрувной процедуры.
-                if obj is not None and obj.pk == request.user.pk:
+                # claude — only roles this editor may give, plus the one the
+                # person already has: Django checks a disabled field against
+                # the queryset as well, so without it the page can't be saved.
+                current = getattr(getattr(obj, "profile", None), "role", None)
+                offered = grantable_roles(request.user)
+                if current is not None:
+                    offered = Role.objects.filter(Q(pk__in=offered.values("pk")) | Q(pk=current.pk))
+                role_field.queryset = offered
+                # Locked on one's own card and for a role the editor may not
+                # give: an empty choice would take it away.
+                if obj is not None and (
+                    obj.pk == request.user.pk
+                    or (current is not None and not can_grant_role(request.user, current))
+                ):
                     role_field.disabled = True
 
         return form
@@ -195,13 +211,15 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
                 if profile else set()
             )
             extra_context["permission_groups"] = self._build_permission_groups(
-                role_ids, extra_ids
+                role_ids, extra_ids, request.user
             )
 
         # claude — флаг для шаблона: рендерим ли individual-checkboxes как
         # editable, или как disabled-readonly. Без `edit_roles` юзер видит
         # текущее состояние, но не может его поменять.
-        extra_context["can_edit_roles"] = user_has_perm(request.user, "edit_roles")
+        extra_context["can_edit_roles"] = (
+            user_has_perm(request.user, "edit_roles") and self.has_change_permission(request, obj)
+        )
         # claude — same self-edit lock as `role` (get_form, role_field.disabled
         # above): without this, a user holding `edit_roles` could grant
         # THEMSELVES any individual permission through this same tab — the
@@ -213,7 +231,9 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
 
     # claude
     @staticmethod
-    def _build_permission_groups(role_ids, extra_ids):
+    def _build_permission_groups(role_ids, extra_ids, viewer):
+        # `locked`: the viewer doesn't have this permission, so can neither
+        # give it nor take it away (save_model applies the same rule).
         perms_by_code = {p.code: p for p in Permission.objects.all()}
         used = set()
         groups = []
@@ -230,6 +250,7 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
                     "from_role": perm.id in role_ids,
                     "extra": perm.id in extra_ids,
                     "stub": code in STUB_PERMISSIONS,
+                    "locked": not user_has_perm(viewer, code),
                 })
             if items:
                 groups.append({"name": group_name, "items": items})
@@ -247,6 +268,7 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
                         "from_role": p.id in role_ids,
                         "extra": p.id in extra_ids,
                         "stub": p.code in STUB_PERMISSIONS,
+                        "locked": not user_has_perm(viewer, p.code),
                     }
                     for p in leftovers
                 ],
@@ -320,21 +342,14 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
             # (e.g. via a crafted POST) is ignored — self-escalation must go
             # through another admin, same as self role changes.
             if can_edit_roles and obj.pk != request.user.pk:
-                selected = request.POST.getlist("extra_permissions")
-                profile.extra_permissions.set(selected)
+                self._save_extra_permissions(request, profile, form)
             return
 
         # Остальные вкладки
         if "role" in form.cleaned_data and can_edit_roles:
             new_role = form.cleaned_data.get("role")
-            # claude — guard: non-superuser не может присвоить privileged-role.
-            if (
-                new_role is not None
-                and not request.user.is_superuser
-                and (new_role.code in PRIVILEGED_ROLE_CODES or not can_grant_role(request.user, new_role))
-            ):
-                # Игнорируем — оставляем prior role. POST подделан / form мутирован.
-                new_role = profile.role
+            # claude — which roles may be given is decided by the form
+            # (get_form): the form writes the role before this method runs.
             profile.role = new_role
 
         if "job_title" in form.cleaned_data:
@@ -356,6 +371,21 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
         # редактировании — ими управляет вкладка Departments через
         # HTMX-эндпоинты, иначе сабмит outer-формы перезатёр бы свежие
         # изменения вкладки. — claude
+
+    # claude — only permissions the editor has are given or taken back; the
+    # rest stay as they are. The same goes for the ones covered by the role:
+    # the page shows them as a locked tick and never sends them.
+    @staticmethod
+    def _save_extra_permissions(request, profile, form):
+        permissions = list(Permission.objects.all())
+        # the "add" form has no saved role yet
+        from_role = getattr(form, "role_permission_ids_before", ())
+        mine = {
+            p.pk for p in permissions if p.pk not in from_role and user_has_perm(request.user, p.code)
+        }
+        selected = {int(raw) for raw in request.POST.getlist("extra_permissions") if raw.isdecimal()}
+        current = set(profile.extra_permissions.values_list("pk", flat=True))
+        profile.extra_permissions.set((current - mine) | (selected & mine))
 
     #  Колонки в списке 
     def get_role(self, obj):
@@ -399,14 +429,10 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
     def has_change_permission(self, request, obj=None):
         if not user_has_perm(request.user, "edit_users"):
             return False
-        # claude — get_form disables is_superuser/role for a non-superuser
-        # editor, but nothing stopped them from reaching this obj's other
-        # fields (username/email/first_name/last_name) at all — the
-        # changeform itself was reachable for ANY user, superuser target
-        # included. A superuser target is reachable only by a superuser.
-        if obj is not None and obj.is_superuser and not request.user.is_superuser:
-            return False
-        return True
+        # claude — one's own card, or people strictly below on the ladder. The
+        # same step is visible but read-only; this also closes Django's
+        # separate password page.
+        return obj is None or obj.pk == request.user.pk or can_manage_user(request.user, obj)
 
     # claude — hard-delete переведён в разряд аварийного выхода и оставлен
     # только суперюзеру: обычный способ убрать человека из системы — это
@@ -454,6 +480,9 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
     def render_change_form(self, request, context, *args, **kwargs):
         obj = context.get("original")
         if obj is not None:
+            if not self.has_change_permission(request, obj):
+                context["adminform"].form = self._read_only_form(obj)
+                context["read_only_card"] = True
             context.update(self._build_dept_context(request, obj))
             context["can_toggle_active"] = self._can_toggle_active(request, obj)
             # claude — Notifications tab: NotificationPreference switches.
@@ -466,6 +495,18 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
             )
         return super().render_change_form(request, context, *args, **kwargs)
 
+    # claude — without the change right Django drops the model fields from the
+    # form, and the card's tabs, which draw the form's fields by hand, came out
+    # empty and half editable. Give them the full form with everything locked.
+    @staticmethod
+    def _read_only_form(obj):
+        form = CustomUserChangeForm(instance=obj)
+        role = getattr(getattr(obj, "profile", None), "role", None)
+        form.fields["role"].queryset = Role.objects.filter(pk=getattr(role, "pk", None))
+        for field in form.fields.values():
+            field.disabled = True
+        return form
+
     # claude — кнопка Deactivate/Reactivate на карточке юзера.
     # Гейт один и тот же и для отрисовки кнопки, и для самого эндпоинта:
     # `edit_users` + два правила из bulk-действий (себя нельзя, чужого
@@ -474,11 +515,8 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
     def _can_toggle_active(request, obj):
         if not user_has_perm(request.user, "edit_users"):
             return False
-        if obj.pk == request.user.pk:
-            return False
-        if obj.is_superuser and not request.user.is_superuser:
-            return False
-        return True
+        # Oneself never, a superuser included: the only one would lock himself out.
+        return obj.pk != request.user.pk and can_manage_user(request.user, obj)
 
     def get_urls(self):
         urls = super().get_urls()
@@ -533,18 +571,17 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
         if not user_has_perm(request.user, "edit_users"):
             self.message_user(request, _("No permission."), level="error")
             return
-        from django_otp.plugins.otp_static.models import StaticDevice
-        from django_otp.plugins.otp_totp.models import TOTPDevice
-
-        from crm.users.models import TrustedDevice
+        done = skipped = 0
         for u in queryset:
-            TOTPDevice.objects.filter(user=u).delete()
-            StaticDevice.objects.filter(user=u).delete()
-            TrustedDevice.objects.filter(user=u).delete()
-        self.message_user(
-            request,
-            _("2FA reset for %(n)s user(s). They will set it up again on next login.") % {"n": queryset.count()},
-        )
+            if not can_manage_user(request.user, u):
+                skipped += 1
+                continue
+            done += 1
+            reset_2fa(u, actor=request.user)
+        message = str(_("2FA reset for %(n)s user(s). They will set it up again on next login.") % {"n": done})
+        if skipped:
+            message += " " + str(_SKIPPED % {"n": skipped})
+        self.message_user(request, message, level="success" if done else "warning")
 
     # claude — bulk soft-delete: основной способ убрать человека из системы.
     # Роль, отделы и ассайны на Req'ах сохраняются, поэтому реактивация
@@ -572,7 +609,7 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
             if target.pk == request.user.pk:
                 skipped += 1
                 continue
-            if target.is_superuser and not request.user.is_superuser:
+            if not can_manage_user(request.user, target):
                 skipped += 1
                 continue
             if apply_to(target, actor=request.user):
@@ -588,9 +625,7 @@ class CustomUserAdmin(DepartmentActionsMixin, UnfoldModelAdmin, DjangoUserAdmin)
                 ) % {"n": changed}
             )
         if skipped:
-            message += " " + str(
-                _("Skipped %(n)s (yourself or a superuser).") % {"n": skipped}
-            )
+            message += " " + str(_SKIPPED % {"n": skipped})
         self.message_user(request, message)
 
 

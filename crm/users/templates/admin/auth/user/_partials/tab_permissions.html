@@ -61,7 +61,7 @@
               <span class="up-check__meta">
                 <span class="up-check__title">{% trans "Active" %}</span>
                 <span class="up-check__sub">
-                  {% if f.field.disabled %}
+                  {% if editing_self %}
                     {% trans "You cannot deactivate your own account." %}
                   {% else %}
                     {% trans "Unchecking ends all their sessions and revokes trusted browsers." %}
@@ -156,14 +156,15 @@
                      • ИЛИ у текущего юзера нет permission `edit_roles`
                        (он видит галки read-only, менять не может),
                      • ИЛИ это собственный профиль (self-escalation guard,
-                       тот же принцип что у поля `role`).
+                       тот же принцип что у поля `role`),
+                     • ИЛИ этого права нет у самого редактора (item.locked).
                   {% endcomment %}
                   {% if item.from_role %}
                     <input type="checkbox" checked disabled aria-label="{% trans item.perm.name %} ({{ from_role_label }})">
                   {% else %}
                     <input type="checkbox" name="extra_permissions" value="{{ item.perm.id }}"
                            {% if item.extra %}checked{% endif %}
-                           {% if not can_edit_roles or editing_self %}disabled{% endif %}>
+                           {% if not can_edit_roles or editing_self or item.locked %}disabled{% endif %}>
                   {% endif %}
                   {# claude — the internal code (view_users, …) used to sit under the name as a visible second line — raw English in the Polish UI. Kept as a hover hint for whoever debugs RBAC. #}
                   <span class="up-perm__meta" title="{{ item.perm.code }}">

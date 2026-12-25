@@ -49,6 +49,17 @@ class _MemberChoice(forms.ModelMultipleChoiceField):
         return f"{name} ({extra})" if extra else name
 
 
+# claude — people the editor may see but not move are shown locked.
+class _MemberCheckboxes(forms.CheckboxSelectMultiple):
+    locked = frozenset()
+
+    def create_option(self, name, value, *args, **kwargs):
+        option = super().create_option(name, value, *args, **kwargs)
+        if getattr(value, "value", value) in self.locked:
+            option["attrs"]["disabled"] = True
+        return option
+
+
 class DepartmentForm(forms.ModelForm):
     # Membership lives on UserProfile.departments, not on Department, so this
     # field is not a model field: DepartmentAdmin.save_model writes it back.
@@ -60,7 +71,7 @@ class DepartmentForm(forms.ModelForm):
         .order_by("first_name", "last_name", "username"),
         required=False,
         label=_("Users"),
-        widget=forms.CheckboxSelectMultiple(attrs={"class": "dept-members"}),
+        widget=_MemberCheckboxes(attrs={"class": "dept-members"}),
     )
 
     # set by DepartmentAdmin.get_form
@@ -73,10 +84,13 @@ class DepartmentForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         if self.editor is not None and "users" in self.fields:
-            from crm.users.services.hierarchy import visible_users_for
+            from crm.users.services.hierarchy import can_set_departments, visible_users_for
 
             field = self.fields["users"]
             field.queryset = visible_users_for(self.editor, field.queryset)
+            field.widget.locked = {
+                user.pk for user in field.queryset if not can_set_departments(self.editor, user)
+            }
         # Pre-tick the people already in this department.
         if self.instance.pk:
             self.fields["users"].initial = User.objects.filter(

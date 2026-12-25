@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 02:30+0100\n"
+"POT-Creation-Date: 2026-12-25 03:30+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -39,6 +39,10 @@ msgstr "Mój profil"
 #: config/unfold_config.py crm/notification/templates/notification/inbox.html
 msgid "Notification settings"
 msgstr "Ustawienia powiadomień"
+
+#: config/unfold_config.py
+msgid "Change password"
+msgstr "Zmień hasło"
 
 #: config/unfold_config.py templates/admin/index.html
 msgid "Inbox"
@@ -2119,6 +2123,13 @@ msgid "Logs"
 msgstr "Logi"
 
 #: crm/users/admin/user.py
+#, python-format
+msgid "Skipped %(n)s: only people below your own role level can be changed."
+msgstr ""
+"Pominięto: %(n)s. Zmieniać można tylko osoby o niższym poziomie roli niż "
+"Twój."
+
+#: crm/users/admin/user.py
 msgid "Personal info"
 msgstr "Dane osobowe"
 
@@ -2186,11 +2197,6 @@ msgstr ""
 "Dezaktywowano %(n)s użytkownika/ów. Ich sesje i zaufane przeglądarki zostały "
 "unieważnione."
 
-#: crm/users/admin/user.py
-#, python-format
-msgid "Skipped %(n)s (yourself or a superuser)."
-msgstr "Pominięto %(n)s (siebie lub superużytkownika)."
-
 #: crm/users/forms.py
 msgid "Password"
 msgstr "Hasło"
@@ -2245,6 +2251,20 @@ msgstr "Wprowadź to samo hasło co poprzednio, w celu weryfikacji."
 #: crm/users/forms.py
 msgid "The two password fields didn’t match."
 msgstr "Podane hasła nie są identyczne."
+
+#: crm/users/management/commands/admin_access.py
+msgid "Zetom CRM: access to your account was restored"
+msgstr "Zetom CRM: przywrócono dostęp do Twojego konta"
+
+#: crm/users/management/commands/admin_access.py
+msgid ""
+"The password of your account was changed on the server and two-factor "
+"authentication was reset. If you didn't ask for this, contact the "
+"administrator right away."
+msgstr ""
+"Hasło do Twojego konta zostało zmienione na serwerze, a weryfikacja "
+"dwuetapowa została zresetowana. Jeśli to nie była Twoja prośba, od razu "
+"skontaktuj się z administratorem."
 
 #: crm/users/models.py crm/users/templates/users/otp_verify.html
 msgid "Code"
@@ -2611,11 +2631,8 @@ msgid "Search department by name or code…"
 msgstr "Szukaj działu po nazwie lub kodzie…"
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
-msgid ""
-"You can view departments, but you need edit_users permission to change them."
-msgstr ""
-"Możesz przeglądać działy, ale do ich edycji potrzebne jest uprawnienie "
-"edit_users."
+msgid "You can view these departments but not change them."
+msgstr "Możesz przeglądać te działy, ale nie możesz ich zmieniać."
 
 #: crm/users/templates/admin/auth/user/_partials/tab_departments.html
 msgid ""
@@ -2793,6 +2810,11 @@ msgstr "Sekcje profilu użytkownika"
 #: crm/users/templates/admin/auth/user/_partials/tabs_nav.html
 msgid "Profile"
 msgstr "Profil"
+
+#: crm/users/templates/admin/auth/user/change_form.html
+msgid "View only: you can change only people below your own role level."
+msgstr ""
+"Tylko podgląd: możesz zmieniać tylko osoby o niższym poziomie roli niż Twój."
 
 #: crm/users/templates/admin/auth/user/delete_confirmation.html
 msgid "This permanently destroys the audit trail for this user."
@@ -2975,6 +2997,14 @@ msgid "Profile updated."
 msgstr "Profil zaktualizowany."
 
 #: crm/users/views.py
+msgid "This setup has expired. Scan the new code."
+msgstr "Ta konfiguracja wygasła. Zeskanuj nowy kod."
+
+#: crm/users/views.py
+msgid "Two-factor authentication is already set up for this account."
+msgstr "Weryfikacja dwuetapowa jest już skonfigurowana dla tego konta."
+
+#: crm/users/views.py
 msgid "Invalid code. Please try again."
 msgstr "Nieprawidłowy kod. Spróbuj ponownie."
 
@@ -3080,6 +3110,14 @@ msgstr "Więcej opcji"
 #: crm/zetom/admin/children.py
 msgid "Internal note"
 msgstr "Notatka wewnętrzna"
+
+#: crm/zetom/admin/children.py
+msgid ""
+"The offer sheet is worded for calibration, and this offer isn't for the "
+"calibration team."
+msgstr ""
+"Treść oferty dotyczy wzorcowania, a ta oferta nie jest przypisana do zespołu "
+"wzorcowania."
 
 #: crm/zetom/admin/children.py
 msgid "set automatically when empty"
@@ -5014,6 +5052,10 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/shared/document_change_form.html
 msgid "To"
 msgstr "Do"
+
+#: crm/zetom/templates/admin/zetom/shared/document_change_form.html
+msgid "I have checked the text of the offer and of the message."
+msgstr "Treść oferty i wiadomości została sprawdzona."
 
 #: crm/zetom/templates/admin/zetom/shared/document_change_form.html
 msgid "Send"

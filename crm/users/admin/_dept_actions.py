@@ -21,7 +21,7 @@ from django.urls import path
 from django.utils.translation import gettext, gettext_lazy as _
 
 from crm.users.models import UserProfile
-from crm.users.services.hierarchy import visible_users_for
+from crm.users.services.hierarchy import can_set_departments, visible_users_for
 from crm.users.utils import user_has_perm
 from crm.zetom.models import Department, department_choices
 
@@ -81,11 +81,12 @@ class DepartmentActionsMixin:
     # автоматически через `user_has_perm`. Это позволяет админу делегировать
     # headship-управление кому-то ещё через `extra_permissions`, не повышая
     # роль до admin.
-    def _can_grant_head(self, request):
-        return user_has_perm(request.user, "grant_head")
+    def _can_grant_head(self, request, user):
+        return user_has_perm(request.user, "grant_head") and can_set_departments(request.user, user)
 
-    def _can_edit_departments(self, request):
-        return user_has_perm(request.user, "edit_users")
+    # claude — people below on the ladder; one's own only for an admin.
+    def _can_edit_departments(self, request, user):
+        return user_has_perm(request.user, "edit_users") and can_set_departments(request.user, user)
 
     # ---------- Context builder ----------
 
@@ -100,7 +101,8 @@ class DepartmentActionsMixin:
         members_by_code: dict[str, list[dict]] = {}
         if assigned_codes:
             teammates = (
-                User.objects.filter(profile__departments__overlap=assigned_codes)
+                # claude — people above the viewer are hidden here as everywhere
+                visible_users_for(request.user, User.objects.filter(profile__departments__overlap=assigned_codes))
                 .select_related("profile__role")
                 .order_by("first_name", "last_name", "username")
             )
@@ -144,9 +146,9 @@ class DepartmentActionsMixin:
         return {
             "my_departments": my_departments,
             "available_departments": available_departments,
-            "can_edit_departments": self._can_edit_departments(request),
+            "can_edit_departments": self._can_edit_departments(request, user),
             # claude
-            "can_grant_head": self._can_grant_head(request),
+            "can_grant_head": self._can_grant_head(request, user),
         }
 
     def _render_dept_tab(self, request, user):
@@ -162,9 +164,9 @@ class DepartmentActionsMixin:
     def add_department_action(self, request, object_id):
         if request.method != "POST":
             return redirect("admin:auth_user_change", object_id)
-        if not self._can_edit_departments(request):
-            return HttpResponseForbidden(gettext("Permission denied"))
         user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
+        if not self._can_edit_departments(request, user):
+            return HttpResponseForbidden(gettext("Permission denied"))
         code = request.POST.get("code")
         if not Department.objects.filter(code=code).exists():
             return HttpResponseBadRequest(gettext("Invalid department code"))
@@ -177,9 +179,9 @@ class DepartmentActionsMixin:
     def remove_department_action(self, request, object_id, dept_code):
         if request.method not in ("POST", "DELETE"):
             return redirect("admin:auth_user_change", object_id)
-        if not self._can_edit_departments(request):
-            return HttpResponseForbidden(gettext("Permission denied"))
         user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
+        if not self._can_edit_departments(request, user):
+            return HttpResponseForbidden(gettext("Permission denied"))
         if not Department.objects.filter(code=dept_code).exists():
             return HttpResponseBadRequest(gettext("Invalid department code"))
         profile, _created = UserProfile.objects.get_or_create(user=user)
@@ -206,9 +208,9 @@ class DepartmentActionsMixin:
     def promote_department_action(self, request, object_id, dept_code):
         if request.method != "POST":
             return redirect("admin:auth_user_change", object_id)
-        if not self._can_edit_departments(request):
-            return HttpResponseForbidden(gettext("Permission denied"))
         user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
+        if not self._can_edit_departments(request, user):
+            return HttpResponseForbidden(gettext("Permission denied"))
         if not Department.objects.filter(code=dept_code).exists():
             return HttpResponseBadRequest(gettext("Invalid department code"))
         profile, _created = UserProfile.objects.get_or_create(user=user)
@@ -222,9 +224,9 @@ class DepartmentActionsMixin:
     def demote_department_action(self, request, object_id, dept_code):
         if request.method != "POST":
             return redirect("admin:auth_user_change", object_id)
-        if not self._can_edit_departments(request):
-            return HttpResponseForbidden(gettext("Permission denied"))
         user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
+        if not self._can_edit_departments(request, user):
+            return HttpResponseForbidden(gettext("Permission denied"))
         if not Department.objects.filter(code=dept_code).exists():
             return HttpResponseBadRequest(gettext("Invalid department code"))
         profile, _created = UserProfile.objects.get_or_create(user=user)
@@ -237,12 +239,12 @@ class DepartmentActionsMixin:
     def grant_head_department_action(self, request, object_id, dept_code):
         if request.method != "POST":
             return redirect("admin:auth_user_change", object_id)
-        if not self._can_grant_head(request):
+        user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
+        if not self._can_grant_head(request, user):
             # claude — was HttpResponseBadRequest (400): a permission
             # denial, same as every other _can_*(request) check in this
             # file, which all return 403.
             return HttpResponseForbidden(gettext("Only admins can grant head status"))
-        user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
         if not Department.objects.filter(code=dept_code).exists():
             return HttpResponseBadRequest(gettext("Invalid department code"))
         profile, _created = UserProfile.objects.get_or_create(user=user)
@@ -257,9 +259,9 @@ class DepartmentActionsMixin:
     def revoke_head_department_action(self, request, object_id, dept_code):
         if request.method != "POST":
             return redirect("admin:auth_user_change", object_id)
-        if not self._can_grant_head(request):
-            return HttpResponseForbidden(gettext("Only admins can revoke head status"))
         user = get_object_or_404(visible_users_for(request.user, User.objects.all()), pk=object_id)
+        if not self._can_grant_head(request, user):
+            return HttpResponseForbidden(gettext("Only admins can revoke head status"))
         if not Department.objects.filter(code=dept_code).exists():
             return HttpResponseBadRequest(gettext("Invalid department code"))
         profile, _created = UserProfile.objects.get_or_create(user=user)

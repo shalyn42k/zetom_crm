@@ -5,7 +5,13 @@
 # roles: admin 100, department head / auditor 50, specialist 10).
 from django.db.models import Q
 
+from crm.users.models import Role
+from crm.users.utils import PRIVILEGED_ROLE_CODES, user_has_perm
+
 NO_ROLE_LEVEL = 0
+
+# claude — a broader scope sees more requests.
+SCOPE_WIDTH = {Role.RequestScope.ASSIGNED: 0, Role.RequestScope.DEPARTMENTS: 1, Role.RequestScope.ALL: 2}
 
 
 def user_level(user):
@@ -36,15 +42,59 @@ def can_see_user(viewer, target):
     return user_level(target) <= user_level(viewer)
 
 
-def can_grant_role(viewer, role):
-    """Give a role to someone (or create / edit it) only BELOW your own level.
+# claude — seeing someone is not the same as acting on them: the same step is
+# visible but read-only.
+def can_manage_user(viewer, target):
+    """Change the target's account, 2FA, rights or status: strictly below.
 
-    Strictly below: otherwise an administrator could make a role at their own
-    level with all their permissions and so appoint more administrators, which
-    only a superuser may do (PRIVILEGED_ROLE_CODES)."""
+    A superuser manages everyone. Nobody else manages themselves here — own
+    name, e-mail and password are allowed separately, by the user admin."""
     if viewer.is_superuser:
         return True
-    return role is not None and role.level < user_level(viewer)
+    if target.is_superuser or target.pk == viewer.pk:
+        return False
+    return user_level(target) < user_level(viewer)
+
+
+# claude
+def can_set_departments(viewer, target):
+    """Departments decide which requests a person sees, so nobody adds them to
+    themselves — except an administrator, who sees every request anyway."""
+    if target.pk == viewer.pk and not viewer.is_superuser:
+        profile = getattr(viewer, "profile", None)
+        role = getattr(profile, "role", None)
+        return role is not None and role.code == "admin"
+    return can_manage_user(viewer, target)
+
+
+# claude
+def request_scope_of(user):
+    role = getattr(getattr(user, "profile", None), "role", None)
+    return role.request_scope if role else Role.RequestScope.ASSIGNED
+
+
+# claude
+def can_grant_role(viewer, role):
+    """Give a role only if it holds nothing the viewer doesn't have.
+
+    Strictly below one's own level (an administrator must not appoint more
+    administrators, only a superuser does), with permissions the viewer has,
+    and seeing no more requests than the viewer does."""
+    if viewer.is_superuser:
+        return True
+    if role is None or role.code in PRIVILEGED_ROLE_CODES or role.level >= user_level(viewer):
+        return False
+    if SCOPE_WIDTH[role.request_scope] > SCOPE_WIDTH[request_scope_of(viewer)]:
+        return False
+    return all(user_has_perm(viewer, permission.code) for permission in role.permissions.all())
+
+
+# claude
+def grantable_roles(viewer):
+    roles = Role.objects.all()
+    if viewer.is_superuser:
+        return roles
+    return roles.filter(pk__in=[r.pk for r in roles.prefetch_related("permissions") if can_grant_role(viewer, r)])
 
 
 # claude — review of #169: superusers stay hidden in user management (Users,

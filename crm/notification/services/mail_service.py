@@ -37,8 +37,7 @@ def _send(*, recipients, subject, body, template_name="", payload=None, actor=No
     if not recipients:
         logger.warning(
             "notification.mail: skipping send, no recipients "
-            "(subject=%r, template=%r)",
-            subject,
+            "(template=%r)",  # claude — no subject: it may name a client
             template_name,
         )
         return []

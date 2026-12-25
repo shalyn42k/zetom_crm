@@ -8,4 +8,3 @@ from . import \
 from . import role  # noqa: F401
 from . import task  # noqa: F401  # claude — item 13
 from . import user  # noqa: F401
-from . import userprofile  # noqa: F401

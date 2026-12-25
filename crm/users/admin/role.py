@@ -2,11 +2,13 @@ from django import forms
 from django.contrib import admin, messages
 from django.utils.html import format_html, format_html_join
 from django.utils.text import slugify
-from django.utils.translation import gettext, gettext_lazy as _
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from unfold.admin import ModelAdmin as UnfoldModelAdmin
 
 from crm.users.models import Permission, Role
-from crm.users.services.hierarchy import user_level
+from crm.users.services.hierarchy import (SCOPE_WIDTH, request_scope_of,
+                                          user_level)
 from crm.users.utils import user_has_perm
 
 
@@ -43,17 +45,12 @@ class RoleForm(forms.ModelForm):
             )
         return level
 
-    # Broader scope = sees more requests.
-    _SCOPE_WIDTH = {Role.RequestScope.ASSIGNED: 0, Role.RequestScope.DEPARTMENTS: 1, Role.RequestScope.ALL: 2}
-
     def clean_request_scope(self):
         scope = self.cleaned_data["request_scope"]
         editor = self.editor
         if editor is not None and not editor.is_superuser:
-            profile = getattr(editor, "profile", None)
-            own_role = getattr(profile, "role", None) if profile else None
-            own = own_role.request_scope if own_role else Role.RequestScope.ASSIGNED
-            if self._SCOPE_WIDTH[scope] > self._SCOPE_WIDTH[own]:
+            own = request_scope_of(editor)
+            if SCOPE_WIDTH[scope] > SCOPE_WIDTH[own]:
                 raise forms.ValidationError(
                     _("The role can't see more requests than you do (%(scope)s).")
                     % {"scope": Role.RequestScope(own).label}

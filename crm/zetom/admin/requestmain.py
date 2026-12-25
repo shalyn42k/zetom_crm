@@ -261,7 +261,11 @@ class RequestMainAdmin(
             obj.departments = list(departments)
             obj.save(update_fields=["departments"])
         if owners_raw:
-            owner_users = list(User.objects.filter(pk__in=owners_raw, is_active=True))
+            # claude — only people the page offers (the ladder)
+            from crm.zetom.admin.requestnull_validate import _eligible_users
+            owner_users = list(
+                _eligible_users(request.user).filter(pk__in=[pk for pk in owners_raw if pk.isdecimal()])
+            )
             obj._actor = request.user  # claude — skip self in the assignment notification
             obj.assigned_to.set(owner_users)
             obj.owners.set(owner_users)
@@ -884,6 +888,10 @@ class RequestMainAdmin(
                 "highlights": {k: True for k in c.highlights},
                 "url": reverse("admin:clients_client_change", args=[cl.pk]),
             })
+        # claude — people from other departments see the name and contacts of a
+        # similar request on purpose: they have to agree who deals with the
+        # client. The request itself, its documents and prices stay closed.
+        may_cancel = user_has_perm(request.user, "change_request_status")
         for d in find_request_duplicates(probe):
             name = d.obj.full_name or "—"
             if d.obj.company_name:
@@ -900,6 +908,7 @@ class RequestMainAdmin(
                 "score": d.score,
                 "badges": [[b.kind, str(b.label)] for b in d.badges],
                 "strong": d.is_strong,
+                "can_remove": d.kind != "main" or may_cancel,
                 "url": (
                     reverse("admin:zetom_requestmain_change", args=[d.obj.pk])
                     if d.kind == "main" else None
@@ -930,6 +939,10 @@ class RequestMainAdmin(
         from crm.zetom.models import RequestNull as RN
         from crm.zetom.services.request_duplicate_finder import KIND_NULL
 
+        # claude — cancelling a request needs the same permission here as on
+        # its own page; a duplicate lead goes to the trash as before.
+        may_cancel = user_has_perm(request.user, "change_request_status")
+
         # claude — soft-delete one existing duplicate, type-aware:
         # RequestMain → soft-cancel (auditable); RequestNull → safedelete soft
         # (SOFT_DELETE_CASCADE → trash). Both recoverable. Returns error string
@@ -940,6 +953,8 @@ class RequestMainAdmin(
                 if obj:
                     obj.delete()  # default policy = SOFT_DELETE_CASCADE → trash
             else:
+                if not may_cancel:
+                    return str(_NO_PERMISSION)
                 obj = visible_requests_for(request.user, RequestMain.objects.all()).filter(pk=pk).first()
                 if obj:
                     try:
@@ -954,16 +969,16 @@ class RequestMainAdmin(
         # Bulk: soft-delete every rendered duplicate. The popup JS posts the
         # "<kind>:<pk>" identifiers it already has as repeated `targets` values.
         if action == "delete_all_dupes":
-            count = 0
+            done = []
             for raw in request.POST.getlist("targets"):
                 kind, _sep, raw_pk = raw.partition(":")
                 try:
                     pk = int(raw_pk)
                 except ValueError:
                     continue
-                _soft_delete_existing(kind, pk)
-                count += 1
-            return JsonResponse({"ok": True, "count": count})
+                if _soft_delete_existing(kind, pk) is None:
+                    done.append(raw)
+            return JsonResponse({"ok": True, "count": len(done), "done": done})
 
         if ":" not in action:
             return JsonResponse({"ok": False, "error": _("bad action")}, status=400)

@@ -7,12 +7,12 @@ from the environment (.env), see .env.example for the full list.
 
 
 import os
-import sys
 from pathlib import Path
 
 from django.utils.translation import gettext_lazy as _
 from dotenv import load_dotenv
 
+from .test_run import is_test_run
 from .unfold_config import UNFOLD
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -193,7 +193,7 @@ MIDDLEWARE = [
 # в тестах Django его не передаёт — уронило 2 существующих теста
 # (test_user_deactivation) с AxesBackendRequestParameterRequired. На
 # реальном сайте (runserver/gunicorn) request всегда есть, байпас не нужен.
-if "test" in sys.argv:
+if is_test_run():
     AUTHENTICATION_BACKENDS = ["django.contrib.auth.backends.ModelBackend"]
 else:
     AUTHENTICATION_BACKENDS = [
@@ -212,6 +212,14 @@ AXES_COOLOFF_TIME = 1  # часов
 # IP, а за cloudflared у всех один IP — 5 чужих ошибок запирали весь офис.
 AXES_LOCKOUT_PARAMETERS = [["username", "ip_address"]]
 AXES_RESET_COOL_OFF_ON_FAILURE_DURING_LOCKOUT = False
+# claude — a second limit: all failures for one login from every address
+# within the same hour (see crm/users/axes_handler.py).
+AXES_HANDLER = "crm.users.axes_handler.LoginLimitHandler"
+LOGIN_FAILURES_PER_ACCOUNT = 30
+# claude — the password is asked again 12 hours after logging in (Django's
+# default is two weeks). Counted from the login, not from the last click: an
+# open tab polls for notifications and would keep the session alive forever.
+SESSION_COOKIE_AGE = 12 * 60 * 60
 # claude — настоящий IP посетителя за Cloudflare (см. config/client_ip.py).
 AXES_CLIENT_IP_CALLABLE = "config.client_ip.get_client_ip"
 TRUST_CF_CONNECTING_IP = os.getenv(

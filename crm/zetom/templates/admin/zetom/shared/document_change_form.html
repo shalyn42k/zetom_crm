@@ -222,6 +222,12 @@ old per-model templates did.
             <label for="de-send-message">{% trans "Message" %}</label>
             <textarea id="de-send-message" name="message" rows="7">{{ doc_window.send_message }}</textarea>
           </div>
+          {% if doc_window.send_warning %}
+          <div class="field de-send-warning" role="note">
+            <p>{{ doc_window.send_warning }}</p>
+            <label><input type="checkbox" name="text_checked" value="1" required> {% trans "I have checked the text of the offer and of the message." %}</label>
+          </div>
+          {% endif %}
         </div>
         <div class="modal-f">
           <button type="button" class="btn" onclick="this.closest('[data-de-send-overlay]').hidden = true">{% trans "Cancel" %}</button>

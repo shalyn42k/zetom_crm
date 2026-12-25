@@ -70,7 +70,8 @@ SITE_INTAKE_DEDUP_WINDOW = timedelta(minutes=10)
 def _site_token_ok(request, expected):
     header = request.headers.get("Authorization", "")
     scheme, _sep, token = header.partition(" ")
-    return scheme == "Bearer" and hmac.compare_digest(token.strip(), expected)
+    # claude — bytes: compare_digest refuses non-ASCII strings with an error
+    return scheme == "Bearer" and hmac.compare_digest(token.strip().encode(), expected.encode())
 
 
 # claude

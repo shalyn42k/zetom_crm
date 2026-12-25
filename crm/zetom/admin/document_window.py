@@ -276,6 +276,11 @@ class DocumentWindowMixin:
         """Why "Send to client" is not allowed yet, or None."""
         return None
 
+    # claude
+    def send_warning(self, obj):
+        """What the sender must confirm by a tick before sending, or None."""
+        return None
+
     def extra_doc_window_context(self, request, obj):
         return {}
 
@@ -440,6 +445,10 @@ class DocumentWindowMixin:
         if not subject:
             messages.error(request, _("Subject is required."))
             return redirect(self._change_url(obj))
+        warning = self.send_warning(obj)
+        if warning and not request.POST.get("text_checked"):
+            messages.error(request, warning)
+            return redirect(self._change_url(obj))
 
         # claude — sending takes seconds (PDF + SMTP) and every extra click on
         # "Send" used to mail the client again. Lock the document row for the
@@ -587,6 +596,7 @@ class DocumentWindowMixin:
             "send_message": _send_message(obj, paper),
             "can_send": can_change and user_has_perm(request.user, "send_documents"),
             "send_blocked": self.send_blocked_reason(obj),
+            "send_warning": self.send_warning(obj),
             "source_channels": StepNote.Channel.choices,
             **self.extra_doc_window_context(request, obj),
         }

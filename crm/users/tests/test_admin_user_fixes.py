@@ -129,9 +129,11 @@ class ExtraPermissionsSelfEscalationTests(TestCase):
         other = User.objects.create_user(
             "other", "other@zetom.pl", "pass12345", is_staff=True,
         )
-        self._post_permissions_tab(other, [self.target_perm.pk])
+        # claude — one of the editor's own permissions; others can't be given
+        own = Permission.objects.get(code="view_users")
+        self._post_permissions_tab(other, [own.pk, self.target_perm.pk])
         other.profile.refresh_from_db()
-        self.assertIn(self.target_perm, other.profile.extra_permissions.all())
+        self.assertEqual(list(other.profile.extra_permissions.all()), [own])
 
 
 class AddFormDepartmentsAppliedTests(TestCase):

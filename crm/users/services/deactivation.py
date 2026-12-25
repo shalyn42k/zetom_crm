@@ -18,6 +18,8 @@ from django.contrib.admin.models import CHANGE, LogEntry
 from django.contrib.sessions.models import Session
 from django.db import transaction
 from django.utils import timezone
+from django_otp.plugins.otp_static.models import StaticDevice
+from django_otp.plugins.otp_totp.models import TOTPDevice
 
 from crm.users.models import TrustedDevice
 
@@ -26,6 +28,8 @@ from crm.users.models import TrustedDevice
 # языках в зависимости от локали того, кто нажал кнопку.
 DEACTIVATED_MESSAGE = "Deactivated"
 REACTIVATED_MESSAGE = "Reactivated"
+RESET_2FA_MESSAGE = "2FA reset"
+RESTORED_MESSAGE = "Access restored from the server: new password, 2FA reset"
 
 
 def _revoke_sessions(user):
@@ -86,3 +90,31 @@ def reactivate_user(user, *, actor):
     user.save(update_fields=["is_active"])
     _log(user, actor, REACTIVATED_MESSAGE)
     return True
+
+
+# claude
+def _forget_2fa(user):
+    TrustedDevice.objects.filter(user=user).delete()
+    TOTPDevice.objects.filter(user=user).delete()
+    StaticDevice.objects.filter(user=user).delete()
+
+
+# claude
+@transaction.atomic
+def reset_2fa(user, *, actor):
+    """The person sets 2FA up again at the next login."""
+    _forget_2fa(user)
+    _log(user, actor, RESET_2FA_MESSAGE)
+
+
+# claude
+@transaction.atomic
+def restore_access(user, password):
+    """New password and 2FA from scratch, everything old revoked. Used by
+    ``manage.py admin_access``; there is no actor, so the log names the user."""
+    user.set_password(password)
+    user.is_active = True
+    user.save(update_fields=["password", "is_active"])
+    _revoke_sessions(user)
+    _forget_2fa(user)
+    _log(user, user, RESTORED_MESSAGE)

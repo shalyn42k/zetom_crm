@@ -9,7 +9,6 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
-from django.urls import reverse
 from PIL import Image
 
 from crm.users import forms as user_forms
@@ -97,19 +96,3 @@ class AvatarLimitsTest(TestCase):
             form.clean_avatar()
         form.cleaned_data = {"avatar": _png()}
         self.assertTrue(form.clean_avatar())
-
-    def test_profile_admin_applies_the_same_limit(self):
-        admin_user = User.objects.create_superuser("root", "r@u.pl", "x")
-        self.client.force_login(admin_user)
-        url = reverse("admin:users_userprofile_change", args=[self.profile.pk])
-        response = self.client.post(
-            url,
-            {
-                "user": self.user.pk,
-                "avatar": _png(pad=user_forms.AVATAR_MAX_BYTES),
-            },
-        )
-        self.assertEqual(response.status_code, 200)
-        self.assertIn("avatar", response.context["adminform"].form.errors)
-        self.profile.refresh_from_db()
-        self.assertFalse(self.profile.avatar)

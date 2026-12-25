@@ -118,16 +118,6 @@ def _limited_avatar(avatar):
     return avatar
 
 
-# claude — profile page of the admin: same avatar limit as the other forms.
-class UserProfileAdminForm(forms.ModelForm):
-    class Meta:
-        model = UserProfile
-        fields = "__all__"
-
-    def clean_avatar(self):
-        return _limited_avatar(self.cleaned_data.get("avatar"))
-
-
 class CustomUserChangeForm(forms.ModelForm):
     """Форма редактирования пользователя"""
 
@@ -198,8 +188,12 @@ class CustomUserChangeForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         profile = getattr(self.instance, "profile", None)
+        # claude — what the page showed as "from role"; save() may change the
+        # role before the admin saves the individual permissions.
+        self.role_permission_ids_before = set()
         if profile:
             if profile.role:
+                self.role_permission_ids_before = set(profile.role.permissions.values_list("pk", flat=True))
                 self.fields["role"].initial = profile.role
             if profile.job_title:
                 self.fields["job_title"].initial = profile.job_title
