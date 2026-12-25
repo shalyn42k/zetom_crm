@@ -35,7 +35,7 @@
 .z-hint { display: block; margin-top: 4px; font-size: 14px; font-weight: 400; line-height: 1.4; color: var(--text-muted); }
 .z-error { display: block; margin-top: 4px; font-size: 14px; font-weight: 600; line-height: 1.4; color: var(--red); }
 /* #main: Unfold's own widget classes set width, height and colour */
-#main .z-input, #main :is(.z-field, .z-dialog) :is(input:not([type="checkbox"], [type="hidden"]), select, textarea) { width: 100%; max-width: none; min-width: 0; min-height: 44px; margin: 0; padding: 0 12px; font: 400 16px/1.4 var(--font); color: var(--text); background: var(--input-bg); border: 1px solid var(--input-border); border-radius: var(--r-md); box-shadow: none; }
+#main .z-input, #main :is(.z-field, .z-dialog) :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) { width: 100%; max-width: none; min-width: 0; min-height: 44px; margin: 0; padding: 0 12px; font: 400 16px/1.4 var(--font); color: var(--text); background: var(--input-bg); border: 1px solid var(--input-border); border-radius: var(--r-md); box-shadow: none; }
 #main :is(.z-field, .z-dialog) textarea:not([type="hidden"]) { padding: 10px 12px; resize: vertical; }
 #main :is(.z-input, .z-field input, .z-field select, .z-field textarea, .z-dialog input, .z-dialog select, .z-dialog textarea):focus { outline: 2px solid var(--accent); outline-offset: -1px; }
 #main :is(input, select, textarea)[aria-invalid="true"] { border-color: var(--red); outline: 1px solid var(--red); outline-offset: -2px; }
@@ -86,15 +86,76 @@
 .z-menu__list :is(a, button):hover { background: var(--hover); }
 .z-menu__list .z-menu__danger { color: var(--red); }
 
-/* ---- dialog ------------------------------------------------------------- */
+/* ---- window ---------------------------------------------------------------
+   {% dialog %}: templates/admin/_dialog.html, behaviour static/js/dialog.js.
+   s a question, m a short form or a choice, l and xl two columns */
 .z-dialog { width: min(560px, calc(100% - 32px)); max-width: none; max-height: calc(100% - 32px); margin: auto; padding: 0; overflow: hidden; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-lg); font-size: 16px; line-height: 1.45; }
-.z-dialog[open] { display: flex; flex-direction: column; }
+.z-dialog--s { width: min(440px, calc(100% - 32px)); }
+.z-dialog--l { width: min(880px, calc(100% - 32px)); }
+.z-dialog--xl { width: min(1120px, calc(100% - 64px)); }
+.z-dialog[open], .z-dialog form { display: flex; flex-direction: column; min-height: 0; margin: 0; }
+.z-dialog[open] { margin: auto; }
 .z-dialog::backdrop { background: rgb(21 23 26 / .5); }
-.z-dialog form { display: flex; flex-direction: column; min-height: 0; margin: 0; }
-.z-dialog__body { display: grid; gap: 14px; min-height: 0; padding: 16px; overflow: auto; }
-.z-dialog__body p { margin: 0; }
-.z-dialog fieldset { margin: 0; padding: 0; border: 0; }
-.z-dialog__foot { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; padding: 10px 16px 14px; }
+.z-dialog__head { flex: none; display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 8px 12px 16px; border-bottom: 1px solid var(--border); }
+.z-dialog__head > div { min-width: 0; padding-top: 4px; }
+.z-dialog__head h2 { margin: 0; font-size: 18px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+.z-dialog__head h2:focus { outline: none; }
+.z-dialog__head p { margin: 2px 0 0; font-size: 14px; color: var(--text-muted); overflow-wrap: anywhere; }
+.z-dialog__x { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -4px 0; padding: 0; border: 0; border-radius: var(--r-md); background: transparent; color: var(--text-muted); cursor: pointer; }
+.z-dialog__x:hover { background: var(--hover); color: var(--text); }
+.z-dialog__x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.z-dialog__body { flex: 0 1 auto; display: grid; align-content: start; gap: 16px; min-height: 0; padding: 16px; overflow: auto; overscroll-behavior: contain; }
+.z-dialog__body p { max-width: none; margin: 0; }
+:is(.z-dialog__body, .z-two > div) > .z-field { grid-column: auto; }
+.z-dialog fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+.z-dialog__say { flex: none; margin: 0; padding: 10px 16px 0; border-top: 1px solid var(--border); font-size: 14px; font-weight: 600; color: var(--red); }
+.z-dialog__foot, .z-dialog__drop { flex: none; padding: 12px 16px; border-top: 1px solid var(--border); }
+.z-dialog__say:not([hidden]) + .z-dialog__foot { border-top: 0; }
+.z-dialog__foot, .z-dialog__drop > div { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; }
+.z-dialog__drop p { margin: 0 0 10px; }
+.z-dialog :is(.z-dialog__foot, .z-dialog__drop)[hidden] { display: none; }
+.z-dialog [aria-disabled="true"] { cursor: progress; opacity: .75; }
+.z-btn--danger, .z-btn--danger:hover { color: var(--surface); background: var(--red); border-color: var(--red); }
+.z-btn--danger:hover { box-shadow: inset 0 0 0 2px var(--surface); }
+/* "required" as a word by the name of the field */
+.z-need { margin-left: 8px; font-size: 14px; font-weight: 400; color: var(--text-muted); }
+/* what will happen: one calm sentence */
+.z-fact { padding: 10px 12px; border-radius: var(--r-md); background: var(--surface-soft); }
+/* a choice: rows, so that they do not look like fields */
+.z-pick-list { display: grid; }
+.z-pick-list--long { max-height: min(332px, 40vh); overflow: auto; overscroll-behavior: contain; border: 1px solid var(--border); border-radius: var(--r-md); }
+.z-row { display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--border); cursor: pointer; }
+.z-row:first-child { border-top: 0; }
+.z-row:hover { background: var(--hover); }
+.z-row:has(input:checked) { background: var(--surface-soft); }
+.z-row:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: var(--r-md); }
+.z-row input { flex: none; width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); outline: none; }
+.z-row > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.z-row small { display: block; font-size: 14px; color: var(--text-muted); }
+/* what the client wrote: to read, not to change */
+.z-dialog p.z-hint { margin: 0; }
+p.z-row { cursor: default; color: var(--text-muted); }
+p.z-row:hover { background: none; }
+.z-words h3 { margin: 0 0 4px; font-size: 16px; font-weight: 600; }
+.z-words blockquote { margin: 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--border-strong); white-space: pre-line; overflow-wrap: anywhere; }
+/* on the left I write, on the right I read; the right one scrolls on its own */
+.z-two, .z-two > div { display: grid; align-content: start; gap: 16px; min-width: 0; }
+@media (min-width: 861px) {
+  .z-two { grid-template-columns: minmax(0, 1fr) minmax(0, .72fr); gap: 24px; }
+  .z-two > .z-words { display: flex; flex-direction: column; gap: 0; height: 0; min-height: 100%; }
+  .z-words blockquote { min-height: 0; overflow: auto; }
+}
+@media (max-width: 860px) { .z-two .z-words blockquote { max-height: 178px; overflow: auto; } }
+@media (min-width: 1900px) { .z-dialog--xl { width: 1280px; } }
+@media (max-width: 640px) {
+  .z-dialog, .z-dialog[open] { width: 100%; max-height: calc(100% - 24px); margin: auto 0 0; border-width: 1px 0 0; border-radius: var(--r-lg) var(--r-lg) 0 0; }
+  .z-dialog :is(.z-dialog__foot, .z-dialog__drop > div) .z-btn { flex: 1 1 0; min-height: 44px; padding: 6px 10px; white-space: normal; }
+  .z-dialog :is(.z-dialog__foot, .z-dialog__drop > div) :is(.z-btn--main, .z-btn--danger) { flex-grow: 1.6; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .z-dialog[open] { animation: z-in 120ms ease-out; }
+  @keyframes z-in { from { opacity: 0; } }
+}
 
 @media (max-width: 640px) {
   .z-field, .z-field--wide { grid-column: 1 / -1; }

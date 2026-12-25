@@ -208,6 +208,7 @@ Bottom row = child documents. See handoff/CLAUDE.md for the full spec.
   </form>
 </div>
 </div>
+{% if original.pk %}{% include "admin/zetom/requestmain/_partials/_dialogs.html" %}{% endif %}
 {% include "admin/zetom/shared/step_notes_modal.html" with step_notes_hide_inline_trigger=True %}
 {% endblock content %}
 

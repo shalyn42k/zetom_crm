@@ -53,7 +53,9 @@ class ClientFlowTests(TestCase):
 
     def test_client_information_shows_company_fields(self):
         html = self.client.get(reverse("admin:zetom_requestmain_change", args=[self.req.pk])).content.decode()
-        self.assertEqual(html.count('name="company_nip"'), 1)    # once — not also in the link dialog
+        html = html[html.index('id="requestmain_form"'):]
+        html = html[:html.index("</form>")]                      # the windows have forms of their own
+        self.assertEqual(html.count('name="company_nip"'), 1)
         self.assertEqual(html.count('name="first_name"'), 1)
 
     def test_new_document_gets_the_request_copy_and_opens(self):
@@ -229,4 +231,4 @@ class DocumentSourceAndSendTests(TestCase):
     def test_send_button_locks_after_click(self):
         html = self.client.get(self.url).content.decode()
         form = html.split('id="doc-send"')[1].split("</form>")[0]
-        self.assertIn("data-once=", form)  # document_form.js: the button locks on submit
+        self.assertIn("data-busy=", form)  # dialog.js: the button works once

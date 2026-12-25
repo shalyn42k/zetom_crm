@@ -20,6 +20,8 @@
 - Letters to the client leave after the data is saved: a slow mail server no longer holds the request, and a failed save mails nobody.
 - A reminder to the client that was ticked off before its time is not mailed, on any request.
 - A new order closes only the offer it grew out of, not every offer of the request. With two offers and more you say which one.
+- Windows of a request and of a document look and behave the same: what the window is about on top, the buttons always in sight, a question before written text is lost, errors by the field, a button that works once. A window is offered only to those who may use it.
+- A letter to the client shows what the client wrote next to it. Sending a document to staff has a window of its own ("⋯" menu), with only the documents that can be sent. Linking a client: pick from the list, then confirm. Cancelling and deleting a request ask for the reason on the spot.
 - A closed offer no longer waits for verification: the open question is taken back.
 - The client's phone is in the summary of an offer and on the page of the person who verifies it.
 - VAT of an offer is rounded half up; half a grosz could be rounded down.

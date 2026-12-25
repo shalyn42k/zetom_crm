@@ -24,7 +24,8 @@ from crm.notification.services.inapp_service import (
     dismiss_pending_review_requests,
 )
 from crm.status_manager.models import StatusHistory
-from crm.status_manager.services.statuses import RequestStatus
+from crm.notification.services.request_mail import document_code
+from crm.status_manager.services.statuses import RequestStatus, Status
 from crm.users.utils import user_has_perm
 from crm.zetom.admin.card_requests import card_requests_for
 from crm.zetom.admin.filters import AssigneeFilter
@@ -53,6 +54,7 @@ from crm.zetom.services.visibility import visible_requests_for
 
 from .base import BaseRequestAdmin, ReasonForm
 from .concurrency import OptimisticLockMixin
+from .document_window import DOCUMENT_TITLES, client_name
 from .requestmain_mail import RequestMailMixin
 from .requestmain_resolve_review import (
     RequestResolveReviewMixin, latest_open_review,
@@ -420,6 +422,23 @@ class RequestMainAdmin(
         context["wnioski"] = obj.wniosek_set.order_by("-created_at") if has_obj else []
         # claude — whether "Send email → Document" may be used here
         context["can_change_documents"] = has_obj and can_change_documents_of(request.user, obj)
+        # claude — the windows of _dialogs.html are there for those who may use them
+        context["can_send_mail"] = has_obj and user_has_perm(request.user, "send_documents")
+        context["can_request_review"] = has_obj and user_has_perm(request.user, "request_review")
+        context["can_link_clients"] = (
+            has_obj and self.has_change_permission(request, obj) and user_has_perm(request.user, "view_clients")
+        )
+        context["can_edit_clients"] = user_has_perm(request.user, "edit_clients")
+        context["request_about"] = (
+            " · ".join(filter(None, [f"REQ-{obj.created_at.year}-{obj.pk:04d}", obj.company_name or client_name(obj)]))
+            if has_obj else ""
+        )
+        context["staff_documents"] = [
+            {"document": d, "kind": type(d).__name__.lower(), "code": document_code(d),
+             "title": DOCUMENT_TITLES[type(d).__name__]}
+            for d in (*context["ofertas"], *context["zlecenia"], *context["wnioski"])
+            if d.status == Status.in_progress
+        ]
         # claude — total for the Documents card header.
         context["docs_count"] = (
             len(context["ofertas"]) + len(context["zlecenia"]) + len(context["wnioski"])
@@ -506,6 +525,7 @@ class RequestMainAdmin(
             context["review_default_locked"] = [u for u in review_default if u.pk in owner_ids_in_default]
             context["review_default_optional"] = [u for u in review_default if u.pk not in owner_ids_in_default]
             context["review_extras"] = review_extras
+            context["review_extras_count"] = len(review_extras)
         else:
             context["review_default_locked"] = []
             context["review_default_optional"] = []

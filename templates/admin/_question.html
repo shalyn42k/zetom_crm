@@ -1,0 +1,9 @@
+{% load i18n %}
+{% comment %}claude — the question asked before a form with data-ask is sent (static/js/dialog.js).{% endcomment %}
+<dialog class="z-dialog z-dialog--s" id="z-question" aria-labelledby="z-question-title">
+  <div class="z-dialog__head"><div><h2 id="z-question-title"></h2></div>
+    <button type="button" class="z-dialog__x" data-close aria-label="{% trans "Close" %}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>
+  <div class="z-dialog__body"><p data-ask-note-here></p></div>
+  <div class="z-dialog__foot"><button type="button" class="z-btn" data-close>{% trans "Cancel" %}</button>
+    <button type="button" class="z-btn z-btn--danger" data-yes data-usual="{% trans "Delete" %}"></button></div>
+</dialog>

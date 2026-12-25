@@ -1,6 +1,7 @@
 """The menu, the header and the page title around every screen."""
 
 from django import template
+from django.utils.translation import gettext as _
 
 from crm.zetom.models import RequestNull
 from crm.zetom.services.visibility import visible_requests_for
@@ -62,3 +63,19 @@ def page_heading(context):
 @register.filter
 def has_current(items):
     return any(item.get("active") for item in items)
+
+
+# claude — {% dialog "id" title action=url main="Send" %} body {% enddialog %}:
+# the one window of the CRM (templates/admin/_dialog.html). Without `main` it is
+# only to read; `mark` is an attribute of the form for the page's own script.
+@register.simple_block_tag(takes_context=True)
+def dialog(context, content, key, title, *, action="", main="", about="", size="m", danger=False,
+           cancel="", busy="", mark="", files=False):
+    # the page's context without its variables: the token of the form is in it
+    page = context.new({
+        "csrf_token": context.get("csrf_token"),
+        "content": content, "key": key, "title": title, "action": action, "main": main, "about": about,
+        "size": size, "danger": danger, "cancel": cancel or _("Cancel"), "busy": busy or _("Saving…"),
+        "mark": mark, "files": files,
+    })
+    return context.template.engine.get_template("admin/_dialog.html").render(page)

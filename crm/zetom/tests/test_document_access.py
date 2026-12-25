@@ -319,7 +319,8 @@ class WhoChangesTheDocumentTests(DocumentAccessBase):
             author=self.worker, target=self.order, kind=StepNote.Kind.REMINDER, text="call", next_contact_at=timezone.now(),
         )
         urls = [self._url(n) for n in ("send_to_client", "upload_files", "create_document", "delete", "step_note_create")]
-        staff_option = f'<option value="{self.order.pk}">'
+        Zlecenie.objects.filter(pk=self.order.pk).update(status=Status.in_progress)  # only such a one goes to staff
+        staff_option = f'value="{self.order.pk}" data-kind="zlecenie"'
         card = reverse("admin:zetom_requestmain_change", args=[self.main.pk])
         for user, shown in ((self.colleague, False), (self.worker, True)):
             self.client.force_login(user)

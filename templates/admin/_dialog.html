@@ -1,0 +1,26 @@
+{% load i18n %}
+{% comment %}
+claude — one window for the whole CRM, used through {% templatetag openblock %} dialog {% templatetag closeblock %} (crm/zetom/templatetags/shell.py).
+Head: what the window does and what it is about. Body: scrolls. Foot: always in
+sight, one main button. Behaviour: static/js/dialog.js, look: static/css/ui.css.
+{% endcomment %}
+<dialog class="z-dialog z-dialog--{{ size }}" id="{{ key }}" aria-labelledby="{{ key }}-title"{% if about %} aria-describedby="{{ key }}-about"{% endif %}
+        data-bad-email="{% trans "Enter a full address, for example name@company.pl" %}" data-bad-fields="{% trans "Fields to fix:" %}"
+        data-offline="{% trans "There is no connection. Everything you wrote is still here, try again." %}">
+  {% if action %}<form method="post" action="{{ action }}" novalidate{% if mark %} {{ mark }}{% endif %}{% if files %} enctype="multipart/form-data"{% endif %}>{% csrf_token %}{% endif %}
+  <div class="z-dialog__head">
+    <div><h2 id="{{ key }}-title">{{ title }}</h2>{% if about %}<p id="{{ key }}-about">{{ about }}</p>{% endif %}</div>
+    <button type="button" class="z-dialog__x" data-close aria-label="{% trans "Close" %}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+  </div>
+  <div class="z-dialog__body">{{ content }}</div>
+  <p class="z-dialog__say" role="alert" hidden></p>
+  <div class="z-dialog__foot">
+    <button type="button" class="z-btn" data-close>{% if not main %}{% trans "Close" %}{% else %}{{ cancel }}{% endif %}</button>
+    {% if main %}<button type="submit" class="z-btn {% if danger %}z-btn--danger{% else %}z-btn--main{% endif %}" data-busy="{{ busy }}">{{ main }}</button>{% endif %}
+  </div>
+  <div class="z-dialog__drop" role="alert" hidden>
+    <p><b>{% trans "Close without saving?" %}</b> {% trans "What you wrote here will be lost." %}</p>
+    <div><button type="button" class="z-btn" data-keep>{% trans "Keep writing" %}</button><button type="button" class="z-btn z-btn--danger" data-drop>{% trans "Close without saving" %}</button></div>
+  </div>
+  {% if action %}</form>{% endif %}
+</dialog>

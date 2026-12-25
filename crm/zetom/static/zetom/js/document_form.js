@@ -37,33 +37,20 @@
   }
   new ResizeObserver(function () { fit(preview); }).observe(preview);
   var big = $("[data-sheet-here]"), zoom;
-  function showSheet() { big.append(paper); enlarged.showModal(); zoom = fit(big); }
+  function showSheet() { big.append(paper); zoom = fit(big); }
   enlarged.addEventListener("close", function () { preview.append(paper); });
   on($$("[data-zoom]"), "click", function () {
     zoom = fit(big, Math.min(2, Math.max(0.4, zoom * (this.dataset.zoom === "1" ? 1.25 : 0.8))));
   });
 
-  // ---- dialogs and menus ------------------------------------------------------
+  // ---- menus; the windows open by static/js/dialog.js, which goes first ---------
   document.addEventListener("click", function (e) {
-    var opener = e.target.closest("[data-open]");
-    if (opener) {
-      if (opener.dataset.open === "doc-sheet") showSheet();
-      else document.getElementById(opener.dataset.open).showModal();
-    }
-    var closer = e.target.closest("[data-close]");
-    if (closer) closer.closest("dialog").close();
+    if (e.target.closest("[data-open=doc-sheet]")) showSheet();
     document.querySelectorAll(".z-menu[open]").forEach(function (menu) { if (!menu.contains(e.target)) menu.open = false; });
   });
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape") return;
     document.querySelectorAll(".z-menu[open]").forEach(function (menu) { menu.open = false; $("summary", menu).focus(); });
-  });
-  on($$("form[data-ask]"), "submit", function (e) { if (!confirm(this.dataset.ask)) e.preventDefault(); });
-  on($$("form[data-once]"), "submit", function (e) {
-    var button = $("[type=submit]", this);
-    if (button.disabled) { e.preventDefault(); return; }
-    button.disabled = true;
-    button.textContent = this.dataset.once;
   });
 
   // picked files go at once; without a script the form has its own button
@@ -97,13 +84,13 @@
   // first, the server answers with #send and the window opens then.
   var sendDialog = document.getElementById("doc-send");
   on(Array.from(document.querySelectorAll("[data-send]")), "click", function () {
-    if (!changed()) { sendDialog.showModal(); return; }
+    if (!changed()) { zDialog.open(sendDialog); return; }
     $("[data-send-after]").value = "1";
     save();
   });
   if (location.hash === "#send") {
     history.replaceState(null, "", location.pathname + location.search);
-    if (sendDialog) sendDialog.showModal();
+    if (sendDialog) zDialog.open(sendDialog);
   }
 
   // "Save and ask": with unsaved edits the choice travels inside the admin
@@ -111,8 +98,6 @@
   var ask = $("form[data-ask-verification]");
   if (ask) ask.addEventListener("submit", function (e) {
     var picked = $$("[name=reviewer_ids]:checked", ask);
-    $("[data-nobody]", ask).hidden = picked.length > 0;
-    if (!picked.length) { e.preventDefault(); return; }
     if (!changed()) return;
     e.preventDefault();
     $$("[data-asked]", form).forEach(function (el) { el.remove(); });

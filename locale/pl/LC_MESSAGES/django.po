@@ -3,12 +3,11 @@
 # This file is distributed under the same license as the PACKAGE package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
-#, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 05:05+0100\n"
+"POT-Creation-Date: 2026-12-25 12:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -123,6 +122,47 @@ msgstr "Dziennik powiadomień"
 #: config/unfold_config.py
 msgid "Email log"
 msgstr "Dziennik e-mail"
+
+#: templates/admin/_dialog.html
+msgid "Enter a full address, for example name@company.pl"
+msgstr "Wpisz pełny adres, na przykład imie@firma.pl"
+
+#: templates/admin/_dialog.html
+msgid "Fields to fix:"
+msgstr "Pola do poprawienia:"
+
+#: templates/admin/_dialog.html
+msgid "There is no connection. Everything you wrote is still here, try again."
+msgstr ""
+"Nie ma połączenia. Wszystko, co wpisano, jest nadal tutaj. Spróbuj ponownie."
+
+#: templates/admin/_dialog.html templates/admin/_question.html
+msgid "Close"
+msgstr "Zamknij"
+
+#: templates/admin/_dialog.html
+msgid "Close without saving?"
+msgstr "Zamknąć bez zapisania?"
+
+#: templates/admin/_dialog.html
+msgid "What you wrote here will be lost."
+msgstr "To, co tu wpisano, zniknie."
+
+#: templates/admin/_dialog.html
+msgid "Keep writing"
+msgstr "Pisz dalej"
+
+#: templates/admin/_dialog.html
+msgid "Close without saving"
+msgstr "Zamknij bez zapisu"
+
+#: templates/admin/_question.html
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: templates/admin/_question.html
+msgid "Delete"
+msgstr "Usuń"
 
 #: templates/admin/activity_calendar.html
 msgid ""

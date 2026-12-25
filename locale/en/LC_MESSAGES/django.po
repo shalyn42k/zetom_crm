@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 05:05+0100\n"
+"POT-Creation-Date: 2026-12-25 12:51+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -120,6 +120,46 @@ msgstr ""
 
 #: config/unfold_config.py
 msgid "Email log"
+msgstr ""
+
+#: templates/admin/_dialog.html
+msgid "Enter a full address, for example name@company.pl"
+msgstr ""
+
+#: templates/admin/_dialog.html
+msgid "Fields to fix:"
+msgstr ""
+
+#: templates/admin/_dialog.html
+msgid "There is no connection. Everything you wrote is still here, try again."
+msgstr ""
+
+#: templates/admin/_dialog.html templates/admin/_question.html
+msgid "Close"
+msgstr ""
+
+#: templates/admin/_dialog.html
+msgid "Close without saving?"
+msgstr ""
+
+#: templates/admin/_dialog.html
+msgid "What you wrote here will be lost."
+msgstr ""
+
+#: templates/admin/_dialog.html
+msgid "Keep writing"
+msgstr ""
+
+#: templates/admin/_dialog.html
+msgid "Close without saving"
+msgstr ""
+
+#: templates/admin/_question.html
+msgid "Cancel"
+msgstr ""
+
+#: templates/admin/_question.html
+msgid "Delete"
 msgstr ""
 
 #: templates/admin/activity_calendar.html

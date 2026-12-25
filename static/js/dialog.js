@@ -1,0 +1,208 @@
+// claude — one behaviour for every window of the CRM (<dialog class="z-dialog">,
+// made by {% dialog %} in crm/zetom/templatetags/shell.py).
+//   data-open="id"      a button or a link that opens a window (without a script the link still works)
+//   data-close          closes it; so do Esc and a press outside
+//   data-required="…"   on a field or a group of choices: what to say when it is empty
+//   data-ask="…"        on a form: a question before it is sent; data-ask-main names the button
+// A window with something written in it asks before it closes. The main button
+// says what is going on and works once.
+(function () {
+  "use strict";
+  if (window.zDialog) return;
+
+  function $(selector, from) { return (from || document).querySelector(selector); }
+  function $$(selector, from) { return Array.from((from || document).querySelectorAll(selector)); }
+  function isWindow(d) { return d && d.matches("dialog.z-dialog"); }
+  function shown(el) { return el.getClientRects().length > 0; }
+
+  // ---- open and close -------------------------------------------------------
+  function written(d) {
+    return $$("textarea, select, input:not([type=hidden], [type=search], [type=radio], [type=checkbox], [type=file])", d)
+      .map(function (i) { return i.value; }).join("\u0000");
+  }
+  function dirty(d) { return d.open && !d.zBusy && d.zStart !== undefined && d.zStart !== written(d); }
+
+  function open(d) {
+    if (d.open) return;
+    if (!d.zReady) prepare(d);
+    keepWriting(d, true);
+    say(d, "");
+    d.showModal();
+    d.zStart = written(d);
+    var body = $(".z-dialog__body", d), title = $("h2", d);
+    if (body) body.scrollTop = 0;
+    // the first field; on a touch screen the title, so that the keyboard does
+    // not cover the window; in a question the button that changes nothing
+    var fields = $$(".z-dialog__body :is(input, select, textarea)", d).filter(function (i) { return shown(i) && !i.disabled; });
+    var first = fields.filter(function (i) { return i.type !== "radio" || i.checked; })[0] || fields[0];
+    var target = matchMedia("(pointer: coarse)").matches ? title : first || $(".z-dialog__foot [data-close]", d) || title;
+    if (!target) return;
+    if (target === title) title.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+
+  function close(d) {
+    if (d.zBusy) return;
+    if (dirty(d)) askToDrop(d); else d.close();
+  }
+
+  function askToDrop(d) {
+    var foot = $(".z-dialog__foot", d), ask = $(".z-dialog__drop", d);
+    if (!foot || !ask) { d.close(); return; }
+    foot.hidden = true;
+    ask.hidden = false;
+    $("[data-keep]", ask).focus();
+  }
+  function keepWriting(d, quiet) {
+    var foot = $(".z-dialog__foot", d), ask = $(".z-dialog__drop", d);
+    if (!ask || ask.hidden) return;
+    ask.hidden = true;
+    foot.hidden = false;
+    if (!quiet) (d.zLast && shown(d.zLast) ? d.zLast : $("h2", d)).focus();
+  }
+
+  function prepare(d) {
+    d.zReady = true;
+    var pressedOutside = false;
+    function outside(e) {
+      var box = d.getBoundingClientRect();
+      return e.target === d && (e.clientX < box.left || e.clientX > box.right || e.clientY < box.top || e.clientY > box.bottom);
+    }
+    d.addEventListener("pointerdown", function (e) { pressedOutside = outside(e); });
+    d.addEventListener("click", function (e) { if (pressedOutside && outside(e)) close(d); });
+    d.addEventListener("cancel", function (e) {
+      if (e.target !== d) return;
+      e.preventDefault();
+      var ask = $(".z-dialog__drop", d);
+      if (ask && !ask.hidden) keepWriting(d); else close(d);
+    });
+    d.addEventListener("focusin", function (e) { if (e.target.matches("input, select, textarea")) d.zLast = e.target; });
+    d.addEventListener("close", function () { d.zStart = undefined; });
+  }
+
+  // ---- fields ------------------------------------------------------------------
+  function problem(i) {
+    if (i.disabled || !shown(i)) return "";
+    if (i.matches("fieldset, [role=group]")) return $("input:checked", i) ? "" : i.dataset.required;
+    var value = i.type === "checkbox" ? i.checked : i.value.trim();
+    if (!value) return i.dataset.required || "";
+    var d = i.closest("dialog");
+    if (i.type === "email" && !i.validity.valid) return d.dataset.badEmail;
+    return "";
+  }
+  function mark(i, text) {
+    var place = i.matches("fieldset, [role=group]") ? i : i.closest(".z-field, label, div");
+    var error = $(":scope > .z-error", place);
+    if (!error) {
+      error = document.createElement("span");
+      error.className = "z-error";
+      error.id = (i.id || i.name || "group") + "-error";
+      place.append(error);
+    }
+    error.textContent = text;
+    error.hidden = !text;
+    if (text) {
+      i.setAttribute("aria-invalid", "true");
+      i.setAttribute("aria-describedby", error.id);
+    } else {
+      i.removeAttribute("aria-invalid");
+      i.removeAttribute("aria-describedby");
+    }
+  }
+  function check(d) {
+    var wrong = $$("[data-required], input[type=email]", d).filter(function (i) {
+      var text = problem(i);
+      if (text || i.getAttribute("aria-invalid")) mark(i, text);
+      return text;
+    });
+    say(d, wrong.length > 1 ? d.dataset.badFields + " " + wrong.length : "");
+    if (wrong[0]) (wrong[0].matches("fieldset, [role=group]") ? $("input", wrong[0]) || wrong[0] : wrong[0]).focus();
+    return !wrong.length;
+  }
+  document.addEventListener("input", function (e) {
+    var d = e.target.closest("dialog.z-dialog"), i = e.target.closest("[aria-invalid=true]");
+    if (d && i && !problem(i)) { mark(i, ""); say(d, ""); }
+  });
+
+  // ---- the main button -----------------------------------------------------------
+  function say(d, text) {
+    var line = $(".z-dialog__say", d);
+    if (!line) return;
+    line.textContent = text;
+    line.hidden = !text;
+  }
+  function busy(d, on) {
+    var b = $(".z-dialog__foot [type=submit]", d);
+    d.zBusy = on;
+    d.setAttribute("aria-busy", String(on));
+    if (!b) return;
+    if (on) { b.dataset.name = b.textContent; b.style.minWidth = b.offsetWidth + "px"; b.textContent = b.dataset.busy || b.textContent; }
+    else if (b.dataset.name) { b.textContent = b.dataset.name; b.style.minWidth = ""; }
+    b.setAttribute("aria-disabled", String(on));
+  }
+  // before the form's own handlers: nothing goes out twice or with an empty field
+  document.addEventListener("submit", function (e) {
+    var d = e.target.closest("dialog.z-dialog");
+    if (!d) return;
+    if (d.zBusy || !check(d)) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
+  // after them: whoever sends the form by a script stops it and calls busy()
+  document.addEventListener("submit", function (e) {
+    if (e.defaultPrevented) return;
+    var d = e.target.closest("dialog.z-dialog");
+    if (d) {
+      if (!navigator.onLine) { e.preventDefault(); say(d, d.dataset.offline); return; }
+      busy(d, true);
+    } else if (e.target.dataset.ask && !e.target.zAsked) {
+      e.preventDefault();
+      question(e.target);
+    }
+  });
+  // "back" in the browser shows the page as it was left
+  addEventListener("pageshow", function (e) { if (e.persisted) $$("dialog.z-dialog[aria-busy=true]").forEach(function (d) { busy(d, false); }); });
+  addEventListener("beforeunload", function (e) { if ($$("dialog.z-dialog[open]").some(dirty)) e.preventDefault(); });
+
+  // ---- a question before a form is sent --------------------------------------------
+  function question(form, then) {
+    var d = $("#z-question");
+    if (!d) { if (confirm(form.dataset.ask)) { if (then) then(); else { form.zAsked = true; form.requestSubmit(); } } return; }
+    $("h2", d).textContent = form.dataset.ask;
+    var note = $("[data-ask-note-here]", d), main = $("[data-yes]", d);
+    note.textContent = form.dataset.askNote || "";
+    note.parentElement.hidden = !form.dataset.askNote;
+    main.textContent = form.dataset.askMain || main.dataset.usual;
+    main.onclick = function () {
+      d.close();
+      if (then) { then(); return; }
+      form.zAsked = true;
+      form.requestSubmit();
+      form.zAsked = false;
+    };
+    open(d);
+  }
+
+  document.addEventListener("click", function (e) {
+    var opener = e.target.closest("[data-open]"), d = e.target.closest("dialog.z-dialog");
+    if (opener) {
+      var wanted = document.getElementById(opener.dataset.open);
+      if (isWindow(wanted) && !(e.ctrlKey || e.metaKey || e.shiftKey)) {
+        e.preventDefault();
+        var menu = opener.closest("details");
+        if (menu && !menu.contains(wanted)) menu.open = false;
+        open(wanted);
+      }
+      return;
+    }
+    if (!isWindow(d)) return;
+    if (e.target.closest("[data-close]")) close(d);
+    else if (e.target.closest("[data-keep]")) keepWriting(d);
+    else if (e.target.closest("[data-drop]")) {
+      var form = $("form", d);
+      if (form) form.reset();
+      d.zStart = undefined;
+      d.close();
+    }
+  });
+
+  window.zDialog = { open: open, close: close, busy: busy, say: say, ask: question };
+})();

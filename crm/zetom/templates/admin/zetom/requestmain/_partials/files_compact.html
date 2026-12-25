@@ -53,7 +53,7 @@ forms are not nested in the main request <form>. Same endpoints as before
                   </span>
                   {% if has_change_permission %}
                     <form method="post" action="{% url 'admin:zetom_requestmain_delete_attachment' original.pk att.pk %}"
-                          onsubmit="return confirm('{% trans "Delete this attachment?" %}')">
+                          data-ask="{% trans "Delete this attachment?" %}" data-ask-note="{% trans "The file is removed for good." %}">
                       {% csrf_token %}
                       <button type="submit" class="rm-tbtn rm-tbtn--danger">{% trans "Delete" %}</button>
                     </form>

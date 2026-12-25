@@ -24,7 +24,7 @@ class RequestMainLayoutTests(TestCase):
 
     def test_toolbar_in_header(self):
         header = self.html[self.html.index('<header class="rm-header">'):self.html.index("</header>", self.html.index('<header class="rm-header">'))]
-        for label in ("rm-toolbar", "open-step-notes", "historyOpen = true", "openReview()", "openMail()", "/cancel/"):
+        for label in ("rm-toolbar", "open-step-notes", "historyOpen = true", 'data-open="rm-review"', 'data-open="rm-letter"', "/cancel/"):
             self.assertIn(label, header)
         self.assertIn('form="requestmain_form" name="_continue"', header)
 
@@ -76,7 +76,7 @@ class RequestMainLayoutTests(TestCase):
         self.assertIn('id="rm-linked-empty" hidden', html)
 
     def test_empty_state_offers_link_button(self):
-        self.assertIn("js-open-link", self.html)
+        self.assertIn('class="rm-linked-add" data-open="rm-link"', self.html)
         self.assertNotIn('id="rm-linked-empty" hidden', self.html)
 
     def test_link_json_returns_contact(self):
