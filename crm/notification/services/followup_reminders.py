@@ -42,7 +42,7 @@ def _create_for_note(note: StepNote, now):
     send_mail = None
     with transaction.atomic():
         locked = StepNote.objects.select_for_update().get(pk=note.pk)
-        if locked.reminder_sent_at is not None:
+        if locked.reminder_sent_at is not None or locked.next_contact_at > now:  # sent or moved meanwhile
             return 0
 
         target = locked.target

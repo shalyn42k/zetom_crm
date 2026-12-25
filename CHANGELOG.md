@@ -36,6 +36,9 @@
 - A closed offer no longer waits for verification: the open question is taken back.
 - The client's phone is in the summary of an offer and on the page of the person who verifies it.
 - VAT of an offer is rounded half up; half a grosz could be rounded down.
+- The list of requests can be filtered by stage, by open or late, and by the week a request came or was closed.
+- A request remembers the lead it came from, and with it the day the client wrote. The link used to be lost on approval; requests approved before keep only the day of approval.
+- A reminder that was moved while the reminders were being sent does not go out at the old time.
 - "My requests" on the dashboard follows the same visibility rules as the list of requests.
 
 ## 0.2 "Security", 2026-12-25

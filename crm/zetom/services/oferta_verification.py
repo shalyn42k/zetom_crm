@@ -15,6 +15,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import transaction
+from django.db.models import Q
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -25,7 +26,7 @@ from crm.status_manager.services.statuses import Status
 from crm.users.utils import user_has_perm
 from crm.zetom.models import Oferta, RequestMain
 from crm.zetom.services.per_req_perms import (
-    DOCUMENTS_CLOSED_TEXT, documents_closed, is_admin, is_dep_head_of_req, is_owner_of_req,
+    CLOSED_REQUEST, DOCUMENTS_CLOSED_TEXT, documents_closed, is_admin, is_dep_head_of_req, is_owner_of_req,
 )
 from crm.zetom.services.visibility import visible_requests_for
 
@@ -55,6 +56,20 @@ def can_verify(user, oferta):
     if user.pk == oferta.verification_requested_by_id:
         return False
     return _may_review(user, oferta)
+
+
+# claude — can_verify() for a list, in one query
+def offers_to_verify(user):
+    offers = Oferta.objects.filter(verification_status=V.PENDING, from_main__isnull=False)
+    offers = visible_requests_for(user, offers.exclude(from_main__status__in=CLOSED_REQUEST))
+    offers = offers.exclude(verification_requested_by=user)
+    if is_admin(user) or user_has_perm(user, "resolve_review"):
+        return offers
+    mine = Q(from_main__in=RequestMain.owners.through.objects.filter(user=user).values("requestmain"))
+    profile = getattr(user, "profile", None)
+    if profile and profile.is_role("department_head"):
+        mine |= Q(from_main__departments__overlap=profile.head_of_departments or [])
+    return offers.filter(mine)
 
 
 def reviewer_candidates(oferta, requester):

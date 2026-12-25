@@ -28,7 +28,9 @@ from crm.notification.services.request_mail import document_code
 from crm.status_manager.services.statuses import RequestStatus, Status
 from crm.users.utils import user_has_perm
 from crm.zetom.admin.card_requests import card_requests_for
-from crm.zetom.admin.filters import AssigneeFilter
+from crm.zetom.admin.filters import (
+    AssigneeFilter, ClosedWeekFilter, OpenFilter, ReceivedWeekFilter, StageFilter,
+)
 from crm.zetom.forms import AddRequestFormMain
 from crm.zetom.models import (
     Department, Oferta, RequestAttachment, RequestClientLink, RequestMain,
@@ -56,6 +58,7 @@ from crm.zetom.window_answer import window_answer
 from .base import BaseRequestAdmin, ReasonForm
 from .concurrency import OptimisticLockMixin
 from .document_window import DOCUMENT_TITLES, client_name, signature, signature_text
+from .reminder_actions import ReminderActionsMixin
 from .requestmain_mail import RequestMailMixin
 from .requestmain_resolve_review import (
     RequestResolveReviewMixin, latest_open_review,
@@ -98,6 +101,7 @@ class RequestMainAdmin(
     RequestMailMixin,
     RequestReviewMixin,
     RequestResolveReviewMixin,
+    ReminderActionsMixin,
     BaseRequestAdmin,
 ):
     
@@ -114,7 +118,9 @@ class RequestMainAdmin(
       "company_nip",
       "email",
     )
-    list_filter = ("source", "status", AssigneeFilter)
+    list_filter = (
+        "source", "status", AssigneeFilter, OpenFilter, StageFilter, ReceivedWeekFilter, ClosedWeekFilter,
+    )
     fields = (
         "first_name",
         "last_name",

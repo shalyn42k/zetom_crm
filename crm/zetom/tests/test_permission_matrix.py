@@ -110,6 +110,8 @@ def _routes(f):
         "edit_requests",
     )
     add("admin:zetom_requestmain_check_duplicates", [], "get", "view_requests")
+    add("admin:zetom_reminder_done", [f["note_requestmain"].pk], "post", "edit_requests")
+    add("admin:zetom_reminder_move", [f["note_oferta"].pk], "post", "edit_requests")
     add("admin:zetom_requestmain_dup_request_action", [], "post", "edit_requests")
     add(
         "admin:zetom_requestmain_cancel", [m], "get", "change_request_status", html=True
@@ -315,6 +317,7 @@ def _routes(f):
             and {"kind": "zlecenie", "document_id": f["zlecenie"].pk}
         ),
         "admin:zetom_requestmain_mail_freeform": {"subject": "S", "body": "B"},
+        "admin:zetom_reminder_move": {"when": "2099-01-01T10:00"},
         "admin:zetom_requestmain_request_review": lambda f: {
             "recipient_ids": [f["boss2"].pk]
         },

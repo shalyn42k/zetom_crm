@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:48+0100\n"
+"POT-Creation-Date: 2026-12-25 15:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -82,7 +82,8 @@ msgstr "Zgłoszenie nie znalezione."
 #: crm/zetom/admin/deletedrequest.py
 #: crm/zetom/admin/deletedvalidationrequest.py
 #: crm/zetom/admin/document_window.py crm/zetom/admin/oferta_verification.py
-#: crm/zetom/admin/requestmain.py crm/zetom/admin/requestmain_mail.py
+#: crm/zetom/admin/reminder_actions.py crm/zetom/admin/requestmain.py
+#: crm/zetom/admin/requestmain_mail.py
 #: crm/zetom/admin/requestmain_resolve_review.py
 #: crm/zetom/admin/requestmain_review.py
 #: crm/zetom/admin/requestnull_validate.py
@@ -115,7 +116,7 @@ msgstr "Nie znaleziono wpisu."
 msgid "Could not close reminder: %(error)s"
 msgstr "Nie udało się zamknąć przypomnienia: %(error)s"
 
-#: crm/zetom/admin/base.py
+#: crm/zetom/admin/base.py crm/zetom/admin/reminder_actions.py
 msgid "Reminder closed."
 msgstr "Przypomnienie zamknięte."
 
@@ -405,6 +406,35 @@ msgstr "Mnie"
 msgid "Unassigned"
 msgstr "Nieprzypisane"
 
+#: crm/zetom/admin/filters.py
+msgid "Stage"
+msgstr "Etap"
+
+#: crm/zetom/admin/filters.py
+msgid "Open or late"
+msgstr "Otwarte lub po terminie"
+
+#: crm/zetom/admin/filters.py
+msgid "Open"
+msgstr "Otwarte"
+
+#: crm/zetom/admin/filters.py
+msgid "Open and late"
+msgstr "Otwarte i po terminie"
+
+#: crm/zetom/admin/filters.py
+#, python-format
+msgid "week from %(day)s"
+msgstr "tydzień od %(day)s"
+
+#: crm/zetom/admin/filters.py
+msgid "Received"
+msgstr "Przyjęte"
+
+#: crm/zetom/admin/filters.py
+msgid "Closed"
+msgstr "Zamknięte"
+
 #: crm/zetom/admin/log.py
 msgid "Change message"
 msgstr "Treść zmiany"
@@ -425,6 +455,22 @@ msgstr "Oferta odrzucona w weryfikacji. Autor otrzymał powiadomienie."
 #: crm/zetom/admin/oferta_verification.py
 msgid "The offer changed after verification. It needs to be verified again."
 msgstr "Oferta zmieniła się po weryfikacji. Wymaga ponownej weryfikacji."
+
+#: crm/zetom/admin/reminder_actions.py
+msgid ""
+"This reminder sends an e-mail to the client. Confirm that the e-mail is not "
+"to be sent."
+msgstr ""
+"To przypomnienie wysyła e-mail do klienta. Potwierdź, że e-mail ma nie "
+"zostać wysłany."
+
+#: crm/zetom/admin/reminder_actions.py
+msgid "Pick a date and a time."
+msgstr "Wybierz datę i godzinę."
+
+#: crm/zetom/admin/reminder_actions.py
+msgid "The reminder was moved."
+msgstr "Przypomnienie przeniesione."
 
 #: crm/zetom/admin/requestmain.py
 msgid "You do not have permission to perform this action."
@@ -1470,6 +1516,34 @@ msgid ""
 msgstr ""
 "Zgłoszenie ma kilka otwartych ofert. Wybierz tę, której dotyczy zlecenie."
 
+#: crm/zetom/services/request_stage.py
+msgid "No offer yet"
+msgstr "Bez oferty"
+
+#: crm/zetom/services/request_stage.py
+msgid "Offer in preparation"
+msgstr "Oferta w przygotowaniu"
+
+#: crm/zetom/services/request_stage.py
+msgid "Offer ready to send"
+msgstr "Oferta do wysłania"
+
+#: crm/zetom/services/request_stage.py
+msgid "Offer being checked"
+msgstr "Oferta sprawdzana"
+
+#: crm/zetom/services/request_stage.py
+msgid "Work in progress"
+msgstr "Praca w toku"
+
+#: crm/zetom/services/request_stage.py
+msgid "Client decides"
+msgstr "Klient decyduje"
+
+#: crm/zetom/services/request_stage.py
+msgid "Documents closed"
+msgstr "Dokumenty zamknięte"
+
 #: crm/zetom/services/step_notes.py
 msgid "Unknown recipient type."
 msgstr "Nieznany rodzaj odbiorcy."
@@ -1491,6 +1565,14 @@ msgstr "Wybierz adres e-mail klienta."
 #: crm/zetom/services/step_notes.py
 msgid "Only reminders can be marked done."
 msgstr "Tylko przypomnienia można oznaczyć jako wykonane."
+
+#: crm/zetom/services/step_notes.py
+msgid "Pick a time that has not passed yet."
+msgstr "Wybierz termin, który jeszcze nie minął."
+
+#: crm/zetom/services/step_notes.py
+msgid "This reminder is already closed."
+msgstr "To przypomnienie jest już zamknięte."
 
 #: crm/zetom/services/uploads.py
 #, python-format
@@ -2272,17 +2354,6 @@ msgstr "Jak wpłynęło to zgłoszenie?"
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
 msgid "New request"
 msgstr "Nowe zgłoszenie"
-
-#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
-#, python-format
-msgid ""
-"\n"
-"        Originated from validation window: <strong>%(ref)s</strong>\n"
-"      "
-msgstr ""
-"\n"
-"        Pochodzi z okna walidacji: <strong>%(ref)s</strong>\n"
-"      "
 
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html
 msgid "This request is soft-deleted. Restore it before editing."

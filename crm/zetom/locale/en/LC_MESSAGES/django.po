@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 14:48+0100\n"
+"POT-Creation-Date: 2026-12-25 15:01+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -80,7 +80,8 @@ msgstr ""
 #: crm/zetom/admin/deletedrequest.py
 #: crm/zetom/admin/deletedvalidationrequest.py
 #: crm/zetom/admin/document_window.py crm/zetom/admin/oferta_verification.py
-#: crm/zetom/admin/requestmain.py crm/zetom/admin/requestmain_mail.py
+#: crm/zetom/admin/reminder_actions.py crm/zetom/admin/requestmain.py
+#: crm/zetom/admin/requestmain_mail.py
 #: crm/zetom/admin/requestmain_resolve_review.py
 #: crm/zetom/admin/requestmain_review.py
 #: crm/zetom/admin/requestnull_validate.py
@@ -113,7 +114,7 @@ msgstr "Note not found."
 msgid "Could not close reminder: %(error)s"
 msgstr "Could not close reminder: %(error)s"
 
-#: crm/zetom/admin/base.py
+#: crm/zetom/admin/base.py crm/zetom/admin/reminder_actions.py
 msgid "Reminder closed."
 msgstr "Reminder closed."
 
@@ -390,6 +391,35 @@ msgstr ""
 msgid "Unassigned"
 msgstr ""
 
+#: crm/zetom/admin/filters.py
+msgid "Stage"
+msgstr ""
+
+#: crm/zetom/admin/filters.py
+msgid "Open or late"
+msgstr ""
+
+#: crm/zetom/admin/filters.py
+msgid "Open"
+msgstr ""
+
+#: crm/zetom/admin/filters.py
+msgid "Open and late"
+msgstr ""
+
+#: crm/zetom/admin/filters.py
+#, python-format
+msgid "week from %(day)s"
+msgstr ""
+
+#: crm/zetom/admin/filters.py
+msgid "Received"
+msgstr ""
+
+#: crm/zetom/admin/filters.py
+msgid "Closed"
+msgstr ""
+
 #: crm/zetom/admin/log.py
 msgid "Change message"
 msgstr ""
@@ -409,6 +439,20 @@ msgstr ""
 
 #: crm/zetom/admin/oferta_verification.py
 msgid "The offer changed after verification. It needs to be verified again."
+msgstr ""
+
+#: crm/zetom/admin/reminder_actions.py
+msgid ""
+"This reminder sends an e-mail to the client. Confirm that the e-mail is not "
+"to be sent."
+msgstr ""
+
+#: crm/zetom/admin/reminder_actions.py
+msgid "Pick a date and a time."
+msgstr ""
+
+#: crm/zetom/admin/reminder_actions.py
+msgid "The reminder was moved."
 msgstr ""
 
 #: crm/zetom/admin/requestmain.py
@@ -1425,6 +1469,34 @@ msgid ""
 "The request has several open offers. Choose the one the order comes from."
 msgstr ""
 
+#: crm/zetom/services/request_stage.py
+msgid "No offer yet"
+msgstr ""
+
+#: crm/zetom/services/request_stage.py
+msgid "Offer in preparation"
+msgstr ""
+
+#: crm/zetom/services/request_stage.py
+msgid "Offer ready to send"
+msgstr ""
+
+#: crm/zetom/services/request_stage.py
+msgid "Offer being checked"
+msgstr ""
+
+#: crm/zetom/services/request_stage.py
+msgid "Work in progress"
+msgstr ""
+
+#: crm/zetom/services/request_stage.py
+msgid "Client decides"
+msgstr ""
+
+#: crm/zetom/services/request_stage.py
+msgid "Documents closed"
+msgstr ""
+
 #: crm/zetom/services/step_notes.py
 msgid "Unknown recipient type."
 msgstr ""
@@ -1446,6 +1518,14 @@ msgstr ""
 #: crm/zetom/services/step_notes.py
 msgid "Only reminders can be marked done."
 msgstr "Only reminders can be marked done."
+
+#: crm/zetom/services/step_notes.py
+msgid "Pick a time that has not passed yet."
+msgstr ""
+
+#: crm/zetom/services/step_notes.py
+msgid "This reminder is already closed."
+msgstr ""
 
 #: crm/zetom/services/uploads.py
 #, python-format
@@ -2208,14 +2288,6 @@ msgstr ""
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html
 #: crm/zetom/templates/admin/zetom/requestnull/validate.html
 msgid "New request"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/requestmain/change_form.html
-#, python-format
-msgid ""
-"\n"
-"        Originated from validation window: <strong>%(ref)s</strong>\n"
-"      "
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/requestmain/change_form.html
