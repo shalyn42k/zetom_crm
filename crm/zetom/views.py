@@ -110,13 +110,14 @@ def _can_be_stored(text):
     return True
 
 
-# claude — the same person sending the same text again. Without an email a
-# phone number is not enough: colleagues share the company's one, and the
-# message may be empty, so the names count too.
+# claude — the same person sending the same text again. Colleagues may share
+# the company's email or phone number, and the message may be empty, so the
+# name counts too; without an email also the phone and the company.
 def _recent_duplicate(contact):
-    same = {"email": contact["email"], "message": contact["message"]}
+    fields = ["email", "message", "first_name", "last_name"]
     if not contact["email"]:
-        same.update({name: contact[name] for name in ("phone", "first_name", "last_name", "company_name")})
+        fields += ["phone", "company_name"]
+    same = {name: contact[name] for name in fields}
     return RequestNull.objects.filter(
         source=RequestSource.SITE, created_at__gte=timezone.now() - SITE_INTAKE_DEDUP_WINDOW, **same,
     ).order_by("-created_at").first()

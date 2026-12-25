@@ -97,6 +97,17 @@ class SiteIntakeContactsTests(TestCase):
             self.post(**shared).json(), {"id": first.pk, "duplicate": True}
         )
 
+    def test_people_sharing_an_email_are_two_leads(self):
+        first = self.lead(message="")
+        others = [
+            self.lead(message="", first_name="Adam"),
+            self.lead(message="", last_name="Nowak"),
+        ]
+        self.assertEqual(len({first.pk, *(lead.pk for lead in others)}), 3)
+        # the same person again, even with another phone number
+        again = self.post(message="", phone="+48501600301")
+        self.assertEqual(again.json(), {"id": first.pk, "duplicate": True})
+
     def test_a_field_that_is_not_text_is_refused(self):
         for field in ("first_name", "email", "message"):
             for value in (["Jan"], {"a": 1}, [], True, "Jan\ud800"):
