@@ -66,6 +66,7 @@ To-do lines 2, 4, 21, 22, 35, 36, 43, 47, 48, 51, 53, 79, 97, 101, 111, 123. PRs
 
 ### Fixes
 - An administrator can save their own card again, and saving a card no longer fails when the person has a role the editor can't give.
+- A contact or a reminder can be added from the client and company cards again: the window opened without its form.
 - A user card opened only for viewing shows its values instead of empty fields.
 - A letter sent from the request card says when it could not be sent, and the document keeps its status.
 - An offer that isn't for the calibration team asks to confirm that its text was checked before it is sent.
