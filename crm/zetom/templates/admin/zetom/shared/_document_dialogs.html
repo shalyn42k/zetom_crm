@@ -63,7 +63,8 @@
         {% endif %}
       </div>
       <section class="z-words" aria-labelledby="doc-send-sheet"><h3 id="doc-send-sheet">{% trans "What the client gets" %}</h3>
-        <div class="de-preview" data-send-sheet tabindex="0" role="region" aria-labelledby="doc-send-sheet"></div></section>
+        <div class="de-preview" data-send-sheet tabindex="0" role="region" aria-labelledby="doc-send-sheet"></div>
+        <p><a class="z-link" href="{{ doc_window.download_pdf_url }}?inline" target="_blank" rel="noopener">{% trans "Enlarge the sheet" %}</a> <small class="z-hint">{% trans "The PDF opens in a new tab" %}</small></p></section>
     </div>
   {% enddialog %}
 {% endif %}

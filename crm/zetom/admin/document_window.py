@@ -422,7 +422,9 @@ class DocumentWindowMixin:
             messages.error(request, _("The PDF could not be created. Try again or contact the administrator."))
             return redirect(self._change_url(obj))
         response = HttpResponse(pdf, content_type="application/pdf")
-        response["Content-Disposition"] = f'attachment; filename="{pdf_name(paper)}"'
+        # claude — opened from the send window: to read in a tab, not to keep
+        kind = "inline" if "inline" in request.GET else "attachment"
+        response["Content-Disposition"] = f'{kind}; filename="{pdf_name(paper)}"'
         return response
 
     @transaction.atomic

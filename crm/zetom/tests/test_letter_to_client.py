@@ -164,6 +164,12 @@ class LetterToClientTests(DocumentAccessBase):
         page = self.client.get(self._url("change"))
         self.assertContains(page, 'id="doc-send"')
         self.assertContains(page, "data-send-sheet")
+        self.assertContains(page, self._url("download_pdf") + "?inline")
+        with mock.patch("crm.zetom.admin.document_window.document_pdf", return_value=b"%PDF-1.4"):
+            shown = self.client.get(self._url("download_pdf") + "?inline")
+            kept = self.client.get(self._url("download_pdf"))
+        self.assertTrue(shown["Content-Disposition"].startswith("inline"))
+        self.assertTrue(kept["Content-Disposition"].startswith("attachment"))
         self.anna.profile.departments = ["DEPARTMENT_1"]
         self.anna.profile.save()
         self.main.assigned_to.remove(self.anna)
