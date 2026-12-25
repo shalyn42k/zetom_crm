@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:45+0100\n"
+"POT-Creation-Date: 2026-12-25 13:48+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -524,6 +524,7 @@ msgid "Subject and body are required."
 msgstr "Temat i treść są wymagane."
 
 #: crm/zetom/admin/requestmain_mail.py
+#: crm/zetom/templates/admin/zetom/requestmain/_partials/actions_card.html
 msgid ""
 "The request has no email address. Add it in the client information first."
 msgstr "Zgłoszenie nie ma adresu e-mail. Najpierw dodaj go w danych klienta."

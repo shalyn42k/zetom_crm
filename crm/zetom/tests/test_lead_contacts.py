@@ -85,7 +85,7 @@ class SiteIntakeContactsTests(TestCase):
 
     def test_unknown_department_does_not_refuse_the_lead(self):
         for number, value in enumerate(
-            ("Laboratorium", ["DEPARTMENT_1"], 7, {"a": 1}, "x" * 500)
+            ("Laboratorium", ["DEPARTMENT_1"], 7, {"a": 1}, "x" * 500, "a\x00")
         ):
             with (
                 self.subTest(value=value),
@@ -152,7 +152,9 @@ class LeadWithoutAContactTests(TestCase):
             "Required fields missing",
             str(self._window(lead).context["banner"]["title"]),
         )
-        self.assertNotIn("email domain", str(self._window(lead).context["banner"]["title"]))
+        self.assertNotIn(
+            "email domain", str(self._window(lead).context["banner"]["title"])
+        )
         lead = self._null(phone="")
         self.assertEqual((hints(lead)["phone"], hints(lead)["email"]), ("info", "ok"))
         lead = self._null(phone="", email="")
@@ -252,6 +254,15 @@ class RequestWithoutEmailTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.request.refresh_from_db()
         self.assertEqual(self.request.phone.as_e164, PHONE)
+
+    def test_letter_window_asks_for_the_email_before_anyone_types(self):
+        send_url = reverse(
+            "admin:zetom_requestmain_mail_freeform", args=[self.request.pk]
+        )
+        self.assertNotContains(self.client.get(self._card(self.request)), send_url)
+        self.request.email = EMAIL
+        self.request.save()
+        self.assertContains(self.client.get(self._card(self.request)), send_url)
 
     def test_letter_from_the_card_says_what_is_missing(self):
         response = self.client.post(

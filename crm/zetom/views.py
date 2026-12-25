@@ -80,7 +80,8 @@ def _site_department(payload):
     code = payload.get("department")
     if not code:
         return []
-    if isinstance(code, str) and Department.objects.filter(code=code.strip()).exists():
+    # compared here, not in the query: PostgreSQL refuses some characters
+    if isinstance(code, str) and code.strip() in set(Department.objects.values_list("code", flat=True)):
         return [code.strip()]
     logger.warning("site intake: unknown department, the request is taken without one")
     return []

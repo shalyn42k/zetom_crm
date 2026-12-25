@@ -207,6 +207,7 @@
         {% endif %}
 
         {# ------- Режим: свободное сообщение ------- #}
+        {% if original.email %}
         <form method="post"
               action="{% url 'admin:zetom_requestmain_mail_freeform' original.pk %}"
               class="rm-modal__form"
@@ -242,6 +243,11 @@
             </button>
           </footer>
         </form>
+        {% else %}
+        <p class="rm-modal__hint" x-show="modal.mode === 'freeform'" x-cloak>
+          {% trans "The request has no email address. Add it in the client information first." %}
+        </p>
+        {% endif %}
       </div>
     </div>
   </template>
