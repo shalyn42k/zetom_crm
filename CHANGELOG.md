@@ -21,6 +21,7 @@
 - A reminder to the client that was ticked off before its time is not mailed, on any request.
 - A new order closes only the offer it grew out of, not every offer of the request. With two offers and more you say which one.
 - Windows of a request and of a document look and behave the same: what the window is about on top, the buttons always in sight, a question before written text is lost, errors by the field, a button that works once. With unsaved changes on the page a window asks before it sends. A window is offered only to those who may use it.
+- The windows of clients and companies are the same as those of a request. An error is shown in the window and nothing typed is lost. Taking a person off a company says that both stay in the base; before, it asked about deleting the person.
 - A letter to the client shows what the client wrote next to it. Sending a document to staff has a window of its own ("⋯" menu), with only the documents that can be sent. Linking a client: pick from the list, then confirm. Cancelling and deleting a request ask for the reason on the spot.
 - Orders and applications are added by the people working on the request, the head of its department and the roles that see every request. Others read on the card who can add them to the team.
 - An offer mailed to an address other than the client's no longer stops the letter "we are working on your request".

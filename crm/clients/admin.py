@@ -1,3 +1,5 @@
+import json
+
 from django import forms
 from django.contrib import admin, messages
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -44,6 +46,16 @@ def _link_count(link_qs):
         .values("client").annotate(n=Count("pk")).values("n")
     )
     return Coalesce(Subquery(counted, output_field=IntegerField()), 0)
+
+
+# claude — a row of the contact people of a company; `fill` is what its
+# "Edytuj" button puts into the window (data-fill, static/js/dialog.js).
+def _contact_row(link):
+    row = views.company_person_row(link)
+    return {**row, "fill": json.dumps({
+        "first_name": row["imie"], "last_name": row["nazwisko"], "phone": row["telefon"],
+        "email": row["email"], "position": row["stanowisko"], "is_primary": row["glowny"],
+    })}
 
 
 # claude — Phase 3a Task 3: RequestStatus → the four status-badge CSS classes
@@ -754,6 +766,7 @@ class ClientAdmin(admin.ModelAdmin):
                     "stanowisko": link.position,
                     "is_primary": link.is_primary,
                     "url": reverse("admin:clients_company_change", args=[link.company_id]),
+                    "fill": json.dumps({"position": link.position, "is_primary": link.is_primary}),
                 }
                 for link in links
             ],
@@ -930,10 +943,8 @@ class CompanyAdmin(admin.ModelAdmin):
                 "email": company.email,
                 "telefon": company.phone,
             },
-            # claude — seeds for the two "Edytuj" modals. Keys are the model
-            # field names on purpose: the modal posts them straight through and
-            # views._COMPANY_SECTIONS reads them by the same names, so there is
-            # no PL↔model translation layer to keep in sync.
+            # claude — values for the two "Edytuj" windows, by the names of the
+            # model fields that views._COMPANY_SECTIONS reads.
             "dane_podstawowe_form": {
                 "name": company.name,
                 "nip": company.nip or "",
@@ -950,17 +961,14 @@ class CompanyAdmin(admin.ModelAdmin):
                 "phone": company.phone.as_international if company.phone else "",
             },
             "supplier_types": SupplierType.choices,
-            # claude — Osoby kontaktowe panel (Task 2). The table itself is
-            # rendered client-side by Alpine (see the template's personPanel()),
-            # so we hand it the same row shape the add/edit endpoints return
-            # (views.company_person_row) as a JSON blob; `osoby` is kept only
-            # to build `osoby_data` below (not read directly by the template).
+            # claude — Osoby kontaktowe panel: the rows of the table; `osoby` is
+            # kept only to build them.
             "osoby": (osoby := list(
                 company.person_links.select_related("person").order_by(
                     "-is_primary", "person__last_name",
                 )
             )),
-            "osoby_data": [views.company_person_row(link) for link in osoby],
+            "osoby_data": [_contact_row(link) for link in osoby],
             # claude — Powiązane zgłoszenia (Task 3). Real RequestMain rows,
             # newest first; whole `.req` row links to the standard admin
             # change view (see change_form.html). Cancelled/deleted excluded,

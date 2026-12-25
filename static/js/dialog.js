@@ -4,6 +4,10 @@
 //   data-close          closes it; so do Esc and a press outside
 //   data-required="…"   on a field or a group of choices: what to say when it is empty
 //   data-ask="…"        on a form: a question before it is sent; data-ask-main names the button
+//   data-json           on a form: sent by fetch, the answer is {ok, error, url}; an error stays in the
+//                       window, after success the page is loaded again (or the page at url is opened)
+//   data-fill="{…}"     on the opener: values for the fields by name; data-action and data-about go with it,
+//                       so that one window serves every row of a table
 // A window with something written in it asks before it closes. The main button
 // says what is going on and works once.
 (function () {
@@ -127,7 +131,9 @@
   }
   document.addEventListener("input", function (e) {
     var d = e.target.closest("dialog.z-dialog"), i = e.target.closest("[aria-invalid=true]");
-    if (d && i && !problem(i)) { mark(i, ""); say(d, ""); }
+    if (!d) return;
+    say(d, "");  // the answer was about what stood here before
+    if (i && !problem(i)) mark(i, "");
   });
 
   // ---- the main button -----------------------------------------------------------
@@ -138,7 +144,7 @@
     line.hidden = !text;
   }
   function busy(d, on) {
-    var b = $(".z-dialog__foot [type=submit]", d);
+    var b = $(".z-dialog__foot :is([type=submit], [data-yes])", d);
     d.zBusy = on;
     d.setAttribute("aria-busy", String(on));
     if (!b) return;
@@ -159,12 +165,28 @@
     if (d) {
       if (!navigator.onLine) { e.preventDefault(); say(d, d.dataset.offline); return; }
       if (changedForm() && !leaving) { e.preventDefault(); strip(d, "leave"); return; }
+      if (e.target.matches("[data-json]")) { e.preventDefault(); send(e.target, d); return; }
       busy(d, true);
     } else if (e.target.dataset.ask && !e.target.zAsked) {
       e.preventDefault();
       question(e.target);
     }
   });
+  // d is the window that waits for the answer: the form's own one or the question
+  function send(form, d) {
+    if (d.zBusy) return;
+    say(d, "");
+    busy(d, true);
+    function refused(text) { busy(d, false); say(d, text); }
+    fetch(form.action, { method: "POST", body: new FormData(form), headers: { "X-Requested-With": "XMLHttpRequest" } })
+      .then(function (r) {
+        return r.json().then(function (answer) {
+          if (!answer.ok) refused(answer.error || d.dataset.failed);
+          else if (answer.url) location.assign(answer.url);
+          else location.reload();
+        }, function () { refused(d.dataset.failed); });
+      }, function () { refused(d.dataset.offline); });
+  }
   // The admin form of the page. Its unsaved changes are asked about here, before
   // the window locks: after "stay" in the browser's own question no event comes,
   // and the window would say "Saving…" for ever.
@@ -189,6 +211,7 @@
     note.parentElement.hidden = !form.dataset.askNote;
     main.textContent = form.dataset.askMain || main.dataset.usual;
     main.onclick = function () {
+      if (!then && form.matches("[data-json]")) { send(form, d); return; }
       d.close();
       if (then) { then(); return; }
       form.zAsked = true;
@@ -196,6 +219,17 @@
       form.zAsked = false;
     };
     open(d);
+  }
+
+  function fill(d, from) {
+    var form = $("form", d), values = JSON.parse(from.fill), about = document.getElementById(d.id + "-about");
+    form.reset();
+    if (from.action) form.action = from.action;
+    if (about && from.about) about.textContent = from.about;
+    Object.keys(values).forEach(function (name) {
+      var i = form.elements[name];
+      if (i.type === "checkbox") i.checked = values[name]; else i.value = values[name];
+    });
   }
 
   document.addEventListener("click", function (e) {
@@ -208,6 +242,7 @@
         // the window gives the focus back to what had it: the menu closes, so its name
         if (menu && !menu.contains(wanted)) { menu.open = false; $("summary", menu).focus(); }
         else opener.focus();
+        if (opener.dataset.fill) fill(wanted, opener.dataset);
         open(wanted);
       }
       return;

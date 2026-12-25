@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 13:20+0100\n"
+"POT-Creation-Date: 2026-12-25 14:00+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -136,6 +136,10 @@ msgid "There is no connection. Everything you wrote is still here, try again."
 msgstr ""
 "Nie ma połączenia. Wszystko, co wpisano, jest nadal tutaj. Spróbuj ponownie."
 
+#: templates/admin/_dialog.html
+msgid "It could not be saved. Everything you wrote is still here, try again."
+msgstr "Nie udało się zapisać. Wszystko, co wpisano, jest nadal tutaj. Spróbuj ponownie."
+
 #: templates/admin/_dialog.html templates/admin/_question.html
 msgid "Close"
 msgstr "Zamknij"
@@ -163,7 +167,8 @@ msgstr "Na stronie są niezapisane zmiany."
 #: templates/admin/_dialog.html
 msgid ""
 "This window sends only what is in it. The changes on the page will be lost."
-msgstr "To okno wysyła tylko to, co jest w nim. Zmiany na stronie zostaną utracone."
+msgstr ""
+"To okno wysyła tylko to, co jest w nim. Zmiany na stronie zostaną utracone."
 
 #: templates/admin/_dialog.html
 msgid "Go back"
@@ -172,6 +177,14 @@ msgstr "Wróć"
 #: templates/admin/_dialog.html
 msgid "Send without them"
 msgstr "Wyślij bez nich"
+
+#: templates/admin/_question.html
+msgid "There is no connection. Try again."
+msgstr "Nie ma połączenia. Spróbuj ponownie."
+
+#: templates/admin/_question.html
+msgid "It did not work. Try again."
+msgstr "Nie udało się. Spróbuj ponownie."
 
 #: templates/admin/_question.html
 msgid "Cancel"

@@ -6,7 +6,8 @@ sight, one main button. Behaviour: static/js/dialog.js, look: static/css/ui.css.
 {% endcomment %}
 <dialog class="z-dialog z-dialog--{{ size }}" id="{{ key }}" aria-labelledby="{{ key }}-title"{% if about %} aria-describedby="{{ key }}-about"{% endif %}
         data-bad-email="{% trans "Enter a full address, for example name@company.pl" %}" data-bad-fields="{% trans "Fields to fix:" %}"
-        data-offline="{% trans "There is no connection. Everything you wrote is still here, try again." %}">
+        data-offline="{% trans "There is no connection. Everything you wrote is still here, try again." %}"
+        data-failed="{% trans "It could not be saved. Everything you wrote is still here, try again." %}">
   {% if action %}<form method="post" action="{{ action }}" novalidate{% if mark %} {{ mark }}{% endif %}{% if files %} enctype="multipart/form-data"{% endif %}>{% csrf_token %}{% endif %}
   <div class="z-dialog__head">
     <div><h2 id="{{ key }}-title">{{ title }}</h2>{% if about %}<p id="{{ key }}-about">{{ about }}</p>{% endif %}</div>
