@@ -5,7 +5,7 @@
   <div class="z-card__head"><h2>{% trans "Client and request" %}</h2><span class="z-hint">{% trans "filled in from the request" %}</span></div>
   <div class="z-card__body">
     <dl class="z-facts">
-      <dt>{% trans "Client" %}</dt><dd data-out="company_name|first_name last_name|email">{{ original.company_name|default:"" }} {{ original.first_name|default:"" }} {{ original.last_name|default:"" }}, {{ original.email }}</dd>
+      <dt>{% trans "Client" %}</dt><dd data-out="company_name|first_name last_name|email|phone">{{ original.company_name|default:"" }} {{ original.first_name|default:"" }} {{ original.last_name|default:"" }}, {{ original.email }}{% if original.phone %}, {{ original.phone }}{% endif %}</dd>
       <dt>{% trans "Inquiry" %}</dt><dd data-out="inquiry_date|inquiry_channel">{{ original.inquiry_date|date:"d.m.Y" }} {{ original.get_inquiry_channel_display }}</dd>
       <dt>{% trans "Offer date" %}</dt><dd data-out="offer_date">{{ original.offer_date|date:"d.m.Y"|default:"" }}</dd>
       <dt>{% trans "Regarding" %}</dt><dd data-out="subject">{{ original.subject }}</dd>

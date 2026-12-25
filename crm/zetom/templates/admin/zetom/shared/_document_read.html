@@ -47,6 +47,7 @@
         <dt>{% trans "Company" %}</dt><dd>{{ original.company_name|default:"—" }}</dd>
         <dt>{% trans "Person" %}</dt><dd>{{ original.first_name|default:"" }} {{ original.last_name|default:"" }}</dd>
         <dt>{% trans "Email" %}</dt><dd>{{ original.email }}</dd>
+        <dt>{% trans "Phone" %}</dt><dd>{{ original.phone|default:"—" }}</dd>
       </dl>
     </li>
   </ol>

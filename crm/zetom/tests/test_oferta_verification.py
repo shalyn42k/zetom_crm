@@ -201,6 +201,15 @@ class OfertaVerificationTests(TestCase):
         self._resolve("approved")
         self._as(self.author)
 
+    # claude
+    def test_phone_of_the_client_is_in_the_summary_and_at_the_check(self):
+        phone = str(self.oferta.phone)
+        self._as(self.author)
+        self.assertContains(self.client.get(self.url), f"jan@acme.pl, {phone}</dd>")
+        self._request(self.checker)
+        self._as(self.checker)
+        self.assertContains(self.client.get(self.url), f"<dt>Phone</dt><dd>{phone}</dd>")
+
     def test_editing_after_approval_needs_new_verification(self):
         self._approve()
         response = self._save_offer(completion_term="grudzień 2026 r.")
