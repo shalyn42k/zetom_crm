@@ -1,0 +1,23 @@
+{% load i18n %}
+{% comment %}claude — to-do 17: the person rows. A number is a link only when there is something to open.{% endcomment %}
+<ul class="kcr-list">
+    {% for row in rows %}
+        {% with p=row.person %}
+        <li class="kcr-row">
+            <span class="kcr-row-name">
+                <a href="{{ row.links.requests }}"><b>{{ p.name }}</b></a>
+                <span class="kcr-sub">{% if p.role_name %}{% translate p.role_name %}{% else %}{% translate "No role" %}{% endif %}{% if row.is_you %} ({% translate "you" %}){% endif %}{% if show_department %} · {% for name in p.department_names %}{{ name }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Without a department" %}{% endfor %}{% endif %}</span>
+            </span>
+            {% if not p.request_count and not p.task_count %}
+                <span class="kcr-row-num kcr-zero">{% translate "Nothing open" %}</span>
+            {% else %}
+                {% if p.request_count %}<a class="kcr-row-num" href="{{ row.links.requests }}">{% blocktranslate count count=p.request_count %}{{ count }} request{% plural %}{{ count }} requests{% endblocktranslate %}</a>{% else %}<span class="kcr-row-num kcr-zero">{% translate "0 requests" %}</span>{% endif %}
+                {% if p.task_count %}<a class="kcr-row-num" href="{{ row.links.tasks }}">{% blocktranslate count count=p.task_count %}{{ count }} task{% plural %}{{ count }} tasks{% endblocktranslate %}</a>{% else %}<span class="kcr-row-num kcr-zero">{% translate "0 tasks" %}</span>{% endif %}
+                {% if p.overdue_count %}<a class="kcr-row-num kcr-late" href="{{ row.links.overdue }}">{% blocktranslate count count=p.overdue_count %}{{ count }} overdue{% plural %}{{ count }} overdue{% endblocktranslate %}</a>{% endif %}
+            {% endif %}
+        </li>
+        {% endwith %}
+    {% empty %}
+        <li><p class="kcr-empty">{% if query %}{% blocktranslate %}Nobody matches “{{ query }}”. Check the spelling or clear the field.{% endblocktranslate %}{% else %}{% translate "There is nobody here yet." %}{% endif %}</p></li>
+    {% endfor %}
+</ul>

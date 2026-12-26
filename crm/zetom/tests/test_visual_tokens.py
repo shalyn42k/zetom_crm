@@ -56,6 +56,7 @@ MIGRATED_FILES = [
     "crm/zetom/static/zetom/css/requestmain_toolbar.css",
     "static/admin/css/combobox.css",
     "crm/zetom/static/zetom/css/requestmain_detail.css",
+    "crm/users/static/users/css/kto_co_robi.css",  # claude — to-do 17
 ]
 
 # Hex-литерал цвета: #fff, #ffffff, #ffffffcc и т.п. rgba(...) сюда не

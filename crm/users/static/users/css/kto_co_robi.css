@@ -1,0 +1,49 @@
+/* claude — to-do 17 "Kto co robi". Parts from the 0.3 set (zestaw.html), all
+   under .kcr-; colours only from static/css/tokens.css variables. */
+
+.kcr-page { color: var(--text); font-size: 1rem; line-height: 1.5; max-width: 1100px; }
+.kcr-page a { color: var(--accent); text-decoration: none; }
+.kcr-page a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.kcr-page :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.kcr-title { margin: 0 0 16px; font-size: 1.6875rem; font-weight: 700; line-height: 1.3; }
+
+/* card: thin frame and a 4 px bottom edge */
+.kcr-card { background: var(--surface); border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--border), 0 4px 0 var(--border); }
+.kcr-card + .kcr-card { margin-top: 20px; }
+.kcr-card-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 4px 16px; border-bottom: 1px solid var(--border); }
+.kcr-card-head h2 { margin: 0; font-size: 1.125rem; font-weight: 600; }
+
+/* list row */
+.kcr-list { margin: 0; padding: 0; list-style: none; }
+.kcr-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+.kcr-row:last-child { border-bottom: 0; }
+.kcr-row-name { flex: 1 1 220px; min-width: 0; }
+.kcr-row-name b { display: block; font-weight: 600; }
+.kcr-sub { font-size: .875rem; color: var(--text-muted); }
+.kcr-row-num { display: inline-flex; align-items: center; min-height: 40px; font-variant-numeric: tabular-nums; }
+.kcr-page .kcr-late { color: var(--red); font-weight: 600; }
+@media (min-width: 641px) { .kcr-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 8rem); } }
+@media (max-width: 640px) { .kcr-row-name { flex-basis: 100%; } }
+
+/* buttons: outlined; no main (green) action on this screen */
+.kcr-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.kcr-page a.kcr-btn { color: var(--text); text-decoration: none; }
+.kcr-btn:hover { background: var(--surface-soft); }
+
+/* search field and empty place */
+.kcr-field { display: block; width: min(360px, 100%); height: 44px; padding: 0 12px; border: 1px solid var(--input-border); border-radius: var(--r-md); background: var(--input-bg); color: var(--text); font: inherit; }
+.kcr-field::placeholder { color: var(--text-muted); opacity: 1; }
+.kcr-label { display: block; margin-bottom: 4px; font-size: .875rem; font-weight: 600; }
+.kcr-empty { margin: 0; padding: 16px; color: var(--text-muted); }
+
+/* this screen */
+.kcr-lead { margin: -8px 0 20px; color: var(--text-muted); }
+.kcr-back { margin: 0 0 8px; }
+.kcr-search { margin-bottom: 20px; }
+.kcr-search-line { display: flex; flex-wrap: wrap; gap: 8px; }
+.kcr-zero { color: var(--text-muted); }
+/* links always underlined: older users see at once what can be clicked */
+.kcr-page .kcr-row-name a,
+.kcr-page a.kcr-row-num,
+.kcr-page .kcr-back a { text-decoration: underline; text-underline-offset: 3px; }
+.kcr-page .kcr-row-name a { color: var(--text); }
