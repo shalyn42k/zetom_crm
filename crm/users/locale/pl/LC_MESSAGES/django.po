@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:16+0100\n"
+"POT-Creation-Date: 2026-12-26 17:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1113,9 +1113,176 @@ msgstr "Usunąć to zadanie?"
 msgid "It disappears for the person who has it too. It cannot be brought back."
 msgstr "Zniknie też u osoby, która je dostała. Zadania nie da się przywrócić."
 
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgid "No role"
+msgstr "Bez roli"
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgid "you"
+msgstr "Ty"
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Without a department"
+msgstr "Bez działu"
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgid "Nothing open"
+msgstr "Nic otwartego"
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+#: crm/users/templates/users/kto_co_robi.html
+#, python-format
+msgid "%(count)s request"
+msgid_plural "%(count)s requests"
+msgstr[0] "%(count)s zgłoszenie"
+msgstr[1] "%(count)s zgłoszenia"
+msgstr[2] "%(count)s zgłoszeń"
+msgstr[3] "%(count)s zgłoszenia"
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgid "0 requests"
+msgstr "0 zgłoszeń"
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+#: crm/users/templates/users/kto_co_robi.html
+#, python-format
+msgid "%(count)s task"
+msgid_plural "%(count)s tasks"
+msgstr[0] "%(count)s zadanie"
+msgstr[1] "%(count)s zadania"
+msgstr[2] "%(count)s zadań"
+msgstr[3] "%(count)s zadania"
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgid "0 tasks"
+msgstr "0 zadań"
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+#: crm/users/templates/users/kto_co_robi.html
+#, python-format
+msgid "%(count)s overdue"
+msgid_plural "%(count)s overdue"
+msgstr[0] "%(count)s po terminie"
+msgstr[1] "%(count)s po terminie"
+msgstr[2] "%(count)s po terminie"
+msgstr[3] "%(count)s po terminie"
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+#, python-format
+msgid "Nobody matches “%(query)s”. Check the spelling or clear the field."
+msgstr "Nikt nie pasuje do „%(query)s”. Sprawdź pisownię albo wyczyść pole."
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgid "There is nobody here yet."
+msgstr "Na razie nikogo tu nie ma."
+
 #: crm/users/templates/users/_partials/back_to_login.html
 msgid "Back to login"
 msgstr "Powrót do logowania"
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "By department"
+msgstr "Według działów"
+
+#: crm/users/templates/users/kto_co_robi.html crm/users/workload_views.py
+msgid "Who does what"
+msgstr "Kto co robi"
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Departments. Click a department's name to see its people."
+msgstr "Działy. Kliknij nazwę działu, aby zobaczyć jego ludzi."
+
+#: crm/users/templates/users/kto_co_robi.html
+#, python-format
+msgid ""
+"People of %(name)s and their open work. Click a name or a number and the "
+"list opens."
+msgstr "Ludzie działu %(name)s i ich otwarta praca. Kliknij nazwisko albo liczbę, a otworzy się lista."
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid ""
+"People without a department and their open work. Click a name or a number "
+"and the list opens."
+msgstr "Osoby bez działu i ich otwarta praca. Kliknij nazwisko albo liczbę, a otworzy się lista."
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid ""
+"All employees and their open work. Click a name or a number and the list "
+"opens."
+msgstr "Wszyscy pracownicy i ich otwarta praca. Kliknij nazwisko albo liczbę, a otworzy się lista."
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid ""
+"Your people and their open work. Click a name or a number and the list opens."
+msgstr "Twoi ludzie i ich otwarta praca. Kliknij nazwisko albo liczbę, a otworzy się lista."
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Person"
+msgstr "Osoba"
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "e.g. a surname"
+msgstr "np. nazwisko"
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Search"
+msgstr "Szukaj"
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Clear"
+msgstr "Wyczyść"
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Show all people"
+msgstr "Pokaż wszystkich"
+
+#: crm/users/templates/users/kto_co_robi.html
+#, python-format
+msgid "%(count)s person"
+msgid_plural "%(count)s people"
+msgstr[0] "%(count)s osoba"
+msgstr[1] "%(count)s osoby"
+msgstr[2] "%(count)s osób"
+msgstr[3] "%(count)s osoby"
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "head"
+msgstr "kierownik"
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "no head"
+msgstr "bez kierownika"
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid ""
+"There are no departments yet. An administrator adds them in “Users and "
+"roles”."
+msgstr "Nie ma jeszcze działów. Administrator dodaje je w „Użytkownicy i role”."
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid ""
+"Nobody is in this department yet. An administrator adds people in “Users and "
+"roles”."
+msgstr "W tym dziale nikogo jeszcze nie ma. Administrator dodaje ludzi w „Użytkownicy i role”."
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "All employees"
+msgstr "Wszyscy pracownicy"
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Show by department"
+msgstr "Pokaż według działów"
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Your people"
+msgstr "Twoi ludzie"
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid ""
+"You don't head any department yet, so there is nobody here. An administrator "
+"assigns departments."
+msgstr "Nie kierujesz jeszcze żadnym działem, więc nikogo tu nie ma. Działy przydziela administrator."
 
 #: crm/users/templates/users/otp_backup_codes.html
 msgid "Last step"

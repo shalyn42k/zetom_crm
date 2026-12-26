@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:16+0100\n"
+"POT-Creation-Date: 2026-12-26 17:43+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1060,8 +1060,167 @@ msgstr ""
 msgid "It disappears for the person who has it too. It cannot be brought back."
 msgstr ""
 
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgid "No role"
+msgstr ""
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgid "you"
+msgstr ""
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Without a department"
+msgstr ""
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgid "Nothing open"
+msgstr ""
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+#: crm/users/templates/users/kto_co_robi.html
+#, python-format
+msgid "%(count)s request"
+msgid_plural "%(count)s requests"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgid "0 requests"
+msgstr ""
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+#: crm/users/templates/users/kto_co_robi.html
+#, python-format
+msgid "%(count)s task"
+msgid_plural "%(count)s tasks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgid "0 tasks"
+msgstr ""
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+#: crm/users/templates/users/kto_co_robi.html
+#, python-format
+msgid "%(count)s overdue"
+msgid_plural "%(count)s overdue"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+#, python-format
+msgid "Nobody matches “%(query)s”. Check the spelling or clear the field."
+msgstr ""
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgid "There is nobody here yet."
+msgstr ""
+
 #: crm/users/templates/users/_partials/back_to_login.html
 msgid "Back to login"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "By department"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html crm/users/workload_views.py
+msgid "Who does what"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Departments. Click a department's name to see its people."
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+#, python-format
+msgid ""
+"People of %(name)s and their open work. Click a name or a number and the "
+"list opens."
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid ""
+"People without a department and their open work. Click a name or a number "
+"and the list opens."
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid ""
+"All employees and their open work. Click a name or a number and the list "
+"opens."
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid ""
+"Your people and their open work. Click a name or a number and the list opens."
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Person"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "e.g. a surname"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Search"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Clear"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Show all people"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+#, python-format
+msgid "%(count)s person"
+msgid_plural "%(count)s people"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "head"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "no head"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid ""
+"There are no departments yet. An administrator adds them in “Users and "
+"roles”."
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid ""
+"Nobody is in this department yet. An administrator adds people in “Users and "
+"roles”."
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "All employees"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Show by department"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Your people"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid ""
+"You don't head any department yet, so there is nobody here. An administrator "
+"assigns departments."
 msgstr ""
 
 #: crm/users/templates/users/otp_backup_codes.html
