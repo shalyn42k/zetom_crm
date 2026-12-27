@@ -25,13 +25,14 @@
         <ol class="db-stages">{% for s in tab.data.stages %}<li>{% if s.url %}<a href="{{ s.url }}" data-tip="{{ opens }} {{ s.name }} ({{ s.number }})"><i class="db-s{{ s.index }}"></i><span>{{ s.name }}</span><b>{{ s.number }}</b></a>{% else %}<span><i class="db-s{{ s.index }}"></i><span>{{ s.name }}</span><b>0</b></span>{% endif %}</li>{% endfor %}</ol>
       </div>
     {% else %}
-      <p class="db-legend"><span><i class="db-received"></i>{% trans "open requests" %}</span><span><i class="db-overdue"></i>{% trans "with a late reminder" %}</span><span class="db-muted">{% trans "one request can have several people" %}</span><button type="button" class="z-quiet" data-people data-next="{% trans "Next people:" %}" data-first="{% trans "First people" %}" hidden></button></p>
+      <p class="db-legend"><span><i class="db-received"></i>{% trans "open requests" %}</span><span><i class="db-overdue"></i>{% trans "with a late reminder" %}</span><span class="db-muted">{% trans "one request can have several people" %}</span>{% if tab.data.page %}<a class="z-link" href="{{ tab.data.page }}">{% trans "Who does what" %}</a>{% endif %}<button type="button" class="z-quiet" data-people data-next="{% trans "Next people:" %}" data-first="{% trans "First people" %}" hidden></button></p>
       <ol class="db-people" style="--shown:{{ tab.data.rows|length|default:1 }}">{% for p in tab.data.rows %}<li>
         <a class="db-people__name" href="{{ p.url }}" data-tip="{{ opens }} {{ p.name }}, {% trans "open" context "requests" %} ({{ p.number }})">{{ p.name }}</a>
         <div><div style="width:{{ p.width }}%">
           {% if p.late %}<a class="db-overdue" style="flex-grow:{{ p.late }}" href="{{ p.late_url }}" data-tip="{{ opens }} {{ p.name }}, {% trans "late" %} ({{ p.late }})" aria-label="{{ opens }} {{ p.name }}, {% trans "late" %} ({{ p.late }})">{{ p.late }}</a>{% endif %}
           {% if p.rest %}<a class="db-received" style="flex-grow:{{ p.rest }}" href="{{ p.url }}" tabindex="-1" aria-hidden="true" data-tip="{{ opens }} {{ p.name }}, {% trans "open" context "requests" %} ({{ p.number }})"></a>{% endif %}
-        </div></div><b>{{ p.number }}</b></li>
+        </div></div><b>{{ p.number }}</b>
+        {% if p.tasks %}<a class="db-people__tasks" href="{{ p.tasks_url }}" data-tip="{{ opens }} {{ p.name }}, {% trans "open tasks" %} ({{ p.tasks }})">{% blocktrans count count=p.tasks %}{{ count }} task{% plural %}{{ count }} tasks{% endblocktrans %}</a>{% else %}<span class="db-muted">{% trans "0 tasks" %}</span>{% endif %}</li>
         {% empty %}<li class="db-muted">{% trans "No open requests." %}</li>{% endfor %}</ol>
     {% endif %}
   </div>

@@ -8,11 +8,13 @@
 #   - a viewer whose role sees all requests (``request_scope == all``) or a
 #     superuser sees every department and "no department"; anyone else only
 #     the departments in their ``head_of_departments``, compared with each
-#     person's ``profile.departments``;
+#     person's ``profile.departments``; a department that no longer exists
+#     does not count, so its people land in "no department";
 #   - on top of that the ladder (``visible_users_for``): nobody above the viewer.
 #
 # What is counted, so that every number equals the rows of the list it links to:
-#   - requests: the viewer's visible requests first, then grouped by person
+#   - requests: the requests the viewer may read (``readable_requests_for``:
+#     visible and the ``view_requests`` right) first, then grouped by person
 #     (filtering the visibility queryset by assignee directly would reuse its
 #     join and lose co-assignees); open = active or open;
 #   - tasks: the viewer's task list (``tasks_for``), status open; overdue =
@@ -22,16 +24,15 @@ from dataclasses import dataclass, field
 from django.contrib.auth import get_user_model
 from django.utils import timezone
 
-from crm.status_manager.services.statuses import RequestStatus
+from crm.clients.services import readable_requests_for
 from crm.users.models import Role, Task
 from crm.users.services import tasks as task_service
 from crm.users.services.hierarchy import request_scope_of, visible_users_for
 from crm.users.utils import user_has_perm
 from crm.zetom.models import RequestMain, department_choices
-from crm.zetom.services.visibility import visible_requests_for
+from crm.zetom.services.request_stage import OPEN_REQUEST
 
 NO_DEPARTMENT = "none"
-OPEN_REQUEST_STATUSES = (RequestStatus.active, RequestStatus.open)
 
 
 # claude
@@ -143,6 +144,7 @@ def workload_for(viewer):
     if not can_open(viewer):
         return []
     codes = set(department_codes_for(viewer))
+    known = {code for code, _name in department_choices()}
     users = visible_users_for(
         viewer, get_user_model().objects.filter(is_active=True, is_staff=True)
     ).select_related("profile__role")
@@ -153,32 +155,55 @@ def workload_for(viewer):
         person = PersonLoad(
             user=user,
             role_name=str(role.name) if role else "",
-            departments=list(getattr(profile, "departments", None) or []),
+            departments=[
+                code
+                for code in getattr(profile, "departments", None) or []
+                if code in known
+            ],
         )
         if _in_scope(person, codes):
             people[user.pk] = person
     if not people:
         return []
 
-    visible = visible_requests_for(viewer, RequestMain.objects.all()).values("pk")
+    readable = readable_requests_for(viewer, RequestMain.objects.all()).values("pk")
     pairs = RequestMain.objects.filter(
-        pk__in=visible, status__in=OPEN_REQUEST_STATUSES, assigned_to__in=people.keys()
+        pk__in=readable, status__in=OPEN_REQUEST, assigned_to__in=people.keys()
     ).values_list("pk", "assigned_to")
     for request_id, user_id in pairs:
         people[user_id].request_ids.add(request_id)
 
-    today = timezone.localdate()
-    tasks = (
-        task_service.tasks_for(viewer)
-        .filter(status=Task.Status.OPEN, assigned_to__in=people.keys())
-        .values_list("pk", "assigned_to", "due_date")
-    )
-    for task_id, user_id, due in tasks:
-        people[user_id].task_ids.add(task_id)
-        if due and due < today:
-            people[user_id].overdue_ids.add(task_id)
+    for user_id, (task_ids, overdue_ids) in open_tasks_by_person(
+        viewer, people.keys()
+    ).items():
+        people[user_id].task_ids = task_ids
+        people[user_id].overdue_ids = overdue_ids
 
     return sorted(people.values(), key=busiest_first)
+
+
+# claude
+def open_tasks_by_person(viewer, user_ids=None):
+    """{user id: (open task ids, overdue task ids)} from the viewer's task list,
+    one query; the numbers equal the rows of the task list. Also read by the
+    "People" tab of the dashboard."""
+    tasks = task_service.tasks_for(viewer).filter(status=Task.Status.OPEN)
+    if user_ids is not None:
+        tasks = tasks.filter(assigned_to__in=list(user_ids))
+    today = timezone.localdate()
+    found = {}
+    for task_id, user_id, due in tasks.values_list("pk", "assigned_to", "due_date"):
+        open_ids, overdue_ids = found.setdefault(user_id, (set(), set()))
+        open_ids.add(task_id)
+        if due and due < today:
+            overdue_ids.add(task_id)
+    return found
+
+
+# claude
+def reads_requests(viewer):
+    """Without ``view_requests`` the page shows no request numbers at all."""
+    return user_has_perm(viewer, "view_requests")
 
 
 # claude

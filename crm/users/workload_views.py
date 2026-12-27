@@ -13,17 +13,17 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET
 
 from crm.users.services import workload
+from crm.zetom.admin.filters import OpenFilter
 
 
 def _person_links(person, today):
     """Each number opens exactly those rows; the name opens the open requests."""
     pk = person.user.pk
+    # the same filter as the "People" tab of the dashboard (dashboard_page.py)
     requests = (
         reverse("admin:zetom_requestmain_changelist")
         + "?"
-        + urlencode(
-            {"przypisany": pk, "status__in": ",".join(workload.OPEN_REQUEST_STATUSES)}
-        )
+        + urlencode({"przypisany": pk, OpenFilter.parameter_name: OpenFilter.OPEN})
     )
     tasks_query = {"assigned_to__id__exact": pk, "status__exact": "open"}
     tasks = reverse("admin:users_task_changelist") + "?" + urlencode(tasks_query)
@@ -67,6 +67,7 @@ def kto_co_robi(request):
         "page_url": page_url,
         "sees_all": sees_all,
         "dzial": code,
+        "reads_requests": workload.reads_requests(viewer),
     }
 
     if code:

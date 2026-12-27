@@ -1,18 +1,17 @@
-{% extends "unfold/layouts/base.html" %}
+{% extends "admin/base_site.html" %}
 {% load i18n static %}
-{% comment %}claude — to-do 17 "Kto co robi". Parts from the 0.3 set (zestaw.html), classes .kcr-; numbers from crm.users.services.workload.{% endcomment %}
+{% comment %}claude — to-do 17 "Kto co robi". Shared parts from static/css/ui.css (z-*), only the row layout under .kcr-; numbers from crm.users.services.workload. The title is in the header.{% endcomment %}
 
-{% block extrastyle %}
+{% block extrahead %}
     {{ block.super }}
     <link rel="stylesheet" href="{% static 'users/css/kto_co_robi.css' %}">
-{% endblock extrastyle %}
+{% endblock extrahead %}
 
 {% block content %}
-<div class="kcr-page">
+<div class="kcr-stage">
     {% if screen == "department" and sees_all %}
-        <p class="kcr-back"><a href="{{ page_url }}?widok=dzialy">← {% translate "By department" %}</a></p>
+        <p class="kcr-back"><a class="z-link" href="{{ page_url }}?widok=dzialy">← {% translate "By department" %}</a></p>
     {% endif %}
-    <h1 class="kcr-title">{% translate "Who does what" %}</h1>
 
     {% if screen == "departments" %}
         <p class="kcr-lead">{% translate "Departments. Click a department's name to see its people." %}</p>
@@ -27,38 +26,38 @@
     {% if screen != "departments" %}
     <form class="kcr-search" method="get" action="{{ page_url }}" role="search">
         {% if dzial %}<input type="hidden" name="dzial" value="{{ dzial }}">{% endif %}
-        <label class="kcr-label" for="kcr-q">{% translate "Person" %}</label>
-        <div class="kcr-search-line">
-            <input class="kcr-field" id="kcr-q" type="search" name="q" value="{{ query }}" placeholder="{% translate 'e.g. a surname' %}">
-            <button type="submit" class="kcr-btn">{% translate "Search" %}</button>
-            {% if query %}<a class="kcr-btn" href="{{ page_url }}{% if dzial %}?dzial={{ dzial }}{% endif %}">{% translate "Clear" %}</a>{% endif %}
+        <label class="z-label" for="kcr-q">{% translate "Person" %}</label>
+        <div class="kcr-search__line">
+            <input class="z-input" id="kcr-q" type="search" name="q" value="{{ query }}" placeholder="{% translate "e.g. a surname" %}">
+            <button type="submit" class="z-btn">{% translate "Search" %}</button>
+            {% if query %}<a class="z-btn" href="{{ page_url }}{% if dzial %}?dzial={{ dzial }}{% endif %}">{% translate "Clear" %}</a>{% endif %}
         </div>
     </form>
     {% endif %}
 
     {% if screen == "departments" %}
-        <section class="kcr-card">
-            <div class="kcr-card-head"><h2>{% translate "By department" %}</h2><a href="{{ page_url }}">{% translate "Show all people" %}</a></div>
+        <section class="z-card">
+            <div class="z-card__head"><h2>{% translate "By department" %}</h2><a class="z-link" href="{{ page_url }}">{% translate "Show all people" %}</a></div>
             <ul class="kcr-list">
                 {% for d in departments %}
                     <li class="kcr-row">
-                        <span class="kcr-row-name">
-                            <a href="{{ page_url }}?dzial={{ d.code }}"><b>{% if d.name %}{{ d.name }}{% else %}{% translate "Without a department" %}{% endif %}</b></a>
-                            <span class="kcr-sub">{% blocktranslate count count=d.people|length %}{{ count }} person{% plural %}{{ count }} people{% endblocktranslate %}{% if d.name %} · {% if d.heads %}{% translate "head" %} {% for h in d.heads %}{{ h.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}{% translate "no head" %}{% endif %}{% endif %}</span>
+                        <span class="kcr-row__name">
+                            <a class="z-link" href="{{ page_url }}?dzial={{ d.code }}"><b>{% if d.name %}{{ d.name }}{% else %}{% translate "Without a department" %}{% endif %}</b></a>
+                            <small>{% blocktranslate count count=d.people|length %}{{ count }} person{% plural %}{{ count }} people{% endblocktranslate %}{% if d.name %} · {% if d.heads %}{% translate "head" %} {% for h in d.heads %}{{ h.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}{% translate "no head" %}{% endif %}{% endif %}</small>
                         </span>
-                        <span class="kcr-row-num">{% blocktranslate count count=d.request_count %}{{ count }} request{% plural %}{{ count }} requests{% endblocktranslate %}</span>
-                        <span class="kcr-row-num">{% blocktranslate count count=d.task_count %}{{ count }} task{% plural %}{{ count }} tasks{% endblocktranslate %}</span>
-                        {% if d.overdue_count %}<span class="kcr-row-num kcr-late">{% blocktranslate count count=d.overdue_count %}{{ count }} overdue{% plural %}{{ count }} overdue{% endblocktranslate %}</span>{% endif %}
+                        {% if reads_requests %}<span class="kcr-row__num">{% blocktranslate count count=d.request_count %}{{ count }} request{% plural %}{{ count }} requests{% endblocktranslate %}</span>{% endif %}
+                        <span class="kcr-row__num">{% blocktranslate count count=d.task_count %}{{ count }} task{% plural %}{{ count }} tasks{% endblocktranslate %}</span>
+                        {% if d.overdue_count %}<span class="kcr-row__num kcr-late">{% blocktranslate count count=d.overdue_count %}{{ count }} overdue{% plural %}{{ count }} overdue{% endblocktranslate %}</span>{% endif %}
                     </li>
                 {% empty %}
-                    <li><p class="kcr-empty">{% translate "There are no departments yet. An administrator adds them in “Users and roles”." %}</p></li>
+                    <li class="kcr-empty">{% translate "There are no departments yet. An administrator adds them in “Users and roles”." %}</li>
                 {% endfor %}
             </ul>
         </section>
 
     {% elif screen == "department" %}
-        <section class="kcr-card">
-            <div class="kcr-card-head"><h2>{% if department.name %}{{ department.name }}{% else %}{% translate "Without a department" %}{% endif %}</h2></div>
+        <section class="z-card">
+            <div class="z-card__head"><h2>{% if department.name %}{{ department.name }}{% else %}{% translate "Without a department" %}{% endif %}</h2></div>
             {% if not department.people %}
                 <p class="kcr-empty">{% translate "Nobody is in this department yet. An administrator adds people in “Users and roles”." %}</p>
             {% else %}
@@ -67,15 +66,15 @@
         </section>
 
     {% elif screen == "everyone" %}
-        <section class="kcr-card">
-            <div class="kcr-card-head"><h2>{% translate "All employees" %}</h2><a href="{{ page_url }}?widok=dzialy">{% translate "Show by department" %}</a></div>
+        <section class="z-card">
+            <div class="z-card__head"><h2>{% translate "All employees" %}</h2><a class="z-link" href="{{ page_url }}?widok=dzialy">{% translate "Show by department" %}</a></div>
             {% include "users/_kto_co_robi_rows.html" with show_department=True %}
         </section>
 
     {% else %}
         {% for card in cards %}
-            <section class="kcr-card">
-                <div class="kcr-card-head"><h2>{{ card.department.name }}</h2></div>
+            <section class="z-card">
+                <div class="z-card__head"><h2>{{ card.department.name }}</h2></div>
                 {% if not card.department.people %}
                     <p class="kcr-empty">{% translate "Nobody is in this department yet. An administrator adds people in “Users and roles”." %}</p>
                 {% else %}
@@ -83,8 +82,8 @@
                 {% endif %}
             </section>
         {% empty %}
-            <section class="kcr-card">
-                <div class="kcr-card-head"><h2>{% translate "Your people" %}</h2></div>
+            <section class="z-card">
+                <div class="z-card__head"><h2>{% translate "Your people" %}</h2></div>
                 <p class="kcr-empty">{% translate "You don't head any department yet, so there is nobody here. An administrator assigns departments." %}</p>
             </section>
         {% endfor %}

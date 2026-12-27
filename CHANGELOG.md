@@ -28,6 +28,7 @@
 - When the server refuses what was sent from a window of a request or a document (a missing field, a mail server that does not answer), the reason is shown in the window and everything typed stays.
 - "Link a client" finds companies together with their people, by surname, company, NIP or phone however it is typed, and can add a new person to a company it found.
 - The access log of the server keeps addresses without the search words.
+- "Who does what" (menu, next to Tasks, for those who give tasks): each person with open requests, open tasks and late tasks, the busiest on top; a department head sees the people of their departments, an administrator everyone or department by department. Every number opens the list with the same rows. The "People" tab of the dashboard shows open tasks too and links to the page (to-do 17).
 - The window that sends a document to the client shows the sheet next to the letter, and the letter from the request card leads to it.
 - A letter to the client is signed with the lines of its author's profile and kept in the contact log of the request. The same letter pressed twice goes once.
 - A letter to the client shows what the client wrote next to it. Sending a document to staff has a window of its own, with only the documents that can be sent. Linking a client: pick from the list, then confirm. Cancelling and deleting a request ask for the reason on the spot.

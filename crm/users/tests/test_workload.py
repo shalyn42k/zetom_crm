@@ -7,7 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from crm.status_manager.services.statuses import RequestStatus
-from crm.users.models import Role, Task
+from crm.users.models import Permission, Role, Task
 from crm.users.services import workload
 from crm.zetom.models import RequestMain
 
@@ -234,3 +234,50 @@ class WorkloadTests(TestCase):
         with CaptureQueriesContext(connection) as many:
             workload.workload_for(self.head)
         self.assertEqual(len(few), len(many))
+
+    # ---- review of PR 204 ---------------------------------------------------
+    def test_no_request_numbers_without_the_right_to_view_requests(self):
+        role = Role.objects.create(
+            code="giver", name="Giver", level=50, request_scope=Role.RequestScope.ALL
+        )
+        role.permissions.set(Permission.objects.filter(code="assign_tasks"))
+        giver = _user("giver", "specialist")
+        giver.profile.role = role
+        giver.profile.save()
+        _request(self.anna)
+        _task(self.anna, giver)
+        anna = self._people(giver)["anna"]
+        self.assertEqual((anna.request_count, anna.task_count), (0, 1))
+        self.client.force_login(giver)
+        response = self.client.get(self.url)
+        self.assertFalse(response.context["reads_requests"])
+        self.assertNotContains(response, "przypisany=")
+
+    def test_person_whose_only_department_is_gone_is_without_a_department(self):
+        self.anna.profile.departments = ["GONE"]
+        self.anna.profile.save()
+        self.assertEqual(self._people(self.admin)["anna"].departments, [])
+        gone = workload.department_for(self.admin, workload.NO_DEPARTMENT)
+        self.assertIn(self.anna, [p.user for p in gone.people])
+
+    def test_request_link_keeps_the_open_filter(self):
+        self.client.force_login(self.admin)
+        row = next(
+            r
+            for r in self.client.get(self.url).context["rows"]
+            if r["person"].user == self.anna
+        )
+        self.assertIn("stan=otwarte", row["links"]["requests"])
+
+    def test_page_has_one_title(self):
+        self.client.force_login(self.admin)
+        self.assertContains(self.client.get(self.url), "<h1", count=1)
+
+    def test_menu_and_dashboard_tab_lead_to_the_page(self):
+        _task(self.anna, self.head)
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("admin:index"), {"chart": "people"})
+        self.assertContains(response, f'href="{self.url}"')
+        self.assertContains(response, "assigned_to__id__exact=%d" % self.anna.pk)
+        self.client.force_login(self.anna)
+        self.assertNotContains(self.client.get(reverse("admin:index")), self.url)
