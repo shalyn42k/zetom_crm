@@ -7,7 +7,6 @@ from datetime import date, timedelta
 from math import cos, pi, sin
 from urllib.parse import urlencode
 
-from django.contrib.auth import get_user_model
 from django.template.defaultfilters import capfirst
 from django.urls import reverse
 from django.utils import timezone
@@ -294,12 +293,16 @@ def _stages(user):
 def _people(user):
     rows = dashboard.people(user)
     # claude — to-do 17: open tasks next to the requests, from the same task
-    # list the number opens; people with tasks only come last
-    tasks = workload.open_tasks_by_person(user)
+    # list the number opens, only for those who give tasks; people with tasks
+    # only come last and only those of the "Kto co robi" page (workload_for),
+    # so a head sees nobody from another department
+    gives_tasks = workload.can_open(user)
+    tasks = workload.open_tasks_by_person(user) if gives_tasks else {}
     shown = {r["id"] for r in rows}
     rows += [
-        {"id": u.pk, "first_name": u.first_name, "last_name": u.last_name, "username": u.username, "number": 0, "late": 0}
-        for u in get_user_model().objects.filter(pk__in=set(tasks) - shown).order_by("last_name", "username")
+        {"id": p.user.pk, "first_name": p.user.first_name, "last_name": p.user.last_name, "username": p.user.username, "number": 0, "late": 0}
+        for p in sorted(workload.workload_for(user) if gives_tasks else [], key=lambda p: (p.user.last_name, p.user.username))
+        if p.task_count and p.user.pk not in shown
     ]
     top = max([1, *(r["number"] for r in rows)])
     made = []
@@ -320,8 +323,8 @@ def _people(user):
                 "tasks_url": _tasks_of(r["id"]) if open_tasks else "",
             }
         )
-    page = reverse("user_workload") if workload.can_open(user) else ""
-    return {"rows": made, "page": page}
+    page = reverse("user_workload") if gives_tasks else ""
+    return {"rows": made, "page": page, "tasks": gives_tasks}
 
 
 # claude — the same rows as the number next to a person

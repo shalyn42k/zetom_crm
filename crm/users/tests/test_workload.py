@@ -281,3 +281,38 @@ class WorkloadTests(TestCase):
         self.assertContains(response, "assigned_to__id__exact=%d" % self.anna.pk)
         self.client.force_login(self.anna)
         self.assertNotContains(self.client.get(reverse("admin:index")), self.url)
+
+    def test_people_tab_adds_only_the_people_of_the_page(self):
+        from crm.zetom.admin.dashboard_page import _people
+
+        _task(self.anna, self.head)  # one of the head's people, tasks only
+        _task(self.stranger, self.head)  # another department, given by the head
+        names = [r["name"] for r in _people(self.head)["rows"]]
+        self.assertIn("Anna", names)
+        self.assertNotIn("stranger", names)
+
+    def test_people_tab_shows_no_tasks_without_the_right_to_give_them(self):
+        from crm.zetom.admin.dashboard_page import _people
+
+        role = Role.objects.create(
+            code="lead_only",
+            name="Lead only",
+            level=50,
+            request_scope=Role.RequestScope.DEPARTMENTS,
+        )
+        role.permissions.set(
+            Permission.objects.filter(code__in=["manage_owners", "view_requests"])
+        )
+        lead = _user("lead", "specialist", departments=[LAB], heads=[LAB])
+        lead.profile.role = role
+        lead.profile.save()
+        _request(self.anna)
+        _task(self.anna, self.head)
+        data = _people(lead)
+        self.assertFalse(data["tasks"])
+        self.assertEqual([r["tasks"] for r in data["rows"]], [0] * len(data["rows"]))
+        self.client.force_login(lead)
+        response = self.client.get(reverse("admin:index"), {"chart": "people"})
+        self.assertContains(response, "db-people")
+        self.assertNotContains(response, "db-people--tasks")
+        self.assertNotContains(response, "assigned_to__id__exact")

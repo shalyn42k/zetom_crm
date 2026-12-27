@@ -126,8 +126,9 @@ a.db-title:hover { text-decoration: underline 2px currentColor; }
 .db-stages a b { font-weight: 600; }
 
 .db-people { flex: 1; display: grid; grid-auto-rows: minmax(28px, 1fr); max-height: calc(var(--shown) * 44px); margin-block: auto; font-size: 14px; }
-.db-people li { display: grid; grid-template-columns: minmax(120px, 30%) minmax(0, 1fr) 28px 5.5rem; align-items: center; gap: 10px; }
-/* claude — to-do 17: open tasks after the number of requests */
+.db-people li { display: grid; grid-template-columns: minmax(120px, 30%) minmax(0, 1fr) 28px; align-items: center; gap: 10px; }
+/* claude — to-do 17: open tasks after the number of requests, for those who give tasks */
+.db-people--tasks li { grid-template-columns: minmax(120px, 30%) minmax(0, 1fr) 28px 5.5rem; }
 .db-people__tasks { color: var(--link); text-decoration: underline 1px var(--input-border); text-underline-offset: 3px; white-space: nowrap; }
 .db-people__name { overflow: hidden; color: var(--link); text-decoration: underline 1px var(--input-border); text-underline-offset: 3px; text-overflow: ellipsis; white-space: nowrap; }
 .db-people div > div { display: flex; gap: 2px; height: 24px; }
