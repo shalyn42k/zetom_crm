@@ -48,6 +48,7 @@
 - Only people who can open an offer are offered as those who verify it: before, the head of another department could be asked and then could not open it.
 - The day page keeps words whole at 1280 px; the lists of deleted and cancelled new requests have a proper heading.
 - Linking a client whose company has a name longer than 50 characters gave an error page; the name is now shortened in the request.
+- `LICENSE`: all rights reserved. The repository is public so that its authors can work on it, it is not open source.
 
 ### Requests from the site
 - A request needs a phone number or an email address, one of the two is enough: on the site intake, on the request card and on the documents. Before, a request from the site without a phone number was refused.
