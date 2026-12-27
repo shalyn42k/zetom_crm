@@ -42,3 +42,4 @@ Tests: `python manage.py compilemessages -l pl -l en`, then `python manage.py te
 - [to-do.md](to-do.md) — the to-do list by version.
 - [../CHANGELOG.md](../CHANGELOG.md) — release history.
 - [../CLAUDE.md](../CLAUDE.md) — rules for the AI assistant.
+- [../LICENSE](../LICENSE) — all rights reserved: the repository is public, but it is not open source.

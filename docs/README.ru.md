@@ -42,3 +42,4 @@ Python 3.13 · Django 5.2 LTS · PostgreSQL 16 · WeasyPrint (PDF) · gunicorn +
 - [to-do.md](to-do.md) — список дел по версиям.
 - [../CHANGELOG.md](../CHANGELOG.md) — история выпусков.
 - [../CLAUDE.md](../CLAUDE.md) — правила для ИИ-помощника.
+- [../LICENSE](../LICENSE) — все права сохранены: репозиторий открыт, но это не open source.
