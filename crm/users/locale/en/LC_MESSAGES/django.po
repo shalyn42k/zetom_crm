@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 17:43+0100\n"
+"POT-Creation-Date: 2026-12-27 11:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1126,10 +1126,6 @@ msgstr ""
 msgid "By department"
 msgstr ""
 
-#: crm/users/templates/users/kto_co_robi.html crm/users/workload_views.py
-msgid "Who does what"
-msgstr ""
-
 #: crm/users/templates/users/kto_co_robi.html
 msgid "Departments. Click a department's name to see its people."
 msgstr ""
@@ -1353,4 +1349,8 @@ msgstr ""
 
 #: crm/users/views.py
 msgid "Invalid code."
+msgstr ""
+
+#: crm/users/workload_views.py
+msgid "Who does what"
 msgstr ""

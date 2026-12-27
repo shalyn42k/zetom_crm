@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 17:35+0100\n"
+"POT-Creation-Date: 2026-12-27 11:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2478,6 +2478,10 @@ msgid "one request can have several people"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "Who does what"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
 msgid "Next people:"
 msgstr ""
 
@@ -2487,6 +2491,21 @@ msgstr ""
 
 #: crm/zetom/templates/admin/zetom/dashboard/_charts.html
 msgid "late"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "open tasks"
+msgstr ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+#, python-format
+msgid "%(count)s task"
+msgid_plural "%(count)s tasks"
+msgstr[0] ""
+msgstr[1] ""
+
+#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
+msgid "0 tasks"
 msgstr ""
 
 #: crm/zetom/templates/admin/zetom/dashboard/_charts.html
