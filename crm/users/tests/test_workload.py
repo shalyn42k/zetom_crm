@@ -316,3 +316,59 @@ class WorkloadTests(TestCase):
         self.assertContains(response, "db-people")
         self.assertNotContains(response, "db-people--tasks")
         self.assertNotContains(response, "assigned_to__id__exact")
+
+    # ---- the look: bars, numbering, the folded free people ------------------
+    # claude
+    def test_busiest_person_has_a_full_bar_and_number_one(self):
+        _request(self.anna)
+        _task(self.anna, self.head)
+        _task(self.jan, self.head)
+        self.client.force_login(self.admin)
+        response = self.client.get(self.url)
+        rows = {r["person"].user: r for r in response.context["rows"]}
+        self.assertEqual(rows[self.anna]["width"], "100.00")
+        self.assertEqual(rows[self.jan]["width"], "50.00")
+        self.assertFalse(rows[self.stranger]["busy"])
+        busy = [r["person"].user for r in response.context["rows"] if r["busy"]]
+        self.assertEqual(busy[0], self.anna)
+        # the bar does not grow back to full after a search
+        found = self.client.get(self.url, {"q": "jan"}).context["rows"]
+        self.assertEqual([r["width"] for r in found], ["50.00"])
+
+    # claude
+    def test_free_people_are_folded_but_open_when_searched(self):
+        _task(self.anna, self.head)
+        self.client.force_login(self.admin)
+        self.assertContains(
+            self.client.get(self.url), '<details class="z-more kcr-free">'
+        )
+        # the numbering goes on in the fold: Anna is 1, the free ones from 2
+        self.assertContains(
+            self.client.get(self.url), '<span class="kcr-row__no">2.</span>'
+        )
+        response = self.client.get(self.url, {"q": "stranger"})
+        self.assertContains(response, '<details class="z-more kcr-free" open>')
+        self.assertContains(response, "stranger")
+
+    # claude
+    def test_departments_screen_leads_to_adding_and_editing_only_with_the_right(self):
+        from crm.zetom.models import Department
+
+        lab = Department.objects.get(code=LAB)
+        add = reverse("admin:zetom_department_add")
+        edit = reverse("admin:zetom_department_change", args=[lab.pk])
+        self.client.force_login(self.admin)
+        response = self.client.get(self.url, {"widok": "dzialy"})
+        self.assertContains(response, f'href="{add}"')
+        self.assertContains(response, f'href="{edit}"')
+        role = Role.objects.create(
+            code="giver", name="Giver", level=50, request_scope=Role.RequestScope.ALL
+        )
+        role.permissions.set(Permission.objects.filter(code="assign_tasks"))
+        giver = _user("giver", "specialist")
+        giver.profile.role = role
+        giver.profile.save()
+        self.client.force_login(giver)
+        response = self.client.get(self.url, {"widok": "dzialy"})
+        self.assertNotContains(response, add)
+        self.assertNotContains(response, edit)

@@ -37,17 +37,19 @@
 
     {% if screen == "departments" %}
         <section class="z-card">
-            <div class="z-card__head"><h2>{% translate "By department" %}</h2><a class="z-link" href="{{ page_url }}">{% translate "Show all people" %}</a></div>
+            <div class="z-card__head"><h2>{% translate "By department" %}</h2><span class="kcr-head-links">{% if add_department_url %}<a class="z-btn" href="{{ add_department_url }}">+ {% translate "Add a department" %}</a>{% endif %}<a class="z-link" href="{{ page_url }}">{% translate "Show all people" %}</a></span></div>
             <ul class="kcr-list">
                 {% for d in departments %}
                     <li class="kcr-row">
+                        <span class="kcr-row__no"></span>
                         <span class="kcr-row__name">
                             <a class="z-link" href="{{ page_url }}?dzial={{ d.code }}"><b>{% if d.name %}{{ d.name }}{% else %}{% translate "Without a department" %}{% endif %}</b></a>
                             <small>{% blocktranslate count count=d.people|length %}{{ count }} person{% plural %}{{ count }} people{% endblocktranslate %}{% if d.name %} · {% if d.heads %}{% translate "head" %} {% for h in d.heads %}{{ h.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% else %}{% translate "no head" %}{% endif %}{% endif %}</small>
                         </span>
-                        {% if reads_requests %}<span class="kcr-row__num">{% blocktranslate count count=d.request_count %}{{ count }} request{% plural %}{{ count }} requests{% endblocktranslate %}</span>{% endif %}
-                        <span class="kcr-row__num">{% blocktranslate count count=d.task_count %}{{ count }} task{% plural %}{{ count }} tasks{% endblocktranslate %}</span>
-                        {% if d.overdue_count %}<span class="kcr-row__num kcr-late">{% blocktranslate count count=d.overdue_count %}{{ count }} overdue{% plural %}{{ count }} overdue{% endblocktranslate %}</span>{% endif %}
+                        <span class="kcr-row__num">{% if reads_requests and d.request_count %}{% blocktranslate count count=d.request_count %}{{ count }} request{% plural %}{{ count }} requests{% endblocktranslate %}{% endif %}</span>
+                        <span class="kcr-row__num">{% if d.task_count %}{% blocktranslate count count=d.task_count %}{{ count }} task{% plural %}{{ count }} tasks{% endblocktranslate %}{% endif %}</span>
+                        <span class="kcr-row__num">{% if d.overdue_count %}<span class="kcr-late">{% blocktranslate count count=d.overdue_count %}{{ count }} overdue{% plural %}{{ count }} overdue{% endblocktranslate %}</span>{% endif %}</span>
+                        <span class="kcr-row__edit">{% if d.edit_url %}<a class="z-link" href="{{ d.edit_url }}">{% translate "Edit" %}<span class="kcr-hide"> {% if d.name %}{{ d.name }}{% endif %}</span></a>{% endif %}</span>
                     </li>
                 {% empty %}
                     <li class="kcr-empty">{% translate "There are no departments yet. An administrator adds them in “Users and roles”." %}</li>

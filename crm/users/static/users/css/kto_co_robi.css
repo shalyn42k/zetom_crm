@@ -14,9 +14,43 @@
 .kcr-row__name { flex: 1 1 220px; min-width: 0; }
 .kcr-row__name b { display: block; font-weight: 600; }
 .kcr-row__name small { font-size: 14px; color: var(--text-muted); }
-.kcr-row__num { display: inline-flex; align-items: center; min-height: 40px; font-variant-numeric: tabular-nums; }
-.kcr-zero { color: var(--text-muted); }
+.kcr-row__no { flex: 0 0 2rem; color: var(--text-muted); font-variant-numeric: tabular-nums; text-align: right; }
+.kcr-row__num { display: inline-flex; align-items: center; min-height: 40px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kcr-stage .kcr-late { color: var(--red); font-weight: 600; }
 .kcr-empty { margin: 0; padding: 16px; color: var(--text-muted); }
-@media (min-width: 641px) { .kcr-row { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 8rem); } }
-@media (max-width: 640px) { .kcr-row__name { flex-basis: 100%; } }
+
+/* the bar: open work against the busiest person, red is overdue; the colours of the "People" tab */
+.kcr-bar > span { display: flex; gap: 3px; height: 28px; }
+.kcr-bar i, .kcr-legend i { flex: 1 1 0; min-width: 8px; background: var(--input-border); }
+:is(.kcr-bar, .kcr-legend) .kcr-bar__late { background: var(--overdue); }
+/* what the bar means, above the list */
+.kcr-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; margin: 0; padding: 10px 16px; font-size: 14px; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+.kcr-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.kcr-legend i { display: inline-block; flex: none; width: 16px; height: 16px; }
+
+/* people without open work: one line, opened on demand */
+.kcr-free { padding: 12px 16px; }
+.kcr-free[open] .kcr-list { margin-inline: -16px; border-top: 1px solid var(--border); }
+/* opened, the button stays the last line of the card, under the people */
+.kcr-free[open] { display: flex; flex-direction: column; }
+.kcr-free[open] > summary { order: 1; align-self: flex-start; margin: 12px 0 0; }
+.kcr-free[open] .kcr-list { margin-top: -12px; border-bottom: 1px solid var(--border); }
+
+/* numbers next to the name, the free width goes to the bar */
+@media (min-width: 641px) {
+  .kcr-row { display: grid; grid-template-columns: 2rem minmax(12rem, 18rem) 7rem 6rem 8rem minmax(0, 1fr); gap: 4px 16px; }
+}
+/* phone: the name, the numbers in one line, the bar on its own line */
+@media (max-width: 640px) {
+  .kcr-row { gap: 4px 12px; }
+  .kcr-row__no { flex-basis: auto; min-width: 1.5rem; }
+  .kcr-row__name { flex: 1 1 calc(100% - 3rem); }
+  .kcr-bar { flex-basis: 100%; }
+  .kcr-row__no:empty, .kcr-row__num:empty, .kcr-bar:empty { display: none; }
+  .kcr-row__no:empty + .kcr-row__name { flex-basis: 100%; }
+}
+
+/* departments: add and edit lead to the admin pages of departments */
+.kcr-head-links { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
+.kcr-row__edit { justify-self: end; }
+.kcr-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

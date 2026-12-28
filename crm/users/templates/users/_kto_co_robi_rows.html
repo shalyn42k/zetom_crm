@@ -1,23 +1,20 @@
 {% load i18n %}
-{% comment %}claude — to-do 17: the person rows. A number is a link only when there is something to open; without view_requests no request numbers at all.{% endcomment %}
-<ul class="kcr-list">
-    {% for row in rows %}
-        {% with p=row.person %}
-        <li class="kcr-row">
-            <span class="kcr-row__name">
-                <a class="z-link" href="{% if reads_requests %}{{ row.links.requests }}{% else %}{{ row.links.tasks }}{% endif %}"><b>{{ p.name }}</b></a>
-                <small>{% if p.role_name %}{% translate p.role_name %}{% else %}{% translate "No role" %}{% endif %}{% if row.is_you %} ({% translate "you" %}){% endif %}{% if show_department %} · {% for name in p.department_names %}{{ name }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Without a department" %}{% endfor %}{% endif %}</small>
-            </span>
-            {% if not p.request_count and not p.task_count %}
-                <span class="kcr-row__num kcr-zero">{% translate "Nothing open" %}</span>
-            {% else %}
-                {% if reads_requests %}{% if p.request_count %}<a class="kcr-row__num z-link" href="{{ row.links.requests }}">{% blocktranslate count count=p.request_count %}{{ count }} request{% plural %}{{ count }} requests{% endblocktranslate %}</a>{% else %}<span class="kcr-row__num kcr-zero">{% translate "0 requests" %}</span>{% endif %}{% endif %}
-                {% if p.task_count %}<a class="kcr-row__num z-link" href="{{ row.links.tasks }}">{% blocktranslate count count=p.task_count %}{{ count }} task{% plural %}{{ count }} tasks{% endblocktranslate %}</a>{% else %}<span class="kcr-row__num kcr-zero">{% translate "0 tasks" %}</span>{% endif %}
-                {% if p.overdue_count %}<a class="kcr-row__num z-link kcr-late" href="{{ row.links.overdue }}">{% blocktranslate count count=p.overdue_count %}{{ count }} overdue{% plural %}{{ count }} overdue{% endblocktranslate %}</a>{% endif %}
-            {% endif %}
-        </li>
-        {% endwith %}
-    {% empty %}
-        <li class="kcr-empty">{% if query %}{% blocktranslate %}Nobody matches “{{ query }}”. Check the spelling or clear the field.{% endblocktranslate %}{% else %}{% translate "There is nobody here yet." %}{% endif %}</li>
-    {% endfor %}
-</ul>
+{% comment %}claude — to-do 17: the person rows. Numbered busiest first, the numbering goes on in the fold; people without open work folded into one line (rows come busy first, see _rows). The fold is open while searching, or a found person would look missing.{% endcomment %}
+{% regroup rows by busy as groups %}
+{% for group in groups %}
+    {% if group.grouper %}
+        <p class="kcr-legend">{% translate "Bar length: open work compared with the busiest person." %} <span><i class="kcr-bar__late"></i>{% translate "overdue" context "workload bar" %}</span> <span><i></i>{% translate "on time" context "workload bar" %}</span></p>
+        <ol class="kcr-list">
+            {% for row in group.list %}{% include "users/_kto_co_robi_row.html" with number=forloop.counter %}{% endfor %}
+        </ol>
+    {% else %}
+        <details class="z-more kcr-free"{% if query %} open{% endif %}>
+            <summary>{% translate "Without open work:" %} {{ group.list|length }}</summary>
+            <ol class="kcr-list">
+                {% with before=groups.0.list|length %}{% for row in group.list %}{% if forloop.parentloop.first %}{% include "users/_kto_co_robi_row.html" with number=forloop.counter %}{% else %}{% include "users/_kto_co_robi_row.html" with number=forloop.counter|add:before %}{% endif %}{% endfor %}{% endwith %}
+            </ol>
+        </details>
+    {% endif %}
+{% empty %}
+    <p class="kcr-empty">{% if query %}{% blocktranslate %}Nobody matches “{{ query }}”. Check the spelling or clear the field.{% endblocktranslate %}{% else %}{% translate "There is nobody here yet." %}{% endif %}</p>
+{% endfor %}

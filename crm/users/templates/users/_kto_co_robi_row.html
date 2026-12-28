@@ -1,0 +1,15 @@
+{% load i18n %}
+{% comment %}claude — to-do 17: one person. Every cell stays even when empty, or the columns shift; a number is a link only when there is something to open; without view_requests no request numbers at all. The bar: its length is the person's open work against the busiest, red is overdue.{% endcomment %}
+{% with p=row.person %}
+<li class="kcr-row">
+    <span class="kcr-row__no">{% if number %}{{ number }}.{% endif %}</span>
+    <span class="kcr-row__name">
+        <a class="z-link" href="{% if reads_requests %}{{ row.links.requests }}{% else %}{{ row.links.tasks }}{% endif %}"><b>{{ p.name }}</b></a>
+        <small>{% if p.role_name %}{% translate p.role_name %}{% else %}{% translate "No role" %}{% endif %}{% if row.is_you %} ({% translate "you" %}){% endif %}{% if show_department %} · {% for name in p.department_names %}{{ name }}{% if not forloop.last %}, {% endif %}{% empty %}{% translate "Without a department" %}{% endfor %}{% endif %}</small>
+    </span>
+    <span class="kcr-row__num">{% if reads_requests and p.request_count %}<a class="z-link" href="{{ row.links.requests }}">{% blocktranslate count count=p.request_count %}{{ count }} request{% plural %}{{ count }} requests{% endblocktranslate %}</a>{% endif %}</span>
+    <span class="kcr-row__num">{% if p.task_count %}<a class="z-link" href="{{ row.links.tasks }}">{% blocktranslate count count=p.task_count %}{{ count }} task{% plural %}{{ count }} tasks{% endblocktranslate %}</a>{% endif %}</span>
+    <span class="kcr-row__num">{% if p.overdue_count %}<a class="z-link kcr-late" href="{{ row.links.overdue }}">{% blocktranslate count count=p.overdue_count %}{{ count }} overdue{% plural %}{{ count }} overdue{% endblocktranslate %}</a>{% endif %}</span>
+    <span class="kcr-bar" aria-hidden="true">{% if row.busy %}<span style="width:{{ row.width }}%">{% if p.overdue_count %}<i class="kcr-bar__late" style="flex-grow:{{ p.overdue_count }}"></i>{% endif %}{% if row.rest %}<i style="flex-grow:{{ row.rest }}"></i>{% endif %}</span>{% endif %}</span>
+</li>
+{% endwith %}

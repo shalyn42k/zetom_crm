@@ -14,6 +14,7 @@ from django.views.decorators.http import require_GET
 
 from crm.users.services import workload
 from crm.zetom.admin.filters import OpenFilter
+from crm.zetom.models import Department
 
 
 def _person_links(person, today):
@@ -35,16 +36,48 @@ def _person_links(person, today):
     return {"requests": requests, "tasks": tasks, "overdue": overdue}
 
 
-def _rows(people, viewer):
+# claude
+def _rows(people, viewer, everyone):
+    """One row per person. The bar is measured against ``everyone`` (all the
+    people before the search): measured against the found ones, after a search
+    anybody's bar would be full. Busy people first, the rest are folded away
+    by the template, so they must come last."""
     today = timezone.localdate()
-    return [
-        {
-            "person": p,
-            "links": _person_links(p, today),
-            "is_you": p.user.pk == viewer.pk,
-        }
-        for p in people
-    ]
+    top = max([1, *(p.request_count + p.task_count for p in everyone)])
+    rows = []
+    for p in people:
+        total = p.request_count + p.task_count
+        rows.append(
+            {
+                "person": p,
+                "links": _person_links(p, today),
+                "is_you": p.user.pk == viewer.pk,
+                "busy": total > 0,
+                "width": f"{100 * total / top:.2f}",
+                "rest": total - p.overdue_count,
+            }
+        )
+    return sorted(rows, key=lambda row: not row["busy"])  # stable: order kept
+
+
+# claude
+def _department_admin_links(request, departments):
+    """Add and edit a department from this screen: the department pages of the
+    admin, behind their own rights (edit_users). No second editor here."""
+    model_admin = site._registry[Department]
+    if not model_admin.has_change_permission(request):
+        for d in departments:
+            d.edit_url = ""
+    else:
+        pks = dict(Department.objects.values_list("code", "pk"))
+        for d in departments:
+            pk = pks.get(d.code)  # "no department" has no page
+            d.edit_url = (
+                reverse("admin:zetom_department_change", args=[pk]) if pk else ""
+            )
+    if model_admin.has_add_permission(request):
+        return reverse("admin:zetom_department_add")
+    return ""
 
 
 @login_required
@@ -77,23 +110,33 @@ def kto_co_robi(request):
         context.update(
             screen="department",
             department=department,
-            rows=_rows(workload.matching(department.people, query), viewer),
+            rows=_rows(
+                workload.matching(department.people, query),
+                viewer,
+                department.people,
+            ),
         )
     elif sees_all and by_departments:
+        departments = sorted(
+            workload.departments_for(viewer, people), key=workload.busiest_first
+        )
         context.update(
             screen="departments",
-            departments=sorted(
-                workload.departments_for(viewer, people), key=workload.busiest_first
-            ),
+            departments=departments,
+            add_department_url=_department_admin_links(request, departments),
         )
     elif sees_all:
         context.update(
-            screen="everyone", rows=_rows(workload.matching(people, query), viewer)
+            screen="everyone",
+            rows=_rows(workload.matching(people, query), viewer, people),
         )
     else:
         # a department head: one card per department they head
         cards = [
-            {"department": d, "rows": _rows(workload.matching(d.people, query), viewer)}
+            {
+                "department": d,
+                "rows": _rows(workload.matching(d.people, query), viewer, d.people),
+            }
             for d in workload.departments_for(viewer, people)
         ]
         context.update(screen="mine", cards=cards)
