@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 11:33+0100\n"
+"POT-Creation-Date: 2026-12-28 11:18+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1060,24 +1060,20 @@ msgstr ""
 msgid "It disappears for the person who has it too. It cannot be brought back."
 msgstr ""
 
-#: crm/users/templates/users/_kto_co_robi_rows.html
+#: crm/users/templates/users/_kto_co_robi_row.html
 msgid "No role"
 msgstr ""
 
-#: crm/users/templates/users/_kto_co_robi_rows.html
+#: crm/users/templates/users/_kto_co_robi_row.html
 msgid "you"
 msgstr ""
 
-#: crm/users/templates/users/_kto_co_robi_rows.html
+#: crm/users/templates/users/_kto_co_robi_row.html
 #: crm/users/templates/users/kto_co_robi.html
 msgid "Without a department"
 msgstr ""
 
-#: crm/users/templates/users/_kto_co_robi_rows.html
-msgid "Nothing open"
-msgstr ""
-
-#: crm/users/templates/users/_kto_co_robi_rows.html
+#: crm/users/templates/users/_kto_co_robi_row.html
 #: crm/users/templates/users/kto_co_robi.html
 #, python-format
 msgid "%(count)s request"
@@ -1085,11 +1081,7 @@ msgid_plural "%(count)s requests"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crm/users/templates/users/_kto_co_robi_rows.html
-msgid "0 requests"
-msgstr ""
-
-#: crm/users/templates/users/_kto_co_robi_rows.html
+#: crm/users/templates/users/_kto_co_robi_row.html
 #: crm/users/templates/users/kto_co_robi.html
 #, python-format
 msgid "%(count)s task"
@@ -1097,17 +1089,31 @@ msgid_plural "%(count)s tasks"
 msgstr[0] ""
 msgstr[1] ""
 
-#: crm/users/templates/users/_kto_co_robi_rows.html
-msgid "0 tasks"
-msgstr ""
-
-#: crm/users/templates/users/_kto_co_robi_rows.html
+#: crm/users/templates/users/_kto_co_robi_row.html
 #: crm/users/templates/users/kto_co_robi.html
 #, python-format
 msgid "%(count)s overdue"
 msgid_plural "%(count)s overdue"
 msgstr[0] ""
 msgstr[1] ""
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgid "Bar length: open work compared with the busiest person."
+msgstr ""
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgctxt "workload bar"
+msgid "overdue"
+msgstr ""
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgctxt "workload bar"
+msgid "on time"
+msgstr ""
+
+#: crm/users/templates/users/_kto_co_robi_rows.html
+msgid "Without open work:"
+msgstr ""
 
 #: crm/users/templates/users/_kto_co_robi_rows.html
 #, python-format
@@ -1171,6 +1177,10 @@ msgid "Clear"
 msgstr ""
 
 #: crm/users/templates/users/kto_co_robi.html
+msgid "Add a department"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
 msgid "Show all people"
 msgstr ""
 
@@ -1187,6 +1197,10 @@ msgstr ""
 
 #: crm/users/templates/users/kto_co_robi.html
 msgid "no head"
+msgstr ""
+
+#: crm/users/templates/users/kto_co_robi.html
+msgid "Edit"
 msgstr ""
 
 #: crm/users/templates/users/kto_co_robi.html
