@@ -32,7 +32,7 @@
           {% if p.late %}<a class="db-overdue" style="flex-grow:{{ p.late }}" href="{{ p.late_url }}" data-tip="{{ opens }} {{ p.name }}, {% trans "late" %} ({{ p.late }})" aria-label="{{ opens }} {{ p.name }}, {% trans "late" %} ({{ p.late }})">{{ p.late }}</a>{% endif %}
           {% if p.rest %}<a class="db-received" style="flex-grow:{{ p.rest }}" href="{{ p.url }}" tabindex="-1" aria-hidden="true" data-tip="{{ opens }} {{ p.name }}, {% trans "open" context "requests" %} ({{ p.number }})"></a>{% endif %}
         </div></div><b>{{ p.number }}</b>
-        {% if tab.data.tasks %}{% if p.tasks %}<a class="db-people__tasks" href="{{ p.tasks_url }}" data-tip="{{ opens }} {{ p.name }}, {% trans "open tasks" %} ({{ p.tasks }})">{% blocktrans count count=p.tasks %}{{ count }} task{% plural %}{{ count }} tasks{% endblocktrans %}</a>{% else %}<span class="db-muted">{% trans "0 tasks" %}</span>{% endif %}{% endif %}</li>
+        {% if tab.data.tasks %}{% if p.tasks %}<a class="db-people__tasks" href="{{ p.tasks_url }}" data-tip="{{ opens }} {{ p.name }}, {% trans "open tasks" %} ({{ p.tasks }})">{% blocktrans count count=p.tasks %}{{ count }} task{% plural %}{{ count }} tasks{% endblocktrans %}</a>{% else %}<span></span>{% endif %}{% endif %}</li>
         {% empty %}<li class="db-muted">{% trans "No open requests." %}</li>{% endfor %}</ol>
     {% endif %}
   </div>

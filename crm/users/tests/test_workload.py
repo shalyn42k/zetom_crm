@@ -336,6 +336,30 @@ class WorkloadTests(TestCase):
         self.assertEqual([r["width"] for r in found], ["50.00"])
 
     # claude
+    def test_cards_of_a_head_of_two_departments_share_one_measure(self):
+        self.head.profile.departments = [LAB, CERT]
+        self.head.profile.head_of_departments = [LAB, CERT]
+        self.head.profile.save()
+        cert = _user("cert", "specialist", departments=[CERT])
+        for _i in range(4):
+            _task(self.anna, self.head)
+        _task(cert, self.head)
+        self.client.force_login(self.head)
+
+        def widths(**params):
+            cards = self.client.get(self.url, params).context["cards"]
+            return {
+                (c["department"].code, r["person"].user): r["width"]
+                for c in cards
+                for r in c["rows"]
+                if r["busy"]
+            }
+
+        self.assertEqual(widths(), {(LAB, self.anna): "100.00", (CERT, cert): "25.00"})
+        # the search does not change the measure
+        self.assertEqual(widths(q="cert"), {(CERT, cert): "25.00"})
+
+    # claude
     def test_free_people_are_folded_but_open_when_searched(self):
         _task(self.anna, self.head)
         self.client.force_login(self.admin)

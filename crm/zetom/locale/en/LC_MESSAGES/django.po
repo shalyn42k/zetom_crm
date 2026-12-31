@@ -2505,10 +2505,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: crm/zetom/templates/admin/zetom/dashboard/_charts.html
-msgid "0 tasks"
-msgstr ""
-
-#: crm/zetom/templates/admin/zetom/dashboard/_charts.html
 msgid "No open requests."
 msgstr ""
 

@@ -36,12 +36,13 @@
 .kcr-free[open] > summary { order: 1; align-self: flex-start; margin: 12px 0 0; }
 .kcr-free[open] .kcr-list { margin-top: -12px; border-bottom: 1px solid var(--border); }
 
-/* numbers next to the name, the free width goes to the bar */
-@media (min-width: 641px) {
+/* numbers next to the name, the free width goes to the bar; the fixed columns
+   take about 710px, so below 960px there is no room left for it */
+@media (min-width: 960px) {
   .kcr-row { display: grid; grid-template-columns: 2rem minmax(12rem, 18rem) 7rem 6rem 8rem minmax(0, 1fr); gap: 4px 16px; }
 }
-/* phone: the name, the numbers in one line, the bar on its own line */
-@media (max-width: 640px) {
+/* phone, tablet and narrow window: the name, the numbers in one line, the bar on its own line */
+@media (max-width: 959px) {
   .kcr-row { gap: 4px 12px; }
   .kcr-row__no { flex-basis: auto; min-width: 1.5rem; }
   .kcr-row__name { flex: 1 1 calc(100% - 3rem); }

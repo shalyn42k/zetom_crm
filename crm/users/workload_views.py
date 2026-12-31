@@ -131,11 +131,12 @@ def kto_co_robi(request):
             rows=_rows(workload.matching(people, query), viewer, people),
         )
     else:
-        # a department head: one card per department they head
+        # a department head: one card per department they head; the bars of all
+        # cards share one measure, or a quiet department would look as busy
         cards = [
             {
                 "department": d,
-                "rows": _rows(workload.matching(d.people, query), viewer, d.people),
+                "rows": _rows(workload.matching(d.people, query), viewer, people),
             }
             for d in workload.departments_for(viewer, people)
         ]
