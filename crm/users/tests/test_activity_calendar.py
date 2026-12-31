@@ -416,6 +416,10 @@ class ActivityCalendarTests(TestCase):
         calendar_url = reverse("admin:zetom_requestmain_activity_calendar")
         for offset in range(7):
             day = monday + timedelta(days=offset)
+            # the dashboard shows this month only: a week across two months
+            # (28.12-3.01) has no links to the days of the other month
+            if day.month != today.month:
+                continue
             self.assertIn(f'{calendar_url}?date={day.isoformat()}', html)
 
     # claude — item 14: this month on the dashboard; one's own entries only when asked for

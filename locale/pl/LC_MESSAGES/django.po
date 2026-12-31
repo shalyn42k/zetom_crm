@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-25 15:16+0100\n"
+"POT-Creation-Date: 2026-12-27 11:33+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -54,6 +54,10 @@ msgstr "Skrzynka"
 #: config/unfold_config.py
 msgid "Tasks"
 msgstr "Zadania"
+
+#: config/unfold_config.py
+msgid "Who does what"
+msgstr "Kto co robi"
 
 #: config/unfold_config.py
 msgid "Sales"

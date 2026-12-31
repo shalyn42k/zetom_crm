@@ -16,6 +16,7 @@ from django.utils.translation import ngettext, npgettext, pgettext
 
 from crm.users.models import Task
 from crm.users.services import tasks as task_service
+from crm.users.services import workload
 from crm.users.utils import user_has_perm
 from crm.zetom.models import department_choices
 from crm.zetom.services import dashboard
@@ -291,9 +292,22 @@ def _stages(user):
 # claude
 def _people(user):
     rows = dashboard.people(user)
+    # claude — to-do 17: open tasks next to the requests, from the same task
+    # list the number opens, only for those who give tasks; people with tasks
+    # only come last and only those of the "Kto co robi" page (workload_for),
+    # so a head sees nobody from another department
+    gives_tasks = workload.can_open(user)
+    tasks = workload.open_tasks_by_person(user) if gives_tasks else {}
+    shown = {r["id"] for r in rows}
+    rows += [
+        {"id": p.user.pk, "first_name": p.user.first_name, "last_name": p.user.last_name, "username": p.user.username, "number": 0, "late": 0}
+        for p in sorted(workload.workload_for(user) if gives_tasks else [], key=lambda p: (p.user.last_name, p.user.username))
+        if p.task_count and p.user.pk not in shown
+    ]
     top = max([1, *(r["number"] for r in rows)])
     made = []
     for r in rows:
+        open_tasks = len(tasks.get(r["id"], ((), ()))[0]) if r["id"] else 0
         who = {"przypisany": r["id"] or "none"}
         name = f"{r['first_name'] or ''} {r['last_name'] or ''}".strip()
         made.append(
@@ -305,9 +319,18 @@ def _people(user):
                 "width": f"{100 * r['number'] / top:.2f}",
                 "url": _list(stan="otwarte", **who),
                 "late_url": _list(stan="po-terminie", **who),
+                "tasks": open_tasks,
+                "tasks_url": _tasks_of(r["id"]) if open_tasks else "",
             }
         )
-    return {"rows": made}
+    page = reverse("user_workload") if gives_tasks else ""
+    return {"rows": made, "page": page, "tasks": gives_tasks}
+
+
+# claude — the same rows as the number next to a person
+def _tasks_of(user_id):
+    query = urlencode({"assigned_to__id__exact": user_id, "status__exact": Task.Status.OPEN})
+    return f"{reverse('admin:users_task_changelist')}?{query}"
 
 
 # claude — a tab is a link, so the page works without a script; the script only

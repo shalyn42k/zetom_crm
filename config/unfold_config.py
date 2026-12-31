@@ -143,6 +143,15 @@ UNFOLD = {
                         "icon": "checklist",
                         "link": reverse_lazy("admin:users_task_changelist"),
                     },
+                    # claude — to-do 17: who works on what, for those who give tasks
+                    {
+                        "title": _("Who does what"),
+                        "icon": "groups",
+                        "link": reverse_lazy("user_workload"),
+                        "permission": lambda request: user_has_perm(
+                            request.user, "assign_tasks"
+                        ),
+                    },
                 ],
             },
 
